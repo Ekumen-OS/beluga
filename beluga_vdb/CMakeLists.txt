@@ -62,6 +62,8 @@ if(OPENVDB_CMAKE_MODULE_PATH)
   list(APPEND CMAKE_MODULE_PATH ${OPENVDB_CMAKE_MODULE_PATH})
 endif()
 
+# Some OpenVDB packages export ZLIB::ZLIB without finding it.
+find_package(ZLIB REQUIRED)
 find_package(OpenVDB REQUIRED)
 
 if(OPENVDB_CMAKE_MODULE_PATH)
