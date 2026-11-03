@@ -47,6 +47,18 @@ FetchContent_Declare(
   SYSTEM)
 FetchContent_MakeAvailable(kokkos_mdspan)
 
+# immer is header-only and a strictly private dependency of the library, so
+# only its sources are fetched. Its own CMake project (tests, examples,
+# install rules) is deliberately not added.
+FetchContent_Declare(
+  immer
+  GIT_REPOSITORY https://github.com/arximboldi/immer.git
+  GIT_TAG 5875f7739a6c642ad58cbedadb509c86d421217e # v0.8.1
+  SOURCE_SUBDIR do_not_add_subdirectory)
+FetchContent_MakeAvailable(immer)
+add_library(immer INTERFACE)
+target_include_directories(immer SYSTEM INTERFACE "${immer_SOURCE_DIR}")
+
 add_library(${PROJECT_NAME})
 set_target_properties(${PROJECT_NAME} PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_sources(
@@ -68,7 +80,8 @@ target_link_libraries(
          range-v3::range-v3
          tl::expected
          fmt::fmt
-  PRIVATE $<BUILD_INTERFACE:concurrentqueue::concurrentqueue>)
+  PRIVATE $<BUILD_INTERFACE:concurrentqueue::concurrentqueue>
+          $<BUILD_INTERFACE:immer>)
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   target_compile_options(
@@ -78,6 +91,14 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
             -Wextra
             -Wpedantic
             $<$<BOOL:${PARANOID}>:-Werror>)
+endif()
+if(CMAKE_COMPILER_IS_GNUCXX)
+  # GCC 12+ reports a false positive in immer's inner nodes (a flexible array
+  # member sized at allocation time) once they are inlined.
+  set_property(
+    SOURCE src/core/network.cpp
+    APPEND
+    PROPERTY COMPILE_OPTIONS -Wno-array-bounds)
 endif()
 if(CMAKE_BUILD_TYPE MATCHES "Debug")
   target_compile_options(${PROJECT_NAME} PRIVATE -fno-inline)
