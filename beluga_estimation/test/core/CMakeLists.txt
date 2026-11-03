@@ -40,3 +40,8 @@ add_executable(estimate_store_test estimate_store_test.cpp)
 target_link_libraries(estimate_store_test PRIVATE ${PROJECT_NAME}
                                                   GTest::gmock_main mocks)
 gtest_discover_tests(estimate_store_test)
+
+add_executable(snapshot_isolation_test snapshot_isolation_test.cpp)
+target_link_libraries(snapshot_isolation_test PRIVATE ${PROJECT_NAME} immer
+                                                      GTest::gmock_main)
+gtest_discover_tests(snapshot_isolation_test)
