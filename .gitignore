@@ -23,3 +23,6 @@ generated
 # CMake test discovery files
 **/cmake_test_discovery_*.json
 log/
+
+# Lambkin benchmark results
+beluga_estimation_benchmark/**/results/
