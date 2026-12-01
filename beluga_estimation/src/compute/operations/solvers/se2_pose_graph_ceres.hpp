@@ -60,10 +60,18 @@ struct CeresSolution {
   double covariance_seconds;
 };
 
-/// Solve an initialized, connected graph with whitened factors and return a
-/// joint right-tangent covariance. Whitening must come from positive definite
-/// factor covariances. A deadline requires a clock; covariance computation is
-/// not internally interruptible.
+/**
+ * @brief Solves an initialized, connected SE(2) pose graph.
+ *
+ * @param input Initial poses and factors whitened using positive definite covariances.
+ * @param max_iterations Maximum number of Ceres solver iterations.
+ * @param budget Deadline and stop token. Covariance computation cannot be interrupted internally.
+ * @param clock Clock used for deadline checks. Required when the budget has a deadline.
+ * @param covariance_algorithm Covariance algorithm (`sparse_qr` or `dense_svd`).
+ * @param max_covariance_poses Maximum pose count allowed for the dense joint covariance.
+ * @return Optimized poses and their joint covariance in right tangent coordinates,
+ *   or an error if validation, optimization, covariance computation, or a budget check fails.
+ */
 Result_<CeresSolution> SolveCeres(
     const CeresProblem& input,
     int max_iterations,
