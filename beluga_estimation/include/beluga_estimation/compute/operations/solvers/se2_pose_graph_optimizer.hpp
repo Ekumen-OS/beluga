@@ -27,53 +27,107 @@
 
 namespace beluga_estimation {
 
-/// Batch SE(2) pose-graph optimizer. The selected graph must be connected and
-/// contain only SE2NormalPoseConstraint and SE2NormalPosePriorConstraint factors.
-///
-/// At least one prior provides an uncertain absolute reference. The last
-/// successful estimate is reused as initialization and is not changed by
-/// failed executions. Calls must be serialized with graph and estimate-store
-/// mutations.
+/**
+ * @brief Optimizes a batch SE(2) pose graph from the DBN.
+ *
+ * The selected graph must be connected and contain only @ref SE2NormalPoseConstraint
+ * and @ref SE2NormalPosePriorConstraint factors. At least one prior provides an
+ * uncertain absolute reference. Successful poses provide initial guesses for
+ * subsequent solves. The caller must serialize execution with DBN and estimate-store mutations.
+ */
 class SE2PoseGraphOptimizer : public BayesianOperation {
  public:
+  /// Parameters controlling graph selection, optimization, and publication.
   struct Configuration {
+    /// DBN variable names to track. Each name must be nonempty, unique, and present in the DBN.
     std::vector<std::string> pose_variable_names;
+    /// Name under which the joint estimate is published, replacing previous estimates of that name.
     std::string estimate_name = "main";
+    /// Maximum number of iterations allowed by the Ceres solver.
     int max_iterations = 100;
+    /// Algorithm used to compute the joint covariance. Supported values are `sparse_qr` and `dense_svd`.
     std::string covariance_algorithm = "sparse_qr";
+    /// Maximum number of poses allowed for dense joint covariance allocation. Larger graphs fail execution.
     std::size_t max_covariance_poses = 300;
 
+    /**
+     * @brief Declares and loads the solver parameters.
+     *
+     * The keys are `tracked.variables`, `estimate.name`, `max_iterations`,
+     * `covariance.algorithm`, and `covariance.max_poses`. The prefix is concatenated
+     * directly with each key. Include a trailing separator if required by the parameter hierarchy.
+     *
+     * @param middleware Parameter provider used to declare and retrieve values.
+     * @param prefix Namespace prefix for this operation's parameters.
+     * @return Configuration populated with the declared parameters and defaults.
+     */
     static Configuration LoadFromParams(std::shared_ptr<MiddlewareInterface> middleware, const std::string& prefix);
   };
 
+  /// Statistics recorded after a successful solve and publication.
   struct Diagnostics {
     std::size_t pose_count = 0;
     std::size_t relative_factor_count = 0;
     std::size_t prior_count = 0;
+    /// Fingerprint of the selected variable IDs and factor IDs, endpoints, measurements, and whitening matrices.
     std::string graph_identity;
+    /// Ceres objective before optimization, using residuals whitened by the factor covariances.
     double initial_cost = 0;
+    /// Ceres objective after optimization, using the same weighting as the initial cost.
     double final_cost = 0;
     int iterations = 0;
     std::string termination;
     double solve_seconds = 0;
     double covariance_seconds = 0;
     bool covariance_computed = false;
+    /// Global optimality certification status. The Ceres backend reports `unavailable`.
     std::string certificate = "unavailable";
   };
 
+  /**
+   * @brief Creates the optimizer from middleware parameters.
+   * @param middleware Parameter provider and logging sink.
+   * @param prefix Prefix passed to @ref Configuration::LoadFromParams.
+   * @return A result containing the optimizer instance.
+   */
   static Result_<std::unique_ptr<SE2PoseGraphOptimizer>> Make(
       std::shared_ptr<MiddlewareInterface> middleware,
       std::string_view prefix);
 
+  /**
+   * @brief Constructs the optimizer from middleware parameters.
+   * @param middleware Parameter provider and logging sink.
+   * @param prefix Prefix passed to @ref Configuration::LoadFromParams.
+   */
   SE2PoseGraphOptimizer(std::shared_ptr<MiddlewareInterface> middleware, std::string_view prefix);
+
+  /**
+   * @brief Constructs the optimizer with an explicit configuration.
+   * @param middleware Middleware for diagnostics and deadline checks.
+   * @param config Settings for graph selection, optimization, and publication.
+   */
   SE2PoseGraphOptimizer(std::shared_ptr<MiddlewareInterface> middleware, Configuration config);
 
+  /**
+   * @brief Solves the selected pose graph and publishes a joint estimate.
+   *
+   * Publishes the optimized poses and their dense joint covariance in right tangent
+   * coordinates. A failed execution preserves the previous estimate and successful
+   * initialization state.
+   *
+   * @param context Provides the DBN input and estimate store output.
+   * @param budget Deadline and stop token checked cooperatively. A deadline requires a middleware clock.
+   * @return Success after publication, `Error::kBusy` for a retryable solver or covariance
+   *   failure, `Error::kFailure` for invalid configuration or unsupported input, or
+   *   `Error::kTimeout` or `Error::kInterrupted` if the budget is exhausted.
+   */
   Result Execute(Context& context, const ComputeBudget& budget) override;
 
   /// Diagnostics for the last successful execution, if any.
   const std::optional<Diagnostics>& GetDiagnostics() const noexcept { return diagnostics_; }
 
-  /// Description of the latest unsuccessful solve, cleared after a successful solve.
+  /// Most recent error reported by the Ceres backend, cleared after successful publication.
+  /// Failures before calling the backend leave this value unchanged.
   const std::string& GetLastFailure() const noexcept { return last_failure_; }
 
  private:

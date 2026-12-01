@@ -206,13 +206,17 @@ class RecursiveFilter_ : public BayesianProgram_<T> {
    *      - Preprocess stages
    *      - Solver stage (runs on the first iteration even if inputs are BUSY,
    *        so it can bootstrap from the initialized state)
-   *      - Output stages
+   *      - Output stages (with @ref Configuration::output_only_after_solve enabled,
+   *        these run only if the solver succeeds in the current iteration)
    * 3. **Finalize**: Calls `Finalize()` on all stages in reverse order.
    *
    * The loop continues until:
    * - The compute budget is exhausted (returns an error with `Error::kTimeout`
    *   or `Error::kInterrupted`)
-   * - Any stage returns an error result
+   * - An input, preprocess, solver, or output stage returns an error other than `Error::kBusy`.
+   *
+   * `Error::kBusy` from those stages allows the loop to continue. Any error from
+   * an init stage stops the run before the loop starts.
    *
    * @param budget Resource limits (deadline and/or stop token) for this run.
    * @return The resulting result (success, or an error with
