@@ -60,6 +60,7 @@
 #include <sensor_msgs/msg/point_field.hpp>
 #include <std_srvs/srv/empty.hpp>
 
+#include <beluga/motion/ackermann_drive_model.hpp>
 #include <beluga/motion/differential_drive_model.hpp>
 #include <beluga/motion/omnidirectional_drive_model.hpp>
 #include <beluga/motion/stationary_model.hpp>
@@ -434,6 +435,17 @@ auto AmclNode::get_motion_model(std::string_view name) const -> beluga_ros::Amcl
     params.strafe_noise_from_translation = get_parameter("alpha5").as_double();
     return beluga::OmnidirectionalDriveModel{params};
   }
+  if (name == kAckermannDriveModelName) {
+    auto params = beluga::AckermannDriveModelParam{};
+    params.steering_noise_from_steering = get_parameter("alpha1").as_double();
+    params.steering_noise_from_velocity = get_parameter("alpha2").as_double();
+    params.velocity_noise_from_velocity = get_parameter("alpha3").as_double();
+    params.velocity_noise_from_steering = get_parameter("alpha4").as_double();
+    params.orientation_noise_from_velocity = get_parameter("alpha6").as_double();
+    params.orientation_noise_from_steering = get_parameter("alpha7").as_double();
+    params.wheelbase = get_parameter("wheelbase").as_double();
+    return beluga::AckermannDriveModel{params};
+  }
   if (name == kStationaryModelName) {
     return beluga::StationaryModel{};
   }
@@ -669,7 +681,8 @@ void AmclNode::odometry_callback(nav_msgs::msg::Odometry::ConstSharedPtr odom) {
   // Use the odometry message timestamp and pose
   const auto time = tf2_ros::fromMsg(odom->header.stamp);
 
-  if (!odometry_motion_buffer_.empty() && (time - odometry_motion_buffer_.front().first) > kMaxOdometryBufferDuration) {
+  if (!odometry_motion_buffer_.empty() &&
+      (time - odometry_motion_buffer_.front().timestamp) > kMaxOdometryBufferDuration) {
     // The buffer already spans more than the allowed duration of unconsumed odometry data,
     // likely because sensor updates have stalled. Drop this message instead of evicting the
     // oldest buffered one, since that one is still needed to catch up once updates resume.
@@ -683,16 +696,16 @@ void AmclNode::odometry_callback(nav_msgs::msg::Odometry::ConstSharedPtr odom) {
 
   auto base_pose_in_odom = Sophus::SE2d{};
   tf2::convert(odom->pose.pose, base_pose_in_odom);
-  odometry_motion_buffer_.emplace_back(time, base_pose_in_odom);
+  odometry_motion_buffer_.emplace_back(base_pose_in_odom, time);
 }
 
 void AmclNode::process_buffered_odometry_until(const tf2::TimePoint& until) {
   while (!odometry_motion_buffer_.empty()) {
-    const auto& [odom_time, odom_pose] = odometry_motion_buffer_.front();
-    if (odom_time > until) {
+    const auto& timestamped = odometry_motion_buffer_.front();
+    if (timestamped.timestamp > until) {
       break;
     }
-    particle_filter_->update(odom_pose);
+    particle_filter_->update(timestamped);
     odometry_motion_buffer_.pop_front();
   }
 }
@@ -723,8 +736,13 @@ void AmclNode::sensor_callback(const std::shared_ptr<const MessageT>& sensor_msg
     return;
   }
 
+  // Pair the looked-up pose with the sensor timestamp so timestamp-aware motion models
+  // (e.g. beluga::AckermannDriveModel) can compute velocities between control actions.
+  const auto base_pose_timestamp_in_odom =
+      beluga::TimeStamped<Sophus::SE2d>{base_pose_in_odom.value(), tf2_ros::fromMsg(sensor_msg->header.stamp)};
+
   const auto update_start_time = std::chrono::high_resolution_clock::now();
-  const auto new_estimate = particle_filter_->update(base_pose_in_odom.value(), measurement.value());
+  const auto new_estimate = particle_filter_->update(base_pose_timestamp_in_odom, measurement.value());
   const auto update_stop_time = std::chrono::high_resolution_clock::now();
   const auto update_duration = update_stop_time - update_start_time;
 

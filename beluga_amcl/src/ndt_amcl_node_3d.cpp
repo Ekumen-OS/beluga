@@ -400,10 +400,14 @@ void NdtAmclNode3D::laser_callback(sensor_msgs::msg::PointCloud2::ConstSharedPtr
     }
 
     RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000, "Processing %ld points.", measurement.size());
+    // Pair the looked-up pose with the sensor timestamp so timestamp-aware motion models
+    // (e.g. beluga::AckermannDriveModel) can compute velocities between control actions.
+    const auto base_pose_timestamp_in_odom =
+        beluga::TimeStamped<Sophus::SE3d>{base_pose_in_odom, tf2_ros::fromMsg(laser_scan->header.stamp)};
     new_estimate = std::visit(
-        [base_pose_in_odom, measurement = measurement](auto& particle_filter) {
+        [base_pose_timestamp_in_odom, measurement = measurement](auto& particle_filter) {
           return particle_filter.update(
-              base_pose_in_odom,  //
+              base_pose_timestamp_in_odom,  //
               std::move(measurement));
         },
         *particle_filter_);

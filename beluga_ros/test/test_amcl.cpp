@@ -24,6 +24,7 @@
 
 #include <beluga/motion/differential_drive_model.hpp>
 #include <beluga/sensor/likelihood_field_model.hpp>
+#include <beluga/utility/time_stamped.hpp>
 
 #include "beluga_ros/amcl.hpp"
 #include "beluga_ros/laser_scan.hpp"
@@ -112,7 +113,7 @@ TEST(TestAmcl, InitializeFromPose) {
 TEST(TestAmcl, UpdateWithNoParticles) {
   auto amcl = make_amcl();
   ASSERT_EQ(amcl.particles().size(), 0);
-  auto estimate = amcl.update(Sophus::SE2d{}, make_dummy_laser_scan());
+  auto estimate = amcl.update(beluga::TimeStamped<Sophus::SE2d>{}, make_dummy_laser_scan());
   ASSERT_FALSE(estimate.has_value());
 }
 
@@ -121,7 +122,7 @@ TEST(TestAmcl, UpdateWithParticles) {
   ASSERT_EQ(amcl.particles().size(), 0);
   amcl.initialize_from_map();
   ASSERT_EQ(amcl.particles().size(), 50UL);
-  auto estimate = amcl.update(Sophus::SE2d{}, make_dummy_laser_scan());
+  auto estimate = amcl.update(beluga::TimeStamped<Sophus::SE2d>{}, make_dummy_laser_scan());
   ASSERT_TRUE(estimate.has_value());
 }
 
@@ -130,7 +131,7 @@ TEST(TestAmcl, UpdateWithParticlesAndPointCloud) {
   ASSERT_EQ(amcl.particles().size(), 0);
   amcl.initialize_from_map();
   ASSERT_EQ(amcl.particles().size(), 50UL);
-  auto estimate = amcl.update(Sophus::SE2d{}, make_dummy_point_cloud());
+  auto estimate = amcl.update(beluga::TimeStamped<Sophus::SE2d>{}, make_dummy_point_cloud());
   ASSERT_TRUE(estimate.has_value());
 }
 
@@ -139,9 +140,9 @@ TEST(TestAmcl, UpdateWithParticlesWithMotion) {
   ASSERT_EQ(amcl.particles().size(), 0);
   amcl.initialize_from_map();
   ASSERT_EQ(amcl.particles().size(), 50UL);
-  auto estimate = amcl.update(Sophus::SE2d{}, make_dummy_laser_scan());
+  auto estimate = amcl.update(beluga::TimeStamped<Sophus::SE2d>{}, make_dummy_laser_scan());
   ASSERT_TRUE(estimate.has_value());
-  estimate = amcl.update(Sophus::SE2d{0.0, {1.0, 0.0}}, make_dummy_laser_scan());
+  estimate = amcl.update(beluga::TimeStamped<Sophus::SE2d>{Sophus::SE2d{0.0, {1.0, 0.0}}}, make_dummy_laser_scan());
   ASSERT_TRUE(estimate.has_value());
 }
 
@@ -150,9 +151,9 @@ TEST(TestAmcl, UpdateWithParticlesNoMotion) {
   ASSERT_EQ(amcl.particles().size(), 0);
   amcl.initialize_from_map();
   ASSERT_EQ(amcl.particles().size(), 50UL);
-  auto estimate = amcl.update(Sophus::SE2d{}, make_dummy_laser_scan());
+  auto estimate = amcl.update(beluga::TimeStamped<Sophus::SE2d>{}, make_dummy_laser_scan());
   ASSERT_TRUE(estimate.has_value());
-  estimate = amcl.update(Sophus::SE2d{}, make_dummy_laser_scan());
+  estimate = amcl.update(beluga::TimeStamped<Sophus::SE2d>{}, make_dummy_laser_scan());
   ASSERT_FALSE(estimate.has_value());
 }
 
@@ -161,10 +162,10 @@ TEST(TestAmcl, UpdateWithParticlesForced) {
   ASSERT_EQ(amcl.particles().size(), 0);
   amcl.initialize_from_map();
   ASSERT_EQ(amcl.particles().size(), 50UL);
-  auto estimate = amcl.update(Sophus::SE2d{}, make_dummy_laser_scan());
+  auto estimate = amcl.update(beluga::TimeStamped<Sophus::SE2d>{}, make_dummy_laser_scan());
   ASSERT_TRUE(estimate.has_value());
   amcl.force_update();
-  estimate = amcl.update(Sophus::SE2d{}, make_dummy_laser_scan());
+  estimate = amcl.update(beluga::TimeStamped<Sophus::SE2d>{}, make_dummy_laser_scan());
   ASSERT_TRUE(estimate.has_value());
 }
 
@@ -206,14 +207,14 @@ TEST(TestAmcl, RandomProbabilityEstimatorReset) {
   good_scan_msg->range_min = 0.0F;
   good_scan_msg->range_max = 100.F;
   amcl.force_update();
-  amcl.update(Sophus::SE2d{}, beluga_ros::LaserScan(good_scan_msg));
+  amcl.update(beluga::TimeStamped<Sophus::SE2d>{}, beluga_ros::LaserScan(good_scan_msg));
 
   auto bad_scan_msg = std::make_shared<sensor_msgs::msg::LaserScan>();
   bad_scan_msg->ranges = std::vector<float>{99.0F};  // Complete miss
   bad_scan_msg->range_min = 0.0F;
   bad_scan_msg->range_max = 100.F;
   amcl.force_update();
-  auto estimate = amcl.update(Sophus::SE2d{}, beluga_ros::LaserScan(bad_scan_msg));
+  auto estimate = amcl.update(beluga::TimeStamped<Sophus::SE2d>{}, beluga_ros::LaserScan(bad_scan_msg));
   ASSERT_TRUE(estimate.has_value());
 }
 

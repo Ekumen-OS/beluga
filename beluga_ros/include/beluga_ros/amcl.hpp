@@ -33,6 +33,7 @@
 #include <beluga/sensor.hpp>
 #include <beluga/sensor/data/value_grid.hpp>
 #include <beluga/sensor/primitives.hpp>
+#include <beluga/utility/time_stamped.hpp>
 #include <beluga/views/sample.hpp>
 
 #include <beluga_ros/laser_scan.hpp>
@@ -108,7 +109,8 @@ class Amcl {
   using motion_model_variant = std::variant<
       beluga::DifferentialDriveModel2d,   //
       beluga::OmnidirectionalDriveModel,  //
-      beluga::StationaryModel>;
+      beluga::StationaryModel,            //
+      beluga::AckermannDriveModel2d>;
 
   /// Sensor model variant type for runtime selection support.
   using sensor_model_variant = std::variant<
@@ -217,14 +219,14 @@ class Amcl {
    * to the generic update() method which performs the particle filter update step based on motion and sensor
    * information. See the detailed description of the general update() method below.
    *
-   * \see update(Sophus::SE2d, std::vector<std::pair<double, double>>&&)
+   * \see update(beluga::TimeStamped<Sophus::SE2d>, std::vector<std::pair<double, double>>&&)
    *
-   * \param base_pose_in_odom Base pose in the odometry frame.
+   * \param base_pose_in_odom Timestamped base pose in the odometry frame.
    * \param laser_scan Laser scan data.
    * \return An optional pair containing the estimated pose and covariance after the update,
    *         or std::nullopt if no update was performed.
    */
-  auto update(Sophus::SE2d base_pose_in_odom, beluga_ros::LaserScan laser_scan)
+  auto update(beluga::TimeStamped<Sophus::SE2d> base_pose_in_odom, beluga_ros::LaserScan laser_scan)
       -> std::optional<std::pair<Sophus::SE2d, Sophus::Matrix3d>>;
 
   /// Update particles using point cloud data.
@@ -233,14 +235,14 @@ class Amcl {
    * the data to the generic update() method that performs the particle filter update step using motion and sensor
    * information.
    *
-   * \see update(Sophus::SE2d, std::vector<std::pair<double, double>>&&)
+   * \see update(beluga::TimeStamped<Sophus::SE2d>, std::vector<std::pair<double, double>>&&)
    *
-   * \param base_pose_in_odom Base pose in the odometry frame.
+   * \param base_pose_in_odom Timestamped base pose in the odometry frame.
    * \param point_cloud Point cloud measurement in the sensor frame; points are projected onto the z=0 plane.
    * \return An optional pair containing the estimated pose and covariance after the update,
    *         or std::nullopt if no update was performed.
    */
-  auto update(Sophus::SE2d base_pose_in_odom, beluga_ros::SparsePointCloud3f point_cloud)
+  auto update(beluga::TimeStamped<Sophus::SE2d> base_pose_in_odom, beluga_ros::SparsePointCloud3f point_cloud)
       -> std::optional<std::pair<Sophus::SE2d, Sophus::Matrix3d>>;
 
   /// Update particles based on motion only (propagation only).
@@ -249,9 +251,9 @@ class Amcl {
    * applying the motion model without any sensor correction. Useful for forced
    * propagation at regular intervals without waiting for sensor data.
    *
-   * \param base_pose_in_odom Base pose in the odometry frame.
+   * \param base_pose_in_odom Timestamped base pose in the odometry frame.
    */
-  void update(Sophus::SE2d base_pose_in_odom);
+  void update(beluga::TimeStamped<Sophus::SE2d> base_pose_in_odom);
 
   /// Update particles based on motion and sensor information.
   /**
@@ -261,12 +263,13 @@ class Amcl {
    * weights are adjusted accordingly. Also, according to the configured resampling policy, the particles
    * are resampled to maintain diversity and prevent degeneracy.
    *
-   * \param base_pose_in_odom Base pose in the odometry frame.
+   * \param base_pose_in_odom Timestamped base pose in the odometry frame. The timestamp is used by
+   *        timestamp-aware motion models (e.g. beluga::AckermannDriveModel) to compute velocities.
    * \param measurement A vector of 2D points representing the sensor measurement in the base frame.
    * \return An optional pair containing the estimated pose and covariance after the update,
    *         or std::nullopt if no update was performed.
    */
-  auto update(Sophus::SE2d base_pose_in_odom, std::vector<std::pair<double, double>>&& measurement)
+  auto update(beluga::TimeStamped<Sophus::SE2d> base_pose_in_odom, std::vector<std::pair<double, double>>&& measurement)
       -> std::optional<std::pair<Sophus::SE2d, Sophus::Matrix3d>>;
 
   /// Force a manual update of the particles on the next iteration of the filter.
@@ -286,7 +289,7 @@ class Amcl {
   beluga::any_policy<Sophus::SE2d> update_policy_;
   beluga::any_policy<decltype(particles_)> resample_policy_;
 
-  beluga::RollingWindow<Sophus::SE2d, 2> control_action_window_;
+  beluga::RollingWindow<beluga::TimeStamped<Sophus::SE2d>, 2> control_action_window_;
 
   bool force_update_{true};
 };

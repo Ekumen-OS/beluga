@@ -333,10 +333,14 @@ void NdtAmclNode::laser_callback(sensor_msgs::msg::LaserScan::ConstSharedPtr las
                        return Eigen::Vector2d((scan.origin() * Sophus::Vector3d{p.x(), p.y(), 0}).head<2>());
                      }) |
                      ranges::to<std::vector>;
+  // Pair the looked-up pose with the sensor timestamp so timestamp-aware motion models
+  // (e.g. beluga::AckermannDriveModel) can compute velocities between control actions.
+  const auto base_pose_timestamp_in_odom =
+      beluga::TimeStamped<Sophus::SE2d>{base_pose_in_odom, tf2_ros::fromMsg(laser_scan->header.stamp)};
   const auto new_estimate = std::visit(
-      [base_pose_in_odom, measurement = std::move(measurement)](auto& particle_filter) {
+      [base_pose_timestamp_in_odom, measurement = std::move(measurement)](auto& particle_filter) {
         return particle_filter.update(
-            base_pose_in_odom,  //
+            base_pose_timestamp_in_odom,  //
             std::move(measurement));
       },
       *particle_filter_);
