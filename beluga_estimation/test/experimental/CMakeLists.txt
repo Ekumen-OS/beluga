@@ -13,7 +13,8 @@
 # limitations under the License.
 
 add_executable(visual_odometry_test visual_odometry_test.cpp)
-target_link_libraries(visual_odometry_test PRIVATE ${PROJECT_NAME} GTest::gtest_main)
+target_link_libraries(visual_odometry_test PRIVATE ${PROJECT_NAME}
+                                                   GTest::gtest_main)
 target_include_directories(
   visual_odometry_test
   PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../src/experimental/visual_odometry")
