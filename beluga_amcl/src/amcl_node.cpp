@@ -669,8 +669,7 @@ void AmclNode::odometry_callback(nav_msgs::msg::Odometry::ConstSharedPtr odom) {
   // Use the odometry message timestamp and pose
   const auto time = tf2_ros::fromMsg(odom->header.stamp);
 
-  if (!odometry_motion_buffer_.empty() &&
-      (time - odometry_motion_buffer_.front().first) > kMaxOdometryBufferDuration) {
+  if (!odometry_motion_buffer_.empty() && (time - odometry_motion_buffer_.front().first) > kMaxOdometryBufferDuration) {
     // The buffer already spans more than the allowed duration of unconsumed odometry data,
     // likely because sensor updates have stalled. Drop this message instead of evicting the
     // oldest buffered one, since that one is still needed to catch up once updates resume.
