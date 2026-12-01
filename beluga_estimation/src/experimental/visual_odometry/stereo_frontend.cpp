@@ -63,49 +63,25 @@ StereoFrontend::StereoFrontend(const VisualOdometryConfig& config)
           cv::ORB::HARRIS_SCORE,
           31,
           config.orb_fast_threshold)) {
-  if (config.calibration.image_size.width <= 0 ||
-      config.calibration.image_size.height <= 0 ||
-      config.calibration.left_camera_matrix.empty() ||
-      config.calibration.right_camera_matrix.empty() ||
-      config.calibration.rotation_right_left.empty() ||
-      config.calibration.translation_right_left.empty() ||
+  if (config.calibration.image_size.width <= 0 || config.calibration.image_size.height <= 0 ||
+      config.calibration.left_camera_matrix.empty() || config.calibration.right_camera_matrix.empty() ||
+      config.calibration.rotation_right_left.empty() || config.calibration.translation_right_left.empty() ||
       config.descriptor_ratio <= 0.0) {
     throw std::invalid_argument("Invalid stereo frontend configuration");
   }
 
   cv::Mat left_rectification, right_rectification, unused_q;
   cv::stereoRectify(
-      config.calibration.left_camera_matrix,
-      config.calibration.left_distortion,
-      config.calibration.right_camera_matrix,
-      config.calibration.right_distortion,
-      config.calibration.image_size,
-      config.calibration.rotation_right_left,
-      config.calibration.translation_right_left,
-      left_rectification,
-      right_rectification,
-      projection_left_,
-      projection_right_,
-      unused_q,
-      cv::CALIB_ZERO_DISPARITY,
-      0.0);
+      config.calibration.left_camera_matrix, config.calibration.left_distortion, config.calibration.right_camera_matrix,
+      config.calibration.right_distortion, config.calibration.image_size, config.calibration.rotation_right_left,
+      config.calibration.translation_right_left, left_rectification, right_rectification, projection_left_,
+      projection_right_, unused_q, cv::CALIB_ZERO_DISPARITY, 0.0);
   cv::initUndistortRectifyMap(
-      config.calibration.left_camera_matrix,
-      config.calibration.left_distortion,
-      left_rectification, projection_left_,
-      config.calibration.image_size,
-      CV_32FC1,
-      left_map_x_,
-      left_map_y_);
+      config.calibration.left_camera_matrix, config.calibration.left_distortion, left_rectification, projection_left_,
+      config.calibration.image_size, CV_32FC1, left_map_x_, left_map_y_);
   cv::initUndistortRectifyMap(
-      config.calibration.right_camera_matrix,
-      config.calibration.right_distortion,
-      right_rectification,
-      projection_right_,
-      config.calibration.image_size,
-      CV_32FC1,
-      right_map_x_,
-      right_map_y_);
+      config.calibration.right_camera_matrix, config.calibration.right_distortion, right_rectification,
+      projection_right_, config.calibration.image_size, CV_32FC1, right_map_x_, right_map_y_);
   projection_left_.convertTo(projection_left_, CV_64F);
   projection_right_.convertTo(projection_right_, CV_64F);
   const double baseline = std::abs(projection_right_.at<double>(0, 3) / projection_right_.at<double>(0, 0));

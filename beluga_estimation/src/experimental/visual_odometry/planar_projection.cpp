@@ -24,15 +24,10 @@ namespace {
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kFiniteDifferenceStep = 1.0e-6;
 
-Eigen::Vector3d PlanarVector(
-    const Sophus::SE3d& camera_pose,
-    const Sophus::SE3d& base_from_camera) {
+Eigen::Vector3d PlanarVector(const Sophus::SE3d& camera_pose, const Sophus::SE3d& base_from_camera) {
   const Sophus::SE3d pose = base_from_camera * camera_pose * base_from_camera.inverse();
   const Eigen::Matrix3d rotation = pose.so3().matrix();
-  return {
-    pose.translation().x(),
-    pose.translation().y(),
-    std::atan2(rotation(1, 0), rotation(0, 0))};
+  return {pose.translation().x(), pose.translation().y(), std::atan2(rotation(1, 0), rotation(0, 0))};
 }
 
 bool MakePositiveSemidefinite(Eigen::Matrix3d& covariance) {
@@ -44,16 +39,14 @@ bool MakePositiveSemidefinite(Eigen::Matrix3d& covariance) {
   if (solver.info() != Eigen::Success || solver.eigenvalues().minCoeff() < -1.0e-8) {
     return false;
   }
-  covariance = solver.eigenvectors() *
-      solver.eigenvalues().cwiseMax(1.0e-12).asDiagonal() *
-      solver.eigenvectors().transpose();
+  covariance =
+      solver.eigenvectors() * solver.eigenvalues().cwiseMax(1.0e-12).asDiagonal() * solver.eigenvectors().transpose();
   return covariance.allFinite();
 }
 
 }  // namespace
 
-Eigen::Vector3d PlanarProjector::Project(
-    const Sophus::SE3d& relative_pose) const {
+Eigen::Vector3d PlanarProjector::Project(const Sophus::SE3d& relative_pose) const {
   return PlanarVector(relative_pose, config_.T_base_camera);
 }
 
@@ -64,14 +57,11 @@ bool PlanarProjector::ProjectCovariance(
   Eigen::Matrix<double, 3, 6> jacobian;
   const Eigen::Vector3d nominal = Project(relative_pose);
   for (int column = 0; column < 6; ++column) {
-    Eigen::Matrix<double, 6, 1> perturbation =
-        Eigen::Matrix<double, 6, 1>::Zero();
+    Eigen::Matrix<double, 6, 1> perturbation = Eigen::Matrix<double, 6, 1>::Zero();
     perturbation(column) = kFiniteDifferenceStep;
-    const Eigen::Vector3d perturbed = Project(
-        Sophus::SE3d::exp(perturbation) * relative_pose);
+    const Eigen::Vector3d perturbed = Project(Sophus::SE3d::exp(perturbation) * relative_pose);
     jacobian.col(column) = (perturbed - nominal) / kFiniteDifferenceStep;
-    jacobian(2, column) = std::remainder(
-        perturbed.z() - nominal.z(), 2.0 * kPi) / kFiniteDifferenceStep;
+    jacobian(2, column) = std::remainder(perturbed.z() - nominal.z(), 2.0 * kPi) / kFiniteDifferenceStep;
   }
   projected_covariance = jacobian * covariance * jacobian.transpose();
   return MakePositiveSemidefinite(projected_covariance);
