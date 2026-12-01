@@ -33,6 +33,7 @@ option(PARANOID "Enable paranoid mode" ${DEFAULT_PARANOID})
 unset(DEFAULT_PARANOID)
 
 find_package(Eigen3 REQUIRED NO_MODULE)
+find_package(Ceres REQUIRED)
 find_package(Sophus REQUIRED)
 find_package(range-v3 REQUIRED)
 find_package(concurrentqueue REQUIRED)
@@ -68,6 +69,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_sources(
   ${PROJECT_NAME}
   PRIVATE src/common/random.cpp
+          src/compute/operations/solvers/se2_pose_graph_ceres.cpp
           src/core/network.cpp
           src/core/estimate_store.cpp
           src/interfaces/parameter_value.cpp
@@ -84,7 +86,8 @@ target_link_libraries(
          range-v3::range-v3
          tl::expected
          fmt::fmt
-  PRIVATE $<BUILD_INTERFACE:concurrentqueue::concurrentqueue>
+  PRIVATE Ceres::ceres
+          $<BUILD_INTERFACE:concurrentqueue::concurrentqueue>
           $<BUILD_INTERFACE:immer>)
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")

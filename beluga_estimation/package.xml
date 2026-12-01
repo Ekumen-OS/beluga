@@ -17,6 +17,7 @@
 
   <depend>eigen</depend>
   <depend>fmt</depend>
+  <depend>libceres-dev</depend>
   <depend>libconcurrentqueue-dev</depend>
   <depend>libexpected-dev</depend>
   <depend>range-v3</depend>
