@@ -23,9 +23,13 @@
 
 namespace beluga_estimation::pose_graph_detail {
 
-/// Ceres adapter for right-multiplicative SE(2) updates.
-/// Parameter blocks store `[x, y, yaw]`. The increment is a twist in the local
-/// tangent coordinates and is applied as @f$ X \operatorname{Exp}(\delta) @f$.
+/**
+ * @brief Implements right multiplication for SE(2) updates in Ceres.
+ *
+ * Both parameter blocks and tangent increments have three components. Parameter
+ * blocks store `[x, y, yaw]`. The increment is a local twist applied as
+ * @f$ X \operatorname{Exp}(\delta) @f$. Jacobians use Ceres' row major layout.
+ */
 class RightSE2Manifold final : public ceres::Manifold {
  public:
   int AmbientSize() const override { return 3; }

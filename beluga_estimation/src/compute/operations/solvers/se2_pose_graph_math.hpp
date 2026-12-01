@@ -23,15 +23,35 @@
 
 namespace beluga_estimation::pose_graph_detail {
 
+/**
+ * @brief Converts a Ceres parameter block to an SE(2) pose.
+ * @tparam T Scalar type, including Ceres automatic differentiation scalars.
+ * @param values Parameter block containing `[x, y, yaw]`.
+ * @return The SE(2) pose represented by the block.
+ */
 template <typename T>
 SE2<T> Pose(const T* values) {
   return SE2<T>(Sophus::SO2<T>::exp(values[2]), Eigen::Matrix<T, 2, 1>(values[0], values[1]));
 }
 
+/**
+ * @brief Converts an SE(2) pose to a Ceres parameter block.
+ * @param pose Pose to convert.
+ * @return The parameter block in `[x, y, yaw]` order.
+ */
 inline std::array<double, 3> Parameters(const SE2d& pose) {
   return {pose.translation().x(), pose.translation().y(), pose.so2().log()};
 }
 
+/**
+ * @brief Computes the matrix that whitens a right tangent residual.
+ *
+ * For covariance @f$ \Sigma = LL^T @f$, the returned matrix is @f$ L^{-1} @f$.
+ *
+ * @param covariance Right tangent covariance of the factor.
+ * @return A finite whitening matrix, or an error if the covariance is invalid
+ *   or the whitening matrix is nonfinite.
+ */
 inline Result_<Matrix3d> Whitening(const Matrix3d& covariance) {
   if (!covariance.allFinite() || !covariance.isApprox(covariance.transpose())) {
     return Err("pose graph covariance must be finite and symmetric");
@@ -47,7 +67,13 @@ inline Result_<Matrix3d> Whitening(const Matrix3d& covariance) {
   return whitening;
 }
 
-// Residuals use right-tangent coordinates and whitening W where W^T W = Sigma^-1.
+/**
+ * @brief Evaluates a relative pose residual in right tangent coordinates.
+ *
+ * For source @f$ X_i @f$, target @f$ X_j @f$, measurement @f$ Z_{ij} @f$ and
+ * whitening matrix @f$ W @f$, the residual is
+ * @f$ W \log((X_i Z_{ij})^{-1} X_j) @f$.
+ */
 struct RelativeResidual {
   SE2d measurement;
   Matrix3d whitening;
@@ -59,6 +85,12 @@ struct RelativeResidual {
   }
 };
 
+/**
+ * @brief Evaluates an absolute pose prior in right tangent coordinates.
+ *
+ * For prior mean @f$ P @f$, pose @f$ X @f$ and whitening matrix @f$ W @f$,
+ * the residual is @f$ W \log(P^{-1} X) @f$.
+ */
 struct PriorResidual {
   SE2d measurement;
   Matrix3d whitening;
