@@ -840,33 +840,6 @@ TEST_F(TestNode, OdomSubCreatedWhenPropagationEnabled) {
   EXPECT_EQ(amcl_node_->has_odom_sub(), true);
 }
 
-TEST_F(TestNode, OdometryPropagationConsumesBuffer) {
-  amcl_node_->set_parameter(rclcpp::Parameter{"use_odometry_propagation", true});
-  amcl_node_->set_parameter(rclcpp::Parameter{"set_initial_pose", true});
-  amcl_node_->configure();
-  amcl_node_->activate();
-  tester_node_->publish_map();
-  ASSERT_TRUE(wait_for_initialization());
-
-  // Publish several odometry messages to fill the buffer
-  for (int i = 0; i < 5; ++i) {
-    tester_node_->publish_odometry(i * 0.1, 0.0);
-    spin_for(20ms, amcl_node_, tester_node_);
-  }
-
-  // Check that odometry_motion_buffer_ has values before laser scan
-  EXPECT_EQ(amcl_node_->odometry_motion_buffer().size(), 5);
-
-  // Configure TF so get_base_pose_in_odom works by publishing a laser scan with transform
-  tester_node_->publish_laser_scan_with_odom_to_base(Sophus::SE2d{});
-
-  // Wait for the callback to process the buffer
-  spin_for(100ms, amcl_node_, tester_node_);
-
-  // Check that odometry_motion_buffer_ was consumed up to the lidar timestamp
-  EXPECT_EQ(amcl_node_->odometry_motion_buffer().size(), 0);
-}
-
 TEST_F(TestNode, OdometryBufferConsumedWhenOdomTimestampsLessThanLidar) {
   amcl_node_->set_parameter(rclcpp::Parameter{"use_odometry_propagation", true});
   amcl_node_->set_parameter(rclcpp::Parameter{"set_initial_pose", true});
