@@ -111,7 +111,7 @@ USER root
 RUN apt-get update \
   && apt-get -y dist-upgrade \
   && . /opt/ros/kilted/setup.sh \
-  && rosdep update \
+  && rosdep update --include-eol-distros \
   && rosdep install -i -y --from-path src --skip-keys 'slam_toolbox' \
   && rosdep install -i -y --from-path src -t doc \
   && rm -rf /var/lib/apt/lists/*
