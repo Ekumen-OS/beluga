@@ -144,10 +144,6 @@ Beluga is supported on a number of ROS 2 distributions, primarily on Linux platf
 :text-align: center
 ![ROS 2 Jazzy Jalisco logo](./_images/jazzy_jalisco_logo.png)
 :::
-:::{grid-item-card} ROS 2 Kilted Kaiju
-:text-align: center
-![ROS 2 Kilted Kaiju logo](./_images/kilted_kaiju_logo.png)
-:::
 ::::
 
 See [REP-0003](https://ros.org/reps/rep-0003.html) and  [REP-2000](https://www.ros.org/reps/rep-2000.html) for further reference on target platforms and support timelines.

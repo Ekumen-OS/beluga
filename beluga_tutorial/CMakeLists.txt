@@ -53,7 +53,7 @@ target_include_directories(
   PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
          $<INSTALL_INTERFACE:include> ${yaml_cpp_vendor_INCLUDE_DIRS})
 
-if(NOT PARANOID)
+if(NOT PARANOID AND TARGET yaml-cpp)
   set_target_properties(yaml-cpp PROPERTIES SYSTEM ON)
 endif()
 target_link_libraries(${PROJECT_NAME} beluga::beluga yaml-cpp)

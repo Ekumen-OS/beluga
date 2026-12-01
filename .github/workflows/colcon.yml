@@ -37,7 +37,6 @@ jobs:
         ros_distro:
           - humble
           - jazzy
-          - kilted
           - lyrical
         include:
           - ros_distro: humble # Change to jazzy whenever we want to evaluate codecoverage in that distro
