@@ -101,9 +101,11 @@ publish a full dense covariance, so this limit does not guarantee real-time
 execution. In a
 `RecursiveFilter` configured with this solver, set `output.only_after_solve`
 to `true` to suppress outputs when an iteration cannot produce a new estimate.
-Numerical solve and covariance failures return `kBusy`, preserving the previous
-estimate, and `GetLastFailure()` describes the last failed solve. Invalid
-configuration and unsupported graph structure remain terminal failures.
+Numerical solve and covariance failures return `kBusy` and preserve the previous
+estimate. `GetLastFailure()` reports the most recent error from the Ceres backend
+until a successful publication. Failures before the backend is called do not
+update it. Invalid configuration and unsupported graph structure remain terminal
+failures.
 
 The published covariance is a local joint right-tangent approximation, including
 cross-correlations and uncertainty in the reference. Ceres is a local solver and
