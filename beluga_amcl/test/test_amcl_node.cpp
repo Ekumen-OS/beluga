@@ -956,6 +956,35 @@ TEST_F(TestNode, OdometryBufferConsumedWhenOdomTimestampsGreaterThanLidar) {
   EXPECT_EQ(amcl_node_->odometry_motion_buffer().size(), 1);
 }
 
+TEST_F(TestNode, OdometryBufferDropsMessagesBeyondMaxBufferedDuration) {
+  amcl_node_->set_parameter(rclcpp::Parameter{"use_odometry_propagation", true});
+  amcl_node_->set_parameter(rclcpp::Parameter{"set_initial_pose", true});
+  amcl_node_->configure();
+  amcl_node_->activate();
+  tester_node_->publish_map();
+  ASSERT_TRUE(wait_for_initialization());
+
+  const auto make_odom = [](int32_t sec, uint32_t nanosec) {
+    auto odom = std::make_shared<nav_msgs::msg::Odometry>();
+    odom->header.stamp.sec = sec;
+    odom->header.stamp.nanosec = nanosec;
+    odom->pose.pose.orientation.w = 1.0;
+    return odom;
+  };
+
+  // First odometry message anchors the buffer.
+  amcl_node_->odometry_callback(make_odom(0, 0));
+  EXPECT_EQ(amcl_node_->odometry_motion_buffer().size(), 1);
+
+  // A message more than the maximum buffered duration (2s) newer than the oldest buffered one is dropped.
+  amcl_node_->odometry_callback(make_odom(3, 0));
+  EXPECT_EQ(amcl_node_->odometry_motion_buffer().size(), 1);
+
+  // A message within the allowed window relative to the oldest buffered one is still accepted.
+  amcl_node_->odometry_callback(make_odom(1, 0));
+  EXPECT_EQ(amcl_node_->odometry_motion_buffer().size(), 2);
+}
+
 TEST_F(TestNode, OdomSubWithoutParticles) {
   // Verify that particle filter remains uninitialized
   EXPECT_FALSE(amcl_node_->particle_filter() != nullptr);

@@ -83,6 +83,11 @@ constexpr std::string_view kLikelihoodFieldModelName = "likelihood_field";
 constexpr std::string_view kLikelihoodFieldProbModelName = "likelihood_field_prob";
 constexpr std::string_view kBeamSensorModelName = "beam";
 
+/// Maximum amount of unconsumed odometry data that the odometry motion buffer is allowed to hold.
+/// Once the buffered span reaches this duration, further odometry updates are dropped until the
+/// buffer is drained by a sensor update, instead of evicting the oldest (and still needed) entries.
+constexpr auto kMaxOdometryBufferDuration = std::chrono::seconds(2);
+
 }  // namespace
 
 AmclNode::AmclNode(const rclcpp::NodeOptions& options) : BaseAMCLNode{"amcl", "", options} {
@@ -663,6 +668,20 @@ void AmclNode::odometry_callback(nav_msgs::msg::Odometry::ConstSharedPtr odom) {
   }
   // Use the odometry message timestamp and pose
   const auto time = tf2_ros::fromMsg(odom->header.stamp);
+
+  if (!odometry_motion_buffer_.empty() &&
+      (time - odometry_motion_buffer_.front().first) > kMaxOdometryBufferDuration) {
+    // The buffer already spans more than the allowed duration of unconsumed odometry data,
+    // likely because sensor updates have stalled. Drop this message instead of evicting the
+    // oldest buffered one, since that one is still needed to catch up once updates resume.
+    RCLCPP_WARN_THROTTLE(
+        get_logger(), *get_clock(), 2000,
+        "Discarding odometry update because the buffer already holds more than %ld seconds of unconsumed "
+        "odometry data; is sensor data still being published?",
+        static_cast<long>(kMaxOdometryBufferDuration.count()));
+    return;
+  }
+
   auto base_pose_in_odom = Sophus::SE2d{};
   tf2::convert(odom->pose.pose, base_pose_in_odom);
   odometry_motion_buffer_.emplace_back(time, base_pose_in_odom);
