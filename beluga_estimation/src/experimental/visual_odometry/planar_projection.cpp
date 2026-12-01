@@ -18,7 +18,7 @@
 
 #include "planar_projection.hpp"
 
-namespace beluga_visual_odometry {
+namespace beluga_estimation::experimental {
 namespace {
 
 constexpr double kPi = 3.14159265358979323846;
@@ -77,4 +77,4 @@ bool PlanarProjector::ProjectCovariance(
   return MakePositiveSemidefinite(projected_covariance);
 }
 
-}  // namespace beluga_visual_odometry
+}  // namespace beluga_estimation::experimental

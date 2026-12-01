@@ -14,5 +14,20 @@
 
 #pragma once
 
-#include <beluga_visual_odometry/stereo_visual_odometry.hpp>
-#include <beluga_visual_odometry/types.hpp>
+#include <opencv2/core.hpp>
+
+#include "types_internal.hpp"
+
+namespace beluga_estimation::experimental {
+
+class MotionEstimator final {
+ public:
+  MotionEstimator(const VisualOdometryConfig&, const cv::Mat& projection_left);
+  MotionEstimate Estimate(const StereoFrame&, const StereoFrame&) const;
+
+ private:
+  VisualOdometryConfig config_;
+  cv::Mat projection_left_;
+};
+
+}  // namespace beluga_estimation::experimental

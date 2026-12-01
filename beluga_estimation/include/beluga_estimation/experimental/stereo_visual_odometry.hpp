@@ -18,9 +18,9 @@
 
 #include <opencv2/core.hpp>
 
-#include <beluga_visual_odometry/types.hpp>
+#include <beluga_estimation/experimental/types.hpp>
 
-namespace beluga_visual_odometry {
+namespace beluga_estimation::experimental {
 
 class StereoVisualOdometry final {
  public:
@@ -40,4 +40,4 @@ class StereoVisualOdometry final {
   std::unique_ptr<Impl> impl_;
 };
 
-}  // namespace beluga_visual_odometry
+}  // namespace beluga_estimation::experimental

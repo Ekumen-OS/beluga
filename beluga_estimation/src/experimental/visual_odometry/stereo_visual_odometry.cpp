@@ -16,13 +16,13 @@
 #include <stdexcept>
 #include <utility>
 
-#include <beluga_visual_odometry/stereo_visual_odometry.hpp>
+#include <beluga_estimation/experimental/stereo_visual_odometry.hpp>
 
 #include "motion_estimator.hpp"
 #include "planar_projection.hpp"
 #include "stereo_frontend.hpp"
 
-namespace beluga_visual_odometry {
+namespace beluga_estimation::experimental {
 
 struct StereoVisualOdometry::Impl {
   explicit Impl(VisualOdometryConfig config_value)
@@ -106,4 +106,4 @@ void StereoVisualOdometry::Reset() {
   impl_->previous_frame.reset();
 }
 
-}  // namespace beluga_visual_odometry
+}  // namespace beluga_estimation::experimental

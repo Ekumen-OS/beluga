@@ -14,12 +14,21 @@
 
 #pragma once
 
-#include <vector>
+#include <beluga_estimation/experimental/types.hpp>
 
-#include <opencv2/features2d.hpp>
+namespace beluga_estimation::experimental {
 
-namespace beluga_visual_odometry {
+class PlanarProjector final {
+ public:
+  explicit PlanarProjector(const VisualOdometryConfig& config) : config_(config) {}
+  Eigen::Vector3d Project(const Sophus::SE3d& relative_pose) const;
+  bool ProjectCovariance(
+      const Sophus::SE3d&,
+      const Eigen::Matrix<double, 6, 6>&,
+      Eigen::Matrix3d&) const;
 
-std::vector<cv::DMatch> MatchDescriptors(const cv::Mat& query, const cv::Mat& train, double ratio);
+ private:
+  VisualOdometryConfig config_;
+};
 
-}  // namespace beluga_visual_odometry
+}  // namespace beluga_estimation::experimental
