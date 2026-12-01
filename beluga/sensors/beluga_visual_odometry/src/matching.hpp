@@ -20,9 +20,6 @@
 
 namespace beluga_visual_odometry {
 
-std::vector<cv::DMatch> MatchDescriptors(
-    const cv::Mat& query,
-    const cv::Mat& train,
-    double ratio);
+std::vector<cv::DMatch> MatchDescriptors(const cv::Mat& query, const cv::Mat& train, double ratio);
 
 }  // namespace beluga_visual_odometry

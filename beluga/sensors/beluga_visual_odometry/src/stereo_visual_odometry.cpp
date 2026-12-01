@@ -40,12 +40,9 @@ struct StereoVisualOdometry::Impl {
 
 StereoVisualOdometry::StereoVisualOdometry(VisualOdometryConfig config)
     : impl_(std::make_unique<Impl>(std::move(config))) {
-  if (impl_->config.min_inliers < 4 || impl_->config.pnp_iterations <= 0 ||
-      impl_->config.pnp_confidence <= 0.0 ||
-      impl_->config.pnp_confidence >= 1.0 ||
-      !std::isfinite(impl_->config.pnp_confidence) ||
-      impl_->config.minimum_tracking_ratio < 0.0 ||
-      impl_->config.minimum_tracking_ratio > 1.0 ||
+  if (impl_->config.min_inliers < 4 || impl_->config.pnp_iterations <= 0 || impl_->config.pnp_confidence <= 0.0 ||
+      impl_->config.pnp_confidence >= 1.0 || !std::isfinite(impl_->config.pnp_confidence) ||
+      impl_->config.minimum_tracking_ratio < 0.0 || impl_->config.minimum_tracking_ratio > 1.0 ||
       !std::isfinite(impl_->config.minimum_tracking_ratio)) {
     throw std::invalid_argument("Invalid PnP configuration");
   }
@@ -55,24 +52,17 @@ StereoVisualOdometry::~StereoVisualOdometry() = default;
 
 StereoVisualOdometry::StereoVisualOdometry(StereoVisualOdometry&&) noexcept = default;
 
-StereoVisualOdometry& StereoVisualOdometry::operator=(
-    StereoVisualOdometry&&) noexcept = default;
+StereoVisualOdometry& StereoVisualOdometry::operator=(StereoVisualOdometry&&) noexcept = default;
 
-RelativePlanarMotion StereoVisualOdometry::Process(
-    const cv::Mat& left_image,
-    const cv::Mat& right_image,
-    double timestamp) {
+RelativePlanarMotion
+StereoVisualOdometry::Process(const cv::Mat& left_image, const cv::Mat& right_image, double timestamp) {
   RelativePlanarMotion result;
   result.end_time = timestamp;
-  result.sensor_frame = impl_->config.sensor_frame;
-  if (!std::isfinite(timestamp) ||
-      (impl_->previous_frame && timestamp <= impl_->previous_frame->timestamp)) {
-    result.start_time = impl_->previous_frame
-        ? impl_->previous_frame->timestamp
-        : timestamp;
-    result.failure_reason = !std::isfinite(timestamp)
-        ? "timestamp is not finite"
-        : "timestamp is not strictly increasing";
+  result.base_frame = impl_->config.base_frame;
+  if (!std::isfinite(timestamp) || (impl_->previous_frame && timestamp <= impl_->previous_frame->timestamp)) {
+    result.start_time = impl_->previous_frame ? impl_->previous_frame->timestamp : timestamp;
+    result.failure_reason =
+        !std::isfinite(timestamp) ? "timestamp is not finite" : "timestamp is not strictly increasing";
     return result;
   }
 
@@ -80,9 +70,7 @@ RelativePlanarMotion StereoVisualOdometry::Process(
   try {
     current = impl_->frontend.Process(left_image, right_image, timestamp);
   } catch (const std::exception& exception) {
-    result.start_time = impl_->previous_frame
-        ? impl_->previous_frame->timestamp
-        : timestamp;
+    result.start_time = impl_->previous_frame ? impl_->previous_frame->timestamp : timestamp;
     result.failure_reason = exception.what();
     return result;
   }
@@ -94,8 +82,7 @@ RelativePlanarMotion StereoVisualOdometry::Process(
   }
 
   result.start_time = impl_->previous_frame->timestamp;
-  const MotionEstimate estimate =
-      impl_->motion_estimator.Estimate(*impl_->previous_frame, current);
+  const MotionEstimate estimate = impl_->motion_estimator.Estimate(*impl_->previous_frame, current);
   result.inlier_count = estimate.inlier_count;
   result.failure_reason = estimate.failure_reason;
   if (!estimate.motion_valid) {
@@ -106,8 +93,8 @@ RelativePlanarMotion StereoVisualOdometry::Process(
 
   result.delta = impl_->planar_projector.Project(estimate.relative_pose);
   result.status = estimate.status;
-  if (!estimate.covariance_valid || !impl_->planar_projector.ProjectCovariance(
-          estimate.relative_pose, estimate.covariance, result.covariance)) {
+  if (!estimate.covariance_valid ||
+      !impl_->planar_projector.ProjectCovariance(estimate.relative_pose, estimate.covariance, result.covariance)) {
     result.status = TrackingStatus::kDegenerate;
     result.failure_reason = "invalid planar covariance";
   }

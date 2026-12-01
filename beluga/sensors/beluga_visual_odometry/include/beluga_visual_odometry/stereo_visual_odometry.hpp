@@ -32,10 +32,7 @@ class StereoVisualOdometry final {
   StereoVisualOdometry(const StereoVisualOdometry&) = delete;
   StereoVisualOdometry& operator=(const StereoVisualOdometry&) = delete;
 
-  RelativePlanarMotion Process(
-      const cv::Mat& left_image,
-      const cv::Mat& right_image,
-      double timestamp);
+  RelativePlanarMotion Process(const cv::Mat& left_image, const cv::Mat& right_image, double timestamp);
   void Reset();
 
  private:

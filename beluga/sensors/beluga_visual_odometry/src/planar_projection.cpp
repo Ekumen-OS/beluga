@@ -27,13 +27,12 @@ constexpr double kFiniteDifferenceStep = 1.0e-6;
 Eigen::Vector3d PlanarVector(
     const Sophus::SE3d& camera_pose,
     const Sophus::SE3d& base_from_camera) {
-  const Sophus::SE3d pose =
-      base_from_camera * camera_pose * base_from_camera.inverse();
+  const Sophus::SE3d pose = base_from_camera * camera_pose * base_from_camera.inverse();
   const Eigen::Matrix3d rotation = pose.so3().matrix();
   return {
-      pose.translation().x(),
-      pose.translation().z(),
-      std::atan2(rotation(0, 2), rotation(0, 0))};
+    pose.translation().x(),
+    pose.translation().y(),
+    std::atan2(rotation(1, 0), rotation(0, 0))};
 }
 
 bool MakePositiveSemidefinite(Eigen::Matrix3d& covariance) {

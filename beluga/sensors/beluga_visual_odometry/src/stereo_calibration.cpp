@@ -50,15 +50,13 @@ Sophus::SE3d ReadBaseFromCamera(const cv::FileNode& projection) {
   if (translation.size() != 3 || quaternion.size() != 4) {
     throw std::invalid_argument("Invalid t_base_camera transform");
   }
-  Eigen::Quaterniond rotation(
-      quaternion[3], quaternion[0], quaternion[1], quaternion[2]);
+  Eigen::Quaterniond rotation(quaternion[3], quaternion[0], quaternion[1], quaternion[2]);
   if (rotation.norm() <= 1.0e-12) {
     throw std::invalid_argument("Invalid t_base_camera quaternion");
   }
   rotation.normalize();
   return Sophus::SE3d(
-      Sophus::SO3d(rotation.toRotationMatrix()),
-      Eigen::Vector3d(translation[0], translation[1], translation[2]));
+      Sophus::SO3d(rotation.toRotationMatrix()), Eigen::Vector3d(translation[0], translation[1], translation[2]));
 }
 
 }  // namespace
@@ -69,23 +67,18 @@ StereoCalibration StereoCalibration::LoadFromFile(const std::string& path) {
     throw std::invalid_argument("Could not open stereo calibration file: " + path);
   }
   StereoCalibration calibration;
-  calibration.image_size = cv::Size(
-      static_cast<int>(storage["image_width"]),
-      static_cast<int>(storage["image_height"]));
+  calibration.image_size =
+      cv::Size(static_cast<int>(storage["image_width"]), static_cast<int>(storage["image_height"]));
   calibration.left_camera_matrix = ReadMatrix(storage, "K_left");
   calibration.left_distortion = ReadMatrix(storage, "D_left");
   calibration.right_camera_matrix = ReadMatrix(storage, "K_right");
   calibration.right_distortion = ReadMatrix(storage, "D_right");
   calibration.rotation_right_left = ReadMatrix(storage, "R_right_left");
-  calibration.translation_right_left =
-      ReadMatrix(storage, "t_right_left").reshape(1, 3).clone();
+  calibration.translation_right_left = ReadMatrix(storage, "t_right_left").reshape(1, 3).clone();
   if (calibration.image_size.width <= 0 || calibration.image_size.height <= 0 ||
-      calibration.left_camera_matrix.rows != 3 ||
-      calibration.left_camera_matrix.cols != 3 ||
-      calibration.right_camera_matrix.rows != 3 ||
-      calibration.right_camera_matrix.cols != 3 ||
-      calibration.rotation_right_left.rows != 3 ||
-      calibration.rotation_right_left.cols != 3 ||
+      calibration.left_camera_matrix.rows != 3 || calibration.left_camera_matrix.cols != 3 ||
+      calibration.right_camera_matrix.rows != 3 || calibration.right_camera_matrix.cols != 3 ||
+      calibration.rotation_right_left.rows != 3 || calibration.rotation_right_left.cols != 3 ||
       cv::norm(calibration.translation_right_left) <= 0.0) {
     throw std::invalid_argument("Invalid stereo calibration");
   }
@@ -110,7 +103,7 @@ VisualOdometryConfig LoadConfiguration(const std::string& path) {
 
   VisualOdometryConfig config;
   config.calibration = StereoCalibration::LoadFromFile(calibration_file.string());
-  ReadIfPresent(root, "sensor_frame", config.sensor_frame);
+  ReadIfPresent(root, "base_frame", config.base_frame);
   const auto features = root["features"];
   ReadIfPresent(features, "nfeatures", config.orb_features);
   ReadIfPresent(features, "scale_factor", config.orb_scale_factor);
@@ -130,8 +123,7 @@ VisualOdometryConfig LoadConfiguration(const std::string& path) {
   ReadIfPresent(motion, "pnp_iterations", config.pnp_iterations);
   ReadIfPresent(motion, "pnp_confidence", config.pnp_confidence);
   ReadIfPresent(root["uncertainty"], "pixel_noise_sigma", config.pixel_noise_sigma);
-  ReadIfPresent(root["evaluation"], "minimum_tracking_ratio",
-                config.minimum_tracking_ratio);
+  ReadIfPresent(root["evaluation"], "minimum_tracking_ratio", config.minimum_tracking_ratio);
   config.T_base_camera = ReadBaseFromCamera(root["projection"]);
   return config;
 }
