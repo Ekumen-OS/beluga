@@ -21,6 +21,7 @@ limitations under the License.
 :maxdepth: 1
 
 API Reference <_doxygen/generated/reference/html/index>
+Point-to-line scan matching <guides/point-to-line-scan-matching>
 ```
 
 Beluga is a C++ framework that provides probabilistic state estimation primitives.
