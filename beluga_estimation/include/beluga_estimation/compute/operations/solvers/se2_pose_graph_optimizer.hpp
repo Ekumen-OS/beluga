@@ -30,8 +30,8 @@ namespace beluga_estimation {
 /**
  * @brief Optimizes a batch SE(2) pose graph from the DBN.
  *
- * The selected graph must be connected and contain only @ref SE2NormalPoseConstraint
- * and @ref SE2NormalPosePriorConstraint factors. At least one prior provides an
+ * The selected graph must be connected and contain only @ref SE2NormalPoseConstraint_
+ * and @ref SE2NormalPosePriorConstraint_ factors. At least one prior provides an
  * uncertain absolute reference. Successful poses provide initial guesses for
  * subsequent solves. The caller must serialize execution with DBN and estimate-store mutations.
  */
@@ -66,8 +66,11 @@ class SE2PoseGraphOptimizer : public BayesianOperation {
 
   /// Statistics recorded after a successful solve and publication.
   struct Diagnostics {
+    /// Number of selected pose variables.
     std::size_t pose_count = 0;
+    /// Number of relative pose factors, including any loop closures.
     std::size_t relative_factor_count = 0;
+    /// Number of absolute pose priors.
     std::size_t prior_count = 0;
     /// Fingerprint of the selected variable IDs and factor IDs, endpoints, measurements, and whitening matrices.
     std::string graph_identity;
