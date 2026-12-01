@@ -23,10 +23,7 @@ namespace beluga_visual_odometry {
 class StereoFrontend final {
  public:
   explicit StereoFrontend(const VisualOdometryConfig& config);
-  StereoFrame Process(
-      const cv::Mat& left_image,
-      const cv::Mat& right_image,
-      double timestamp) const;
+  StereoFrame Process(const cv::Mat& left_image, const cv::Mat& right_image, double timestamp) const;
   const cv::Mat& ProjectionLeft() const { return projection_left_; }
   const cv::Mat& ProjectionRight() const { return projection_right_; }
 

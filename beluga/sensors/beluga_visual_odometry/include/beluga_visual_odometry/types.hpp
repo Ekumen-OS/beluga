@@ -64,17 +64,15 @@ struct VisualOdometryConfig {
   double pixel_noise_sigma{1.0};
   double minimum_tracking_ratio{0.0};
   Sophus::SE3d T_base_camera{Sophus::SE3d()};
-  std::string sensor_frame{"camera_left"};
+  std::string base_frame{"base_link"};
 };
 
 struct RelativePlanarMotion {
   double start_time{0.0};
   double end_time{0.0};
-  std::string sensor_frame{"camera_left"};
-  Eigen::Vector3d delta{
-      Eigen::Vector3d::Constant(std::numeric_limits<double>::quiet_NaN())};
-  Eigen::Matrix3d covariance{
-      Eigen::Matrix3d::Constant(std::numeric_limits<double>::quiet_NaN())};
+  std::string base_frame{"base_link"};
+  Eigen::Vector3d delta{Eigen::Vector3d::Constant(std::numeric_limits<double>::quiet_NaN())};
+  Eigen::Matrix3d covariance{Eigen::Matrix3d::Constant(std::numeric_limits<double>::quiet_NaN())};
   std::size_t inlier_count{0};
   TrackingStatus status{TrackingStatus::kInvalidInput};
   std::string failure_reason;

@@ -21,9 +21,6 @@ namespace beluga_visual_odometry {
 class PlanarProjector final {
  public:
   explicit PlanarProjector(const VisualOdometryConfig& config) : config_(config) {}
-  // Projects a relative camera motion into the base-frame X/Z ground plane.
-  // This contract is different from the ROS adapter's absolute world-frame
-  // X/Y odometry projection, so the standalone runner does not depend on ROS.
   Eigen::Vector3d Project(const Sophus::SE3d& relative_pose) const;
   bool ProjectCovariance(
       const Sophus::SE3d&,

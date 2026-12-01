@@ -14,6 +14,7 @@
 
 #include <cmath>
 #include <stdexcept>
+#include <vector>
 
 #include <opencv2/calib3d.hpp>
 #include <opencv2/imgproc.hpp>
@@ -28,10 +29,7 @@ constexpr double kDepthEpsilon = 1.0e-9;
 
 }  // namespace
 
-std::vector<cv::DMatch> MatchDescriptors(
-    const cv::Mat& query,
-    const cv::Mat& train,
-    double ratio) {
+std::vector<cv::DMatch> MatchDescriptors(const cv::Mat& query, const cv::Mat& train, double ratio) {
   std::vector<cv::DMatch> matches;
   if (query.empty() || train.empty() || query.rows < 2 || train.rows < 2) {
     return matches;
@@ -42,8 +40,7 @@ std::vector<cv::DMatch> MatchDescriptors(
     std::vector<std::vector<cv::DMatch>> pairs;
     matcher.knnMatch(source, target, pairs, 2);
     for (const auto& pair : pairs) {
-      if (pair.size() == 2 &&
-          pair[0].distance < static_cast<float>(ratio) * pair[1].distance) {
+      if (pair.size() == 2 && pair[0].distance < static_cast<float>(ratio) * pair[1].distance) {
         result.push_back(pair[0]);
       }
     }
@@ -95,8 +92,7 @@ StereoFrontend::StereoFrontend(const VisualOdometryConfig& config)
   cv::initUndistortRectifyMap(
       config.calibration.left_camera_matrix,
       config.calibration.left_distortion,
-      left_rectification,
-      projection_left_,
+      left_rectification, projection_left_,
       config.calibration.image_size,
       CV_32FC1,
       left_map_x_,
@@ -112,21 +108,15 @@ StereoFrontend::StereoFrontend(const VisualOdometryConfig& config)
       right_map_y_);
   projection_left_.convertTo(projection_left_, CV_64F);
   projection_right_.convertTo(projection_right_, CV_64F);
-  const double baseline = std::abs(
-      projection_right_.at<double>(0, 3) / projection_right_.at<double>(0, 0));
+  const double baseline = std::abs(projection_right_.at<double>(0, 3) / projection_right_.at<double>(0, 0));
   if (!std::isfinite(baseline) || baseline <= 0.0) {
     throw std::invalid_argument("Stereo rectification produced an invalid baseline");
   }
 }
 
-StereoFrame StereoFrontend::Process(
-    const cv::Mat& left_image,
-    const cv::Mat& right_image,
-    double timestamp) const {
-  if (left_image.empty() || right_image.empty() ||
-      left_image.channels() != 1 || right_image.channels() != 1 ||
-      left_image.size() != config_.calibration.image_size ||
-      right_image.size() != config_.calibration.image_size) {
+StereoFrame StereoFrontend::Process(const cv::Mat& left_image, const cv::Mat& right_image, double timestamp) const {
+  if (left_image.empty() || right_image.empty() || left_image.channels() != 1 || right_image.channels() != 1 ||
+      left_image.size() != config_.calibration.image_size || right_image.size() != config_.calibration.image_size) {
     throw std::invalid_argument("Stereo input must be grayscale and match calibration");
   }
 
@@ -146,16 +136,14 @@ StereoFrame StereoFrontend::Process(
   std::vector<cv::KeyPoint> right_keypoints;
   cv::Mat right_descriptors;
   orb_->detectAndCompute(right_rectified, cv::noArray(), right_keypoints, right_descriptors);
-  const auto matches = MatchDescriptors(
-      output.descriptors, right_descriptors, config_.descriptor_ratio);
+  const auto matches = MatchDescriptors(output.descriptors, right_descriptors, config_.descriptor_ratio);
 
   std::vector<cv::Point2f> left_points, right_points;
   std::vector<cv::DMatch> valid_matches;
   for (const auto& match : matches) {
     const auto& left = output.keypoints[static_cast<std::size_t>(match.queryIdx)].pt;
     const auto& right = right_keypoints[static_cast<std::size_t>(match.trainIdx)].pt;
-    if (std::abs(static_cast<double>(left.y - right.y)) >
-            config_.max_vertical_error_pixels ||
+    if (std::abs(static_cast<double>(left.y - right.y)) > config_.max_vertical_error_pixels ||
         left.x - right.x < config_.min_disparity_pixels) {
       continue;
     }
@@ -168,8 +156,7 @@ StereoFrame StereoFrontend::Process(
   }
 
   cv::Mat homogeneous;
-  cv::triangulatePoints(
-      projection_left_, projection_right_, left_points, right_points, homogeneous);
+  cv::triangulatePoints(projection_left_, projection_right_, left_points, right_points, homogeneous);
   homogeneous.convertTo(homogeneous, CV_64F);
   for (int index = 0; index < homogeneous.cols; ++index) {
     const double w = homogeneous.at<double>(3, index);
@@ -180,9 +167,8 @@ StereoFrame StereoFrontend::Process(
         static_cast<float>(homogeneous.at<double>(0, index) / w),
         static_cast<float>(homogeneous.at<double>(1, index) / w),
         static_cast<float>(homogeneous.at<double>(2, index) / w));
-    if (!std::isfinite(point.x) || !std::isfinite(point.y) ||
-        !std::isfinite(point.z) || point.z < config_.min_depth_meters ||
-        point.z > config_.max_depth_meters) {
+    if (!std::isfinite(point.x) || !std::isfinite(point.y) || !std::isfinite(point.z) ||
+        point.z < config_.min_depth_meters || point.z > config_.max_depth_meters) {
       continue;
     }
     const int left_index = valid_matches[static_cast<std::size_t>(index)].queryIdx;
