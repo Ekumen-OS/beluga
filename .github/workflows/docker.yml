@@ -24,7 +24,6 @@ jobs:
         ros_distro:
           - humble
           - jazzy
-          - kilted
           - lyrical
     steps:
       - name: Checkout repository

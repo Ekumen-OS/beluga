@@ -38,7 +38,7 @@ To bring up a development environment:
    (cd beluga && ROSDISTRO=humble docker/run.sh)
    ```
 
-   Supported distributions include `humble`, `jazzy`, `kilted`, and `lyrical`.
+   Supported distributions include `humble`, `jazzy`, and `lyrical`.
 
 ## Workflow
 
