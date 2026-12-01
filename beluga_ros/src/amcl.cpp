@@ -53,7 +53,7 @@ void Amcl::update_map(beluga_ros::OccupancyGrid map) {
   std::visit([&](auto& sensor_model) { sensor_model.update_map(std::move(map)); }, sensor_model_);
 }
 
-void Amcl::update(Sophus::SE2d base_pose_in_odom) {
+void Amcl::update(beluga::TimeStamped<Sophus::SE2d> base_pose_in_odom) {
   if (!particles_.empty()) {
     std::visit(
         [&, this](auto& policy, auto& motion_model) {
@@ -64,7 +64,7 @@ void Amcl::update(Sophus::SE2d base_pose_in_odom) {
 }
 
 // Overloaded update method for LaserScan.
-auto Amcl::update(Sophus::SE2d base_pose_in_odom, beluga_ros::LaserScan laser_scan)
+auto Amcl::update(beluga::TimeStamped<Sophus::SE2d> base_pose_in_odom, beluga_ros::LaserScan laser_scan)
     -> std::optional<std::pair<Sophus::SE2d, Sophus::Matrix3d>> {
   // TODO(nahuel): Remove this once we update the measurement type.
   auto measurement = laser_scan.points_in_cartesian_coordinates() |  //
@@ -77,7 +77,7 @@ auto Amcl::update(Sophus::SE2d base_pose_in_odom, beluga_ros::LaserScan laser_sc
 }
 
 // Overloaded update method for SparsePointCloud3.
-auto Amcl::update(Sophus::SE2d base_pose_in_odom, beluga_ros::SparsePointCloud3f point_cloud)
+auto Amcl::update(beluga::TimeStamped<Sophus::SE2d> base_pose_in_odom, beluga_ros::SparsePointCloud3f point_cloud)
     -> std::optional<std::pair<Sophus::SE2d, Sophus::Matrix3d>> {
   std::vector<std::pair<double, double>> measurement;  // NOTE: Should be float?
   measurement.reserve(point_cloud.size());
@@ -94,7 +94,7 @@ auto Amcl::update(Sophus::SE2d base_pose_in_odom, beluga_ros::SparsePointCloud3f
 
 // Overloaded update method for vector of double pairs.
 auto Amcl::update(
-    Sophus::SE2d base_pose_in_odom,
+    beluga::TimeStamped<Sophus::SE2d> base_pose_in_odom,
     std::vector<std::pair<double, double>>&& measurement)  // NOTE: Should be float?
     -> std::optional<std::pair<Sophus::SE2d, Sophus::Matrix3d>> {
   if (particles_.empty()) {

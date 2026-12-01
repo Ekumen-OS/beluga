@@ -64,8 +64,8 @@ class AmclNode : public BaseAMCLNode {
   ~AmclNode() override;
 
  protected:
-  /// Type Buffer for queued odometry motions (timestamp, pose)
-  using OdometryMotion = std::pair<tf2::TimePoint, Sophus::SE2d>;
+  /// Type Buffer for queued odometry motions using TimeStamped structure
+  using OdometryMotion = beluga::TimeStamped<Sophus::SE2d>;
 
   /// Callback for lifecycle transitions from the INACTIVE state to the ACTIVE state.
   void do_activate(const rclcpp_lifecycle::State&) override;
