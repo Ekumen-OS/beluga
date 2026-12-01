@@ -36,6 +36,7 @@
 #include <beluga_estimation/compute/operations/motion/se2_kinematic_state_connector.hpp>
 #include <beluga_estimation/compute/operations/output/se2_pose_broadcaster.hpp>
 #include <beluga_estimation/compute/operations/solvers/ekf.hpp>
+#include <beluga_estimation/compute/operations/solvers/se2_pose_graph_optimizer.hpp>
 #include <beluga_estimation/compute/operations/variable_prior_initializer.hpp>
 #include <beluga_estimation/compute/program.hpp>
 #include <beluga_estimation/compute/programs/recursive_filter.hpp>

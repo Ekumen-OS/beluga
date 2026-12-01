@@ -68,12 +68,53 @@ Execution engines and estimation algorithms:
 - **`RecursiveFilter`**: Configurable execution loop running staged operations (`init`, `input`, `preprocess`, `solver`, `output`).
 - **Solvers**:
   - `EKF`: Extended Kalman Filter solver operating on product manifolds.
+  - `SE2PoseGraphOptimizer`: Ceres-based batch optimization of connected SE(2) pose graphs.
 - **Operations**:
   - `IMUProbe` & `OdomProbe`: Ingest raw sensor messages and produce constraint factors.
   - `Odometry`: Odometry motion models.
   - `SE2PoseBroadcaster`: Publishes estimated $\\mathrm{SE}(2)$ poses.
   - `VariablePriorInitializer`: Bootstraps initial state variables from prior constraints.
 - **Budget & Cancellation**: `ComputeBudget` ensuring real-time execution boundaries with cooperative cancellation tokens.
+
+The pose-graph optimizer selects all `SE2Variable`s with names in `tracked.variables`.
+Only `SE2NormalPoseConstraint` and `SE2NormalPosePriorConstraint` factors incident
+on the selected poses are supported; connections to excluded variables are errors.
+At least one `SE2NormalPosePriorConstraint` with a finite, symmetric positive
+definite covariance is required to anchor the connected graph. All priors remain
+probabilistic; no pose is fixed. An initial prior can be created with
+`VariablePriorInitializer`, as with the EKF. Choose its translational and angular
+uncertainties to reflect the reference and application: a map cell or voxel size
+may inform the translation scale, but is not a universal minimum uncertainty.
+`estimate.name` defaults to `main` and `max_iterations` defaults to 100. Graph and
+estimate-store access must be serialized by the caller.
+For a standalone SLAM filter, configure a dedicated pose variable name such as
+`slam_pose` and a distinct estimate name. The frontend is responsible for
+creating keyframes and accepted relative-pose factors in that filter's context.
+If a candidate loop was added and then rejected, its owner must remove the
+constraint from the DBN before retrying; the optimizer does not validate loops.
+Two `RecursiveFilter` instances do not share a context automatically.
+
+`covariance.algorithm` accepts `sparse_qr` (default) and `dense_svd`.
+`covariance.max_poses` limits the joint covariance allocation and defaults to
+300; exceeding the limit is a terminal error. Both algorithms currently
+publish a full dense covariance, so this limit does not guarantee real-time
+execution. In a
+`RecursiveFilter` configured with this solver, set `output.only_after_solve`
+to `true` to suppress outputs when an iteration cannot produce a new estimate.
+Numerical solve and covariance failures return `kBusy`, preserving the previous
+estimate, and `GetLastFailure()` describes the last failed solve. Invalid
+configuration and unsupported graph structure remain terminal failures.
+
+The published covariance is a local joint right-tangent approximation, including
+cross-correlations and uncertainty in the reference. Ceres is a local solver and
+supplies no global-optimality certificate. A lower objective does not
+validate loop associations, sensor calibration, or trajectory safety. Cancellation
+and deadlines are cooperative; Ceres covariance computation cannot be interrupted
+internally, so its result is discarded if the budget expires before publication.
+The internal Ceres engine operates on pose and factor data without accessing the
+DBN or estimate store; the optimizer operation handles graph selection,
+initialization and publication. This separation does not make those stores
+thread-safe.
 
 ### `middleware`
 
@@ -106,6 +147,6 @@ Core utility libraries:
 
 ## Dependencies
 
-- **Linear Algebra & Lie Groups**: `Eigen3`, `Sophus`
+- **Linear Algebra & Lie Groups**: `Eigen3`, `Sophus`, `Ceres`
 - **Ranges & Concurrency**: `range-v3`, `libconcurrentqueue`, `libexpected`
 - **Formatting**: `fmt`
