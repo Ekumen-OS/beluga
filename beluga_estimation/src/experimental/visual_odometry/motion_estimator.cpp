@@ -21,7 +21,7 @@
 #include "matching.hpp"
 #include "motion_estimator.hpp"
 
-namespace beluga_visual_odometry {
+namespace beluga_estimation::experimental {
 namespace {
 
 constexpr double kFiniteDifferenceStep = 1.0e-6;
@@ -178,4 +178,4 @@ MotionEstimate MotionEstimator::Estimate(const StereoFrame& previous, const Ster
   return result;
 }
 
-}  // namespace beluga_visual_odometry
+}  // namespace beluga_estimation::experimental

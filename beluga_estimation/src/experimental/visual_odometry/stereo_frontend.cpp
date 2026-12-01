@@ -22,7 +22,7 @@
 #include "matching.hpp"
 #include "stereo_frontend.hpp"
 
-namespace beluga_visual_odometry {
+namespace beluga_estimation::experimental {
 namespace {
 
 constexpr double kDepthEpsilon = 1.0e-9;
@@ -178,4 +178,4 @@ StereoFrame StereoFrontend::Process(const cv::Mat& left_image, const cv::Mat& ri
   return output;
 }
 
-}  // namespace beluga_visual_odometry
+}  // namespace beluga_estimation::experimental

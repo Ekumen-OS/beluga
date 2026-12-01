@@ -19,9 +19,9 @@
 
 #include <opencv2/features2d.hpp>
 
-#include <beluga_visual_odometry/types.hpp>
+#include <beluga_estimation/experimental/types.hpp>
 
-namespace beluga_visual_odometry {
+namespace beluga_estimation::experimental {
 
 struct StereoFrame {
   double timestamp{0.0};
@@ -43,4 +43,4 @@ struct MotionEstimate {
   std::string failure_reason;
 };
 
-}  // namespace beluga_visual_odometry
+}  // namespace beluga_estimation::experimental

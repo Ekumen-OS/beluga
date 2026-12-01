@@ -19,9 +19,9 @@
 
 #include <Eigen/Geometry>
 
-#include <beluga_visual_odometry/types.hpp>
+#include <beluga_estimation/experimental/types.hpp>
 
-namespace beluga_visual_odometry {
+namespace beluga_estimation::experimental {
 namespace {
 
 template <typename T>
@@ -128,4 +128,4 @@ VisualOdometryConfig LoadConfiguration(const std::string& path) {
   return config;
 }
 
-}  // namespace beluga_visual_odometry
+}  // namespace beluga_estimation::experimental

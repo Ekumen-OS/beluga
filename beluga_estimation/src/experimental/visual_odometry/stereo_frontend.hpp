@@ -14,20 +14,24 @@
 
 #pragma once
 
-#include <opencv2/core.hpp>
+#include <opencv2/features2d.hpp>
 
 #include "types_internal.hpp"
 
-namespace beluga_visual_odometry {
+namespace beluga_estimation::experimental {
 
-class MotionEstimator final {
+class StereoFrontend final {
  public:
-  MotionEstimator(const VisualOdometryConfig&, const cv::Mat& projection_left);
-  MotionEstimate Estimate(const StereoFrame&, const StereoFrame&) const;
+  explicit StereoFrontend(const VisualOdometryConfig& config);
+  StereoFrame Process(const cv::Mat& left_image, const cv::Mat& right_image, double timestamp) const;
+  const cv::Mat& ProjectionLeft() const { return projection_left_; }
+  const cv::Mat& ProjectionRight() const { return projection_right_; }
 
  private:
   VisualOdometryConfig config_;
-  cv::Mat projection_left_;
+  cv::Ptr<cv::ORB> orb_;
+  cv::Mat left_map_x_, left_map_y_, right_map_x_, right_map_y_;
+  cv::Mat projection_left_, projection_right_;
 };
 
-}  // namespace beluga_visual_odometry
+}  // namespace beluga_estimation::experimental

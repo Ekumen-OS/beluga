@@ -23,7 +23,7 @@
 #include <opencv2/core.hpp>
 #include <sophus/se3.hpp>
 
-namespace beluga_visual_odometry {
+namespace beluga_estimation::experimental {
 
 enum class TrackingStatus : std::uint8_t {
   kInitializing,
@@ -80,4 +80,4 @@ struct RelativePlanarMotion {
 
 VisualOdometryConfig LoadConfiguration(const std::string& path);
 
-}  // namespace beluga_visual_odometry
+}  // namespace beluga_estimation::experimental
