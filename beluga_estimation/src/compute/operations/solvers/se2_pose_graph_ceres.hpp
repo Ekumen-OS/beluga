@@ -28,26 +28,37 @@ class ClockInterface;
 
 namespace pose_graph_detail {
 
+/// Relative pose measurement from source to target.
 struct RelativeFactor {
+  /// Index of the conditioning pose in CeresProblem::initial_poses.
   std::size_t source;
+  /// Index of the dependent pose in CeresProblem::initial_poses.
   std::size_t target;
+  /// Measured transform corresponding to source inverse times target.
   SE2d measurement;
+  /// Inverse lower Cholesky factor of the right tangent measurement covariance.
   Matrix3d whitening;
 };
 
+/// Absolute pose measurement anchoring a pose in the graph.
 struct PriorFactor {
+  /// Index of the anchored pose in CeresProblem::initial_poses.
   std::size_t target;
   SE2d measurement;
+  /// Inverse lower Cholesky factor of the right tangent measurement covariance.
   Matrix3d whitening;
 };
 
+/// Initialized graph with factor endpoints indexed into the pose vector.
 struct CeresProblem {
   std::vector<SE2d> initial_poses;
   std::vector<RelativeFactor> relative;
   std::vector<PriorFactor> priors;
 };
 
+/// Result of a converged solve with a valid joint covariance.
 struct CeresSolution {
+  /// Optimized poses in the same order as CeresProblem::initial_poses.
   std::vector<SE2d> poses;
   /// Dense joint covariance in right tangent coordinates. The 3-by-3 blocks
   /// follow the order of poses and include cross-covariances.
@@ -62,6 +73,9 @@ struct CeresSolution {
 
 /**
  * @brief Solves an initialized, connected SE(2) pose graph.
+ *
+ * At least one absolute prior is required to anchor the graph. The caller
+ * supplies the graph connectivity and whitening matrices.
  *
  * @param input Initial poses and factors whitened using positive definite covariances.
  * @param max_iterations Maximum number of Ceres solver iterations.
