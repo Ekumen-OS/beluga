@@ -57,6 +57,10 @@ struct PlanarScanMatchDiagnostics_ {
   std::size_t iteration_count{0};
   /// Number of transform candidates evaluated, when meaningful for the matcher.
   std::optional<std::size_t> candidate_count;
+  /// Final number of supported target points, when available.
+  std::optional<std::size_t> correspondence_count;
+  /// Supported fraction of the complete target scan, when available.
+  std::optional<T> inlier_fraction;
 };
 
 /** @brief Result of matching a target scan to a reference scan. */
