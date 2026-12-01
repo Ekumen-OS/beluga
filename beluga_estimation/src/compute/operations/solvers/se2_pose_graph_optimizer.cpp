@@ -97,6 +97,19 @@ bool IsFinite(const SE2d& pose) {
   return pose.params().allFinite();
 }
 
+/**
+ * @brief Extracts and validates the selected pose graph for one solve.
+ *
+ * The caller must prevent DBN writes throughout the read. Variables and factors
+ * are read through separate queries rather than a single atomic operation.
+ *
+ * @param context Context containing the DBN to read.
+ * @param config Settings that select the pose variables by name.
+ * @param budget Deadline and stop token checked during extraction.
+ * @param clock Clock used for deadline checks. Required when the budget has a deadline.
+ * @return The selected poses and whitened factors, or an error if validation
+ *   or a budget check fails.
+ */
 Result_<Graph> Snapshot(
     const Context& context,
     const SE2PoseGraphOptimizer::Configuration& config,
