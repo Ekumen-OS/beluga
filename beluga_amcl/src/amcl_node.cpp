@@ -245,6 +245,12 @@ AmclNode::AmclNode(const rclcpp::NodeOptions& options) : BaseAMCLNode{"amcl", ""
         "increase resource usage and potentially degrade performance.";
     declare_parameter("debug", false, descriptor);
   }
+
+  {
+    auto descriptor = rcl_interfaces::msg::ParameterDescriptor();
+    descriptor.description = "Enable odometry-driven filter propagation.";
+    declare_parameter("use_odometry_propagation", rclcpp::ParameterValue(false), descriptor);
+  }
 }
 
 AmclNode::~AmclNode() {
@@ -333,6 +339,18 @@ void AmclNode::do_activate(const rclcpp_lifecycle::State&) {
           std::placeholders::_3),
       common_service_qos, common_callback_group_);
   RCLCPP_INFO(get_logger(), "Created request_nomotion_update service");
+
+  {
+    // Subscribe to odometry topic to buffer odometry motions
+    if (get_parameter("use_odometry_propagation").as_bool()) {
+      odom_sub_ = create_subscription<nav_msgs::msg::Odometry>(
+          get_parameter("odom_topic").as_string(), rclcpp::SensorDataQoS(),
+          std::bind(&AmclNode::odometry_callback, this, std::placeholders::_1), common_subscription_options_);
+
+      RCLCPP_INFO(get_logger(), "Subscribed to odometry topic: %s", odom_sub_->get_topic_name());
+      odometry_motion_buffer_.clear();
+    }
+  }
 }
 
 void AmclNode::do_deactivate(const rclcpp_lifecycle::State&) {
@@ -352,6 +370,7 @@ void AmclNode::do_deactivate(const rclcpp_lifecycle::State&) {
     point_cloud_filter_.reset();
     point_cloud_sub_.reset();
   }
+  odom_sub_.reset();
   if (likelihood_field_pub_) {
     likelihood_field_pub_->on_deactivate();
   }
@@ -362,6 +381,7 @@ void AmclNode::do_cleanup(const rclcpp_lifecycle::State&) {
   particle_filter_.reset();
   enable_tf_broadcast_ = false;
   likelihood_field_pub_.reset();
+  odometry_motion_buffer_.clear();
 }
 
 auto AmclNode::get_initial_estimate() const -> std::optional<std::pair<Sophus::SE2d, Eigen::Matrix3d>> {
@@ -634,12 +654,41 @@ std::optional<beluga_ros::SparsePointCloud3f> AmclNode::wrap_sensor_data(
   return pointcloud;
 }
 
+void AmclNode::odometry_callback(nav_msgs::msg::Odometry::ConstSharedPtr odom) {
+  if (!particle_filter_) {
+    RCLCPP_WARN_THROTTLE(
+        get_logger(), *get_clock(), 2000,
+        "Ignoring odometry data because the particle filter has not been initialized");
+    return;
+  }
+  // Use the odometry message timestamp and pose
+  const auto time = tf2_ros::fromMsg(odom->header.stamp);
+  auto base_pose_in_odom = Sophus::SE2d{};
+  tf2::convert(odom->pose.pose, base_pose_in_odom);
+  odometry_motion_buffer_.emplace_back(time, base_pose_in_odom);
+}
+
+void AmclNode::process_buffered_odometry_until(const tf2::TimePoint& until) {
+  while (!odometry_motion_buffer_.empty()) {
+    const auto& [odom_time, odom_pose] = odometry_motion_buffer_.front();
+    if (odom_time > until) {
+      break;
+    }
+    particle_filter_->update(odom_pose);
+    odometry_motion_buffer_.pop_front();
+  }
+}
+
 template <typename MessageT>
 void AmclNode::sensor_callback(const std::shared_ptr<const MessageT>& sensor_msg) {
   if (!particle_filter_) {
     RCLCPP_WARN_THROTTLE(
         get_logger(), *get_clock(), 2000, "Ignoring sensor data because the particle filter has not been initialized");
     return;
+  }
+
+  if (get_parameter("use_odometry_propagation").as_bool()) {
+    process_buffered_odometry_until(tf2_ros::fromMsg(sensor_msg->header.stamp));
   }
 
   auto base_pose_in_odom = lookup_transform<Sophus::SE2d>(
