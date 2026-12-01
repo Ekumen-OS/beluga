@@ -49,6 +49,8 @@ struct CeresProblem {
 
 struct CeresSolution {
   std::vector<SE2d> poses;
+  /// Dense joint covariance in right tangent coordinates. The 3-by-3 blocks
+  /// follow the order of poses and include cross-covariances.
   MatrixXd covariance;
   double initial_cost;
   double final_cost;

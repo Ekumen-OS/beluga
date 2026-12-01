@@ -24,6 +24,8 @@
 namespace beluga_estimation::pose_graph_detail {
 
 /// Ceres adapter for right-multiplicative SE(2) updates.
+/// Parameter blocks store `[x, y, yaw]`. The increment is a twist in the local
+/// tangent coordinates and is applied as @f$ X \operatorname{Exp}(\delta) @f$.
 class RightSE2Manifold final : public ceres::Manifold {
  public:
   int AmbientSize() const override { return 3; }
