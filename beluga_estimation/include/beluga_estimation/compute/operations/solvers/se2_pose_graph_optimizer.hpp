@@ -75,10 +75,15 @@ class SE2PoseGraphOptimizer : public BayesianOperation {
     double initial_cost = 0;
     /// Ceres objective after optimization, using the same weighting as the initial cost.
     double final_cost = 0;
+    /// Number of iteration summaries recorded by Ceres, including the initial state.
     int iterations = 0;
+    /// Brief Ceres solve report, including the termination status.
     std::string termination;
+    /// Wall time spent inside the Ceres solve, in seconds.
     double solve_seconds = 0;
+    /// Wall time for covariance allocation, computation, extraction, and validation, in seconds.
     double covariance_seconds = 0;
+    /// Whether the solve produced a valid joint covariance. True for published Ceres results.
     bool covariance_computed = false;
     /// Global optimality certification status. The Ceres backend reports `unavailable`.
     std::string certificate = "unavailable";
@@ -123,11 +128,19 @@ class SE2PoseGraphOptimizer : public BayesianOperation {
    */
   Result Execute(Context& context, const ComputeBudget& budget) override;
 
-  /// Diagnostics for the last successful execution, if any.
+  /**
+   * @brief Retrieves diagnostics for the last successful publication.
+   * @return Diagnostics, or an empty optional before the first successful publication.
+   */
   const std::optional<Diagnostics>& GetDiagnostics() const noexcept { return diagnostics_; }
 
-  /// Most recent error reported by the Ceres backend, cleared after successful publication.
-  /// Failures before calling the backend leave this value unchanged.
+  /**
+   * @brief Retrieves the most recent error message from the Ceres backend.
+   *
+   * Failures outside the backend leave this value unchanged. Successful publication clears it.
+   *
+   * @return The recorded backend error message, or an empty string if none is recorded.
+   */
   const std::string& GetLastFailure() const noexcept { return last_failure_; }
 
  private:
