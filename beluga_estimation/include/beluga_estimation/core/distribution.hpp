@@ -107,6 +107,12 @@ class Distribution_ {
   }
 
  protected:
+  /**
+   * @brief Computes the marginal distribution over the retained dimensions.
+   * @param dims Nonoverlapping slices identifying the dimensions to retain.
+   * @return The marginal distribution, or nullptr if marginalization is unsupported
+   *   or the slices cannot be used. The default implementation returns nullptr.
+   */
   virtual std::shared_ptr<Distribution_<T>> DoMarginalize(
       [[maybe_unused]] beluga_estimation::view<const contiguous_slice> dims) const {
     return nullptr;

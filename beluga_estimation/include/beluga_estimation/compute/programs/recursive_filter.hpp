@@ -198,17 +198,15 @@ class RecursiveFilter_ : public BayesianProgram_<T> {
    * @brief Runs the recursive filter loop until completion or budget exhaustion.
    *
    * Execution proceeds in the following phases:
-   * 1. **Initialize**: Calls `Initialize()` on all stages in sequence.
-   * 2. **Main loop**: Executes at the configured rate:
-   *    - Runs init stages
-   *    - Loops until budget is exhausted over:
+   * 1. **Initialize**: Calls `Initialize()` on all stages in sequence, then executes the init stages once.
+   * 2. **Main loop**: Executes the following stages at the configured rate:
    *      - Input stages (skips preprocessing if BUSY)
    *      - Preprocess stages
    *      - Solver stage (runs on the first iteration even if inputs are BUSY,
    *        so it can bootstrap from the initialized state)
    *      - Output stages (with @ref Configuration::output_only_after_solve enabled,
    *        these run only if the solver succeeds in the current iteration)
-   * 3. **Finalize**: Calls `Finalize()` on all stages in reverse order.
+   * 3. **Finalize**: Calls `Finalize()` on successfully initialized stages in reverse order.
    *
    * The loop continues until:
    * - The compute budget is exhausted (returns an error with `Error::kTimeout`
@@ -216,13 +214,12 @@ class RecursiveFilter_ : public BayesianProgram_<T> {
    * - An input, preprocess, solver, or output stage returns an error other than `Error::kBusy`.
    *
    * `Error::kBusy` from those stages allows the loop to continue. Any error from
-   * an init stage stops the run before the loop starts.
+   * `Initialize()` or from executing an init stage prevents entry into the loop.
    *
    * @param budget Resource limits (deadline and/or stop token) for this run.
-   * @return The resulting result (success, or an error with
-   *         `Error::kTimeout`/`kInterrupted`/`kFailure`). A configuration
-   *         without input stages or without a solver stage is rejected with
-   *         `Error::kFailure` before any stage is initialized.
+   * @return The run outcome. A configuration without input stages or a solver
+   *   stage returns `Error::kFailure` before initialization. Finalization errors
+   *   are attached to an existing error or reported as `Error::kFailure`.
    */
   Result Run(const ComputeBudget& budget) override {
     Result outcome;
