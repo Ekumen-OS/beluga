@@ -19,17 +19,17 @@ import pytest
 
 @pytest.fixture
 def identity_se2():
-  """Returns an identity pose array in SE(2) ambient representation.
+    """Return an identity pose array in SE(2) ambient representation.
 
-  The ambient representation follows the Sophus memory layout:
-  `[cos(theta), sin(theta), x, y]` (size 4).
-  The tangent space representation is the Lie algebra se(2):
-  `[v_x, v_y, omega]` (size 3).
+    The ambient representation follows the Sophus memory layout:
+    `[cos(theta), sin(theta), x, y]` (size 4).
+    The tangent space representation is the Lie algebra se(2):
+    `[v_x, v_y, omega]` (size 3).
 
-  For the identity pose where theta = 0, x = 0, y = 0:
-  cos(0) = 1.0, sin(0) = 0.0, x = 0.0, y = 0.0,
-  resulting in the unit representation array: [1.0, 0.0, 0.0, 0.0].
-  """
-  import numpy as np
+    For the identity pose where theta = 0, x = 0, y = 0:
+    cos(0) = 1.0, sin(0) = 0.0, x = 0.0, y = 0.0,
+    resulting in the unit representation array: [1.0, 0.0, 0.0, 0.0].
+    """
+    import numpy as np
 
-  return np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float64)
+    return np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float64)

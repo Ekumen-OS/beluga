@@ -26,6 +26,7 @@
 
 namespace pybind11::detail {
 
+/// @brief Exposes arithmetic spans as non-owning NumPy arrays and other spans as lists.
 template <typename T, auto N>
 struct type_caster<ranges::span<T, N>> {
   using type = ranges::span<T, N>;
@@ -60,6 +61,7 @@ struct type_caster<ranges::span<T, N>> {
   }
 };
 
+/// @brief Exposes mdspans as NumPy arrays while preserving extents and strides.
 template <typename T, std::size_t N>
 struct type_caster<beluga_estimation::std_future::mdspan<T, N>> {
   using type = beluga_estimation::std_future::mdspan<T, N>;
@@ -97,6 +99,7 @@ struct type_caster<beluga_estimation::std_future::mdspan<T, N>> {
   }
 };
 
+/// @brief Converts sized random-access views to Python lists.
 template <typename T>
 struct type_caster<ranges::any_view<T, ranges::category::random_access | ranges::category::sized>> {
   using type = ranges::any_view<T, ranges::category::random_access | ranges::category::sized>;

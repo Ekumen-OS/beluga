@@ -46,7 +46,8 @@ void init_variables_bindings(py::module_& m) {
   using EuclideanVariable = beluga_estimation::EuclideanVariable;
 
   auto euclidean_variable =
-      py::class_<EuclideanVariable, beluga_estimation::Variable, std::shared_ptr<EuclideanVariable>>(m, "EuclideanVariable")
+      py::class_<EuclideanVariable, beluga_estimation::Variable, std::shared_ptr<EuclideanVariable>>(
+          m, "EuclideanVariable")
           .def(py::init<beluga_estimation::Identifier, std::size_t>(), py::arg("id"), py::arg("ndim"))
           .def(
               "GetDistribution",
@@ -56,16 +57,20 @@ void init_variables_bindings(py::module_& m) {
               },
               py::arg("estimate"));
 
-  py::class_<Euclidean2VariableCompat, EuclideanVariable, std::shared_ptr<Euclidean2VariableCompat>>(m, "Euclidean2Variable")
+  py::class_<Euclidean2VariableCompat, EuclideanVariable, std::shared_ptr<Euclidean2VariableCompat>>(
+      m, "Euclidean2Variable")
       .def(py::init<beluga_estimation::Identifier>(), py::arg("id"));
 
-  py::class_<Euclidean3VariableCompat, EuclideanVariable, std::shared_ptr<Euclidean3VariableCompat>>(m, "Euclidean3Variable")
+  py::class_<Euclidean3VariableCompat, EuclideanVariable, std::shared_ptr<Euclidean3VariableCompat>>(
+      m, "Euclidean3Variable")
       .def(py::init<beluga_estimation::Identifier>(), py::arg("id"));
 
   // --------------------------------------------------------------------------
   // SE2Variable
   // --------------------------------------------------------------------------
-  py::class_<beluga_estimation::SE2Variable, beluga_estimation::Variable, std::shared_ptr<beluga_estimation::SE2Variable>>(m, "SE2Variable")
+  py::class_<
+      beluga_estimation::SE2Variable, beluga_estimation::Variable, std::shared_ptr<beluga_estimation::SE2Variable>>(
+      m, "SE2Variable")
       .def(py::init<beluga_estimation::Identifier>(), py::arg("id"))
       .def(
           "Manifold",

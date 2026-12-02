@@ -78,7 +78,8 @@ class PyManifold : public beluga_estimation::Manifold {
   /// @brief Dispatches sub-manifold ambient dimension query for given tangent slices to Python.
   /// @param tangent_dims View of tangent dimension slices defining the sub-manifold.
   /// @return Sub-manifold ambient space dimension.
-  [[nodiscard]] std::size_t AmbientSize(beluga_estimation::view<const beluga_estimation::contiguous_slice> tangent_dims) const override {
+  [[nodiscard]] std::size_t AmbientSize(
+      beluga_estimation::view<const beluga_estimation::contiguous_slice> tangent_dims) const override {
     PYBIND11_OVERRIDE_PURE(std::size_t, beluga_estimation::Manifold, AmbientSize, tangent_dims);
   }
 
@@ -147,7 +148,8 @@ class PyManifold : public beluga_estimation::Manifold {
   /// @return Shared pointer to the constructed sub-manifold.
   [[nodiscard]] std::shared_ptr<const beluga_estimation::Manifold> GetSubManifold(
       beluga_estimation::view<const beluga_estimation::contiguous_slice> tangent_dims) const override {
-    PYBIND11_OVERRIDE_PURE(std::shared_ptr<const beluga_estimation::Manifold>, beluga_estimation::Manifold, GetSubManifold, tangent_dims);
+    PYBIND11_OVERRIDE_PURE(
+        std::shared_ptr<const beluga_estimation::Manifold>, beluga_estimation::Manifold, GetSubManifold, tangent_dims);
   }
 };
 
@@ -186,8 +188,9 @@ class PyDistribution : public beluga_estimation::Distribution {
   /// @brief Dispatches random sampling to generate state samples into output spans.
   /// @param values View of destination spans to receive sampled states.
   /// @param gen Random number generator instance.
-  void Sample(beluga_estimation::view<beluga_estimation::std_future::span<double>> values, beluga_estimation::RandomNumberGenerator& gen)
-      const override {
+  void Sample(
+      beluga_estimation::view<beluga_estimation::std_future::span<double>> values,
+      beluga_estimation::RandomNumberGenerator& gen) const override {
     PYBIND11_OVERRIDE_PURE(void, beluga_estimation::Distribution, Sample, values, gen);
   }
 
@@ -197,7 +200,8 @@ class PyDistribution : public beluga_estimation::Distribution {
   /// @return Shared pointer to the marginalized distribution.
   [[nodiscard]] std::shared_ptr<beluga_estimation::Distribution> DoMarginalize(
       beluga_estimation::view<const beluga_estimation::contiguous_slice> dims) const override {
-    PYBIND11_OVERRIDE_PURE(std::shared_ptr<beluga_estimation::Distribution>, beluga_estimation::Distribution, DoMarginalize, dims);
+    PYBIND11_OVERRIDE_PURE(
+        std::shared_ptr<beluga_estimation::Distribution>, beluga_estimation::Distribution, DoMarginalize, dims);
   }
 };
 
@@ -229,15 +233,17 @@ class PyEuclideanDistribution : public beluga_estimation::EuclideanDistribution 
   /// @brief Dispatches log-probability evaluation for an Eigen vector.
   /// @param value Input state vector reference.
   /// @return Evaluated log-probability density.
-  [[nodiscard]] double LogProbability(beluga_estimation::Ref<const beluga_estimation::VectorX<double>> value) const override {
+  [[nodiscard]] double LogProbability(
+      beluga_estimation::Ref<const beluga_estimation::VectorX<double>> value) const override {
     PYBIND11_OVERRIDE_PURE(double, beluga_estimation::EuclideanDistribution, LogProbability, value);
   }
 
   /// @brief Dispatches sampling into a view of Eigen vector references.
   /// @param values View of mutable Eigen vector references to receive samples.
   /// @param gen Random number generator instance.
-  void Sample(beluga_estimation::view<beluga_estimation::Ref<beluga_estimation::VectorX<double>>> values, beluga_estimation::RandomNumberGenerator& gen)
-      const override {
+  void Sample(
+      beluga_estimation::view<beluga_estimation::Ref<beluga_estimation::VectorX<double>>> values,
+      beluga_estimation::RandomNumberGenerator& gen) const override {
     PYBIND11_OVERRIDE_PURE(void, beluga_estimation::EuclideanDistribution, Sample, values, gen);
   }
 
@@ -247,7 +253,9 @@ class PyEuclideanDistribution : public beluga_estimation::EuclideanDistribution 
   /// @return Shared pointer to the marginalized distribution.
   [[nodiscard]] std::shared_ptr<beluga_estimation::Distribution> DoMarginalize(
       beluga_estimation::view<const beluga_estimation::contiguous_slice> dims) const override {
-    PYBIND11_OVERRIDE_PURE(std::shared_ptr<beluga_estimation::Distribution>, beluga_estimation::EuclideanDistribution, DoMarginalize, dims);
+    PYBIND11_OVERRIDE_PURE(
+        std::shared_ptr<beluga_estimation::Distribution>, beluga_estimation::EuclideanDistribution, DoMarginalize,
+        dims);
   }
 };
 
@@ -263,7 +271,8 @@ class PyEstimate : public beluga_estimation::Estimate {
 
   /// @brief Dispatches variable retrieval from persistent instance storage.
   /// @return View of shared pointers to estimated variables.
-  [[nodiscard]] beluga_estimation::view<std::shared_ptr<const beluga_estimation::Variable>> GetVariables() const noexcept override {
+  [[nodiscard]] beluga_estimation::view<std::shared_ptr<const beluga_estimation::Variable>> GetVariables()
+      const noexcept override {
     return beluga_estimation::to_view(vars_);
   }
 
@@ -273,7 +282,8 @@ class PyEstimate : public beluga_estimation::Estimate {
   /// @return Shared pointer to the marginalized estimate.
   [[nodiscard]] std::shared_ptr<beluga_estimation::Estimate> DoMarginalize(
       beluga_estimation::std_future::span<const beluga_estimation::Identifier> variable_ids) const override {
-    PYBIND11_OVERRIDE_PURE(std::shared_ptr<beluga_estimation::Estimate>, beluga_estimation::Estimate, DoMarginalize, variable_ids);
+    PYBIND11_OVERRIDE_PURE(
+        std::shared_ptr<beluga_estimation::Estimate>, beluga_estimation::Estimate, DoMarginalize, variable_ids);
   }
 
   /// @brief Dispatches protected NVI distribution retrieval hook to Python.
@@ -298,7 +308,10 @@ class PyConstraint : public beluga_estimation::Constraint {
   using beluga_estimation::Constraint::Constraint;
 
   explicit PyConstraint(beluga_estimation::Identifier id) : beluga_estimation::Constraint(std::move(id)) {}
-  PyConstraint(beluga_estimation::Identifier id, std::vector<beluga_estimation::Identifier> dep, std::vector<beluga_estimation::Identifier> cond)
+  PyConstraint(
+      beluga_estimation::Identifier id,
+      std::vector<beluga_estimation::Identifier> dep,
+      std::vector<beluga_estimation::Identifier> cond)
       : beluga_estimation::Constraint(std::move(id)), dep_(std::move(dep)), cond_(std::move(cond)) {}
 
   /// @brief Checks whether the constraint defines dependent variables.
@@ -311,13 +324,15 @@ class PyConstraint : public beluga_estimation::Constraint {
 
   /// @brief Dispatches dependent variable identifier query returning span over persistent storage.
   /// @return Span of dependent variable identifiers.
-  [[nodiscard]] beluga_estimation::std_future::span<const beluga_estimation::Identifier> DependentVariables() const override {
+  [[nodiscard]] beluga_estimation::std_future::span<const beluga_estimation::Identifier> DependentVariables()
+      const override {
     return {dep_.data(), static_cast<std::ptrdiff_t>(dep_.size())};
   }
 
   /// @brief Dispatches conditioning variable identifier query returning span over persistent storage.
   /// @return Span of conditioning variable identifiers.
-  [[nodiscard]] beluga_estimation::std_future::span<const beluga_estimation::Identifier> ConditioningVariables() const override {
+  [[nodiscard]] beluga_estimation::std_future::span<const beluga_estimation::Identifier> ConditioningVariables()
+      const override {
     return {cond_.data(), static_cast<std::ptrdiff_t>(cond_.size())};
   }
 
@@ -328,7 +343,8 @@ class PyConstraint : public beluga_estimation::Constraint {
   [[nodiscard]] double ComputeLogLikelihood(
       beluga_estimation::view<beluga_estimation::std_future::span<const double>> dependent_values,
       beluga_estimation::view<beluga_estimation::std_future::span<const double>> conditioning_values) const override {
-    PYBIND11_OVERRIDE_PURE(double, beluga_estimation::Constraint, ComputeLogLikelihood, dependent_values, conditioning_values);
+    PYBIND11_OVERRIDE_PURE(
+        double, beluga_estimation::Constraint, ComputeLogLikelihood, dependent_values, conditioning_values);
   }
 
   /// @brief Dispatches random sampling of dependent variables conditioned on conditioning variables.
@@ -337,7 +353,8 @@ class PyConstraint : public beluga_estimation::Constraint {
   /// @param generator Random number generator instance.
   void TakeSamples(
       beluga_estimation::view<beluga_estimation::std_future::span<const double>> conditioning_values,
-      beluga_estimation::view<beluga_estimation::view<beluga_estimation::std_future::span<double>>> sampled_dependent_values,
+      beluga_estimation::view<beluga_estimation::view<beluga_estimation::std_future::span<double>>>
+          sampled_dependent_values,
       beluga_estimation::RandomNumberGenerator& generator) const override {
     PYBIND11_OVERRIDE_PURE(
         void, beluga_estimation::Constraint, TakeSamples, conditioning_values, sampled_dependent_values, generator);
@@ -355,7 +372,8 @@ class PyLocallyNormalConstraint : public beluga_estimation::LocallyNormalConstra
  public:
   using beluga_estimation::LocallyNormalConstraint::LocallyNormalConstraint;
 
-  explicit PyLocallyNormalConstraint(beluga_estimation::Identifier id) : beluga_estimation::LocallyNormalConstraint(std::move(id)) {}
+  explicit PyLocallyNormalConstraint(beluga_estimation::Identifier id)
+      : beluga_estimation::LocallyNormalConstraint(std::move(id)) {}
   PyLocallyNormalConstraint(
       beluga_estimation::Identifier id,
       std::vector<beluga_estimation::Identifier> dep,
@@ -372,13 +390,15 @@ class PyLocallyNormalConstraint : public beluga_estimation::LocallyNormalConstra
 
   /// @brief Dispatches dependent variable query returning span over persistent storage.
   /// @return Span of dependent variable identifiers.
-  [[nodiscard]] beluga_estimation::std_future::span<const beluga_estimation::Identifier> DependentVariables() const override {
+  [[nodiscard]] beluga_estimation::std_future::span<const beluga_estimation::Identifier> DependentVariables()
+      const override {
     return {dep_.data(), static_cast<std::ptrdiff_t>(dep_.size())};
   }
 
   /// @brief Dispatches conditioning variable query returning span over persistent storage.
   /// @return Span of conditioning variable identifiers.
-  [[nodiscard]] beluga_estimation::std_future::span<const beluga_estimation::Identifier> ConditioningVariables() const override {
+  [[nodiscard]] beluga_estimation::std_future::span<const beluga_estimation::Identifier> ConditioningVariables()
+      const override {
     return {cond_.data(), static_cast<std::ptrdiff_t>(cond_.size())};
   }
 
@@ -390,7 +410,8 @@ class PyLocallyNormalConstraint : public beluga_estimation::LocallyNormalConstra
       beluga_estimation::view<beluga_estimation::std_future::span<const double>> dependent_values,
       beluga_estimation::view<beluga_estimation::std_future::span<const double>> conditioning_values) const override {
     PYBIND11_OVERRIDE_PURE(
-        double, beluga_estimation::LocallyNormalConstraint, ComputeLogLikelihood, dependent_values, conditioning_values);
+        double, beluga_estimation::LocallyNormalConstraint, ComputeLogLikelihood, dependent_values,
+        conditioning_values);
   }
 
   /// @brief Dispatches sample generation for dependent variables conditioned on conditioning variables.
@@ -399,10 +420,12 @@ class PyLocallyNormalConstraint : public beluga_estimation::LocallyNormalConstra
   /// @param generator Random number generator instance.
   void TakeSamples(
       beluga_estimation::view<beluga_estimation::std_future::span<const double>> conditioning_values,
-      beluga_estimation::view<beluga_estimation::view<beluga_estimation::std_future::span<double>>> sampled_dependent_values,
+      beluga_estimation::view<beluga_estimation::view<beluga_estimation::std_future::span<double>>>
+          sampled_dependent_values,
       beluga_estimation::RandomNumberGenerator& generator) const override {
     PYBIND11_OVERRIDE_PURE(
-        void, beluga_estimation::LocallyNormalConstraint, TakeSamples, conditioning_values, sampled_dependent_values, generator);
+        void, beluga_estimation::LocallyNormalConstraint, TakeSamples, conditioning_values, sampled_dependent_values,
+        generator);
   }
 
   /// @brief Dispatches predicted mean calculation given conditioning variable states.
@@ -424,7 +447,8 @@ class PyLocallyNormalConstraint : public beluga_estimation::LocallyNormalConstra
   void CalcCovariance(
       beluga_estimation::view<beluga_estimation::std_future::span<const double>> conditioning_variables,
       beluga_estimation::std_future::mdspan<double, 2> covariance) const override {
-    PYBIND11_OVERRIDE_PURE(void, beluga_estimation::LocallyNormalConstraint, CalcCovariance, conditioning_variables, covariance);
+    PYBIND11_OVERRIDE_PURE(
+        void, beluga_estimation::LocallyNormalConstraint, CalcCovariance, conditioning_variables, covariance);
   }
 
   /// @brief Dispatches residual error calculation between dependent and conditioning variable values.
@@ -440,7 +464,8 @@ class PyLocallyNormalConstraint : public beluga_estimation::LocallyNormalConstra
       std::optional<beluga_estimation::std_future::mdspan<double, 2>> jacobian = std::nullopt,
       std::optional<beluga_estimation::std_future::mdspan<double, 2>> hessian = std::nullopt) const override {
     PYBIND11_OVERRIDE_PURE(
-        void, beluga_estimation::LocallyNormalConstraint, CalcResidual, dependent_variables, conditioning_variables, residual);
+        void, beluga_estimation::LocallyNormalConstraint, CalcResidual, dependent_variables, conditioning_variables,
+        residual);
   }
 
   /// @brief Dispatches residual vector dimension query.
@@ -474,8 +499,8 @@ class PyDynamicBayesianNetworkVisitor : public beluga_estimation::DynamicBayesia
     py::object ephem_cls = py::module_::import("beluga_python.core").attr("EphemeralProxy");
     py::list token;
     token.append(true);
-    auto shared_var =
-        std::shared_ptr<beluga_estimation::Variable>(const_cast<beluga_estimation::Variable*>(&variable), [](beluga_estimation::Variable*) {});
+    auto shared_var = std::shared_ptr<beluga_estimation::Variable>(
+        const_cast<beluga_estimation::Variable*>(&variable), [](beluga_estimation::Variable*) {});
     py::object py_var = py::cast(shared_var);
     py::object proxy = ephem_cls(py_var, token);
     try {
@@ -499,8 +524,8 @@ class PyDynamicBayesianNetworkVisitor : public beluga_estimation::DynamicBayesia
     py::object ephem_cls = py::module_::import("beluga_python.core").attr("EphemeralProxy");
     py::list token;
     token.append(true);
-    auto shared_c =
-        std::shared_ptr<beluga_estimation::Constraint>(const_cast<beluga_estimation::Constraint*>(&constraint), [](beluga_estimation::Constraint*) {});
+    auto shared_c = std::shared_ptr<beluga_estimation::Constraint>(
+        const_cast<beluga_estimation::Constraint*>(&constraint), [](beluga_estimation::Constraint*) {});
     py::object py_c = py::cast(shared_c);
     py::object proxy = ephem_cls(py_c, token);
     try {

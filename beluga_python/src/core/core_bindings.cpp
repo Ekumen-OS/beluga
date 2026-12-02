@@ -153,7 +153,9 @@ void init_core_bindings(py::module_& m) {
       .def_readwrite("name", &beluga_estimation::Identifier::name)
       .def_readwrite("timestamp", &beluga_estimation::Identifier::timestamp)
       .def("__eq__", &beluga_estimation::Identifier::operator==)
-      .def("__hash__", [](const beluga_estimation::Identifier& id) { return std::hash<beluga_estimation::Identifier>{}(id); })
+      .def(
+          "__hash__",
+          [](const beluga_estimation::Identifier& id) { return std::hash<beluga_estimation::Identifier>{}(id); })
       .def("__repr__", [](const beluga_estimation::Identifier& id) {
         std::ostringstream ss;
         ss << id;
@@ -169,12 +171,16 @@ void init_core_bindings(py::module_& m) {
   // --------------------------------------------------------------------------
   // AbstractValue & ValueDouble
   // --------------------------------------------------------------------------
-  py::class_<beluga_estimation::AbstractValue, beluga_estimation::Identifiable, std::shared_ptr<beluga_estimation::AbstractValue>>(m, "AbstractValue")
+  py::class_<
+      beluga_estimation::AbstractValue, beluga_estimation::Identifiable,
+      std::shared_ptr<beluga_estimation::AbstractValue>>(m, "AbstractValue")
       .def(py::init<beluga_estimation::Identifier>(), py::arg("id"))
       .def("Id", &beluga_estimation::AbstractValue::Id)
       .def("Address", [](const beluga_estimation::AbstractValue& v) { return reinterpret_cast<std::uintptr_t>(&v); });
 
-  py::class_<beluga_estimation::Value<double>, beluga_estimation::AbstractValue, std::shared_ptr<beluga_estimation::Value<double>>>(m, "ValueDouble")
+  py::class_<
+      beluga_estimation::Value<double>, beluga_estimation::AbstractValue,
+      std::shared_ptr<beluga_estimation::Value<double>>>(m, "ValueDouble")
       .def(py::init<beluga_estimation::Identifier, double>(), py::arg("id"), py::arg("data"))
       .def("GetData", &beluga_estimation::Value<double>::GetData);
 
@@ -187,7 +193,8 @@ void init_core_bindings(py::module_& m) {
       .def("TangentSize", &beluga_estimation::Manifold::TangentSize)
       .def(
           "Plus",
-          [](const beluga_estimation::Manifold& self, py::array_t<double, py::array::c_style | py::array::forcecast> lhs,
+          [](const beluga_estimation::Manifold& self,
+             py::array_t<double, py::array::c_style | py::array::forcecast> lhs,
              py::array_t<double, py::array::c_style | py::array::forcecast> rhs,
              std::optional<py::array_t<double>> out) -> py::array_t<double> {
             if (out) {
@@ -207,7 +214,8 @@ void init_core_bindings(py::module_& m) {
           py::arg("lhs"), py::arg("rhs"), py::arg("out") = std::nullopt)
       .def(
           "Minus",
-          [](const beluga_estimation::Manifold& self, py::array_t<double, py::array::c_style | py::array::forcecast> lhs,
+          [](const beluga_estimation::Manifold& self,
+             py::array_t<double, py::array::c_style | py::array::forcecast> lhs,
              py::array_t<double, py::array::c_style | py::array::forcecast> rhs,
              std::optional<py::array_t<double>> out) -> py::array_t<double> {
             if (out) {
@@ -234,7 +242,8 @@ void init_core_bindings(py::module_& m) {
           py::arg("dims"))
       .def(
           "LiftAmbient",
-          [](const beluga_estimation::Manifold& self, py::array_t<double, py::array::c_style | py::array::forcecast> sub_ambient,
+          [](const beluga_estimation::Manifold& self,
+             py::array_t<double, py::array::c_style | py::array::forcecast> sub_ambient,
              const std::vector<beluga_estimation::contiguous_slice>& dims,
              std::optional<py::array_t<double>> out) -> py::array_t<double> {
             std::size_t size = self.AmbientSize();
@@ -258,7 +267,8 @@ void init_core_bindings(py::module_& m) {
           py::arg("sub_ambient"), py::arg("dims"), py::arg("out") = std::nullopt)
       .def(
           "EmbedAmbient",
-          [](const beluga_estimation::Manifold& self, py::array_t<double, py::array::c_style | py::array::forcecast> full_ambient,
+          [](const beluga_estimation::Manifold& self,
+             py::array_t<double, py::array::c_style | py::array::forcecast> full_ambient,
              const std::vector<beluga_estimation::contiguous_slice>& dims,
              std::optional<py::array_t<double>> out) -> py::array_t<double> {
             std::size_t sub_size = self.AmbientSize(dims);
@@ -280,7 +290,8 @@ void init_core_bindings(py::module_& m) {
           py::arg("full_ambient"), py::arg("dims"), py::arg("out") = std::nullopt)
       .def(
           "LiftTangent",
-          [](const beluga_estimation::Manifold& self, py::array_t<double, py::array::c_style | py::array::forcecast> sub_tangent,
+          [](const beluga_estimation::Manifold& self,
+             py::array_t<double, py::array::c_style | py::array::forcecast> sub_tangent,
              const std::vector<beluga_estimation::contiguous_slice>& dims,
              std::optional<py::array_t<double>> out) -> py::array_t<double> {
             std::size_t size = self.TangentSize();
@@ -304,7 +315,8 @@ void init_core_bindings(py::module_& m) {
           py::arg("sub_tangent"), py::arg("dims"), py::arg("out") = std::nullopt)
       .def(
           "EmbedTangent",
-          [](const beluga_estimation::Manifold& self, py::array_t<double, py::array::c_style | py::array::forcecast> full_tangent,
+          [](const beluga_estimation::Manifold& self,
+             py::array_t<double, py::array::c_style | py::array::forcecast> full_tangent,
              const std::vector<beluga_estimation::contiguous_slice>& dims,
              std::optional<py::array_t<double>> out) -> py::array_t<double> {
             std::size_t total_sub = 0;
@@ -334,12 +346,14 @@ void init_core_bindings(py::module_& m) {
   // --------------------------------------------------------------------------
   // Distribution, EuclideanDistribution, TangentDistribution
   // --------------------------------------------------------------------------
-  py::class_<beluga_estimation::Distribution, PyDistribution, std::shared_ptr<beluga_estimation::Distribution>>(m, "Distribution")
+  py::class_<beluga_estimation::Distribution, PyDistribution, std::shared_ptr<beluga_estimation::Distribution>>(
+      m, "Distribution")
       .def(py::init<>())
       .def("DomainSize", &beluga_estimation::Distribution::DomainSize)
       .def(
           "ComputeMean",
-          [](const beluga_estimation::Distribution& self, std::optional<py::array_t<double>> out) -> py::array_t<double> {
+          [](const beluga_estimation::Distribution& self,
+             std::optional<py::array_t<double>> out) -> py::array_t<double> {
             std::size_t dim = self.DomainSize();
             if (out) {
               if (out->ndim() != 1 || static_cast<std::size_t>(out->shape(0)) != dim) {
@@ -355,7 +369,8 @@ void init_core_bindings(py::module_& m) {
           py::arg("out") = std::nullopt)
       .def(
           "ComputeCovariance",
-          [](const beluga_estimation::Distribution& self, std::optional<py::array_t<double>> out) -> py::array_t<double> {
+          [](const beluga_estimation::Distribution& self,
+             std::optional<py::array_t<double>> out) -> py::array_t<double> {
             std::size_t n = self.DomainSize();
             if (auto* td = dynamic_cast<const beluga_estimation::TangentDistribution*>(&self)) {
               n = td->GetEmbeddedDistribution()->DomainSize();
@@ -377,12 +392,15 @@ void init_core_bindings(py::module_& m) {
           py::arg("out") = std::nullopt)
       .def(
           "LogProbability",
-          [](const beluga_estimation::Distribution& self, py::array_t<double, py::array::c_style | py::array::forcecast> val)
-              -> double { return self.LogProbability(beluga_estimation::std_future::span<const double>(val.data(), val.size())); },
+          [](const beluga_estimation::Distribution& self,
+             py::array_t<double, py::array::c_style | py::array::forcecast> val) -> double {
+            return self.LogProbability(beluga_estimation::std_future::span<const double>(val.data(), val.size()));
+          },
           py::arg("val"))
       .def(
           "Sample",
-          [](const beluga_estimation::Distribution& self, std::size_t count, beluga_estimation::RandomNumberGenerator& rng) {
+          [](const beluga_estimation::Distribution& self, std::size_t count,
+             beluga_estimation::RandomNumberGenerator& rng) {
             std::size_t dim = self.DomainSize();
             py::array_t<double> samples({count, dim});
             std::vector<beluga_estimation::std_future::span<double>> spans;
@@ -396,19 +414,21 @@ void init_core_bindings(py::module_& m) {
           py::arg("count"), py::arg("rng"))
       .def(
           "Marginalize",
-          [](const beluga_estimation::Distribution& self, const std::vector<beluga_estimation::contiguous_slice>& dims) {
-            return self.Marginalize(dims);
-          },
+          [](const beluga_estimation::Distribution& self,
+             const std::vector<beluga_estimation::contiguous_slice>& dims) { return self.Marginalize(dims); },
           py::arg("dims"))
-      .def("Address", [](const beluga_estimation::Distribution& self) { return reinterpret_cast<std::uintptr_t>(&self); });
+      .def("Address", [](const beluga_estimation::Distribution& self) {
+        return reinterpret_cast<std::uintptr_t>(&self);
+      });
 
   py::class_<
       beluga_estimation::EuclideanDistribution, PyEuclideanDistribution, beluga_estimation::Distribution,
       std::shared_ptr<beluga_estimation::EuclideanDistribution>>(m, "EuclideanDistribution")
       .def(py::init<>());
 
-  py::class_<beluga_estimation::TangentDistribution, beluga_estimation::Distribution, std::shared_ptr<beluga_estimation::TangentDistribution>>(
-      m, "TangentDistribution")
+  py::class_<
+      beluga_estimation::TangentDistribution, beluga_estimation::Distribution,
+      std::shared_ptr<beluga_estimation::TangentDistribution>>(m, "TangentDistribution")
       .def(
           "GetManifold",
           [](const beluga_estimation::TangentDistribution& self) {
@@ -429,12 +449,16 @@ void init_core_bindings(py::module_& m) {
   // --------------------------------------------------------------------------
   // Variable
   // --------------------------------------------------------------------------
-  py::class_<beluga_estimation::Variable, PyVariable, beluga_estimation::Identifiable, std::shared_ptr<beluga_estimation::Variable>>(m, "Variable")
+  py::class_<
+      beluga_estimation::Variable, PyVariable, beluga_estimation::Identifiable,
+      std::shared_ptr<beluga_estimation::Variable>>(m, "Variable")
       .def(py::init<beluga_estimation::Identifier>(), py::arg("id"))
       .def("Id", &beluga_estimation::Variable::Id)
       .def(
           "Manifold",
-          [](const beluga_estimation::Variable& self) { return std::const_pointer_cast<beluga_estimation::Manifold>(self.Manifold()); })
+          [](const beluga_estimation::Variable& self) {
+            return std::const_pointer_cast<beluga_estimation::Manifold>(self.Manifold());
+          })
       .def(
           "GetDistribution",
           [](const beluga_estimation::Variable& self, const beluga_estimation::Estimate& est) {
@@ -479,16 +503,20 @@ void init_core_bindings(py::module_& m) {
       .def(
           "Marginalize",
           [](const beluga_estimation::Estimate& self, const std::vector<beluga_estimation::Identifier>& ids) {
-            return self.Marginalize(beluga_estimation::std_future::span<const beluga_estimation::Identifier>(ids.data(), ids.size()));
+            return self.Marginalize(
+                beluga_estimation::std_future::span<const beluga_estimation::Identifier>(ids.data(), ids.size()));
           },
           py::arg("variable_ids"))
       .def(
           "Marginalize",
-          [](const beluga_estimation::Estimate& self, const beluga_estimation::Identifier& id) { return self.Marginalize(id); },
+          [](const beluga_estimation::Estimate& self, const beluga_estimation::Identifier& id) {
+            return self.Marginalize(id);
+          },
           py::arg("variable_id"));
 
-  py::class_<beluga_estimation::OnManifoldEstimate, beluga_estimation::Estimate, std::shared_ptr<beluga_estimation::OnManifoldEstimate>>(
-      m, "OnManifoldEstimate")
+  py::class_<
+      beluga_estimation::OnManifoldEstimate, beluga_estimation::Estimate,
+      std::shared_ptr<beluga_estimation::OnManifoldEstimate>>(m, "OnManifoldEstimate")
       .def(py::init([](const std::vector<std::shared_ptr<beluga_estimation::Variable>>& vars,
                        std::shared_ptr<beluga_estimation::TangentDistribution> dist) {
         std::vector<std::shared_ptr<const beluga_estimation::Variable>> const_vars(vars.begin(), vars.end());
@@ -503,13 +531,15 @@ void init_core_bindings(py::module_& m) {
       .value("kSemantic", beluga_estimation::MatchScope::kSemantic)
       .export_values();
 
-  py::class_<beluga_estimation::EstimateStore, std::shared_ptr<beluga_estimation::EstimateStore>> est_store(m, "EstimateStore");
+  py::class_<beluga_estimation::EstimateStore, std::shared_ptr<beluga_estimation::EstimateStore>> est_store(
+      m, "EstimateStore");
   est_store.attr("MatchScope") = match_scope_enum;
 
   est_store.def(py::init<>())
       .def(
           "Add",
-          [](beluga_estimation::EstimateStore& self, const beluga_estimation::Identifier& id, std::shared_ptr<beluga_estimation::Estimate> est,
+          [](beluga_estimation::EstimateStore& self, const beluga_estimation::Identifier& id,
+             std::shared_ptr<beluga_estimation::Estimate> est,
              beluga_estimation::MatchScope scope) { return self.Add(id, std::move(est), scope); },
           py::arg("id"), py::arg("estimate"), py::arg("scope") = beluga_estimation::MatchScope::kExact)
       .def(
@@ -528,9 +558,8 @@ void init_core_bindings(py::module_& m) {
           py::arg("name"))
       .def(
           "Remove",
-          [](beluga_estimation::EstimateStore& self, const beluga_estimation::Identifier& id, beluga_estimation::MatchScope scope) {
-            return self.Remove(id, scope);
-          },
+          [](beluga_estimation::EstimateStore& self, const beluga_estimation::Identifier& id,
+             beluga_estimation::MatchScope scope) { return self.Remove(id, scope); },
           py::arg("id"), py::arg("scope") = beluga_estimation::MatchScope::kExact)
       .def("Clear", &beluga_estimation::EstimateStore::Clear)
       .def("Size", &beluga_estimation::EstimateStore::Size);
@@ -538,11 +567,14 @@ void init_core_bindings(py::module_& m) {
   // --------------------------------------------------------------------------
   // Constraint & LocallyNormalConstraint
   // --------------------------------------------------------------------------
-  py::class_<beluga_estimation::Constraint, PyConstraint, beluga_estimation::Identifiable, std::shared_ptr<beluga_estimation::Constraint>>(
-      m, "Constraint")
+  py::class_<
+      beluga_estimation::Constraint, PyConstraint, beluga_estimation::Identifiable,
+      std::shared_ptr<beluga_estimation::Constraint>>(m, "Constraint")
       .def(py::init<beluga_estimation::Identifier>(), py::arg("id"))
       .def(
-          py::init<beluga_estimation::Identifier, std::vector<beluga_estimation::Identifier>, std::vector<beluga_estimation::Identifier>>(),
+          py::init<
+              beluga_estimation::Identifier, std::vector<beluga_estimation::Identifier>,
+              std::vector<beluga_estimation::Identifier>>(),
           py::arg("id"), py::arg("dep") = std::vector<beluga_estimation::Identifier>{},
           py::arg("cond") = std::vector<beluga_estimation::Identifier>{})
       .def("Id", &beluga_estimation::Constraint::Id)
@@ -575,7 +607,8 @@ void init_core_bindings(py::module_& m) {
             for (const auto& a : cond) {
               cond_spans.emplace_back(a.data(), a.size());
             }
-            return self.ComputeLogLikelihood(beluga_estimation::to_view(dep_spans), beluga_estimation::to_view(cond_spans));
+            return self.ComputeLogLikelihood(
+                beluga_estimation::to_view(dep_spans), beluga_estimation::to_view(cond_spans));
           },
           py::arg("dependent"), py::arg("conditioning"))
       .def(
@@ -593,14 +626,17 @@ void init_core_bindings(py::module_& m) {
             return result;
           },
           py::arg("conditioning"), py::arg("count"), py::arg("rng"))
-      .def("Address", [](const beluga_estimation::Constraint& self) { return reinterpret_cast<std::uintptr_t>(&self); });
+      .def(
+          "Address", [](const beluga_estimation::Constraint& self) { return reinterpret_cast<std::uintptr_t>(&self); });
 
   py::class_<
       beluga_estimation::LocallyNormalConstraint, PyLocallyNormalConstraint, beluga_estimation::Constraint,
       std::shared_ptr<beluga_estimation::LocallyNormalConstraint>>(m, "LocallyNormalConstraint")
       .def(py::init<beluga_estimation::Identifier>(), py::arg("id"))
       .def(
-          py::init<beluga_estimation::Identifier, std::vector<beluga_estimation::Identifier>, std::vector<beluga_estimation::Identifier>>(),
+          py::init<
+              beluga_estimation::Identifier, std::vector<beluga_estimation::Identifier>,
+              std::vector<beluga_estimation::Identifier>>(),
           py::arg("id"), py::arg("dep") = std::vector<beluga_estimation::Identifier>{},
           py::arg("cond") = std::vector<beluga_estimation::Identifier>{})
       .def("ResidualSize", &beluga_estimation::LocallyNormalConstraint::ResidualSize)
@@ -617,7 +653,8 @@ void init_core_bindings(py::module_& m) {
             std::size_t size = mean_size.value_or(self.ResidualSize());
             py::array_t<double> mean(size);
             self.CalcMean(
-                beluga_estimation::to_view(cond_spans), beluga_estimation::std_future::span<double>(mean.mutable_data(), mean.size()));
+                beluga_estimation::to_view(cond_spans),
+                beluga_estimation::std_future::span<double>(mean.mutable_data(), mean.size()));
             return mean;
           },
           py::arg("conditioning"), py::arg("mean_size") = std::nullopt)
@@ -675,7 +712,8 @@ void init_core_bindings(py::module_& m) {
           py::arg("variable"))
       .def(
           "Add",
-          [](beluga_estimation::DynamicBayesianNetwork& self, std::shared_ptr<beluga_estimation::Constraint> constraint) {
+          [](beluga_estimation::DynamicBayesianNetwork& self,
+             std::shared_ptr<beluga_estimation::Constraint> constraint) {
             return beluga_python::CheckResult(self.Add(std::move(constraint)));
           },
           py::arg("constraint"))
@@ -742,9 +780,8 @@ void init_core_bindings(py::module_& m) {
       .def("Clear", &beluga_estimation::DynamicBayesianNetwork::Clear)
       .def(
           "Accept",
-          [](const beluga_estimation::DynamicBayesianNetwork& self, beluga_estimation::DynamicBayesianNetworkVisitor& visitor) {
-            return self.Accept(visitor);
-          },
+          [](const beluga_estimation::DynamicBayesianNetwork& self,
+             beluga_estimation::DynamicBayesianNetworkVisitor& visitor) { return self.Accept(visitor); },
           py::arg("visitor"));
 
   // --------------------------------------------------------------------------
@@ -756,15 +793,21 @@ void init_core_bindings(py::module_& m) {
       .def(py::init<>())
       .def(
           "VisitVariable",
-          [](beluga_estimation::DynamicBayesianNetworkVisitor& self, const beluga_estimation::Variable& v) { self.Visit(v); },
+          [](beluga_estimation::DynamicBayesianNetworkVisitor& self, const beluga_estimation::Variable& v) {
+            self.Visit(v);
+          },
           py::arg("variable"))
       .def(
           "VisitConstraint",
-          [](beluga_estimation::DynamicBayesianNetworkVisitor& self, const beluga_estimation::Constraint& c) { self.Visit(c); },
+          [](beluga_estimation::DynamicBayesianNetworkVisitor& self, const beluga_estimation::Constraint& c) {
+            self.Visit(c);
+          },
           py::arg("constraint"))
       .def(
           "VisitValue",
-          [](beluga_estimation::DynamicBayesianNetworkVisitor& self, const beluga_estimation::AbstractValue& val) { self.Visit(val); },
+          [](beluga_estimation::DynamicBayesianNetworkVisitor& self, const beluga_estimation::AbstractValue& val) {
+            self.Visit(val);
+          },
           py::arg("value"));
 
   // --------------------------------------------------------------------------
@@ -774,7 +817,9 @@ void init_core_bindings(py::module_& m) {
       .def(py::init<>())
       .def(
           "Dump",
-          [](const beluga_estimation::GraphvizDumper& self, const beluga_estimation::DynamicBayesianNetwork& dbn) { return self.Dump(dbn); },
+          [](const beluga_estimation::GraphvizDumper& self, const beluga_estimation::DynamicBayesianNetwork& dbn) {
+            return self.Dump(dbn);
+          },
           py::arg("dbn"));
 }
 

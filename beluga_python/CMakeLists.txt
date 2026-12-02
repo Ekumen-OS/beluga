@@ -37,7 +37,8 @@ target_include_directories(
   ${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
                          $<INSTALL_INTERFACE:include>)
 
-target_link_libraries(${PROJECT_NAME} PUBLIC beluga_estimation::beluga_estimation)
+target_link_libraries(${PROJECT_NAME}
+                      PUBLIC beluga_estimation::beluga_estimation)
 
 set(PYTHON_INSTALL_DIR
     "lib/python${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}/site-packages")
