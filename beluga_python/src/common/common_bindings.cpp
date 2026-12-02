@@ -188,7 +188,8 @@ void init_common_bindings(py::module_& m) {
       .def("GetCode", &beluga_estimation::Error::GetCode)
       .def("GetDescription", &beluga_estimation::Error::GetDescription)
       .def(
-          "GetCause", [](const beluga_estimation::Error& self) -> const beluga_estimation::Error* { return self.GetCause(); },
+          "GetCause",
+          [](const beluga_estimation::Error& self) -> const beluga_estimation::Error* { return self.GetCause(); },
           py::return_value_policy::reference_internal)
       .def(
           "GetSideEffects",
@@ -201,7 +202,8 @@ void init_common_bindings(py::module_& m) {
             return result;
           })
       .def("RaiseException", [](const beluga_estimation::Error& self) { RaiseBelugaError(self); })
-      .def("__eq__", [](const beluga_estimation::Error& lhs, const beluga_estimation::Error& rhs) { return lhs == rhs; })
+      .def(
+          "__eq__", [](const beluga_estimation::Error& lhs, const beluga_estimation::Error& rhs) { return lhs == rhs; })
       .def("__repr__", [](const beluga_estimation::Error& self) {
         std::ostringstream ss;
         ss << self;
@@ -222,8 +224,10 @@ void init_common_bindings(py::module_& m) {
       .def_static("Until", &beluga_estimation::contiguous_slice::Until, py::arg("end"))
       .def_static("Span", &beluga_estimation::contiguous_slice::Span, py::arg("start"), py::arg("count"))
       .def(
-          "__eq__", [](const beluga_estimation::contiguous_slice& lhs,
-                       const beluga_estimation::contiguous_slice& rhs) { return lhs.start == rhs.start && lhs.end == rhs.end; })
+          "__eq__",
+          [](const beluga_estimation::contiguous_slice& lhs, const beluga_estimation::contiguous_slice& rhs) {
+            return lhs.start == rhs.start && lhs.end == rhs.end;
+          })
       .def("__repr__", [](const beluga_estimation::contiguous_slice& self) {
         std::ostringstream ss;
         ss << "contiguous_slice(start=";
@@ -243,7 +247,10 @@ void init_common_bindings(py::module_& m) {
       });
 
   m.def(
-      "Disjoint", [](const std::vector<beluga_estimation::contiguous_slice>& slices) -> bool { return beluga_estimation::disjoint(slices); },
+      "Disjoint",
+      [](const std::vector<beluga_estimation::contiguous_slice>& slices) -> bool {
+        return beluga_estimation::disjoint(slices);
+      },
       py::arg("slices"));
 
   // --------------------------------------------------------------------------

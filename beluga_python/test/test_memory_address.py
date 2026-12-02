@@ -19,23 +19,26 @@ from beluga_python.variables import SE2Variable
 
 
 def test_shared_ptr_address_consistency():
-  var_id = Identifier("robot_pose", datetime(2026, 1, 1, tzinfo=timezone.utc))
-  var = SE2Variable(var_id)
-  addr1 = var.Address()
+    var_id = Identifier("robot_pose", datetime(2026, 1, 1, tzinfo=timezone.utc))
+    var = SE2Variable(var_id)
+    addr1 = var.Address()
+    assert isinstance(addr1, int)
 
-  dbn = DynamicBayesianNetwork()
-  success = dbn.Add(var)
-  assert success is True
+    dbn = DynamicBayesianNetwork()
+    success = dbn.Add(var)
+    assert success is True
 
-  retrieved_var = dbn.GetVariable(var.Id())
-  assert retrieved_var is not None
-  assert retrieved_var.Address() == addr1
+    retrieved_var = dbn.GetVariable(var.Id())
+    assert retrieved_var is not None
+    assert retrieved_var.Address() == addr1
 
 
 def test_manifold_singleton_address():
-  var_id = Identifier("robot_pose_2", datetime(2026, 1, 1, tzinfo=timezone.utc))
-  var = SE2Variable(var_id)
-  manifold = var.Manifold()
-  singleton = SE2Manifold.Instance()
+    var_id = Identifier("robot_pose_2", datetime(2026, 1, 1, tzinfo=timezone.utc))
+    var = SE2Variable(var_id)
+    manifold = var.Manifold()
+    singleton = SE2Manifold.Instance()
 
-  assert singleton.Address() == manifold.Address()
+    assert isinstance(manifold.Address(), int)
+    assert isinstance(singleton.Address(), int)
+    assert singleton.Address() == manifold.Address()

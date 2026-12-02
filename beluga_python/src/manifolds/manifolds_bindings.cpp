@@ -31,39 +31,49 @@ void init_manifolds_bindings(py::module_& m) {
   // --------------------------------------------------------------------------
   // EuclideanManifold (dynamic size)
   // --------------------------------------------------------------------------
-  py::class_<beluga_estimation::EuclideanManifold, beluga_estimation::Manifold, std::shared_ptr<beluga_estimation::EuclideanManifold>>(
-      m, "EuclideanManifold")
+  py::class_<
+      beluga_estimation::EuclideanManifold, beluga_estimation::Manifold,
+      std::shared_ptr<beluga_estimation::EuclideanManifold>>(m, "EuclideanManifold")
       .def(py::init<std::size_t>(), py::arg("ndim"));
 
   // --------------------------------------------------------------------------
   // Euclidean2Manifold (static 2D)
   // --------------------------------------------------------------------------
-  py::class_<beluga_estimation::Euclidean2Manifold, beluga_estimation::Manifold, std::shared_ptr<beluga_estimation::Euclidean2Manifold>>(
-      m, "Euclidean2Manifold")
+  py::class_<
+      beluga_estimation::Euclidean2Manifold, beluga_estimation::Manifold,
+      std::shared_ptr<beluga_estimation::Euclidean2Manifold>>(m, "Euclidean2Manifold")
       .def_static("Instance", []() {
-        return std::const_pointer_cast<beluga_estimation::Euclidean2Manifold>(beluga_estimation::Euclidean2Manifold::Instance());
+        return std::const_pointer_cast<beluga_estimation::Euclidean2Manifold>(
+            beluga_estimation::Euclidean2Manifold::Instance());
       });
 
   // --------------------------------------------------------------------------
   // Euclidean3Manifold (static 3D)
   // --------------------------------------------------------------------------
-  py::class_<beluga_estimation::Euclidean3Manifold, beluga_estimation::Manifold, std::shared_ptr<beluga_estimation::Euclidean3Manifold>>(
-      m, "Euclidean3Manifold")
+  py::class_<
+      beluga_estimation::Euclidean3Manifold, beluga_estimation::Manifold,
+      std::shared_ptr<beluga_estimation::Euclidean3Manifold>>(m, "Euclidean3Manifold")
       .def_static("Instance", []() {
-        return std::const_pointer_cast<beluga_estimation::Euclidean3Manifold>(beluga_estimation::Euclidean3Manifold::Instance());
+        return std::const_pointer_cast<beluga_estimation::Euclidean3Manifold>(
+            beluga_estimation::Euclidean3Manifold::Instance());
       });
 
   // --------------------------------------------------------------------------
   // SE2Manifold
   // --------------------------------------------------------------------------
-  py::class_<beluga_estimation::SE2Manifold, beluga_estimation::Manifold, std::shared_ptr<beluga_estimation::SE2Manifold>>(m, "SE2Manifold")
-      .def_static(
-          "Instance", []() { return std::const_pointer_cast<beluga_estimation::SE2Manifold>(beluga_estimation::SE2Manifold::Instance()); });
+  py::class_<
+      beluga_estimation::SE2Manifold, beluga_estimation::Manifold, std::shared_ptr<beluga_estimation::SE2Manifold>>(
+      m, "SE2Manifold")
+      .def_static("Instance", []() {
+        return std::const_pointer_cast<beluga_estimation::SE2Manifold>(beluga_estimation::SE2Manifold::Instance());
+      });
 
   // --------------------------------------------------------------------------
   // ProductManifold
   // --------------------------------------------------------------------------
-  py::class_<beluga_estimation::ProductManifold, beluga_estimation::Manifold, std::shared_ptr<beluga_estimation::ProductManifold>>(m, "ProductManifold")
+  py::class_<
+      beluga_estimation::ProductManifold, beluga_estimation::Manifold,
+      std::shared_ptr<beluga_estimation::ProductManifold>>(m, "ProductManifold")
       .def(py::init([](const std::vector<std::shared_ptr<beluga_estimation::Manifold>>& sub_manifolds) {
         beluga_estimation::ProductManifoldBuilder_<double> builder;
         for (const auto& sm : sub_manifolds) {

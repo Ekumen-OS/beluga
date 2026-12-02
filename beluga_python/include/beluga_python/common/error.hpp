@@ -19,8 +19,15 @@
 
 namespace beluga_python {
 
+/// @brief Raises the Python exception corresponding to a Beluga C++ error.
+/// @param error Error returned by the Beluga implementation.
+/// @throws pybind11::error_already_set Always, after setting the translated Python exception.
 [[noreturn]] void RaiseBelugaError(const beluga_estimation::Error& error);
 
+/// @brief Converts a successful result to a truth value and raises failures.
+/// @param result Result returned by the Beluga implementation.
+/// @return true when the result contains no error.
+/// @throws pybind11::error_already_set If the result contains an error.
 inline bool CheckResult(beluga_estimation::Result result) {
   if (!result) {
     RaiseBelugaError(result.error());
