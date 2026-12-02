@@ -48,7 +48,7 @@ class LoggerTest : public ::testing::Test {
     rclcpp::shutdown();
   }
 
-  void SetLevel(int level) { ASSERT_EQ(rcutils_logging_set_logger_level(kLoggerName, level), RCUTILS_RET_OK); }
+  static void SetLevel(int level) { ASSERT_EQ(rcutils_logging_set_logger_level(kLoggerName, level), RCUTILS_RET_OK); }
 
   static constexpr std::array<beluga_estimation::LogLevel, 5> kLevels = {
       beluga_estimation::LogLevel::kDebug, beluga_estimation::LogLevel::kInfo,  beluga_estimation::LogLevel::kWarn,

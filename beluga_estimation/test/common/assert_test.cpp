@@ -124,7 +124,7 @@ TEST(BelugaDemandResultTest, MessageIncludesBundledError) {
 
 TEST(BelugaDemandResultTest, MessageIncludesCauseChainAndSideEffects) {
   std::vector<beluga_estimation::Error> effects;
-  effects.push_back(beluga_estimation::Error{beluga_estimation::Error::kFailure, "cleanup"});
+  effects.emplace_back(beluga_estimation::Error::kFailure, "cleanup");
   beluga_estimation::Error error{
       beluga_estimation::Error{
           beluga_estimation::Error::kFailure, "finalize failed",

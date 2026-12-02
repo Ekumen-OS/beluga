@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_ROS_CONVERTERS_CLOCK_HPP
+#define BELUGA_ESTIMATION_ROS_CONVERTERS_CLOCK_HPP
 
 /**
  * @file
@@ -38,3 +39,5 @@ struct TypeConverter<rclcpp::Time> {
 };
 
 }  // namespace beluga_estimation_ros
+
+#endif  // BELUGA_ESTIMATION_ROS_CONVERTERS_CLOCK_HPP

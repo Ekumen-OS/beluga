@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_ROS_TEST_COMMON_TEST_DATA_PLUGINS_HPP
+#define BELUGA_ESTIMATION_ROS_TEST_COMMON_TEST_DATA_PLUGINS_HPP
 
 #include <string>
 
@@ -24,9 +25,11 @@ namespace beluga_estimation_ros::test {
 class Data {
  public:
   virtual ~Data() = default;
-  virtual std::string GetLabel() const = 0;
+  [[nodiscard]] virtual std::string GetLabel() const = 0;
 };
 
 }  // namespace beluga_estimation_ros::test
 
 BELUGA_ESTIMATION_EXPORT_TYPE(beluga_estimation_ros::test::Data, (std::string));
+
+#endif  // BELUGA_ESTIMATION_ROS_TEST_COMMON_TEST_DATA_PLUGINS_HPP

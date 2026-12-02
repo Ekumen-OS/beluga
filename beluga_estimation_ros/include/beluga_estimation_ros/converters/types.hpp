@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_ROS_CONVERTERS_TYPES_HPP
+#define BELUGA_ESTIMATION_ROS_CONVERTERS_TYPES_HPP
 
 #include <builtin_interfaces/msg/time.hpp>
 
@@ -39,3 +40,5 @@ template <>
 struct TypeConverter<builtin_interfaces::msg::Time> : TypeConverter<beluga_estimation::TimePoint> {};
 
 }  // namespace beluga_estimation_ros
+
+#endif  // BELUGA_ESTIMATION_ROS_CONVERTERS_TYPES_HPP

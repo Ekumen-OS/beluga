@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_ROS_CONVERTERS_FWD_HPP
+#define BELUGA_ESTIMATION_ROS_CONVERTERS_FWD_HPP
 
 #include <memory>
 #include <type_traits>
@@ -82,3 +83,5 @@ decltype(auto) FromRos(T&& value) {
 }
 
 }  // namespace beluga_estimation_ros
+
+#endif  // BELUGA_ESTIMATION_ROS_CONVERTERS_FWD_HPP

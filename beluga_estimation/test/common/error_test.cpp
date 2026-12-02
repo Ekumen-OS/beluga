@@ -102,7 +102,7 @@ TEST(ErrorTest, SupportsMultiLevelCauseChains) {
 
 TEST(ErrorTest, ConstructorRecordsSideEffects) {
   std::vector<beluga_estimation::Error> effects;
-  effects.push_back(beluga_estimation::Error{beluga_estimation::Error::kFailure, "finalize failed"});
+  effects.emplace_back(beluga_estimation::Error::kFailure, "finalize failed");
   const beluga_estimation::Error error{
       beluga_estimation::Error{beluga_estimation::Error::kTimeout, "run timed out"}, std::move(effects)};
 
@@ -113,8 +113,8 @@ TEST(ErrorTest, ConstructorRecordsSideEffects) {
 
 TEST(ErrorTest, ConstructorAppendsAllSideEffects) {
   std::vector<beluga_estimation::Error> effects;
-  effects.push_back(beluga_estimation::Error{beluga_estimation::Error::kFailure, "a"});
-  effects.push_back(beluga_estimation::Error{beluga_estimation::Error::kFailure, "b"});
+  effects.emplace_back(beluga_estimation::Error::kFailure, "a");
+  effects.emplace_back(beluga_estimation::Error::kFailure, "b");
   const beluga_estimation::Error error{
       beluga_estimation::Error{beluga_estimation::Error::kTimeout}, std::move(effects)};
 
@@ -125,9 +125,9 @@ TEST(ErrorTest, ConstructorAppendsAllSideEffects) {
 
 TEST(ErrorTest, ConstructorAppendsToExistingSideEffects) {
   std::vector<beluga_estimation::Error> first;
-  first.push_back(beluga_estimation::Error{beluga_estimation::Error::kFailure, "a"});
+  first.emplace_back(beluga_estimation::Error::kFailure, "a");
   std::vector<beluga_estimation::Error> more;
-  more.push_back(beluga_estimation::Error{beluga_estimation::Error::kFailure, "b"});
+  more.emplace_back(beluga_estimation::Error::kFailure, "b");
   beluga_estimation::Error error{beluga_estimation::Error{beluga_estimation::Error::kTimeout}, std::move(first)};
   const beluga_estimation::Error combined{std::move(error), std::move(more)};
 
@@ -149,7 +149,7 @@ TEST(ErrorTest, ConstructorReplacesCause) {
 
 TEST(ErrorTest, SideEffectsCanThemselvesCarryChainsAndEffects) {
   std::vector<beluga_estimation::Error> nested;
-  nested.push_back(beluga_estimation::Error{beluga_estimation::Error::kFailure, "nested"});
+  nested.emplace_back(beluga_estimation::Error::kFailure, "nested");
   beluga_estimation::Error effect{
       beluga_estimation::Error{
           beluga_estimation::Error::kFailure, "cleanup",
@@ -184,7 +184,7 @@ TEST(ErrorTest, EqualityComparesCodeAndDescription) {
 
 TEST(ErrorTest, EqualityIgnoresCauseAndSideEffects) {
   std::vector<beluga_estimation::Error> effects;
-  effects.push_back(beluga_estimation::Error{beluga_estimation::Error::kBusy});
+  effects.emplace_back(beluga_estimation::Error::kBusy);
   const beluga_estimation::Error a{
       beluga_estimation::Error{
           beluga_estimation::Error::kFailure, "x", beluga_estimation::Error(beluga_estimation::Error::kTimeout)},
@@ -217,7 +217,7 @@ TEST(ErrorTest, StreamingWalksCauseChain) {
 
 TEST(ErrorTest, StreamingIncludesSideEffects) {
   std::vector<beluga_estimation::Error> effects;
-  effects.push_back(beluga_estimation::Error{beluga_estimation::Error::kFailure, "finalize failed"});
+  effects.emplace_back(beluga_estimation::Error::kFailure, "finalize failed");
   const beluga_estimation::Error error{
       beluga_estimation::Error{beluga_estimation::Error::kTimeout, "run timed out"}, std::move(effects)};
   std::ostringstream stream;
@@ -227,7 +227,7 @@ TEST(ErrorTest, StreamingIncludesSideEffects) {
 
 TEST(ErrorTest, FmtFormatterMatchesStreaming) {
   std::vector<beluga_estimation::Error> effects;
-  effects.push_back(beluga_estimation::Error{beluga_estimation::Error::kFailure, "cleanup"});
+  effects.emplace_back(beluga_estimation::Error::kFailure, "cleanup");
   const beluga_estimation::Error error{
       beluga_estimation::Error{
           beluga_estimation::Error::kFailure, "finalize failed",

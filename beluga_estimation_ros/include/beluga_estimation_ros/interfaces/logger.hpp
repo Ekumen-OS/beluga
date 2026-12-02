@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_ROS_INTERFACES_LOGGER_HPP
+#define BELUGA_ESTIMATION_ROS_INTERFACES_LOGGER_HPP
 
 #include <string_view>
 
@@ -59,7 +60,7 @@ class Logger : public beluga_estimation::LoggerInterface {
   ///
   /// Accounts for both the effective runtime severity of the logger and the
   /// severity levels compiled out by the ROS 2 logging macros.
-  bool IsEnabled(beluga_estimation::LogLevel level) const override {
+  [[nodiscard]] bool IsEnabled(beluga_estimation::LogLevel level) const override {
     if (SeverityIndex(level) < RCLCPP_LOG_MIN_SEVERITY || SeverityIndex(level) < RCUTILS_LOG_MIN_SEVERITY) {
       return false;
     }
@@ -109,3 +110,5 @@ class Logger : public beluga_estimation::LoggerInterface {
 };
 
 }  // namespace beluga_estimation_ros
+
+#endif  // BELUGA_ESTIMATION_ROS_INTERFACES_LOGGER_HPP

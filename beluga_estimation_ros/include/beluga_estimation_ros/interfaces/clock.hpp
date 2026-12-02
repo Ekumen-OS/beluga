@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_ROS_INTERFACES_CLOCK_HPP
+#define BELUGA_ESTIMATION_ROS_INTERFACES_CLOCK_HPP
 
 #include <memory>
 
@@ -44,3 +45,5 @@ class Clock : public beluga_estimation::ClockInterface {
 };
 
 }  // namespace beluga_estimation_ros
+
+#endif  // BELUGA_ESTIMATION_ROS_INTERFACES_CLOCK_HPP

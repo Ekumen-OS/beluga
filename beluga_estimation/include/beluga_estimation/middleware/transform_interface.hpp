@@ -45,11 +45,18 @@ class TransformInterface {
   /// available transform.
   /// @param timeout An optional duration to block and wait for the transform to become available.
   /// @return The coordinate transform, or `std::nullopt` if it could not be found.
-  virtual std::optional<beluga_estimation::SE3d> LookupTransform(
+  [[nodiscard]] virtual std::optional<beluga_estimation::SE3d> LookupTransform(
       std::string_view target_frame,
       std::string_view source_frame,
       TimePoint time,
-      std::optional<std::chrono::nanoseconds> timeout = std::nullopt) const = 0;
+      std::optional<std::chrono::nanoseconds> timeout) const = 0;
+
+  [[nodiscard]] std::optional<beluga_estimation::SE3d> LookupTransform(
+      std::string_view target_frame,
+      std::string_view source_frame,
+      TimePoint time) const {
+    return LookupTransform(target_frame, source_frame, time, std::nullopt);
+  }
 
   /// @brief Gets the transform from source_frame to target_frame at a specific time as an SE2 transform.
   /// @param target_frame The frame to which the transform is requested.

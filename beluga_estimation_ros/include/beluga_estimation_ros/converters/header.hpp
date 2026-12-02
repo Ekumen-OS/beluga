@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_ROS_CONVERTERS_HEADER_HPP
+#define BELUGA_ESTIMATION_ROS_CONVERTERS_HEADER_HPP
 
 /**
  * @file
@@ -57,7 +58,7 @@ class HeaderImpl : public Base {
   explicit HeaderImpl(RosType&& message) : HeaderImpl(std::make_shared<RosType>(std::move(message))) {}
 
   /// @brief Returns a pointer to the underlying ROS 2 message.
-  const void* GetNativeHandle() const override { return this->message_.get(); }
+  [[nodiscard]] const void* GetNativeHandle() const override { return this->message_.get(); }
 
   /// @brief Returns the timestamp from the ROS 2 message.
   beluga_estimation::TimePoint GetStamp() const override {
@@ -131,3 +132,5 @@ template <>
 struct TypeConverter<std_msgs::msg::Header> : TypeConverter<beluga_estimation::msg::Header> {};
 
 }  // namespace beluga_estimation_ros
+
+#endif  // BELUGA_ESTIMATION_ROS_CONVERTERS_HEADER_HPP
