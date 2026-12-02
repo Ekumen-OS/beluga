@@ -51,10 +51,8 @@ class TransformInterface {
       TimePoint time,
       std::optional<std::chrono::nanoseconds> timeout) const = 0;
 
-  [[nodiscard]] std::optional<beluga_estimation::SE3d> LookupTransform(
-      std::string_view target_frame,
-      std::string_view source_frame,
-      TimePoint time) const {
+  [[nodiscard]] std::optional<beluga_estimation::SE3d>
+  LookupTransform(std::string_view target_frame, std::string_view source_frame, TimePoint time) const {
     return LookupTransform(target_frame, source_frame, time, std::nullopt);
   }
 

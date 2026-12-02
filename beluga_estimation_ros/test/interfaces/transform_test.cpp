@@ -34,9 +34,7 @@ class TransformTest : public ::testing::Test {
 
 TEST_F(TransformTest, LookupTransformNotFound) {
   auto node = std::make_shared<rclcpp::Node>("test_node");
-  beluga_estimation_ros::TF2Interface interface {
-    beluga_estimation_ros::MakeNodeInterface(node)
-  };
+  beluga_estimation_ros::TF2Interface interface{beluga_estimation_ros::MakeNodeInterface(node)};
 
   auto time = beluga_estimation_ros::FromRos(node->now());
   auto result = interface.LookupTransform("map", "odom", time);
@@ -46,9 +44,7 @@ TEST_F(TransformTest, LookupTransformNotFound) {
 
 TEST_F(TransformTest, BroadcastAndLookupTransform) {
   auto node = std::make_shared<rclcpp::Node>("test_node");
-  beluga_estimation_ros::TF2Interface interface {
-    beluga_estimation_ros::MakeNodeInterface(node)
-  };
+  beluga_estimation_ros::TF2Interface interface{beluga_estimation_ros::MakeNodeInterface(node)};
 
   auto time = beluga_estimation_ros::FromRos(node->now());
   beluga_estimation::SE3d expected_transform{
