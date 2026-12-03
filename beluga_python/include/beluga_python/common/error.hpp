@@ -14,6 +14,14 @@
 
 #pragma once
 
+/**
+ * @file
+ * @brief Error conversion helpers for the Python bindings.
+ *
+ * C++ error results are handled at explicit binding boundaries and converted
+ * into the typed Python exception hierarchy registered by common_bindings.cpp.
+ */
+
 #include <beluga_estimation/common/error.hpp>
 #include <beluga_estimation/common/result.hpp>
 

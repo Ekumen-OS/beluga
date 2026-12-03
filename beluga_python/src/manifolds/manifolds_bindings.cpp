@@ -27,6 +27,7 @@ namespace py = pybind11;
 
 namespace beluga_python {
 
+/// @brief Registers concrete manifold implementations and their constructors.
 void init_manifolds_bindings(py::module_& m) {
   // --------------------------------------------------------------------------
   // EuclideanManifold (dynamic size)

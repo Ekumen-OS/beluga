@@ -35,6 +35,7 @@ namespace py = pybind11;
 
 namespace beluga_python {
 
+/// @brief Base Python exception type for recoverable Beluga failures.
 struct BelugaException : public std::runtime_error {
   using std::runtime_error::runtime_error;
 };
@@ -55,6 +56,7 @@ struct FailureException : public BelugaException {
   using BelugaException::BelugaException;
 };
 
+/// @brief Converts a Beluga error tree into the public Python Error object.
 py::object ToPythonError(const beluga_estimation::Error& err) {
   py::object common = py::module_::import("beluga_python.common");
   py::object result = common.attr("Error")(err.GetCode(), err.GetDescription());
@@ -100,6 +102,7 @@ py::object ToPythonError(const beluga_estimation::Error& err) {
   throw py::error_already_set();
 }
 
+/// @brief Registers common errors, wrappers, enums, and utility types.
 void init_common_bindings(py::module_& m) {
   // --------------------------------------------------------------------------
   // Python Exception Hierarchy for Beluga Errors
