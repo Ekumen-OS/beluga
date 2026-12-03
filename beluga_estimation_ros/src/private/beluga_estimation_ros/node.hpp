@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef BELUGA_ESTIMATION_ROS_SRC_PRIVATE_BELUGA_ESTIMATION_ROS_NODE_HPP
-#define BELUGA_ESTIMATION_ROS_SRC_PRIVATE_BELUGA_ESTIMATION_ROS_NODE_HPP
+#ifndef BELUGA_ESTIMATION_ROS_SRC_PRIVATE_BELUGA_ESTIMATION_ROS_NODE_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#define BELUGA_ESTIMATION_ROS_SRC_PRIVATE_BELUGA_ESTIMATION_ROS_NODE_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
 
 #include <cstdint>
 #include <memory>

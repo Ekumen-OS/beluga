@@ -40,18 +40,18 @@ Eigen::Matrix3d RpyToRotation(const Eigen::Vector3d& rpy) {
 // δω_body = J * [δφ, δθ, δψ]ᵀ.
 beluga_estimation::Matrix3d NumericalRpyJacobian(const Eigen::Quaterniond& q) {
   const Eigen::Vector3d rpy = ToRpy(q);
-  const Eigen::Matrix3d R = q.toRotationMatrix();
+  const Eigen::Matrix3d r = q.toRotationMatrix();
   constexpr double kEps = 1e-7;
-  beluga_estimation::Matrix3d J;
+  beluga_estimation::Matrix3d j;
   for (int i = 0; i < 3; ++i) {
     Eigen::Vector3d rpy_perturbed = rpy;
     rpy_perturbed(i) += kEps;
-    const Eigen::Matrix3d R_perturbed = RpyToRotation(rpy_perturbed);
+    const Eigen::Matrix3d r_perturbed = RpyToRotation(rpy_perturbed);
     // Body-frame perturbation: R' = R * exp([δω]×), so δω = log(Rᵀ R').
-    const Eigen::AngleAxisd delta(R.transpose() * R_perturbed);
-    J.col(i) = (delta.angle() * delta.axis()) / kEps;
+    const Eigen::AngleAxisd delta(r.transpose() * r_perturbed);
+    j.col(i) = (delta.angle() * delta.axis()) / kEps;
   }
-  return J;
+  return j;
 }
 
 // Builds a nav_msgs/Odometry message with the given pose and RPY covariance.
@@ -128,11 +128,11 @@ TEST(OdometryConverterTest, PoseCovarianceConvertedToTangentSpace) {
   const beluga_estimation_ros::msg::Odometry odom(msg);
 
   // Expected: J * Σ * Jᵀ with J = diag(I₃, J_rpy).
-  const beluga_estimation::Matrix3d J_rpy = NumericalRpyJacobian(orientation);
-  beluga_estimation::Matrix6d J = beluga_estimation::Matrix6d::Zero();
-  J.topLeftCorner<3, 3>().setIdentity();
-  J.bottomRightCorner<3, 3>() = J_rpy;
-  const beluga_estimation::Matrix6d expected = J * rpy_covariance * J.transpose();
+  const beluga_estimation::Matrix3d j_rpy = NumericalRpyJacobian(orientation);
+  beluga_estimation::Matrix6d j = beluga_estimation::Matrix6d::Zero();
+  j.topLeftCorner<3, 3>().setIdentity();
+  j.bottomRightCorner<3, 3>() = j_rpy;
+  const beluga_estimation::Matrix6d expected = j * rpy_covariance * j.transpose();
 
   EXPECT_TRUE(odom.GetPoseCovariance().isApprox(expected, 1e-6));
 }

@@ -70,6 +70,9 @@ TEST_F(TransformTest, BroadcastAndLookupTransform) {
   }
 
   ASSERT_TRUE(result.has_value());
+  if (!result.has_value()) {
+    return;
+  }
   const auto& transform = result.value();
   constexpr double kTolerance = 1e-4;
   EXPECT_NEAR(transform.translation().x(), 1.0, kTolerance);

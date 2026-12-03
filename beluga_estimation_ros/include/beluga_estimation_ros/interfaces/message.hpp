@@ -105,7 +105,7 @@ class MessageFactoryRegistry {
   template <typename T>
   static void RegisterMessage(bool transient_local = false) {
     static const bool kRegisteredAs = transient_local;
-    [[maybe_unused]] static bool once = [transient_local]() {
+    [[maybe_unused]] static const bool once = [transient_local]() {
       Instance().publisher_factory_registry_.insert(
           {T::GetStaticId(),  //
            [transient_local](
@@ -144,7 +144,6 @@ class MessageFactoryRegistry {
         T::GetStaticId(), kRegisteredAs, transient_local);
   }
 
- public:
   MessageFactoryRegistry(const MessageFactoryRegistry&) = delete;
   MessageFactoryRegistry& operator=(const MessageFactoryRegistry&) = delete;
   MessageFactoryRegistry(MessageFactoryRegistry&&) = delete;
