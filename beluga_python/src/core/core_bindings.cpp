@@ -118,6 +118,7 @@ class EphemeralProxy {
   py::list token_;
 };
 
+/// @brief Registers core DBN, estimate, distribution, and visitor bindings.
 void init_core_bindings(py::module_& m) {
   // --------------------------------------------------------------------------
   // Native C++ Ephemeral Proxy Guard

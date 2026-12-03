@@ -14,6 +14,16 @@
 
 #pragma once
 
+/**
+ * @file
+ * @brief Pybind11 return adapters for Beluga span and view types.
+ *
+ * Arithmetic spans and mdspans are exposed as non-owning NumPy arrays. The
+ * returned arrays do not extend the lifetime of the C++ storage. Object views
+ * are currently materialized as Python lists; a lazy adapter for those views
+ * is deferred to a future design change.
+ */
+
 #include <cstddef>
 #include <type_traits>
 #include <vector>
@@ -26,7 +36,13 @@
 
 namespace pybind11::detail {
 
-/// @brief Exposes arithmetic spans as non-owning NumPy arrays and other spans as lists.
+/**
+ * @brief Exposes spans as NumPy arrays or Python lists.
+ *
+ * Arithmetic spans are returned as non-owning NumPy arrays. Non-arithmetic
+ * spans are materialized as Python lists because there is no generic Python
+ * view adapter for their element lifetime in this binding.
+ */
 template <typename T, auto N>
 struct type_caster<ranges::span<T, N>> {
   using type = ranges::span<T, N>;
@@ -34,8 +50,10 @@ struct type_caster<ranges::span<T, N>> {
 
   PYBIND11_TYPE_CASTER(type, const_name("span"));
 
+  /// @brief Rejects Python-to-C++ conversion; this caster is return-only.
   bool load(handle, bool) { return false; }
 
+  /// @brief Creates a non-owning NumPy array or a materialized Python list.
   static handle cast(const type& source, return_value_policy, handle) {
     if constexpr (std::is_arithmetic_v<value_type>) {
       if (source.empty()) {
@@ -61,7 +79,13 @@ struct type_caster<ranges::span<T, N>> {
   }
 };
 
-/// @brief Exposes mdspans as NumPy arrays while preserving extents and strides.
+/**
+ * @brief Exposes mdspans as non-owning NumPy arrays.
+ *
+ * NumPy shape and byte strides are copied from the mdspan mapping. The array
+ * keeps only a no-op capsule and therefore does not own or extend the source
+ * storage lifetime.
+ */
 template <typename T, std::size_t N>
 struct type_caster<beluga_estimation::std_future::mdspan<T, N>> {
   using type = beluga_estimation::std_future::mdspan<T, N>;
@@ -69,8 +93,10 @@ struct type_caster<beluga_estimation::std_future::mdspan<T, N>> {
 
   PYBIND11_TYPE_CASTER(type, const_name("mdspan"));
 
+  /// @brief Rejects Python-to-C++ conversion; this caster is return-only.
   bool load(handle, bool) { return false; }
 
+  /// @brief Creates a NumPy view with the source extents and strides.
   static handle cast(const type& source, return_value_policy, handle) {
     static_assert(std::is_arithmetic_v<value_type>);
     std::vector<pybind11::ssize_t> shape;
@@ -99,15 +125,23 @@ struct type_caster<beluga_estimation::std_future::mdspan<T, N>> {
   }
 };
 
-/// @brief Converts sized random-access views to Python lists.
+/**
+ * @brief Converts sized random-access views to Python lists.
+ *
+ * This is the current compatibility path for object-valued views. It copies
+ * Python handles, not the underlying C++ objects; a lazy lifetime-aware view
+ * adapter is deferred to a future PR.
+ */
 template <typename T>
 struct type_caster<ranges::any_view<T, ranges::category::random_access | ranges::category::sized>> {
   using type = ranges::any_view<T, ranges::category::random_access | ranges::category::sized>;
 
   PYBIND11_TYPE_CASTER(type, const_name("view"));
 
+  /// @brief Rejects Python-to-C++ conversion; this caster is return-only.
   bool load(handle, bool) { return false; }
 
+  /// @brief Materializes the view elements into a Python list.
   static handle cast(const type& source, return_value_policy, handle) {
     pybind11::list result;
     auto view = source;

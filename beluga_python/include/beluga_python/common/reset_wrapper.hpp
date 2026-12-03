@@ -14,6 +14,11 @@
 
 #pragma once
 
+/**
+ * @file
+ * @brief Lifetime guards for C++ and Python objects crossing the binding boundary.
+ */
+
 #include <cstdint>
 #include <memory>
 #include <stdexcept>

@@ -42,6 +42,7 @@ class Euclidean3VariableCompat final : public beluga_estimation::EuclideanVariab
       : beluga_estimation::EuclideanVariable(std::move(id), beluga_estimation::NDim<3>{}) {}
 };
 
+/// @brief Registers concrete state-variable implementations and constructors.
 void init_variables_bindings(py::module_& m) {
   using EuclideanVariable = beluga_estimation::EuclideanVariable;
 

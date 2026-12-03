@@ -14,6 +14,15 @@
 
 #pragma once
 
+/**
+ * @file
+ * @brief Pybind11 trampolines for Python implementations of Beluga interfaces.
+ *
+ * Trampolines pass arithmetic spans and mdspans as non-owning NumPy views.
+ * Visitor callbacks use an ephemeral proxy so borrowed objects are invalidated
+ * when the callback finishes.
+ */
+
 #include <algorithm>
 #include <cstdint>
 #include <memory>
@@ -260,8 +269,10 @@ class PyEuclideanDistribution : public beluga_estimation::EuclideanDistribution 
 };
 
 /// @brief Pybind11 trampoline class for beluga_estimation::Estimate overrides in Python.
-/// @details Dispatches estimate variable queries and protected NVI hooks (DoMarginalize, DoGetDistribution)
-/// to Python implementations while retaining variable pointers in persistent instance storage.
+/// @details Dispatches estimate variable queries and protected NVI hooks
+/// (DoMarginalize, DoGetDistribution) to Python implementations. The variable
+/// list is retained as backing storage because the C++ interface returns a
+/// non-owning view; a broader concurrency-safe storage policy is deferred.
 class PyEstimate : public beluga_estimation::Estimate {
  public:
   using beluga_estimation::Estimate::Estimate;
