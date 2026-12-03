@@ -55,6 +55,7 @@ class CollectingVisitor(DynamicBayesianNetworkVisitor):
         # During the visitor callback, accessing variable data is valid
         assert variable.IsValid() is True
         assert variable.Id() == self.expected_id
+        assert not hasattr(variable, "Data")
         # Assert type preservation (proxy forwards class correctly)
         assert isinstance(variable, Euclidean2Variable)
         assert isinstance(variable, Variable)
@@ -81,9 +82,6 @@ def test_visitor_callback_data_reuse_fails():
 
     with pytest.raises(RuntimeError):
         stale_var.Id()
-
-    with pytest.raises(RuntimeError):
-        stale_var.Data()
 
     with pytest.raises(RuntimeError):
         stale_var.Address()
