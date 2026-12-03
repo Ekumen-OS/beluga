@@ -16,9 +16,11 @@ from datetime import datetime, timezone
 import pytest
 from beluga_python.common import ResetOnUseWrapper
 from beluga_python.core import (
+    Constraint,
     DynamicBayesianNetwork,
     DynamicBayesianNetworkVisitor,
     Identifier,
+    ValueDouble,
     Variable,
 )
 from beluga_python.variables import Euclidean2Variable
@@ -85,3 +87,32 @@ def test_visitor_callback_data_reuse_fails():
 
     with pytest.raises(RuntimeError):
         stale_var.Address()
+
+
+@pytest.mark.parametrize(
+    "visit,node_type,extra_args",
+    [
+        (DynamicBayesianNetworkVisitor.VisitVariable, Euclidean2Variable, ()),
+        (DynamicBayesianNetworkVisitor.VisitConstraint, Constraint, ()),
+        (DynamicBayesianNetworkVisitor.VisitValue, ValueDouble, (2.0,)),
+    ],
+    ids=["variable", "constraint", "value"],
+)
+def test_visitor_forwards_concrete_type(visit, node_type, extra_args):
+    class TaggedNode(node_type):
+        def label(self):
+            """Return a label through a subclass-only method."""
+            return self.Id().name
+
+    class Visitor(DynamicBayesianNetworkVisitor):
+        def check_type(self, node):
+            """Inspect the forwarded object while the callback is active."""
+            assert node.__class__ is TaggedNode
+            assert isinstance(node, TaggedNode)
+            self.label = node.label()
+
+        VisitVariable = VisitConstraint = VisitValue = check_type
+
+    visitor = Visitor()
+    visit(visitor, TaggedNode(Identifier("sample"), *extra_args))
+    assert visitor.label == "sample"
