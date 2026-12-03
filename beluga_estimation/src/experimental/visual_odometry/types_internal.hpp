@@ -24,7 +24,7 @@
 namespace beluga_estimation::experimental {
 
 struct StereoFrame {
-  double timestamp{0.0};
+  TimePoint timestamp{};
   std::vector<cv::KeyPoint> keypoints;
   cv::Mat descriptors;
   std::vector<cv::Point3f> points;
@@ -37,8 +37,8 @@ struct MotionEstimate {
   bool covariance_valid{false};
   // Sensor motion from the previous frame to the current frame. The PnP
   // transform is inverted before it is stored here.
-  Sophus::SE3d relative_pose{Sophus::SE3d()};
-  Eigen::Matrix<double, 6, 6> covariance{Eigen::Matrix<double, 6, 6>::Zero()};
+  SE3d relative_pose{SE3d()};
+  Matrix6d covariance{Matrix6d::Zero()};
   std::size_t inlier_count{0};
   std::string failure_reason;
 };

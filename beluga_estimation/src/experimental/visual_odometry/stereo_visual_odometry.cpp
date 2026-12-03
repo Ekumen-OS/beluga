@@ -25,8 +25,8 @@
 namespace beluga_estimation::experimental {
 
 struct StereoVisualOdometry::Impl {
-  explicit Impl(VisualOdometryConfig config_value)
-      : config(std::move(config_value)),
+  explicit Impl(const VisualOdometryConfig& config_value)
+      : config(config_value),
         frontend(config),
         motion_estimator(config, frontend.ProjectionLeft()),
         planar_projector(config) {}
@@ -38,8 +38,7 @@ struct StereoVisualOdometry::Impl {
   std::unique_ptr<StereoFrame> previous_frame;
 };
 
-StereoVisualOdometry::StereoVisualOdometry(VisualOdometryConfig config)
-    : impl_(std::make_unique<Impl>(std::move(config))) {
+StereoVisualOdometry::StereoVisualOdometry(const VisualOdometryConfig& config) : impl_(std::make_unique<Impl>(config)) {
   if (impl_->config.min_inliers < 4 || impl_->config.pnp_iterations <= 0 || impl_->config.pnp_confidence <= 0.0 ||
       impl_->config.pnp_confidence >= 1.0 || !std::isfinite(impl_->config.pnp_confidence) ||
       impl_->config.minimum_tracking_ratio < 0.0 || impl_->config.minimum_tracking_ratio > 1.0 ||
@@ -55,14 +54,13 @@ StereoVisualOdometry::StereoVisualOdometry(StereoVisualOdometry&&) noexcept = de
 StereoVisualOdometry& StereoVisualOdometry::operator=(StereoVisualOdometry&&) noexcept = default;
 
 RelativePlanarMotion
-StereoVisualOdometry::Process(const cv::Mat& left_image, const cv::Mat& right_image, double timestamp) {
+StereoVisualOdometry::Process(const cv::Mat& left_image, const cv::Mat& right_image, TimePoint timestamp) {
   RelativePlanarMotion result;
   result.end_time = timestamp;
   result.base_frame = impl_->config.base_frame;
-  if (!std::isfinite(timestamp) || (impl_->previous_frame && timestamp <= impl_->previous_frame->timestamp)) {
-    result.start_time = impl_->previous_frame ? impl_->previous_frame->timestamp : timestamp;
-    result.failure_reason =
-        !std::isfinite(timestamp) ? "timestamp is not finite" : "timestamp is not strictly increasing";
+  if (impl_->previous_frame && timestamp <= impl_->previous_frame->timestamp) {
+    result.start_time = impl_->previous_frame->timestamp;
+    result.failure_reason = "timestamp is not strictly increasing";
     return result;
   }
 

@@ -21,8 +21,8 @@ namespace beluga_estimation::experimental {
 class PlanarProjector final {
  public:
   explicit PlanarProjector(const VisualOdometryConfig& config) : config_(config) {}
-  Eigen::Vector3d Project(const Sophus::SE3d& relative_pose) const;
-  bool ProjectCovariance(const Sophus::SE3d&, const Eigen::Matrix<double, 6, 6>&, Eigen::Matrix3d&) const;
+  Vector3d Project(const SE3d& relative_pose) const;
+  bool ProjectCovariance(const SE3d&, const Matrix6d&, Matrix3d&) const;
 
  private:
   VisualOdometryConfig config_;

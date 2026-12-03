@@ -90,7 +90,7 @@ StereoFrontend::StereoFrontend(const VisualOdometryConfig& config)
   }
 }
 
-StereoFrame StereoFrontend::Process(const cv::Mat& left_image, const cv::Mat& right_image, double timestamp) const {
+StereoFrame StereoFrontend::Process(const cv::Mat& left_image, const cv::Mat& right_image, TimePoint timestamp) const {
   if (left_image.empty() || right_image.empty() || left_image.channels() != 1 || right_image.channels() != 1 ||
       left_image.size() != config_.calibration.image_size || right_image.size() != config_.calibration.image_size) {
     throw std::invalid_argument("Stereo input must be grayscale and match calibration");

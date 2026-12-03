@@ -24,18 +24,18 @@ namespace {
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kFiniteDifferenceStep = 1.0e-6;
 
-Eigen::Vector3d PlanarVector(const Sophus::SE3d& camera_pose, const Sophus::SE3d& base_from_camera) {
-  const Sophus::SE3d pose = base_from_camera * camera_pose * base_from_camera.inverse();
-  const Eigen::Matrix3d rotation = pose.so3().matrix();
+Vector3d PlanarVector(const SE3d& camera_pose, const SE3d& base_from_camera) {
+  const SE3d pose = base_from_camera * camera_pose * base_from_camera.inverse();
+  const Matrix3d rotation = pose.so3().matrix();
   return {pose.translation().x(), pose.translation().y(), std::atan2(rotation(1, 0), rotation(0, 0))};
 }
 
-bool MakePositiveSemidefinite(Eigen::Matrix3d& covariance) {
+bool MakePositiveSemidefinite(Matrix3d& covariance) {
   if (!covariance.allFinite()) {
     return false;
   }
   covariance = 0.5 * (covariance + covariance.transpose());
-  Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> solver(covariance);
+  Eigen::SelfAdjointEigenSolver<Matrix3d> solver(covariance);
   if (solver.info() != Eigen::Success || solver.eigenvalues().minCoeff() < -1.0e-8) {
     return false;
   }
@@ -46,20 +46,20 @@ bool MakePositiveSemidefinite(Eigen::Matrix3d& covariance) {
 
 }  // namespace
 
-Eigen::Vector3d PlanarProjector::Project(const Sophus::SE3d& relative_pose) const {
+Vector3d PlanarProjector::Project(const SE3d& relative_pose) const {
   return PlanarVector(relative_pose, config_.T_base_camera);
 }
 
 bool PlanarProjector::ProjectCovariance(
-    const Sophus::SE3d& relative_pose,
-    const Eigen::Matrix<double, 6, 6>& covariance,
-    Eigen::Matrix3d& projected_covariance) const {
-  Eigen::Matrix<double, 3, 6> jacobian;
-  const Eigen::Vector3d nominal = Project(relative_pose);
+    const SE3d& relative_pose,
+    const Matrix6d& covariance,
+    Matrix3d& projected_covariance) const {
+  Matrix<double, 3, 6> jacobian;
+  const Vector3d nominal = Project(relative_pose);
   for (int column = 0; column < 6; ++column) {
-    Eigen::Matrix<double, 6, 1> perturbation = Eigen::Matrix<double, 6, 1>::Zero();
+    Vector6d perturbation = Vector6d::Zero();
     perturbation(column) = kFiniteDifferenceStep;
-    const Eigen::Vector3d perturbed = Project(Sophus::SE3d::exp(perturbation) * relative_pose);
+    const Vector3d perturbed = Project(SE3d::exp(perturbation) * relative_pose);
     jacobian.col(column) = (perturbed - nominal) / kFiniteDifferenceStep;
     jacobian(2, column) = std::remainder(perturbed.z() - nominal.z(), 2.0 * kPi) / kFiniteDifferenceStep;
   }
