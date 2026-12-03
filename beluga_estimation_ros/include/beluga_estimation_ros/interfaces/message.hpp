@@ -104,7 +104,7 @@ class MessageFactoryRegistry {
    */
   template <typename T>
   static void RegisterMessage(bool transient_local = false) {
-    static const bool registered_as = transient_local;
+    static const bool kRegisteredAs = transient_local;
     [[maybe_unused]] static bool once = [transient_local]() {
       Instance().publisher_factory_registry_.insert(
           {T::GetStaticId(),  //
@@ -138,19 +138,21 @@ class MessageFactoryRegistry {
     }();
 
     BELUGA_ESTIMATION_DEMAND(
-        transient_local == registered_as,
+        transient_local == kRegisteredAs,
         "conflicting registration for message type id {}: already registered with transient_local={}, cannot "
         "re-register with transient_local={}",
-        T::GetStaticId(), registered_as, transient_local);
+        T::GetStaticId(), kRegisteredAs, transient_local);
   }
 
- private:
-  MessageFactoryRegistry() = default;
-  ~MessageFactoryRegistry() = default;
+ public:
   MessageFactoryRegistry(const MessageFactoryRegistry&) = delete;
   MessageFactoryRegistry& operator=(const MessageFactoryRegistry&) = delete;
   MessageFactoryRegistry(MessageFactoryRegistry&&) = delete;
   MessageFactoryRegistry& operator=(MessageFactoryRegistry&&) = delete;
+
+ private:
+  MessageFactoryRegistry() = default;
+  ~MessageFactoryRegistry() = default;
 
   PublisherFactoryRegistry publisher_factory_registry_;
   SubscriberFactoryRegistry subscriber_factory_registry_;

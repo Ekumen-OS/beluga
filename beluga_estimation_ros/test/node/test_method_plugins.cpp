@@ -41,7 +41,7 @@ class MockMethodQuick : public beluga_estimation::BayesianProgram {
     return beluga_estimation::Ok();
   }
 
-  int GetRunCount() const { return run_count_.load(std::memory_order_relaxed); }
+  [[nodiscard]] int GetRunCount() const { return run_count_.load(std::memory_order_relaxed); }
 
  private:
   std::shared_ptr<beluga_estimation::MiddlewareInterface> middleware_;
@@ -83,9 +83,9 @@ class MockMethodSlow : public beluga_estimation::BayesianProgram {
     return beluga_estimation::Ok();
   }
 
-  int GetRunCount() const { return run_count_.load(std::memory_order_relaxed); }
-  bool HasStarted() const { return started_.load(std::memory_order_acquire); }
-  bool HasCompleted() const { return completed_.load(std::memory_order_acquire); }
+  [[nodiscard]] int GetRunCount() const { return run_count_.load(std::memory_order_relaxed); }
+  [[nodiscard]] bool HasStarted() const { return started_.load(std::memory_order_acquire); }
+  [[nodiscard]] bool HasCompleted() const { return completed_.load(std::memory_order_acquire); }
 
  private:
   std::shared_ptr<beluga_estimation::MiddlewareInterface> middleware_;
@@ -115,7 +115,7 @@ class MockMethodFailing : public beluga_estimation::BayesianProgram {
     return beluga_estimation::Err(beluga_estimation::Error::kFailure);
   }
 
-  int GetRunCount() const { return run_count_.load(std::memory_order_relaxed); }
+  [[nodiscard]] int GetRunCount() const { return run_count_.load(std::memory_order_relaxed); }
 
  private:
   std::shared_ptr<beluga_estimation::MiddlewareInterface> middleware_;

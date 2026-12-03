@@ -75,7 +75,7 @@ class FactoryPlugin {
 template <typename Name, typename Derived, typename Base, typename... Args>
 class FactoryPluginImplementation : public FactoryPlugin<Base, Args...> {
  public:
-  [[nodiscard]] std::string GetTypeName() const override { return Name::value; }
+  [[nodiscard]] std::string GetTypeName() const override { return std::string{Name::value}; }
 
   beluga_estimation::Result_<std::unique_ptr<Base>> MakeInstance(Args&&... args) const override {
     auto result = Derived::Make(std::forward<Args>(args)...);
@@ -102,7 +102,7 @@ class FactoryPluginImplementation : public FactoryPlugin<Base, Args...> {
 template <typename Base, typename... Args>
 class ClassLoaderRegistrySource : public beluga_estimation::RegistrySource<Base, Args...> {
  public:
-  ~ClassLoaderRegistrySource() = default;
+  ~ClassLoaderRegistrySource() override = default;
   ClassLoaderRegistrySource(const ClassLoaderRegistrySource&) = delete;
   ClassLoaderRegistrySource& operator=(const ClassLoaderRegistrySource&) = delete;
   ClassLoaderRegistrySource(ClassLoaderRegistrySource&&) = delete;
@@ -110,13 +110,15 @@ class ClassLoaderRegistrySource : public beluga_estimation::RegistrySource<Base,
 
   /// @brief Returns the singleton instance of this class_loader registry source.
   static const std::shared_ptr<ClassLoaderRegistrySource>& Instance() {
-    static const std::shared_ptr<ClassLoaderRegistrySource> instance{new ClassLoaderRegistrySource()};
-    return instance;
+    static const std::shared_ptr<ClassLoaderRegistrySource> kInstance{new ClassLoaderRegistrySource()};
+    return kInstance;
   }
 
-  int GetPriority() const override { return beluga_estimation::RegistrySource<Base, Args...>::kDefaultPriority; }
+  [[nodiscard]] int GetPriority() const override {
+    return beluga_estimation::RegistrySource<Base, Args...>::kDefaultPriority;
+  }
 
-  bool HasType(std::string_view type_name) const override {
+  [[nodiscard]] bool HasType(std::string_view type_name) const override {
     const std::lock_guard<std::recursive_mutex> lock(mutex_);
     return plugin_factories_.count(std::string(type_name)) > 0;
   }
@@ -212,7 +214,7 @@ inline void RegisterClassLoaderSource() {
 #define BELUGA_ESTIMATION_ROS_REGISTER_TYPE_3(Name, Derived, Base)                                    \
   namespace {                                                                                         \
   struct BELUGA_ESTIMATION_CONCAT(TypeName, __LINE__) {                                               \
-    static constexpr char value[] = Name;                                                             \
+    static constexpr std::string_view value = Name;                                                   \
   };                                                                                                  \
   using BELUGA_ESTIMATION_CONCAT(DerivedFactory, __LINE__) =                                          \
       typename beluga_estimation::RegistryTraits<Base>::template Instantiate<                         \

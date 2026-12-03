@@ -61,12 +61,12 @@ class HeaderImpl : public Base {
   [[nodiscard]] const void* GetNativeHandle() const override { return this->message_.get(); }
 
   /// @brief Returns the timestamp from the ROS 2 message.
-  beluga_estimation::TimePoint GetStamp() const override {
+  [[nodiscard]] beluga_estimation::TimePoint GetStamp() const override {
     return beluga_estimation_ros::FromRos(this->message_->stamp);
   }
 
   /// @brief Returns the frame ID from the ROS 2 message.
-  std::string_view GetFrameId() const override { return this->message_->frame_id; }
+  [[nodiscard]] std::string_view GetFrameId() const override { return this->message_->frame_id; }
 
  protected:
   /// @brief The shared ROS 2 message instance.
@@ -98,7 +98,9 @@ class MutableHeader final : public detail::HeaderImpl<beluga_estimation::msg::Mu
    * @brief Conversion operator to a read-only Header view.
    * @return A Header instance sharing the same underlying message.
    */
-  operator beluga_estimation_ros::msg::Header() const { return beluga_estimation_ros::msg::Header(this->message_); }
+  explicit operator beluga_estimation_ros::msg::Header() const {
+    return beluga_estimation_ros::msg::Header(this->message_);
+  }
 
   /// @brief Sets the timestamp in the ROS 2 message.
   void SetStamp(beluga_estimation::TimePoint stamp) override {

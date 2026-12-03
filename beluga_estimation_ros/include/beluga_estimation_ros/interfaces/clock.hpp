@@ -38,7 +38,7 @@ class Clock : public beluga_estimation::ClockInterface {
   explicit Clock(std::shared_ptr<rclcpp::Clock> clock);
 
   /// \copydoc beluga_estimation::ClockInterface::Now
-  beluga_estimation::TimePoint Now() const override;
+  [[nodiscard]] beluga_estimation::TimePoint Now() const override;
 
  private:
   std::shared_ptr<rclcpp::Clock> clock_;

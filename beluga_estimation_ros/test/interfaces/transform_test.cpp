@@ -33,25 +33,21 @@ class TransformTest : public ::testing::Test {
 };
 
 TEST_F(TransformTest, LookupTransformNotFound) {
-  auto node = std::make_shared<rclcpp::Node>("test_node");
-  beluga_estimation_ros::TF2Interface interface {
-    beluga_estimation_ros::MakeNodeInterface(node)
-  };
+  const auto node = std::make_shared<rclcpp::Node>("test_node");
+  const beluga_estimation_ros::TF2Interface interface{beluga_estimation_ros::MakeNodeInterface(node)};
 
-  auto time = beluga_estimation_ros::FromRos(node->now());
-  auto result = interface.LookupTransform("map", "odom", time);
+  const auto time = beluga_estimation_ros::FromRos(node->now());
+  const auto result = interface.LookupTransform("map", "odom", time);
 
   EXPECT_FALSE(result.has_value());
 }
 
 TEST_F(TransformTest, BroadcastAndLookupTransform) {
-  auto node = std::make_shared<rclcpp::Node>("test_node");
-  beluga_estimation_ros::TF2Interface interface {
-    beluga_estimation_ros::MakeNodeInterface(node)
-  };
+  const auto node = std::make_shared<rclcpp::Node>("test_node");
+  beluga_estimation_ros::TF2Interface interface{beluga_estimation_ros::MakeNodeInterface(node)};
 
-  auto time = beluga_estimation_ros::FromRos(node->now());
-  beluga_estimation::SE3d expected_transform{
+  const auto time = beluga_estimation_ros::FromRos(node->now());
+  const beluga_estimation::SE3d expected_transform{
       Eigen::Quaterniond{Eigen::AngleAxisd{M_PI / 2, Eigen::Vector3d::UnitZ()}}, Eigen::Vector3d{1.0, 2.0, 3.0}};
 
   interface.BroadcastTransform("map", "odom", time, expected_transform);
@@ -70,13 +66,14 @@ TEST_F(TransformTest, BroadcastAndLookupTransform) {
   }
 
   ASSERT_TRUE(result.has_value());
+  const auto& transform = result.value();
   constexpr double kTolerance = 1e-4;
-  EXPECT_NEAR(result->translation().x(), 1.0, kTolerance);
-  EXPECT_NEAR(result->translation().y(), 2.0, kTolerance);
-  EXPECT_NEAR(result->translation().z(), 3.0, kTolerance);
-  EXPECT_NEAR(result->so3().log().x(), 0.0, kTolerance);
-  EXPECT_NEAR(result->so3().log().y(), 0.0, kTolerance);
-  EXPECT_NEAR(result->so3().log().z(), M_PI / 2, kTolerance);
+  EXPECT_NEAR(transform.translation().x(), 1.0, kTolerance);
+  EXPECT_NEAR(transform.translation().y(), 2.0, kTolerance);
+  EXPECT_NEAR(transform.translation().z(), 3.0, kTolerance);
+  EXPECT_NEAR(transform.so3().log().x(), 0.0, kTolerance);
+  EXPECT_NEAR(transform.so3().log().y(), 0.0, kTolerance);
+  EXPECT_NEAR(transform.so3().log().z(), M_PI / 2, kTolerance);
 }
 
 }  // namespace

@@ -49,10 +49,10 @@ class Parameters : public beluga_estimation::ParametersInterface {
       override;
 
   /// \copydoc beluga_estimation::ParametersInterface::GetParameter(std::string_view) const
-  beluga_estimation::ParameterValue GetParameter(std::string_view) const override;
+  [[nodiscard]] beluga_estimation::ParameterValue GetParameter(std::string_view) const override;
 
   /// \copydoc beluga_estimation::ParametersInterface::HasParameter(std::string_view) const
-  bool HasParameter(std::string_view) const override;
+  [[nodiscard]] bool HasParameter(std::string_view) const override;
 
  private:
   rclcpp::node_interfaces::NodeParametersInterface::SharedPtr node_parameters_;

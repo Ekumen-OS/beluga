@@ -64,10 +64,10 @@ class Subscriber : public beluga_estimation::Subscriber<B> {
             })) {}
 
   /// \copydoc beluga_estimation::SubscriberBase::GetTopicName
-  std::string_view GetTopicName() const final { return subscriber_->get_topic_name(); }
+  [[nodiscard]] std::string_view GetTopicName() const final { return subscriber_->get_topic_name(); }
 
   /// \copydoc beluga_estimation::SubscriberBase::GetPublisherCount
-  std::size_t GetPublisherCount() const final { return subscriber_->get_publisher_count(); }
+  [[nodiscard]] std::size_t GetPublisherCount() const final { return subscriber_->get_publisher_count(); }
 
  private:
   using U = typename T::RosType;

@@ -42,7 +42,7 @@ RunOutcomeAction ClassifyRunOutcome(const beluga_estimation::Result& outcome) {
 Node::Node(const rclcpp::NodeOptions& options) : rclcpp_lifecycle::LifecycleNode("beluga", options) {
   method_type_ = this->declare_parameter<std::string>("method.type", "");
   BELUGA_ESTIMATION_DEMAND(!method_type_.empty(), "Missing required parameter: method.type");
-  bool managed = this->declare_parameter("managed", false);
+  const bool managed = this->declare_parameter("managed", false);
   this->declare_parameter("heartbeat.enable", managed);
   this->declare_parameter("heartbeat.rate", 10.0);
   this->declare_parameter("heartbeat.timeout", 5.0);
@@ -139,7 +139,9 @@ Node::LifecycleNodeInterface::CallbackReturn Node::on_deactivate(const rclcpp_li
   RCLCPP_INFO(this->get_logger(), "Deactivating %s", method_type_.c_str());
   bond_.reset();
   if (std::this_thread::get_id() != method_thread_.get_id()) {
-    stop_source_->request_stop();
+    if (stop_source_.has_value()) {
+      stop_source_->request_stop();
+    }
     if (method_thread_.joinable()) {
       method_thread_.join();
     }
@@ -160,7 +162,9 @@ Node::LifecycleNodeInterface::CallbackReturn Node::on_shutdown(const rclcpp_life
   if (state.id() == State::PRIMARY_STATE_ACTIVE) {
     bond_.reset();
     if (std::this_thread::get_id() != method_thread_.get_id()) {
-      stop_source_->request_stop();
+      if (stop_source_.has_value()) {
+        stop_source_->request_stop();
+      }
       if (method_thread_.joinable()) {
         method_thread_.join();
       }
