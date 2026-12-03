@@ -26,7 +26,7 @@ namespace beluga_estimation_ros::test {
 class Video : public Data {
  public:
   explicit Video(std::string prefix) : prefix_(std::move(prefix)) {}
-  std::string GetLabel() const override { return prefix_ + "::video"; }
+  [[nodiscard]] std::string GetLabel() const override { return prefix_ + "::video"; }
 
   static beluga_estimation::Result_<std::unique_ptr<Video>> Make(std::string prefix) {
     return std::make_unique<Video>(std::move(prefix));
@@ -39,7 +39,7 @@ class Video : public Data {
 class Metadata : public Data {
  public:
   explicit Metadata(std::string prefix) : prefix_(std::move(prefix)) {}
-  std::string GetLabel() const override { return prefix_ + "::metadata"; }
+  [[nodiscard]] std::string GetLabel() const override { return prefix_ + "::metadata"; }
 
   static beluga_estimation::Result_<std::unique_ptr<Metadata>> Make(std::string prefix) {
     return std::make_unique<Metadata>(std::move(prefix));

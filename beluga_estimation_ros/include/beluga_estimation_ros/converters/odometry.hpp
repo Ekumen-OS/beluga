@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_ROS_CONVERTERS_ODOMETRY_HPP
+#define BELUGA_ESTIMATION_ROS_CONVERTERS_ODOMETRY_HPP
 
 /**
  * @file
@@ -74,20 +75,20 @@ inline beluga_estimation::Matrix6d RpyToTangentSpaceCovariance(
   const double roll = ypr(2);
   const double pitch = ypr(1);
 
-  // Body-frame RPY Jacobian: ω_body = J_rpy * [φ̇, θ̇, ψ̇]ᵀ.
+  // Body-frame RPY Jacobian: ω_body = j_rpy * [φ̇, θ̇, ψ̇]ᵀ.
   const double cr = std::cos(roll);
   const double sr = std::sin(roll);
   const double cp = std::cos(pitch);
   const double sp = std::sin(pitch);
-  beluga_estimation::Matrix3d J_rpy;
-  J_rpy << 1.0, 0.0, -sp, 0.0, cr, cp * sr, 0.0, -sr, cp * cr;
+  beluga_estimation::Matrix3d j_rpy;
+  j_rpy << 1.0, 0.0, -sp, 0.0, cr, cp * sr, 0.0, -sr, cp * cr;
 
-  // Full 6×6 Jacobian: identity on translation, J_rpy on rotation.
-  beluga_estimation::Matrix6d J = beluga_estimation::Matrix6d::Zero();
-  J.topLeftCorner<3, 3>().setIdentity();
-  J.bottomRightCorner<3, 3>() = J_rpy;
+  // Full 6×6 Jacobian: identity on translation, j_rpy on rotation.
+  beluga_estimation::Matrix6d j = beluga_estimation::Matrix6d::Zero();
+  j.topLeftCorner<3, 3>().setIdentity();
+  j.bottomRightCorner<3, 3>() = j_rpy;
 
-  return J * rpy_covariance * J.transpose();
+  return j * rpy_covariance * j.transpose();
 }
 
 /**
@@ -154,30 +155,30 @@ class OdometryImpl : public Base {
   explicit OdometryImpl(RosType&& message) : OdometryImpl(std::make_shared<RosType>(std::move(message))) {}
 
   /// @brief Returns a pointer to the underlying message.
-  const void* GetNativeHandle() const override { return message_.get(); }
+  [[nodiscard]] const void* GetNativeHandle() const override { return message_.get(); }
 
   /// @brief Returns the timestamp from the ROS 2 message.
-  beluga_estimation::TimePoint GetTimestamp() const override {
+  [[nodiscard]] beluga_estimation::TimePoint GetTimestamp() const override {
     return beluga_estimation_ros::FromRos(message_->header.stamp);
   }
 
   /// @brief Returns the frame the pose is expressed in.
-  std::string_view GetFrameId() const override { return message_->header.frame_id; }
+  [[nodiscard]] std::string_view GetFrameId() const override { return message_->header.frame_id; }
 
   /// @brief Returns the identifier of the body whose pose and velocity this message describes.
-  std::string_view GetBodyFrameId() const override { return message_->child_frame_id; }
+  [[nodiscard]] std::string_view GetBodyFrameId() const override { return message_->child_frame_id; }
 
   /// @brief Returns the estimated pose of the body frame in the reference frame.
-  SE3View GetPose() const override { return SE3View(pose_.data()); }
+  [[nodiscard]] SE3View GetPose() const override { return SE3View(pose_.data()); }
 
   /// @brief Returns the estimated body-frame spatial velocity (twist).
-  Vector6View GetTwist() const override { return Vector6View(twist_.data()); }
+  [[nodiscard]] Vector6View GetTwist() const override { return Vector6View(twist_.data()); }
 
   /// @brief Returns the 6×6 pose covariance in the SE(3) tangent space.
-  Matrix6View GetPoseCovariance() const override { return Matrix6View(pose_covariance_.data()); }
+  [[nodiscard]] Matrix6View GetPoseCovariance() const override { return Matrix6View(pose_covariance_.data()); }
 
   /// @brief Returns the 6×6 twist covariance in the SE(3) tangent space.
-  Matrix6View GetTwistCovariance() const override { return Matrix6View(twist_covariance_.data()); }
+  [[nodiscard]] Matrix6View GetTwistCovariance() const override { return Matrix6View(twist_covariance_.data()); }
 
  protected:
   /// @brief The shared message instance.
@@ -217,7 +218,9 @@ class MutableOdometry : public detail::OdometryImpl<beluga_estimation::msg::Muta
    * @brief Conversion operator to a read-only Odometry view.
    * @return An Odometry instance sharing the same underlying message.
    */
-  operator beluga_estimation_ros::msg::Odometry() const { return beluga_estimation_ros::msg::Odometry(this->message_); }
+  explicit operator beluga_estimation_ros::msg::Odometry() const {
+    return beluga_estimation_ros::msg::Odometry(this->message_);
+  }
 };
 
 }  // namespace beluga_estimation_ros::msg
@@ -246,3 +249,5 @@ template <>
 struct TypeConverter<nav_msgs::msg::Odometry> : TypeConverter<beluga_estimation::msg::Odometry> {};
 
 }  // namespace beluga_estimation_ros
+
+#endif  // BELUGA_ESTIMATION_ROS_CONVERTERS_ODOMETRY_HPP

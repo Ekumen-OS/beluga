@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_ROS_INTERFACES_TRANSFORM_HPP
+#define BELUGA_ESTIMATION_ROS_INTERFACES_TRANSFORM_HPP
 
 #include <chrono>
 #include <memory>
@@ -36,13 +37,15 @@ using NodeInterface = rclcpp::node_interfaces::NodeInterfaces<ALL_RCLCPP_NODE_IN
  */
 class TF2Interface : public beluga_estimation::TransformInterface {
  public:
+  using beluga_estimation::TransformInterface::LookupTransform;
+
   explicit TF2Interface(std::shared_ptr<NodeInterface> node_interface);
 
-  std::optional<beluga_estimation::SE3d> LookupTransform(
+  [[nodiscard]] std::optional<beluga_estimation::SE3d> LookupTransform(
       std::string_view target_frame,
       std::string_view source_frame,
       beluga_estimation::TimePoint time,
-      std::optional<std::chrono::nanoseconds> timeout = std::nullopt) const override;
+      std::optional<std::chrono::nanoseconds> timeout) const override;
 
   void BroadcastTransform(
       std::string_view target_frame,
@@ -58,3 +61,5 @@ class TF2Interface : public beluga_estimation::TransformInterface {
 };
 
 }  // namespace beluga_estimation_ros
+
+#endif  // BELUGA_ESTIMATION_ROS_INTERFACES_TRANSFORM_HPP

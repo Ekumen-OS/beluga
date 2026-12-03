@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_ROS_COMMON_REGISTRY_HPP
+#define BELUGA_ESTIMATION_ROS_COMMON_REGISTRY_HPP
 
 /**
  * @file
@@ -59,7 +60,7 @@ class FactoryPlugin {
   virtual ~FactoryPlugin() = default;
 
   /// @brief Returns the registry key under which `MakeInstance` is reachable.
-  virtual std::string GetTypeName() const = 0;
+  [[nodiscard]] virtual std::string GetTypeName() const = 0;
 
   virtual beluga_estimation::Result_<std::unique_ptr<Base>> MakeInstance(Args&&... args) const = 0;
 };
@@ -74,7 +75,7 @@ class FactoryPlugin {
 template <typename Name, typename Derived, typename Base, typename... Args>
 class FactoryPluginImplementation : public FactoryPlugin<Base, Args...> {
  public:
-  std::string GetTypeName() const override { return Name::value; }
+  [[nodiscard]] std::string GetTypeName() const override { return std::string{Name::value}; }
 
   beluga_estimation::Result_<std::unique_ptr<Base>> MakeInstance(Args&&... args) const override {
     auto result = Derived::Make(std::forward<Args>(args)...);
@@ -101,7 +102,7 @@ class FactoryPluginImplementation : public FactoryPlugin<Base, Args...> {
 template <typename Base, typename... Args>
 class ClassLoaderRegistrySource : public beluga_estimation::RegistrySource<Base, Args...> {
  public:
-  ~ClassLoaderRegistrySource() = default;
+  ~ClassLoaderRegistrySource() override = default;
   ClassLoaderRegistrySource(const ClassLoaderRegistrySource&) = delete;
   ClassLoaderRegistrySource& operator=(const ClassLoaderRegistrySource&) = delete;
   ClassLoaderRegistrySource(ClassLoaderRegistrySource&&) = delete;
@@ -109,21 +110,23 @@ class ClassLoaderRegistrySource : public beluga_estimation::RegistrySource<Base,
 
   /// @brief Returns the singleton instance of this class_loader registry source.
   static const std::shared_ptr<ClassLoaderRegistrySource>& Instance() {
-    static std::shared_ptr<ClassLoaderRegistrySource> instance{new ClassLoaderRegistrySource()};
-    return instance;
+    static const std::shared_ptr<ClassLoaderRegistrySource> kInstance{new ClassLoaderRegistrySource()};
+    return kInstance;
   }
 
-  int GetPriority() const override { return beluga_estimation::RegistrySource<Base, Args...>::kDefaultPriority; }
+  [[nodiscard]] int GetPriority() const override {
+    return beluga_estimation::RegistrySource<Base, Args...>::kDefaultPriority;
+  }
 
-  bool HasType(std::string_view type_name) const override {
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
+  [[nodiscard]] bool HasType(std::string_view type_name) const override {
+    const std::lock_guard<std::recursive_mutex> lock(mutex_);
     return plugin_factories_.count(std::string(type_name)) > 0;
   }
 
   /// @return An error with `Error::kFailure` if the type is not available or construction fails.
   beluga_estimation::Result_<std::unique_ptr<Base>> MakeInstance(std::string_view type_name, Args... args)
       const override {
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    const std::lock_guard<std::recursive_mutex> lock(mutex_);
 
     const auto it = plugin_factories_.find(std::string(type_name));
     if (it == plugin_factories_.end()) {
@@ -169,14 +172,14 @@ class ClassLoaderRegistrySource : public beluga_estimation::RegistrySource<Base,
             const std::string type_name = factory->GetTypeName();
             if (plugin_factories_.count(type_name) > 0) {
               std::cerr << "Duplicate plugin for type '" << type_name << "' found in library '" << library_path
-                        << "'; ignoring this plugin." << std::endl;
+                        << "'; ignoring this plugin.\n";
               continue;
             }
             plugin_factories_.insert_or_assign(type_name, std::move(factory));
           }
           loaders_.push_back(std::move(loader));
         } catch (const std::exception& e) {
-          std::cerr << "Error loading plugins from library '" << library_path << "': " << e.what() << std::endl;
+          std::cerr << "Error loading plugins from library '" << library_path << "': " << e.what() << '\n';
         }
       }
     }
@@ -211,7 +214,7 @@ inline void RegisterClassLoaderSource() {
 #define BELUGA_ESTIMATION_ROS_REGISTER_TYPE_3(Name, Derived, Base)                                    \
   namespace {                                                                                         \
   struct BELUGA_ESTIMATION_CONCAT(TypeName, __LINE__) {                                               \
-    static constexpr char value[] = Name;                                                             \
+    static constexpr std::string_view value = Name;                                                   \
   };                                                                                                  \
   using BELUGA_ESTIMATION_CONCAT(DerivedFactory, __LINE__) =                                          \
       typename beluga_estimation::RegistryTraits<Base>::template Instantiate<                         \
@@ -241,3 +244,5 @@ inline void RegisterClassLoaderSource() {
   BELUGA_ESTIMATION_ROS_REGISTER_TYPE_OVERLOAD(                                                     \
       __VA_ARGS__, BELUGA_ESTIMATION_ROS_REGISTER_TYPE_3, BELUGA_ESTIMATION_ROS_REGISTER_TYPE_2, ~) \
   (__VA_ARGS__)
+
+#endif  // BELUGA_ESTIMATION_ROS_COMMON_REGISTRY_HPP

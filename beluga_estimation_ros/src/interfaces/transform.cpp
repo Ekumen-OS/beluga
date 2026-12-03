@@ -60,7 +60,7 @@ void TF2Interface::BroadcastTransform(
   msg.transform.translation.y = transform.translation().y();
   msg.transform.translation.z = transform.translation().z();
 
-  const Eigen::Quaterniond q = transform.unit_quaternion();
+  const auto& q = transform.unit_quaternion();
   msg.transform.rotation.x = q.x();
   msg.transform.rotation.y = q.y();
   msg.transform.rotation.z = q.z();

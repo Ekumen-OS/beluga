@@ -12,8 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_ROS_SRC_PRIVATE_BELUGA_ESTIMATION_ROS_NODE_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#define BELUGA_ESTIMATION_ROS_SRC_PRIVATE_BELUGA_ESTIMATION_ROS_NODE_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
 
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
@@ -29,7 +31,7 @@
 namespace beluga_estimation_ros {
 
 /// @brief Action the node should take after a method run completes.
-enum class RunOutcomeAction {
+enum class RunOutcomeAction : std::uint8_t {
   kDeactivate,   ///< The run finished normally; deactivate the node.
   kInterrupted,  ///< The run was interrupted; leave the node as is.
   kShutdown,     ///< The run failed; shut the node down.
@@ -53,7 +55,7 @@ RunOutcomeAction ClassifyRunOutcome(const beluga_estimation::Result& outcome);
 class Node : public rclcpp_lifecycle::LifecycleNode {
  public:
   explicit Node(const rclcpp::NodeOptions& options);
-  ~Node();
+  ~Node() override;
 
   using LifecycleNodeInterface = rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface;
   LifecycleNodeInterface::CallbackReturn on_configure(const rclcpp_lifecycle::State&) override;
@@ -71,3 +73,5 @@ class Node : public rclcpp_lifecycle::LifecycleNode {
 };
 
 }  // namespace beluga_estimation_ros
+
+#endif  // BELUGA_ESTIMATION_ROS_SRC_PRIVATE_BELUGA_ESTIMATION_ROS_NODE_HPP

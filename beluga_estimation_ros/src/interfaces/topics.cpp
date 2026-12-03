@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <utility>
+
 #include <beluga_estimation_ros/converters/header.hpp>
 #include <beluga_estimation_ros/converters/imu.hpp>
 #include <beluga_estimation_ros/converters/odometry.hpp>
@@ -23,7 +25,7 @@ namespace beluga_estimation_ros {
 Topics::Topics(
     rclcpp::node_interfaces::NodeParametersInterface::SharedPtr node_parameters,
     rclcpp::node_interfaces::NodeTopicsInterface::SharedPtr node_topics)
-    : node_parameters_(node_parameters), node_topics_(node_topics) {
+    : node_parameters_(std::move(node_parameters)), node_topics_(std::move(node_topics)) {
   MessageFactoryRegistry::RegisterMessage<beluga_estimation_ros::msg::Header>();
   MessageFactoryRegistry::RegisterMessage<beluga_estimation_ros::msg::Imu>();
   MessageFactoryRegistry::RegisterMessage<beluga_estimation_ros::msg::Odometry>();

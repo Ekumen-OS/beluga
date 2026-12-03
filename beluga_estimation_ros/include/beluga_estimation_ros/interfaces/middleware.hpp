@@ -12,9 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_ROS_INTERFACES_MIDDLEWARE_HPP
+#define BELUGA_ESTIMATION_ROS_INTERFACES_MIDDLEWARE_HPP
 
 #include <memory>
+#include <type_traits>
 
 #include <rclcpp/node_interfaces/node_interfaces.hpp>
 
@@ -79,13 +81,13 @@ class Middleware : public beluga_estimation::MiddlewareInterface {
    * @param node The ROS 2 node to wrap.
    */
 
-  template <class Node>
+  template <class Node, typename = std::enable_if_t<!std::is_same_v<std::decay_t<Node>, Middleware>>>
   explicit Middleware(Node&& node) : Middleware(MakeNodeInterface(std::forward<Node>(node))) {}
 
   explicit Middleware(std::shared_ptr<NodeInterface> node_interface);
 
   /// \copydoc beluga_estimation::MiddlewareInterface::GetBackendName
-  std::string_view GetBackendName() const override;
+  [[nodiscard]] std::string_view GetBackendName() const override;
 
   /// \copydoc beluga_estimation::MiddlewareInterface::GetBackendObject
   void* GetBackendObject() override;
@@ -117,3 +119,5 @@ class Middleware : public beluga_estimation::MiddlewareInterface {
 };
 
 }  // namespace beluga_estimation_ros
+
+#endif  // BELUGA_ESTIMATION_ROS_INTERFACES_MIDDLEWARE_HPP

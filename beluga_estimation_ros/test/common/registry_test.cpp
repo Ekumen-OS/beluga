@@ -27,7 +27,7 @@ namespace beluga_estimation_ros::test {
 class Audio : public Data {
  public:
   explicit Audio(std::string prefix) : prefix_(std::move(prefix)) {}
-  std::string GetLabel() const override { return prefix_ + "::audio"; }
+  [[nodiscard]] std::string GetLabel() const override { return prefix_ + "::audio"; }
 
   static beluga_estimation::Result_<std::unique_ptr<Audio>> Make(std::string prefix) {
     return std::make_unique<Audio>(std::move(prefix));
