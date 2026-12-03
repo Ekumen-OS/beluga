@@ -22,9 +22,10 @@
 
 namespace beluga_estimation::experimental {
 
+// Owns temporal tracking state, so copying would create two histories for the same stream.
 class StereoVisualOdometry final {
  public:
-  explicit StereoVisualOdometry(VisualOdometryConfig config);
+  explicit StereoVisualOdometry(const VisualOdometryConfig& config);
   ~StereoVisualOdometry();
 
   StereoVisualOdometry(StereoVisualOdometry&&) noexcept;
@@ -32,7 +33,7 @@ class StereoVisualOdometry final {
   StereoVisualOdometry(const StereoVisualOdometry&) = delete;
   StereoVisualOdometry& operator=(const StereoVisualOdometry&) = delete;
 
-  RelativePlanarMotion Process(const cv::Mat& left_image, const cv::Mat& right_image, double timestamp);
+  RelativePlanarMotion Process(const cv::Mat& left_image, const cv::Mat& right_image, TimePoint timestamp);
   void Reset();
 
  private:

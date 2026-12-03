@@ -15,17 +15,17 @@
 #pragma once
 
 #include <cstddef>
-#include <cstdint>
 #include <limits>
 #include <string>
 
-#include <Eigen/Core>
 #include <opencv2/core.hpp>
-#include <sophus/se3.hpp>
+
+#include <beluga_estimation/common/algebra.hpp>
+#include <beluga_estimation/common/types.hpp>
 
 namespace beluga_estimation::experimental {
 
-enum class TrackingStatus : std::uint8_t {
+enum class TrackingStatus {
   kInitializing,
   kTracking,
   kInsufficientFeatures,
@@ -63,16 +63,16 @@ struct VisualOdometryConfig {
   int min_inliers{12};
   double pixel_noise_sigma{1.0};
   double minimum_tracking_ratio{0.0};
-  Sophus::SE3d T_base_camera{Sophus::SE3d()};
+  SE3d T_base_camera{SE3d()};
   std::string base_frame{"base_link"};
 };
 
 struct RelativePlanarMotion {
-  double start_time{0.0};
-  double end_time{0.0};
-  std::string base_frame{"base_link"};
-  Eigen::Vector3d delta{Eigen::Vector3d::Constant(std::numeric_limits<double>::quiet_NaN())};
-  Eigen::Matrix3d covariance{Eigen::Matrix3d::Constant(std::numeric_limits<double>::quiet_NaN())};
+  TimePoint start_time{};
+  TimePoint end_time{};
+  std::string base_frame;
+  Vector3d delta{Vector3d::Constant(std::numeric_limits<double>::quiet_NaN())};
+  Matrix3d covariance{Matrix3d::Constant(std::numeric_limits<double>::quiet_NaN())};
   std::size_t inlier_count{0};
   TrackingStatus status{TrackingStatus::kInvalidInput};
   std::string failure_reason;

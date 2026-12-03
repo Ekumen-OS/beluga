@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <chrono>
 #include <cmath>
 #include <filesystem>
 #include <string>
@@ -116,7 +117,7 @@ TEST(StereoCalibrationTest, LoadsCalibrationAndRelativeConfigurationPaths) {
   EXPECT_EQ(config.calibration.image_size, cv::Size(320, 240));
   EXPECT_EQ(config.base_frame, "base_link");
   EXPECT_EQ(config.orb_features, 640);
-  EXPECT_TRUE(config.T_base_camera.translation().isApprox(Eigen::Vector3d(0.1, 0.2, 0.3)));
+  EXPECT_TRUE(config.T_base_camera.translation().isApprox(Vector3d(0.1, 0.2, 0.3)));
 
   std::filesystem::remove(config_path);
   std::filesystem::remove(calibration_path);
@@ -147,21 +148,19 @@ TEST(MatchingTest, UsesForwardRatioCorrespondences) {
 
 TEST(PlanarProjectionTest, UsesBaseFrameXYAndYaw) {
   auto config = MakeConfig();
-  config.T_base_camera =
-      Sophus::SE3d(Sophus::SO3d::exp(Eigen::Vector3d(0.0, 0.0, 0.2)), Eigen::Vector3d(0.2, -0.1, 0.3));
-  const Sophus::SE3d camera_motion(
-      Sophus::SO3d::exp(Eigen::Vector3d(0.0, 0.0, 0.03)), Eigen::Vector3d(0.05, 0.02, 0.1));
-  const Sophus::SE3d expected = config.T_base_camera * camera_motion * config.T_base_camera.inverse();
+  config.T_base_camera = SE3d(SO3d::exp(Vector3d(0.0, 0.0, 0.2)), Vector3d(0.2, -0.1, 0.3));
+  const SE3d camera_motion(SO3d::exp(Vector3d(0.0, 0.0, 0.03)), Vector3d(0.05, 0.02, 0.1));
+  const SE3d expected = config.T_base_camera * camera_motion * config.T_base_camera.inverse();
 
   const PlanarProjector projector(config);
-  const Eigen::Vector3d projected = projector.Project(camera_motion);
+  const Vector3d projected = projector.Project(camera_motion);
   EXPECT_NEAR(projected.x(), expected.translation().x(), 1.0e-12);
   EXPECT_NEAR(projected.y(), expected.translation().y(), 1.0e-12);
   EXPECT_NEAR(projected.z(), std::atan2(expected.so3().matrix()(1, 0), expected.so3().matrix()(0, 0)), 1.0e-12);
 
-  Eigen::Matrix<double, 6, 6> covariance = Eigen::Matrix<double, 6, 6>::Identity();
+  Matrix6d covariance = Matrix6d::Identity();
   covariance(0, 5) = covariance(5, 0) = 0.1;
-  Eigen::Matrix3d projected_covariance;
+  Matrix3d projected_covariance;
   ASSERT_TRUE(projector.ProjectCovariance(camera_motion, covariance, projected_covariance));
   EXPECT_TRUE(projected_covariance.allFinite());
   EXPECT_TRUE(projected_covariance.isApprox(projected_covariance.transpose(), 1.0e-12));
@@ -206,30 +205,34 @@ TEST(StereoVisualOdometryTest, PropagatesTimestampsAndFailureStatuses) {
   config.base_frame = "robot_base";
   StereoVisualOdometry vo(config);
   const cv::Mat blank(config.calibration.image_size, CV_8U, cv::Scalar(0));
+  const TimePoint first_time{std::chrono::seconds{1}};
+  const TimePoint second_time{std::chrono::seconds{2}};
+  const TimePoint out_of_order_time{std::chrono::milliseconds{1500}};
+  const TimePoint third_time{std::chrono::seconds{3}};
 
-  const auto invalid_image = vo.Process(cv::Mat(), blank, 1.0);
+  const auto invalid_image = vo.Process(cv::Mat(), blank, first_time);
   EXPECT_EQ(invalid_image.status, TrackingStatus::kInvalidInput);
   EXPECT_EQ(invalid_image.base_frame, "robot_base");
-  EXPECT_EQ(invalid_image.start_time, 1.0);
-  EXPECT_EQ(invalid_image.end_time, 1.0);
+  EXPECT_EQ(invalid_image.start_time, first_time);
+  EXPECT_EQ(invalid_image.end_time, first_time);
   EXPECT_FALSE(invalid_image.delta.allFinite());
   EXPECT_FALSE(invalid_image.covariance.allFinite());
 
-  const auto initializing = vo.Process(blank, blank, 2.0);
+  const auto initializing = vo.Process(blank, blank, second_time);
   EXPECT_EQ(initializing.status, TrackingStatus::kInitializing);
   EXPECT_EQ(initializing.base_frame, "robot_base");
-  EXPECT_EQ(initializing.start_time, 2.0);
-  EXPECT_EQ(initializing.end_time, 2.0);
+  EXPECT_EQ(initializing.start_time, second_time);
+  EXPECT_EQ(initializing.end_time, second_time);
 
-  const auto out_of_order = vo.Process(blank, blank, 1.5);
+  const auto out_of_order = vo.Process(blank, blank, out_of_order_time);
   EXPECT_EQ(out_of_order.status, TrackingStatus::kInvalidInput);
-  EXPECT_EQ(out_of_order.start_time, 2.0);
-  EXPECT_EQ(out_of_order.end_time, 1.5);
+  EXPECT_EQ(out_of_order.start_time, second_time);
+  EXPECT_EQ(out_of_order.end_time, out_of_order_time);
 
-  const auto insufficient = vo.Process(blank, blank, 3.0);
+  const auto insufficient = vo.Process(blank, blank, third_time);
   EXPECT_EQ(insufficient.status, TrackingStatus::kInsufficientFeatures);
-  EXPECT_EQ(insufficient.start_time, 2.0);
-  EXPECT_EQ(insufficient.end_time, 3.0);
+  EXPECT_EQ(insufficient.start_time, second_time);
+  EXPECT_EQ(insufficient.end_time, third_time);
   EXPECT_FALSE(insufficient.delta.allFinite());
   EXPECT_FALSE(insufficient.covariance.allFinite());
 }

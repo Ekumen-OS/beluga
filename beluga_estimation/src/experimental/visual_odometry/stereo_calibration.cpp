@@ -41,7 +41,7 @@ cv::Mat ReadMatrix(cv::FileStorage& storage, const char* name) {
   return value;
 }
 
-Sophus::SE3d ReadBaseFromCamera(const cv::FileNode& projection) {
+SE3d ReadBaseFromCamera(const cv::FileNode& projection) {
   const auto transform = projection["t_base_camera"];
   std::vector<double> translation{0.0, 0.0, 0.0};
   std::vector<double> quaternion{0.0, 0.0, 0.0, 1.0};
@@ -50,13 +50,12 @@ Sophus::SE3d ReadBaseFromCamera(const cv::FileNode& projection) {
   if (translation.size() != 3 || quaternion.size() != 4) {
     throw std::invalid_argument("Invalid t_base_camera transform");
   }
-  Eigen::Quaterniond rotation(quaternion[3], quaternion[0], quaternion[1], quaternion[2]);
+  Quaterniond rotation(quaternion[3], quaternion[0], quaternion[1], quaternion[2]);
   if (rotation.norm() <= 1.0e-12) {
     throw std::invalid_argument("Invalid t_base_camera quaternion");
   }
   rotation.normalize();
-  return Sophus::SE3d(
-      Sophus::SO3d(rotation.toRotationMatrix()), Eigen::Vector3d(translation[0], translation[1], translation[2]));
+  return SE3d(SO3d(rotation.toRotationMatrix()), Vector3d(translation[0], translation[1], translation[2]));
 }
 
 }  // namespace

@@ -26,36 +26,33 @@ namespace {
 
 constexpr double kFiniteDifferenceStep = 1.0e-6;
 constexpr double kMinimumSingularValueRatio = 1.0e-8;
-Sophus::SE3d ToSophus(const cv::Mat& rotation, const cv::Mat& translation) {
-  Eigen::Matrix3d r;
-  Eigen::Vector3d t;
+SE3d ToSophus(const cv::Mat& rotation, const cv::Mat& translation) {
+  Matrix3d r;
+  Vector3d t;
   for (int row = 0; row < 3; ++row) {
     t(row) = translation.at<double>(row, 0);
     for (int column = 0; column < 3; ++column) {
       r(row, column) = rotation.at<double>(row, column);
     }
   }
-  return Sophus::SE3d(Sophus::SO3d(r), t);
+  return SE3d(SO3d(r), t);
 }
 
-Eigen::Vector2d Project(const cv::Mat& camera_matrix, const Sophus::SE3d& pose, const cv::Point3f& point) {
-  const Eigen::Vector3d p = pose * Eigen::Vector3d(point.x, point.y, point.z);
+Vector2d Project(const cv::Mat& camera_matrix, const SE3d& pose, const cv::Point3f& point) {
+  const Vector3d p = pose * Vector3d(point.x, point.y, point.z);
   return {
       camera_matrix.at<double>(0, 0) * p.x() / p.z() + camera_matrix.at<double>(0, 2),
       camera_matrix.at<double>(1, 1) * p.y() / p.z() + camera_matrix.at<double>(1, 2)};
 }
 
-bool InvertPoseCovariance(
-    const Sophus::SE3d& pose,
-    const Eigen::Matrix<double, 6, 6>& covariance,
-    Eigen::Matrix<double, 6, 6>& inverse_covariance) {
-  const Sophus::SE3d inverse_pose = pose.inverse();
-  Eigen::Matrix<double, 6, 6> jacobian;
+bool InvertPoseCovariance(const SE3d& pose, const Matrix6d& covariance, Matrix6d& inverse_covariance) {
+  const SE3d inverse_pose = pose.inverse();
+  Matrix6d jacobian;
   for (int column = 0; column < 6; ++column) {
-    Eigen::Matrix<double, 6, 1> perturbation = Eigen::Matrix<double, 6, 1>::Zero();
+    Vector6d perturbation = Vector6d::Zero();
     perturbation(column) = kFiniteDifferenceStep;
-    const Sophus::SE3d perturbed_inverse = (Sophus::SE3d::exp(perturbation) * pose).inverse();
-    const Eigen::Matrix<double, 6, 1> delta = (perturbed_inverse * inverse_pose.inverse()).log();
+    const SE3d perturbed_inverse = (SE3d::exp(perturbation) * pose).inverse();
+    const Vector6d delta = (perturbed_inverse * inverse_pose.inverse()).log();
     jacobian.col(column) = delta / kFiniteDifferenceStep;
   }
   if (!jacobian.allFinite()) {
@@ -130,23 +127,23 @@ MotionEstimate MotionEstimator::Estimate(const StereoFrame& previous, const Ster
   cv::Rodrigues(rotation_vector, rotation_matrix);
   rotation_matrix.convertTo(rotation_matrix, CV_64F);
   translation_vector.convertTo(translation_vector, CV_64F);
-  const Sophus::SE3d pnp_pose = ToSophus(rotation_matrix, translation_vector);
+  const SE3d pnp_pose = ToSophus(rotation_matrix, translation_vector);
 
-  Eigen::Matrix<double, 6, 6> information = Eigen::Matrix<double, 6, 6>::Zero();
+  Matrix6d information = Matrix6d::Zero();
   const double inverse_variance = 1.0 / (config_.pixel_noise_sigma * config_.pixel_noise_sigma);
   bool valid = true;
   for (const auto& point : inlier_object_points) {
-    const Eigen::Vector2d nominal = Project(camera_matrix, pnp_pose, point);
+    const Vector2d nominal = Project(camera_matrix, pnp_pose, point);
     if (!nominal.allFinite()) {
       valid = false;
       continue;
     }
-    Eigen::Matrix<double, 2, 6> jacobian;
+    Matrix<double, 2, 6> jacobian;
     for (int column = 0; column < 6; ++column) {
-      Eigen::Matrix<double, 6, 1> perturbation = Eigen::Matrix<double, 6, 1>::Zero();
+      Vector6d perturbation = Vector6d::Zero();
       perturbation(column) = kFiniteDifferenceStep;
-      const auto perturbed_pose = Sophus::SE3d::exp(perturbation) * pnp_pose;
-      const Eigen::Vector2d projected = Project(camera_matrix, perturbed_pose, point);
+      const auto perturbed_pose = SE3d::exp(perturbation) * pnp_pose;
+      const Vector2d projected = Project(camera_matrix, perturbed_pose, point);
       jacobian(0, column) = (projected.x() - nominal.x()) / kFiniteDifferenceStep;
       jacobian(1, column) = (projected.y() - nominal.y()) / kFiniteDifferenceStep;
     }
@@ -156,13 +153,13 @@ MotionEstimate MotionEstimator::Estimate(const StereoFrame& previous, const Ster
     }
   }
 
-  const Eigen::JacobiSVD<Eigen::Matrix<double, 6, 6>> svd(information, Eigen::ComputeFullV);
+  const Eigen::JacobiSVD<Matrix6d> svd(information, Eigen::ComputeFullV);
   const auto singular_values = svd.singularValues();
   const double largest = singular_values.maxCoeff();
   const double smallest = singular_values.minCoeff();
   result.covariance_valid = valid && largest > 0.0 && smallest > largest * kMinimumSingularValueRatio;
   if (result.covariance_valid) {
-    Eigen::Matrix<double, 6, 6> pnp_covariance = Eigen::Matrix<double, 6, 6>::Zero();
+    Matrix6d pnp_covariance = Matrix6d::Zero();
     for (int index = 0; index < 6; ++index) {
       pnp_covariance +=
           (1.0 / singular_values(index)) * svd.matrixV().col(index) * svd.matrixV().col(index).transpose();
