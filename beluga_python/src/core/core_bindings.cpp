@@ -71,11 +71,6 @@ class EphemeralProxy {
     return target_.attr("__class__");
   }
 
-  py::object Data() const {
-    CheckValid();
-    return target_;
-  }
-
   std::uintptr_t Address() const {
     CheckValid();
     py::object addr = target_.attr("Address");
@@ -87,6 +82,9 @@ class EphemeralProxy {
 
   py::object GetAttr(const std::string& name) const {
     CheckValid();
+    if (name == "Data") {
+      throw py::attribute_error("EphemeralProxy does not expose the borrowed object through Data()");
+    }
     py::object attr = target_.attr(name.c_str());
     if (py::isinstance<py::function>(attr)) {
       py::list token = token_;
@@ -138,7 +136,6 @@ void init_core_bindings(py::module_& m) {
       .def("__getattr__", &EphemeralProxy::GetAttr)
       .def("__setattr__", &EphemeralProxy::SetAttr)
       .def("IsValid", &EphemeralProxy::IsValid)
-      .def("Data", &EphemeralProxy::Data)
       .def("Address", &EphemeralProxy::Address)
       .def("__repr__", &EphemeralProxy::Repr)
       .def("__eq__", &EphemeralProxy::Equal);
