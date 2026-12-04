@@ -33,6 +33,12 @@ option(PARANOID "Enable paranoid mode" ${DEFAULT_PARANOID})
 unset(DEFAULT_PARANOID)
 
 find_package(Eigen3 REQUIRED NO_MODULE)
+find_package(
+  OpenCV REQUIRED
+  COMPONENTS calib3d
+             core
+             features2d
+             imgproc)
 find_package(Sophus REQUIRED)
 find_package(range-v3 REQUIRED)
 find_package(concurrentqueue REQUIRED)
@@ -54,15 +60,21 @@ target_sources(
   PRIVATE src/common/random.cpp
           src/core/network.cpp
           src/core/estimate_store.cpp
+          src/experimental/visual_odometry/motion_estimator.cpp
+          src/experimental/visual_odometry/planar_projection.cpp
+          src/experimental/visual_odometry/stereo_calibration.cpp
+          src/experimental/visual_odometry/stereo_frontend.cpp
+          src/experimental/visual_odometry/stereo_visual_odometry.cpp
           src/interfaces/parameter_value.cpp
           src/middleware/message_pipe.cpp)
 target_include_directories(
   ${PROJECT_NAME}
   PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
-         "$<INSTALL_INTERFACE:include/${PROJECT_NAME}>")
+         "$<INSTALL_INTERFACE:include/${PROJECT_NAME}>" ${OpenCV_INCLUDE_DIRS})
 target_link_libraries(
   ${PROJECT_NAME}
   PUBLIC Eigen3::Eigen
+         ${OpenCV_LIBRARIES}
          Sophus::Sophus
          mdspan::mdspan
          range-v3::range-v3
