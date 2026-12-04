@@ -77,6 +77,8 @@ MotionEstimate MotionEstimator::Estimate(const StereoFrame& previous, const Ster
   const auto matches = MatchDescriptors(previous.descriptors, current.descriptors, config_.descriptor_ratio);
   std::vector<cv::Point3f> object_points;
   std::vector<cv::Point2f> image_points;
+  object_points.reserve(matches.size());
+  image_points.reserve(matches.size());
   for (const auto& match : matches) {
     const auto previous_index = static_cast<std::size_t>(match.queryIdx);
     const auto current_index = static_cast<std::size_t>(match.trainIdx);
@@ -107,6 +109,8 @@ MotionEstimate MotionEstimator::Estimate(const StereoFrame& previous, const Ster
 
   std::vector<cv::Point3f> inlier_object_points;
   std::vector<cv::Point2f> inlier_image_points;
+  inlier_object_points.reserve(static_cast<std::size_t>(inlier_indices.rows));
+  inlier_image_points.reserve(static_cast<std::size_t>(inlier_indices.rows));
   for (int row = 0; row < inlier_indices.rows; ++row) {
     const int index = inlier_indices.at<int>(row, 0);
     if (index >= 0 && static_cast<std::size_t>(index) < object_points.size()) {
