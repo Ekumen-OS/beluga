@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format2.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="2">
+  <name>beluga_python</name>
+  <version>2.2.0</version>
+
+  <description>Python bindings for Beluga foundational utilities and core types.</description>
+
+  <maintainer email="ignacio.bugueno@ekumenlabs.com">Ignacio Bugueno-Cordova</maintainer>
+
+  <license>Apache License 2.0</license>
+
+  <buildtool_depend>cmake</buildtool_depend>
+
+  <depend>beluga_estimation</depend>
+  <depend>pybind11_vendor</depend>
+  <depend>python3-numpy</depend>
+  <depend>python3-pytest</depend>
+
+  <export>
+    <build_type>cmake</build_type>
+  </export>
+</package>
