@@ -13,7 +13,7 @@
 // limitations under the License.
 
 #include <cmath>
-#include <stdexcept>
+#include <exception>
 
 #include <Eigen/SVD>
 #include <opencv2/calib3d.hpp>
@@ -63,13 +63,17 @@ bool InvertPoseCovariance(const SE3d& pose, const Matrix6d& covariance, Matrix6d
 }  // namespace
 
 MotionEstimator::MotionEstimator(const VisualOdometryConfig& config, const cv::Mat& projection_left)
-    : config_(config), projection_left_(projection_left.clone()) {
-  if (config.pixel_noise_sigma <= 0.0 || config.descriptor_ratio <= 0.0) {
-    throw std::invalid_argument("Invalid motion-estimator configuration");
+    : config_(config), projection_left_(projection_left.clone()) {}
+
+Result_<MotionEstimate> MotionEstimator::Estimate(const StereoFrame& previous, const StereoFrame& current) const {
+  try {
+    return EstimateImpl(previous, current);
+  } catch (const std::exception& exception) {
+    return Err(Error::kFailure, exception.what());
   }
 }
 
-MotionEstimate MotionEstimator::Estimate(const StereoFrame& previous, const StereoFrame& current) const {
+MotionEstimate MotionEstimator::EstimateImpl(const StereoFrame& previous, const StereoFrame& current) const {
   MotionEstimate result;
   const auto matches = MatchDescriptors(previous.descriptors, current.descriptors, config_.descriptor_ratio);
   std::vector<cv::Point3f> object_points;

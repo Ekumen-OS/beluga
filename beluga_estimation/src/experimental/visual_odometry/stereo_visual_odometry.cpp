@@ -134,7 +134,17 @@ StereoVisualOdometry::Process(const cv::Mat& left_image, const cv::Mat& right_im
   }
 
   result.start_time = impl_->previous_frame->timestamp;
-  const MotionEstimate estimate = impl_->motion_estimator.Estimate(*impl_->previous_frame, current);
+  auto estimate_result = impl_->motion_estimator.Estimate(*impl_->previous_frame, current);
+  if (!estimate_result) {
+    result.status = TrackingStatus::kInvalidInput;
+    result.failure_reason = estimate_result.error().GetDescription();
+    if (result.failure_reason.empty()) {
+      result.failure_reason = "motion estimation failed";
+    }
+    impl_->previous_frame = std::make_unique<StereoFrame>(std::move(current));
+    return result;
+  }
+  const MotionEstimate estimate = Unwrap(estimate_result);
   result.inlier_count = estimate.inlier_count;
   result.failure_reason = estimate.failure_reason;
   if (!estimate.motion_valid) {

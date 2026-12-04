@@ -174,7 +174,9 @@ TEST(MotionEstimatorTest, PropagatesTrackingInliersAndCovariance) {
   StereoFrontend frontend(config);
   MotionEstimator estimator(config, frontend.ProjectionLeft());
 
-  const MotionEstimate estimate = estimator.Estimate(previous, current);
+  auto estimate_result = estimator.Estimate(previous, current);
+  ASSERT_TRUE(estimate_result);
+  const MotionEstimate estimate = Unwrap(estimate_result);
   EXPECT_EQ(estimate.status, TrackingStatus::kTracking);
   EXPECT_TRUE(estimate.motion_valid);
   EXPECT_TRUE(estimate.covariance_valid);
@@ -194,9 +196,25 @@ TEST(MotionEstimatorTest, DistinguishesInsufficientInliers) {
   StereoFrontend frontend(config);
   MotionEstimator estimator(config, frontend.ProjectionLeft());
 
-  const MotionEstimate estimate = estimator.Estimate(previous, current);
+  auto estimate_result = estimator.Estimate(previous, current);
+  ASSERT_TRUE(estimate_result);
+  const MotionEstimate estimate = Unwrap(estimate_result);
   EXPECT_EQ(estimate.status, TrackingStatus::kInsufficientInliers);
   EXPECT_FALSE(estimate.motion_valid);
+}
+
+TEST(MotionEstimatorTest, PropagatesUnexpectedFailuresAsResults) {
+  const auto config = MakeConfig();
+  cv::Mat descriptors;
+  SetDescriptors(descriptors);
+  const StereoFrame previous = MakeFrame(descriptors);
+  const StereoFrame current = MakeFrame(descriptors);
+  MotionEstimator estimator(config, cv::Mat());
+
+  const auto estimate_result = estimator.Estimate(previous, current);
+  ASSERT_FALSE(estimate_result);
+  EXPECT_EQ(estimate_result.error(), Error::kFailure);
+  EXPECT_FALSE(estimate_result.error().GetDescription().empty());
 }
 
 TEST(StereoVisualOdometryTest, PropagatesTimestampsAndFailureStatuses) {

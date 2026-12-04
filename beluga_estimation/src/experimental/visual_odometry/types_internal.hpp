@@ -33,6 +33,8 @@ struct StereoFrame {
 };
 
 struct MotionEstimate {
+  // Expected tracking outcomes use TrackingStatus. Unexpected estimator
+  // failures are propagated through Result_<MotionEstimate>.
   TrackingStatus status{TrackingStatus::kInvalidInput};
   bool motion_valid{false};
   bool covariance_valid{false};
