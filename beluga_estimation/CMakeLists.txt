@@ -33,7 +33,7 @@ option(PARANOID "Enable paranoid mode" ${DEFAULT_PARANOID})
 unset(DEFAULT_PARANOID)
 
 find_package(Eigen3 REQUIRED NO_MODULE)
-find_package(Ceres REQUIRED)
+find_package(Ceres 2.1 REQUIRED COMPONENTS SparseLinearAlgebraLibrary)
 find_package(Sophus REQUIRED)
 find_package(range-v3 REQUIRED)
 find_package(concurrentqueue REQUIRED)

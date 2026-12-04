@@ -2,7 +2,7 @@
 
 include(CMakeFindDependencyMacro)
 find_dependency(Eigen3 REQUIRED NO_MODULE)
-find_dependency(Ceres REQUIRED)
+find_dependency(Ceres 2.1 REQUIRED COMPONENTS SparseLinearAlgebraLibrary)
 find_dependency(Sophus REQUIRED)
 find_dependency(range-v3 REQUIRED)
 find_dependency(mdspan REQUIRED)
