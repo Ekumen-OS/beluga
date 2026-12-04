@@ -17,9 +17,11 @@
 #include <array>
 #include <cassert>
 #include <chrono>
+#include <cstddef>
 #include <optional>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 #include <Eigen/Cholesky>
 
@@ -33,7 +35,6 @@
 #include <beluga_estimation/core/identifier.hpp>
 #include <beluga_estimation/core/locally_normal_constraint.hpp>
 #include <beluga_estimation/distributions/normal_distribution.hpp>
-#include <beluga_estimation/distributions/se2_normal_distribution.hpp>
 
 namespace beluga_estimation {
 
@@ -41,11 +42,11 @@ namespace beluga_estimation {
  * @brief Constant velocity kinematic constraint p(x_j, v_j | x_i, v_i).
  *
  * Models the transition:
- *   x_j = x_i * exp(v_i * dt) + pose noise
- *   v_j ≈ v_i                 + velocity noise
+ *   x_j = x_i * exp(v_i * dt) * exp(w_x)
+ *   v_j = v_i                 + w_v
  *
- * Process noise is specified as two separate blocks: Q_pose (3x3) and Q_vel (3x3), modeled as
- * independent, so the joint log-likelihood factors as log p(pose_j) + log p(vel_j).
+ * where [w_x, w_v] ~ N(0, process_noise), a 6x6 covariance over [pose tangent, velocity]
+ * whose off-diagonal blocks correlate the pose and velocity noise.
  *
  * @tparam T Scalar type (float or double).
  */
@@ -58,17 +59,14 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
       Identifier vel_i_id,
       Identifier pose_j_id,
       Identifier vel_j_id,
-      beluga_estimation::Matrix3<T> Q_pose,
-      beluga_estimation::Matrix3<T> Q_vel)
+      const beluga_estimation::Matrix6<T>& process_noise)
       : LocallyNormalConstraint_<T>(std::move(id)),
         conditioning_ids_{std::move(pose_i_id), std::move(vel_i_id)},
         dependent_ids_{std::move(pose_j_id), std::move(vel_j_id)},
         dt_(CalculateDt(PoseIId(), PoseJId())),
-        Q_pose_(std::move(Q_pose)),
-        Q_vel_(std::move(Q_vel)) {
+        error_distribution_(beluga_estimation::Vector6<T>::Zero(), process_noise) {
     BELUGA_ESTIMATION_DEMAND(dt_ > T{0}, "dt must be positive");
-    BELUGA_ESTIMATION_DEMAND(IsCovarianceMatrix(Q_pose_), "Q_pose must be symmetric positive definite");
-    BELUGA_ESTIMATION_DEMAND(IsCovarianceMatrix(Q_vel_), "Q_vel must be symmetric positive definite");
+    BELUGA_ESTIMATION_DEMAND(IsCovarianceMatrix(process_noise), "process_noise must be symmetric positive definite");
   }
 
   bool HasDependentVariables() const override { return true; }
@@ -92,11 +90,9 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
       const beluga_estimation::Vector3<T>& vel_j,
       const beluga_estimation::SE2<T>& pose_i,
       const beluga_estimation::Vector3<T>& vel_i) const {
-    const beluga_estimation::SE2<T> expected_pose = pose_i * beluga_estimation::SE2<T>::exp(vel_i * dt_);
-    SE2NormalDistribution_<T> pose_dist(expected_pose, Q_pose_);
-    NormalDistribution_<T, 3> vel_dist(vel_i, Q_vel_);
-    return pose_dist.LogProbability(std_future::span<const T>{pose_j.data(), 4}) +
-           vel_dist.LogProbability(std_future::span<const T>{vel_j.data(), 3});
+    beluga_estimation::Vector6<T> r;
+    CalcResidual(pose_j, vel_j, pose_i, vel_i, r);
+    return error_distribution_.LogProbability(r);
   }
 
   void TakeSamples(
@@ -105,12 +101,17 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
       view<beluga_estimation::Ref<beluga_estimation::SE2<T>>> pose_j_samples,
       view<beluga_estimation::Ref<beluga_estimation::Vector3<T>>> vel_j_samples,
       RandomNumberGenerator& gen) const {
+    BELUGA_ESTIMATION_ASSERT(pose_j_samples.size() == vel_j_samples.size());
     const beluga_estimation::SE2<T> expected_pose = pose_i * beluga_estimation::SE2<T>::exp(vel_i * dt_);
-    SE2NormalDistribution_<T> pose_dist(expected_pose, Q_pose_);
-    pose_dist.Sample(pose_j_samples, gen);
-
-    NormalDistribution_<T, 3> vel_dist(vel_i, Q_vel_);
-    vel_dist.Sample(vel_j_samples, gen);
+    // Drawn jointly to keep the pose and velocity noise correlated.
+    const std::vector<beluga_estimation::Vector6<T>> noise_samples =
+        error_distribution_.Sample(pose_j_samples.size(), gen);
+    for (std::size_t i = 0; i < noise_samples.size(); ++i) {
+      auto pose_j = pose_j_samples[i];
+      auto vel_j = vel_j_samples[i];
+      pose_j = expected_pose * beluga_estimation::SE2<T>::exp(noise_samples[i].template head<3>());
+      vel_j = vel_i + noise_samples[i].template tail<3>();
+    }
   }
 
   void CalcMean(
@@ -148,10 +149,7 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
   }
 
   void CalcCovariance(beluga_estimation::Ref<beluga_estimation::Matrix6<T>> cov) const {
-    cov.template block<3, 3>(0, 0) = Q_pose_;
-    cov.template block<3, 3>(0, 3).setZero();
-    cov.template block<3, 3>(3, 0).setZero();
-    cov.template block<3, 3>(3, 3) = Q_vel_;
+    cov = error_distribution_.Covariance();
   }
 
   void CalcResidual(
@@ -300,8 +298,8 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
   std::array<Identifier, 2> conditioning_ids_;  // [pose_i, vel_i]
   std::array<Identifier, 2> dependent_ids_;     // [pose_j, vel_j]
   T dt_;
-  beluga_estimation::Matrix3<T> Q_pose_;
-  beluga_estimation::Matrix3<T> Q_vel_;
+  /// Zero-mean process noise over [pose tangent, velocity].
+  beluga_estimation::NormalDistribution_<T, 6> error_distribution_;
 };
 
 using SE2ConstantVelocityKinematicConstraint = SE2ConstantVelocityKinematicConstraint_<DefaultScalar>;
