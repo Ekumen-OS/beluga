@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_PYTHON_COMMON_ERROR_HPP
+#define BELUGA_PYTHON_COMMON_ERROR_HPP
 
 /**
  * @file
@@ -44,3 +45,5 @@ inline bool CheckResult(beluga_estimation::Result result) {
 }
 
 }  // namespace beluga_python
+
+#endif  // BELUGA_PYTHON_COMMON_ERROR_HPP

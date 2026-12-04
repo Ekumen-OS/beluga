@@ -44,6 +44,8 @@ else
     CPP_PACKAGES="beluga beluga_ros beluga_amcl beluga_system_tests beluga_vdb"
 fi
 
+ROS_PACKAGES="${ROS_PACKAGES} beluga_python"
+
 if [ "${CMAKE_EXTRA_ARGS}" != "" ]; then
     COLCON_EXTRA_ARGS="${COLCON_EXTRA_ARGS} --cmake-args ${CMAKE_EXTRA_ARGS}"
 fi

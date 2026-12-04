@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import numpy as np
+import pytest
 from beluga_python.common import contiguous_slice
 from beluga_python.core import Distribution, Manifold
 from beluga_python.manifolds import (
@@ -106,6 +107,17 @@ def test_python_overrides_receive_view_adapters():
     )
     np.testing.assert_allclose(mean_out, [1.0, 2.0])
     np.testing.assert_allclose(covariance_out, np.eye(2))
+
+
+def test_lift_ambient_rejects_undersized_out_before_writing():
+    manifold = Euclidean2Manifold.Instance()
+    storage = np.array([17.0, 23.0])
+    out = storage[:1]
+
+    with pytest.raises(ValueError, match="out shape"):
+        manifold.LiftAmbient(np.array([3.0]), [contiguous_slice.Span(0, 1)], out=out)
+
+    np.testing.assert_array_equal(storage, [17.0, 23.0])
 
 
 def test_se2_manifold_plus_minus(identity_se2):

@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_PYTHON_TRAMPOLINES_HPP
+#define BELUGA_PYTHON_TRAMPOLINES_HPP
 
 /**
  * @file
@@ -575,3 +576,5 @@ class PyDynamicBayesianNetworkVisitor : public beluga_estimation::DynamicBayesia
 };
 
 }  // namespace beluga_python
+
+#endif  // BELUGA_PYTHON_TRAMPOLINES_HPP
