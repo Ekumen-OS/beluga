@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_EXPERIMENTAL_STEREO_VISUAL_ODOMETRY_HPP_
+#define BELUGA_ESTIMATION_EXPERIMENTAL_STEREO_VISUAL_ODOMETRY_HPP_
 
 #include <memory>
 
@@ -35,6 +36,8 @@ class StereoVisualOdometry final {
   StereoVisualOdometry& operator=(const StereoVisualOdometry&) = delete;
 
   RelativePlanarMotion Process(const cv::Mat& left_image, const cv::Mat& right_image, TimePoint timestamp);
+
+  // Discards the previous frame so the next Process call starts a new sequence.
   void Reset();
 
  private:
@@ -45,3 +48,5 @@ class StereoVisualOdometry final {
 };
 
 }  // namespace beluga_estimation::experimental
+
+#endif  // BELUGA_ESTIMATION_EXPERIMENTAL_STEREO_VISUAL_ODOMETRY_HPP_

@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_EXPERIMENTAL_VISUAL_ODOMETRY_STEREO_FRONTEND_HPP_
+#define BELUGA_ESTIMATION_EXPERIMENTAL_VISUAL_ODOMETRY_STEREO_FRONTEND_HPP_
 
 #include <opencv2/features2d.hpp>
 
@@ -35,3 +36,5 @@ class StereoFrontend final {
 };
 
 }  // namespace beluga_estimation::experimental
+
+#endif  // BELUGA_ESTIMATION_EXPERIMENTAL_VISUAL_ODOMETRY_STEREO_FRONTEND_HPP_

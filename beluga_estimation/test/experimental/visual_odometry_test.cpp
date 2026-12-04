@@ -238,5 +238,27 @@ TEST(StereoVisualOdometryTest, PropagatesTimestampsAndFailureStatuses) {
   EXPECT_FALSE(insufficient.covariance.allFinite());
 }
 
+TEST(StereoVisualOdometryTest, ResetStartsNewSequence) {
+  const auto config = MakeConfig();
+  auto vo_result = StereoVisualOdometry::Make(config);
+  ASSERT_TRUE(vo_result);
+  auto vo = Unwrap(vo_result);
+  const cv::Mat blank(config.calibration.image_size, CV_8U, cv::Scalar(0));
+  const TimePoint first_time{std::chrono::seconds{1}};
+  const TimePoint second_time{std::chrono::seconds{2}};
+
+  const auto first = vo->Process(blank, blank, first_time);
+  EXPECT_EQ(first.status, TrackingStatus::kInitializing);
+
+  vo->Reset();
+
+  const auto after_reset = vo->Process(blank, blank, second_time);
+  EXPECT_EQ(after_reset.status, TrackingStatus::kInitializing);
+  EXPECT_EQ(after_reset.start_time, second_time);
+  EXPECT_EQ(after_reset.end_time, second_time);
+  EXPECT_FALSE(after_reset.delta.allFinite());
+  EXPECT_FALSE(after_reset.covariance.allFinite());
+}
+
 }  // namespace
 }  // namespace beluga_estimation::experimental

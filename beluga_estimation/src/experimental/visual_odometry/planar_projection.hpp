@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_EXPERIMENTAL_VISUAL_ODOMETRY_PLANAR_PROJECTION_HPP_
+#define BELUGA_ESTIMATION_EXPERIMENTAL_VISUAL_ODOMETRY_PLANAR_PROJECTION_HPP_
 
 #include <beluga_estimation/experimental/types.hpp>
 
@@ -29,3 +30,5 @@ class PlanarProjector final {
 };
 
 }  // namespace beluga_estimation::experimental
+
+#endif  // BELUGA_ESTIMATION_EXPERIMENTAL_VISUAL_ODOMETRY_PLANAR_PROJECTION_HPP_
