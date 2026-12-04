@@ -17,6 +17,7 @@
 
 #include <Eigen/SVD>
 #include <opencv2/calib3d.hpp>
+#include <opencv2/core/eigen.hpp>
 
 #include "matching.hpp"
 #include "motion_estimator.hpp"
@@ -29,12 +30,8 @@ constexpr double kMinimumSingularValueRatio = 1.0e-8;
 SE3d ToSophus(const cv::Mat& rotation, const cv::Mat& translation) {
   Matrix3d r;
   Vector3d t;
-  for (int row = 0; row < 3; ++row) {
-    t(row) = translation.at<double>(row, 0);
-    for (int column = 0; column < 3; ++column) {
-      r(row, column) = rotation.at<double>(row, column);
-    }
-  }
+  cv::cv2eigen(rotation, r);
+  cv::cv2eigen(translation, t);
   return SE3d(SO3d(r), t);
 }
 
