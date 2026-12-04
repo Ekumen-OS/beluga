@@ -22,3 +22,11 @@ target_link_libraries(se2_pose_graph_ceres_test
 target_include_directories(se2_pose_graph_ceres_test
                            PRIVATE ${PROJECT_SOURCE_DIR}/src)
 gtest_discover_tests(se2_pose_graph_ceres_test)
+
+add_executable(se2_pose_graph_optimizer_test se2_pose_graph_optimizer_test.cpp)
+target_link_libraries(
+  se2_pose_graph_optimizer_test PRIVATE ${PROJECT_NAME} GTest::gmock_main mocks)
+target_compile_definitions(
+  se2_pose_graph_optimizer_test
+  PRIVATE POSE_GRAPH_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
+gtest_discover_tests(se2_pose_graph_optimizer_test)

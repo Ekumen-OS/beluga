@@ -626,6 +626,8 @@ TEST_F(RecursiveFilterTest, LoadFromParamsConstructor) {
 
   EXPECT_CALL(*middleware_->parameters, DeclareParameter("filter.rate", ParameterType::kDouble))
       .WillOnce(::testing::Return(ParameterValue{10.0}));
+  EXPECT_CALL(*middleware_->parameters, DeclareParameter("filter.output.only_after_solve", ParameterValue{false}))
+      .WillOnce(::testing::Return(ParameterValue{false}));
 
   // Construct using the Make path
   auto filter_result = RecursiveFilter::Make(middleware_, "filter.");
