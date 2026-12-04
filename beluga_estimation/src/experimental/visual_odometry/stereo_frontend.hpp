@@ -21,7 +21,7 @@
 
 namespace beluga_estimation::experimental {
 
-class StereoFrontend final {
+class StereoFrontend {
  public:
   explicit StereoFrontend(const VisualOdometryConfig& config);
   StereoFrame Process(const cv::Mat& left_image, const cv::Mat& right_image, TimePoint timestamp) const;

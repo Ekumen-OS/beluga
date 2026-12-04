@@ -21,7 +21,7 @@
 
 namespace beluga_estimation::experimental {
 
-class MotionEstimator final {
+class MotionEstimator {
  public:
   MotionEstimator(const VisualOdometryConfig&, const cv::Mat& projection_left);
   MotionEstimate Estimate(const StereoFrame&, const StereoFrame&) const;
