@@ -127,24 +127,27 @@ TEST(SE2PoseGraphCeresTest, ResidualWhiteningAndJacobianMatchIndependentCalculat
 }
 
 TEST(SE2PoseGraphCeresTest, SolvesGraphWithoutDBNAndReturnsJointCovariance) {
+  // Rotate the graph so ambient and right tangent covariance blocks differ.
+  const auto prior_pose = MakePose(1, -2, std::acos(-1.0) / 2.0);
+  const auto relative_pose = MakePose(1, 0, 0);
   pose_graph_detail::CeresProblem input;
-  input.initial_poses = {SE2d{}, MakePose(2, 0, 0)};
-  input.priors.push_back({0, SE2d{}, Matrix3d::Identity()});
-  input.relative.push_back({0, 1, MakePose(1, 0, 0), Matrix3d::Identity()});
+  input.initial_poses = {prior_pose, prior_pose * MakePose(2, 0, 0)};
+  input.priors.push_back({0, prior_pose, Matrix3d::Identity()});
+  input.relative.push_back({0, 1, relative_pose, Matrix3d::Identity()});
   auto result = pose_graph_detail::SolveCeres(input, 100, ComputeBudget::Unlimited(), nullptr);
   ASSERT_TRUE(result) << result.error();
   auto dense = pose_graph_detail::SolveCeres(input, 100, ComputeBudget::Unlimited(), nullptr, "dense_svd", 2);
   ASSERT_TRUE(dense) << dense.error();
-  EXPECT_TRUE((result->covariance.block<3, 3>(0, 3).isApprox(dense->covariance.block<3, 3>(0, 3), 1e-9)));
+  EXPECT_TRUE(result->covariance.isApprox(dense->covariance, 1e-9));
   EXPECT_FALSE(pose_graph_detail::SolveCeres(input, 100, ComputeBudget::Unlimited(), nullptr, "sparse_qr", 1));
   EXPECT_FALSE(pose_graph_detail::SolveCeres(input, 100, ComputeBudget::Unlimited(), nullptr, "invalid", 2));
   ASSERT_EQ(result->poses.size(), 2U);
-  EXPECT_TRUE(result->poses[0].params().isApprox(SE2d{}.params(), 1e-8));
-  EXPECT_TRUE(result->poses[1].params().isApprox(MakePose(1, 0, 0).params(), 1e-8));
+  EXPECT_TRUE(result->poses[0].params().isApprox(prior_pose.params(), 1e-8));
+  EXPECT_TRUE(result->poses[1].params().isApprox((prior_pose * relative_pose).params(), 1e-8));
   EXPECT_LT(result->final_cost, result->initial_cost);
   ASSERT_EQ(result->covariance.rows(), 6);
   ASSERT_EQ(result->covariance.cols(), 6);
-  const Matrix3d transport = MakePose(-1, 0, 0).Adj();
+  const Matrix3d transport = relative_pose.inverse().Adj();
   EXPECT_TRUE((result->covariance.block<3, 3>(0, 0).isApprox(Matrix3d::Identity(), 1e-8)));
   EXPECT_TRUE((result->covariance.block<3, 3>(0, 3).isApprox(transport.transpose(), 1e-8)));
   EXPECT_TRUE(
