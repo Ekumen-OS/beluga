@@ -13,7 +13,6 @@
 // limitations under the License.
 
 #include <cmath>
-#include <stdexcept>
 #include <vector>
 
 #include <opencv2/calib3d.hpp>
@@ -63,13 +62,6 @@ StereoFrontend::StereoFrontend(const VisualOdometryConfig& config)
           cv::ORB::HARRIS_SCORE,
           31,
           config.orb_fast_threshold)) {
-  if (config.calibration.image_size.width <= 0 || config.calibration.image_size.height <= 0 ||
-      config.calibration.left_camera_matrix.empty() || config.calibration.right_camera_matrix.empty() ||
-      config.calibration.rotation_right_left.empty() || config.calibration.translation_right_left.empty() ||
-      config.descriptor_ratio <= 0.0) {
-    throw std::invalid_argument("Invalid stereo frontend configuration");
-  }
-
   cv::Mat left_rectification, right_rectification, unused_q;
   cv::stereoRectify(
       config.calibration.left_camera_matrix, config.calibration.left_distortion, config.calibration.right_camera_matrix,
