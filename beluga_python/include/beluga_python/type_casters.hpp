@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_PYTHON_TYPE_CASTERS_HPP
+#define BELUGA_PYTHON_TYPE_CASTERS_HPP
 
 /**
  * @file
@@ -153,3 +154,5 @@ struct type_caster<ranges::any_view<T, ranges::category::random_access | ranges:
 };
 
 }  // namespace pybind11::detail
+
+#endif  // BELUGA_PYTHON_TYPE_CASTERS_HPP

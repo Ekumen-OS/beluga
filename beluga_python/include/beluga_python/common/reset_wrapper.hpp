@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_PYTHON_COMMON_RESET_WRAPPER_HPP
+#define BELUGA_PYTHON_COMMON_RESET_WRAPPER_HPP
 
 /**
  * @file
@@ -31,15 +32,15 @@ namespace py = pybind11;
 namespace beluga_python {
 
 /// @brief Ephemeral data guard that wraps a shared pointer and invalidates it upon consumption or reset.
-/// @details Prevents accidental reuse or stale access across C++/Python boundaries by tracking a validity flag
-/// and releasing ownership of the underlying resource when consumed or explicitly reset.
+/// @details Prevents accidental reuse or stale access across C++/Python boundaries by releasing ownership of the
+/// underlying resource when consumed or explicitly reset.
 /// @tparam T Type of the underlying resource managed by the wrapper.
 template <typename T>
 class ResetOnUseWrapper {
  public:
   /// @brief Constructs a wrapper guarding the provided shared pointer.
   /// @param data Shared pointer to the resource to guard.
-  explicit ResetOnUseWrapper(std::shared_ptr<T> data) : data_(std::move(data)), valid_(data_ != nullptr) {}
+  explicit ResetOnUseWrapper(std::shared_ptr<T> data) : data_(std::move(data)) {}
 
   /// @brief Accesses the guarded resource by mutable reference.
   /// @return Mutable reference to the guarded resource.
@@ -62,20 +63,15 @@ class ResetOnUseWrapper {
   /// @throws std::runtime_error If the wrapper has already been reset or consumed.
   std::shared_ptr<T> Consume() {
     CheckValid();
-    auto res = std::move(data_);
-    valid_ = false;
-    return res;
+    return std::move(data_);
   }
 
   /// @brief Resets and invalidates the wrapper, releasing ownership of the guarded data.
-  void Reset() noexcept {
-    data_.reset();
-    valid_ = false;
-  }
+  void Reset() noexcept { data_.reset(); }
 
   /// @brief Checks whether the guarded data is currently valid and unconsumed.
   /// @return True if data is non-null and valid, false otherwise.
-  [[nodiscard]] bool IsValid() const noexcept { return valid_ && (data_ != nullptr); }
+  [[nodiscard]] bool IsValid() const noexcept { return data_ != nullptr; }
 
   /// @brief Returns the memory address of the guarded C++ object as an integer.
   /// @return Pointer address as std::uintptr_t.
@@ -88,24 +84,23 @@ class ResetOnUseWrapper {
   /// @brief Asserts that the wrapper holds valid data.
   /// @throws std::runtime_error If data has been consumed or reset.
   void CheckValid() const {
-    if (!valid_ || !data_) {
+    if (!data_) {
       throw std::runtime_error("Attempted to reuse invalid/reset data object. Data was already consumed.");
     }
   }
 
  private:
   std::shared_ptr<T> data_;
-  bool valid_{false};
 };
 
 /// @brief Python-facing type-erased reset wrapper for Python objects passed into C++ algorithms.
-/// @details Encapsulates a pybind11 Python object handle and invalidates it upon consumption or reset to prevent
-/// stale reuse across execution boundaries.
+/// @details Encapsulates a pybind11 Python object handle and invalidates it upon consumption or reset to prevent stale
+/// reuse across execution boundaries.
 class PyResetOnUseWrapper {
  public:
   /// @brief Constructs a wrapper guarding the provided Python object.
   /// @param obj Python object to guard.
-  explicit PyResetOnUseWrapper(py::object obj) : obj_(std::move(obj)), valid_(!obj_.is_none()) {}
+  explicit PyResetOnUseWrapper(py::object obj) : obj_(std::move(obj)) {}
 
   /// @brief Retrieves the guarded Python object.
   /// @return The guarded Python object.
@@ -121,19 +116,16 @@ class PyResetOnUseWrapper {
   py::object Consume() {
     CheckValid();
     auto res = std::move(obj_);
-    valid_ = false;
+    obj_ = py::none();
     return res;
   }
 
   /// @brief Resets and invalidates the wrapper, setting the stored object to None.
-  void Reset() noexcept {
-    obj_ = py::none();
-    valid_ = false;
-  }
+  void Reset() noexcept { obj_ = py::none(); }
 
   /// @brief Checks whether the guarded Python object is valid and non-None.
   /// @return True if valid, false otherwise.
-  [[nodiscard]] bool IsValid() const noexcept { return valid_ && !obj_.is_none(); }
+  [[nodiscard]] bool IsValid() const noexcept { return obj_.ptr() != nullptr && !obj_.is_none(); }
 
   /// @brief Returns the memory address of the guarded Python object as an integer.
   /// @return Memory address as std::uintptr_t.
@@ -153,14 +145,15 @@ class PyResetOnUseWrapper {
   /// @brief Asserts that the wrapper holds a valid Python object.
   /// @throws std::runtime_error If object has been consumed or reset.
   void CheckValid() const {
-    if (!valid_ || obj_.is_none()) {
+    if (obj_.ptr() == nullptr || obj_.is_none()) {
       throw std::runtime_error("Attempted to reuse invalid/reset data object. Data was already consumed.");
     }
   }
 
  private:
   py::object obj_;
-  bool valid_{false};
 };
 
 }  // namespace beluga_python
+
+#endif  // BELUGA_PYTHON_COMMON_RESET_WRAPPER_HPP

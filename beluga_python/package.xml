@@ -1,27 +1,12 @@
 <?xml version="1.0"?>
-<!--
-Copyright 2023 Ekumen, Inc.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--->
 <?xml-model href="http://download.ros.org/schema/package_format2.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="2">
   <name>beluga_python</name>
-  <version>3.0.0</version>
+  <version>2.2.0</version>
 
   <description>Python bindings for Beluga foundational utilities and core types.</description>
 
-  <maintainer email="michel@ekumenlabs.com">Michel Hidalgo</maintainer>
+  <maintainer email="ignacio.bugueno@ekumenlabs.com">Ignacio Bugueno-Cordova</maintainer>
 
   <license>Apache License 2.0</license>
 
