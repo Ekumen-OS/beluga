@@ -159,9 +159,11 @@ class ExtendedKalmanFilterTest : public ::testing::Test {
       const Identifier& vel_to,
       const beluga_estimation::Matrix3d& pose_covariance,
       const beluga_estimation::Matrix3d& velocity_covariance) {
+    beluga_estimation::Matrix6d process_covariance = beluga_estimation::Matrix6d::Zero();
+    process_covariance.topLeftCorner<3, 3>() = pose_covariance;
+    process_covariance.bottomRightCorner<3, 3>() = velocity_covariance;
     EXPECT_TRUE(context.dbn.Add(std::make_shared<SE2ConstantVelocityKinematicConstraint>(
-        Identifier{std::move(name), pose_to.timestamp}, pose_from, vel_from, pose_to, vel_to, pose_covariance,
-        velocity_covariance)));
+        Identifier{std::move(name), pose_to.timestamp}, pose_from, vel_from, pose_to, vel_to, process_covariance)));
   }
 
   static void AddPoseMeasurement(
