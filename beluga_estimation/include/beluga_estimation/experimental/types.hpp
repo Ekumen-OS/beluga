@@ -51,11 +51,9 @@ struct StereoCalibration {
 /**
  * @brief Configuration for the stereo ORB visual-odometry pipeline.
  *
- * The algorithm defaults are preserved from the RnD reference configuration
- * at `projects/vo_orb_stereo/config/vo_orb_stereo.yaml`. They are tuned
- * implementation defaults, not values derived from a separate bibliography.
- * The caller must provide the stereo calibration and the camera-to-base
- * extrinsic transform for the target robot.
+ * The defaults are tuned implementation values, not constants derived from a
+ * separate bibliography. The caller must provide the stereo calibration and
+ * the camera-to-base extrinsic transform for the target robot.
  */
 struct VisualOdometryConfig {
   /// Stereo image size, camera matrices, distortion, and right-camera pose.
@@ -103,15 +101,14 @@ struct VisualOdometryConfig {
   /// Assumed image-coordinate standard deviation used for covariance estimation, in pixels.
   double pixel_noise_sigma{1.0};
 
-  /// Minimum tracking fraction retained from the RnD evaluation configuration.
-  /// The Beluga VO core validates this range but does not enforce the threshold.
+  /// Minimum fraction of frame-to-frame updates expected to reach kTracking.
+  /// The VO core validates this range but does not enforce the threshold.
   double minimum_tracking_ratio{0.0};
 
   /// Extrinsic transform used to express camera motion in the configured base frame.
   SE3d T_base_camera{SE3d()};
 
-  /// Frame label attached to the projected output; `base_link` is the Beluga default.
-  /// The RnD runner used `camera_left` as its sensor-frame label instead.
+  /// Frame label attached to the projected output; `base_link` is the default.
   std::string base_frame{"base_link"};
 };
 

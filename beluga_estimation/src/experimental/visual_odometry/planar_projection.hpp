@@ -26,7 +26,7 @@ class PlanarProjector final {
   bool ProjectCovariance(const SE3d&, const Matrix6d&, Matrix3d&) const;
 
  private:
-  VisualOdometryConfig config_;
+  const VisualOdometryConfig& config_;
 };
 
 }  // namespace beluga_estimation::experimental

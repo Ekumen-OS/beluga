@@ -29,7 +29,7 @@ class StereoFrontend {
   const cv::Mat& ProjectionRight() const { return projection_right_; }
 
  private:
-  VisualOdometryConfig config_;
+  const VisualOdometryConfig& config_;
   cv::Ptr<cv::ORB> orb_;
   cv::Mat left_map_x_, left_map_y_, right_map_x_, right_map_y_;
   cv::Mat projection_left_, projection_right_;
