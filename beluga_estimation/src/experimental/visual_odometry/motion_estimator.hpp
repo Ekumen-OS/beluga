@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_EXPERIMENTAL_VISUAL_ODOMETRY_MOTION_ESTIMATOR_HPP_
+#define BELUGA_ESTIMATION_EXPERIMENTAL_VISUAL_ODOMETRY_MOTION_ESTIMATOR_HPP_
 
 #include <opencv2/core.hpp>
 
@@ -31,3 +32,5 @@ class MotionEstimator final {
 };
 
 }  // namespace beluga_estimation::experimental
+
+#endif  // BELUGA_ESTIMATION_EXPERIMENTAL_VISUAL_ODOMETRY_MOTION_ESTIMATOR_HPP_

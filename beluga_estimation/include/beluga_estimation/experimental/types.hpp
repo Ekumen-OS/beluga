@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_EXPERIMENTAL_TYPES_HPP_
+#define BELUGA_ESTIMATION_EXPERIMENTAL_TYPES_HPP_
 
 #include <cstddef>
 #include <limits>
@@ -82,3 +83,5 @@ struct RelativePlanarMotion {
 Result ValidateConfiguration(const VisualOdometryConfig& config);
 
 }  // namespace beluga_estimation::experimental
+
+#endif  // BELUGA_ESTIMATION_EXPERIMENTAL_TYPES_HPP_

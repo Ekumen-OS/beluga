@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_EXPERIMENTAL_VISUAL_ODOMETRY_MATCHING_HPP_
+#define BELUGA_ESTIMATION_EXPERIMENTAL_VISUAL_ODOMETRY_MATCHING_HPP_
 
 #include <vector>
 
@@ -23,3 +24,5 @@ namespace beluga_estimation::experimental {
 std::vector<cv::DMatch> MatchDescriptors(const cv::Mat& query, const cv::Mat& train, double ratio);
 
 }  // namespace beluga_estimation::experimental
+
+#endif  // BELUGA_ESTIMATION_EXPERIMENTAL_VISUAL_ODOMETRY_MATCHING_HPP_
