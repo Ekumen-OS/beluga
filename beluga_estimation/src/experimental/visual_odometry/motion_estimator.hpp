@@ -29,7 +29,7 @@ class MotionEstimator {
  private:
   MotionEstimate EstimateImpl(const StereoFrame&, const StereoFrame&) const;
 
-  VisualOdometryConfig config_;
+  const VisualOdometryConfig& config_;
   cv::Mat projection_left_;
 };
 
