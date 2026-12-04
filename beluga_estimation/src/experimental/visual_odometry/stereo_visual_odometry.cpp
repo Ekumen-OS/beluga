@@ -12,8 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include <cmath>
-#include <stdexcept>
+#include <exception>
 #include <utility>
 
 #include <beluga_estimation/experimental/stereo_visual_odometry.hpp>
@@ -38,12 +37,18 @@ struct StereoVisualOdometry::Impl {
   std::unique_ptr<StereoFrame> previous_frame;
 };
 
-StereoVisualOdometry::StereoVisualOdometry(const VisualOdometryConfig& config) : impl_(std::make_unique<Impl>(config)) {
-  if (impl_->config.min_inliers < 4 || impl_->config.pnp_iterations <= 0 || impl_->config.pnp_confidence <= 0.0 ||
-      impl_->config.pnp_confidence >= 1.0 || !std::isfinite(impl_->config.pnp_confidence) ||
-      impl_->config.minimum_tracking_ratio < 0.0 || impl_->config.minimum_tracking_ratio > 1.0 ||
-      !std::isfinite(impl_->config.minimum_tracking_ratio)) {
-    throw std::invalid_argument("Invalid PnP configuration");
+StereoVisualOdometry::StereoVisualOdometry(const VisualOdometryConfig& config)
+    : impl_(std::make_unique<Impl>(config)) {}
+
+Result_<std::unique_ptr<StereoVisualOdometry>> StereoVisualOdometry::Make(const VisualOdometryConfig& config) {
+  Result validation = ValidateConfiguration(config);
+  if (!validation) {
+    return Err(CollectError(validation));
+  }
+  try {
+    return std::unique_ptr<StereoVisualOdometry>(new StereoVisualOdometry(config));
+  } catch (const std::exception& exception) {
+    return Err(Error::kFailure, exception.what());
   }
 }
 
