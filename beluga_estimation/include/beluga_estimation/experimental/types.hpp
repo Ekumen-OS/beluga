@@ -21,6 +21,7 @@
 #include <opencv2/core.hpp>
 
 #include <beluga_estimation/common/algebra.hpp>
+#include <beluga_estimation/common/result.hpp>
 #include <beluga_estimation/common/types.hpp>
 
 namespace beluga_estimation::experimental {
@@ -43,7 +44,7 @@ struct StereoCalibration {
   cv::Mat rotation_right_left;
   cv::Mat translation_right_left;
 
-  static StereoCalibration LoadFromFile(const std::string& path);
+  static Result_<StereoCalibration> LoadFromFile(const std::string& path);
 };
 
 struct VisualOdometryConfig {
@@ -78,6 +79,8 @@ struct RelativePlanarMotion {
   std::string failure_reason;
 };
 
-VisualOdometryConfig LoadConfiguration(const std::string& path);
+Result ValidateConfiguration(const VisualOdometryConfig& config);
+
+Result_<VisualOdometryConfig> LoadConfiguration(const std::string& path);
 
 }  // namespace beluga_estimation::experimental

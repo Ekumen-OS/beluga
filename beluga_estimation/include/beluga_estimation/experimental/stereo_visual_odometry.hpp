@@ -25,8 +25,9 @@ namespace beluga_estimation::experimental {
 // Owns temporal tracking state, so copying would create two histories for the same stream.
 class StereoVisualOdometry final {
  public:
-  explicit StereoVisualOdometry(const VisualOdometryConfig& config);
   ~StereoVisualOdometry();
+
+  static Result_<std::unique_ptr<StereoVisualOdometry>> Make(const VisualOdometryConfig& config);
 
   StereoVisualOdometry(StereoVisualOdometry&&) noexcept;
   StereoVisualOdometry& operator=(StereoVisualOdometry&&) noexcept;
@@ -37,6 +38,8 @@ class StereoVisualOdometry final {
   void Reset();
 
  private:
+  explicit StereoVisualOdometry(const VisualOdometryConfig& config);
+
   struct Impl;
   std::unique_ptr<Impl> impl_;
 };

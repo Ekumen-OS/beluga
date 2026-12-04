@@ -113,14 +113,51 @@ TEST(StereoCalibrationTest, LoadsCalibrationAndRelativeConfigurationPaths) {
             << "}";
   }
 
-  const auto config = LoadConfiguration(config_path.string());
+  auto config_result = LoadConfiguration(config_path.string());
+  ASSERT_TRUE(config_result);
+  const auto config = Unwrap(config_result);
   EXPECT_EQ(config.calibration.image_size, cv::Size(320, 240));
   EXPECT_EQ(config.base_frame, "base_link");
   EXPECT_EQ(config.orb_features, 640);
   EXPECT_TRUE(config.T_base_camera.translation().isApprox(Vector3d(0.1, 0.2, 0.3)));
 
+  const auto invalid_config_path = TestPath("invalid_config");
+  {
+    cv::FileStorage storage(invalid_config_path.string(), cv::FileStorage::WRITE);
+    ASSERT_TRUE(storage.isOpened());
+    storage << "calibration_file" << calibration_path.filename().string();
+    storage << "geometry"
+            << "{"
+            << "min_inliers" << 3 << "}";
+  }
+  const auto invalid_config_result = LoadConfiguration(invalid_config_path.string());
+  ASSERT_FALSE(invalid_config_result);
+  EXPECT_EQ(invalid_config_result.error(), Error::kFailure);
+
+  std::filesystem::remove(invalid_config_path);
   std::filesystem::remove(config_path);
   std::filesystem::remove(calibration_path);
+}
+
+TEST(StereoCalibrationTest, ReportsMissingCalibrationAsFailure) {
+  const auto path = TestPath("missing_calibration");
+  std::filesystem::remove(path);
+  const auto result = StereoCalibration::LoadFromFile(path.string());
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error(), Error::kFailure);
+}
+
+TEST(VisualOdometryConfigTest, RejectsInvalidConfiguration) {
+  auto config = MakeConfig();
+  config.min_inliers = 3;
+
+  const auto validation = ValidateConfiguration(config);
+  ASSERT_FALSE(validation);
+  EXPECT_EQ(validation.error(), Error::kFailure);
+
+  const auto vo_result = StereoVisualOdometry::Make(config);
+  ASSERT_FALSE(vo_result);
+  EXPECT_EQ(vo_result.error(), Error::kFailure);
 }
 
 TEST(StereoFrontendTest, BuildsRectifiedProjectionsFromCalibration) {
@@ -203,14 +240,16 @@ TEST(MotionEstimatorTest, DistinguishesInsufficientInliers) {
 TEST(StereoVisualOdometryTest, PropagatesTimestampsAndFailureStatuses) {
   auto config = MakeConfig();
   config.base_frame = "robot_base";
-  StereoVisualOdometry vo(config);
+  auto vo_result = StereoVisualOdometry::Make(config);
+  ASSERT_TRUE(vo_result);
+  auto vo = Unwrap(vo_result);
   const cv::Mat blank(config.calibration.image_size, CV_8U, cv::Scalar(0));
   const TimePoint first_time{std::chrono::seconds{1}};
   const TimePoint second_time{std::chrono::seconds{2}};
   const TimePoint out_of_order_time{std::chrono::milliseconds{1500}};
   const TimePoint third_time{std::chrono::seconds{3}};
 
-  const auto invalid_image = vo.Process(cv::Mat(), blank, first_time);
+  const auto invalid_image = vo->Process(cv::Mat(), blank, first_time);
   EXPECT_EQ(invalid_image.status, TrackingStatus::kInvalidInput);
   EXPECT_EQ(invalid_image.base_frame, "robot_base");
   EXPECT_EQ(invalid_image.start_time, first_time);
@@ -218,18 +257,18 @@ TEST(StereoVisualOdometryTest, PropagatesTimestampsAndFailureStatuses) {
   EXPECT_FALSE(invalid_image.delta.allFinite());
   EXPECT_FALSE(invalid_image.covariance.allFinite());
 
-  const auto initializing = vo.Process(blank, blank, second_time);
+  const auto initializing = vo->Process(blank, blank, second_time);
   EXPECT_EQ(initializing.status, TrackingStatus::kInitializing);
   EXPECT_EQ(initializing.base_frame, "robot_base");
   EXPECT_EQ(initializing.start_time, second_time);
   EXPECT_EQ(initializing.end_time, second_time);
 
-  const auto out_of_order = vo.Process(blank, blank, out_of_order_time);
+  const auto out_of_order = vo->Process(blank, blank, out_of_order_time);
   EXPECT_EQ(out_of_order.status, TrackingStatus::kInvalidInput);
   EXPECT_EQ(out_of_order.start_time, second_time);
   EXPECT_EQ(out_of_order.end_time, out_of_order_time);
 
-  const auto insufficient = vo.Process(blank, blank, third_time);
+  const auto insufficient = vo->Process(blank, blank, third_time);
   EXPECT_EQ(insufficient.status, TrackingStatus::kInsufficientFeatures);
   EXPECT_EQ(insufficient.start_time, second_time);
   EXPECT_EQ(insufficient.end_time, third_time);
