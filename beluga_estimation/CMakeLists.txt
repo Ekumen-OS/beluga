@@ -50,10 +50,14 @@ FetchContent_MakeAvailable(kokkos_mdspan)
 # immer is header-only and a strictly private dependency of the library, so
 # only its sources are fetched. Its own CMake project (tests, examples,
 # install rules) is deliberately not added.
+# Pinned to v0.9.1, the first release that silences GCC -Warray-bounds false
+# positives in immer's nodes (arximboldi/immer#307); older versions need
+# -Wno-array-bounds. There is no rosdep key for libimmer-dev, so it is fetched
+# rather than taken from the system.
 FetchContent_Declare(
   immer
   GIT_REPOSITORY https://github.com/arximboldi/immer.git
-  GIT_TAG 5875f7739a6c642ad58cbedadb509c86d421217e # v0.8.1
+  GIT_TAG 160f0d7025321e5dc1fc3f0b7742ca7621d43981 # v0.9.1
   SOURCE_SUBDIR do_not_add_subdirectory)
 FetchContent_MakeAvailable(immer)
 add_library(immer INTERFACE)
@@ -91,14 +95,6 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
             -Wextra
             -Wpedantic
             $<$<BOOL:${PARANOID}>:-Werror>)
-endif()
-if(CMAKE_COMPILER_IS_GNUCXX)
-  # GCC 12+ reports a false positive in immer's inner nodes (a flexible array
-  # member sized at allocation time) once they are inlined.
-  set_property(
-    SOURCE src/core/network.cpp
-    APPEND
-    PROPERTY COMPILE_OPTIONS -Wno-array-bounds)
 endif()
 if(CMAKE_BUILD_TYPE MATCHES "Debug")
   target_compile_options(${PROJECT_NAME} PRIVATE -fno-inline)
