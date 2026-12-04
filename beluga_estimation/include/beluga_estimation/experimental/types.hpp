@@ -81,6 +81,4 @@ struct RelativePlanarMotion {
 
 Result ValidateConfiguration(const VisualOdometryConfig& config);
 
-Result_<VisualOdometryConfig> LoadConfiguration(const std::string& path);
-
 }  // namespace beluga_estimation::experimental

@@ -16,7 +16,6 @@
 #include <cmath>
 #include <filesystem>
 #include <string>
-#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -86,56 +85,19 @@ StereoFrame MakeFrame(const cv::Mat& descriptors) {
   return frame;
 }
 
-TEST(StereoCalibrationTest, LoadsCalibrationAndRelativeConfigurationPaths) {
+TEST(StereoCalibrationTest, LoadsCalibrationFile) {
   const auto calibration_path = TestPath("calibration");
-  const auto config_path = TestPath("config");
   {
     cv::FileStorage storage(calibration_path.string(), cv::FileStorage::WRITE);
     ASSERT_TRUE(storage.isOpened());
     AddCalibrationNodes(storage);
   }
-  {
-    cv::FileStorage storage(config_path.string(), cv::FileStorage::WRITE);
-    ASSERT_TRUE(storage.isOpened());
-    storage << "calibration_file" << calibration_path.filename().string();
-    storage << "base_frame"
-            << "base_link";
-    storage << "features"
-            << "{"
-            << "nfeatures" << 640 << "}";
-    const std::vector<double> translation{0.1, 0.2, 0.3};
-    const std::vector<double> quaternion{0.0, 0.0, 0.0, 1.0};
-    storage << "projection"
-            << "{"
-            << "t_base_camera"
-            << "{"
-            << "translation" << translation << "quaternion_xyzw" << quaternion << "}"
-            << "}";
-  }
-
-  auto config_result = LoadConfiguration(config_path.string());
-  ASSERT_TRUE(config_result);
-  const auto config = Unwrap(config_result);
-  EXPECT_EQ(config.calibration.image_size, cv::Size(320, 240));
-  EXPECT_EQ(config.base_frame, "base_link");
-  EXPECT_EQ(config.orb_features, 640);
-  EXPECT_TRUE(config.T_base_camera.translation().isApprox(Vector3d(0.1, 0.2, 0.3)));
-
-  const auto invalid_config_path = TestPath("invalid_config");
-  {
-    cv::FileStorage storage(invalid_config_path.string(), cv::FileStorage::WRITE);
-    ASSERT_TRUE(storage.isOpened());
-    storage << "calibration_file" << calibration_path.filename().string();
-    storage << "geometry"
-            << "{"
-            << "min_inliers" << 3 << "}";
-  }
-  const auto invalid_config_result = LoadConfiguration(invalid_config_path.string());
-  ASSERT_FALSE(invalid_config_result);
-  EXPECT_EQ(invalid_config_result.error(), Error::kFailure);
-
-  std::filesystem::remove(invalid_config_path);
-  std::filesystem::remove(config_path);
+  auto calibration_result = StereoCalibration::LoadFromFile(calibration_path.string());
+  ASSERT_TRUE(calibration_result);
+  const auto calibration = Unwrap(calibration_result);
+  EXPECT_EQ(calibration.image_size, cv::Size(320, 240));
+  EXPECT_EQ(calibration.left_camera_matrix.rows, 3);
+  EXPECT_EQ(calibration.left_camera_matrix.cols, 3);
   std::filesystem::remove(calibration_path);
 }
 
