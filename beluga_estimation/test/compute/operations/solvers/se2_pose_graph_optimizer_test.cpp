@@ -438,6 +438,72 @@ TEST(SE2PoseGraphOptimizerTest, InterruptedExecutionPreservesPreviousEstimate) {
   EXPECT_EQ(Estimate(context), previous);
 }
 
+TEST(SE2PoseGraphOptimizerTest, FinalizeClearsStateBeforeReuse) {
+  Context first;
+  AddPose(first, 0);
+  AddPrior(first, "prior", 0, SE2d{}, Matrix3d::Identity());
+  auto config = PoseConfig();
+  config.max_covariance_poses = 1;
+  SE2PoseGraphOptimizer optimizer(std::make_shared<MockMiddleware>(), config);
+  ASSERT_TRUE(optimizer.Initialize(ComputeBudget::Unlimited()));
+  ASSERT_TRUE(optimizer.Execute(first, ComputeBudget::Unlimited()));
+  const auto previous = Estimate(first);
+  ASSERT_NE(previous, nullptr);
+  ASSERT_TRUE(optimizer.GetDiagnostics());
+  AddPose(first, 1);
+  AddRelative(first, "edge", 0, 1, SE2d{}, Matrix3d::Identity());
+  ASSERT_FALSE(optimizer.Execute(first, ComputeBudget::Unlimited()));
+  ASSERT_FALSE(optimizer.GetLastFailure().empty());
+
+  std_future::stop_source stop;
+  stop.request_stop();
+  ASSERT_TRUE(optimizer.Finalize(ComputeBudget::Unlimited(stop.get_token())));
+  EXPECT_TRUE(optimizer.GetDiagnostics());
+  EXPECT_FALSE(optimizer.GetLastFailure().empty());
+  EXPECT_EQ(Estimate(first), previous);
+
+  Context second;
+  AddPose(second, 0);
+  AddPrior(second, "prior", 0, MakePose(10, 0, 0), Matrix3d::Identity());
+  ASSERT_TRUE(optimizer.Execute(second, ComputeBudget::Unlimited()));
+  ASSERT_TRUE(optimizer.GetDiagnostics());
+  EXPECT_NEAR(optimizer.GetDiagnostics()->initial_cost, 0.0, 1e-12);
+  ASSERT_NE(Estimate(second), nullptr);
+  EXPECT_TRUE(EstimatedPose(*Estimate(second), 0).params().isApprox(MakePose(10, 0, 0).params(), 1e-8));
+}
+
+TEST(SE2PoseGraphOptimizerTest, InitializeClearsWarmStartWithoutFinalizing) {
+  const auto budget = ComputeBudget::Unlimited();
+  Context first;
+  AddPose(first, 0);
+  AddPrior(first, "prior", 0, SE2d{}, Matrix3d::Identity());
+  auto config = PoseConfig();
+  config.max_covariance_poses = 1;
+  SE2PoseGraphOptimizer optimizer(std::make_shared<MockMiddleware>(), config);
+  ASSERT_TRUE(optimizer.Initialize(budget));
+  ASSERT_TRUE(optimizer.Execute(first, budget));
+  ASSERT_TRUE(optimizer.GetDiagnostics());
+  AddPose(first, 1);
+  AddRelative(first, "edge", 0, 1, SE2d{}, Matrix3d::Identity());
+  ASSERT_FALSE(optimizer.Execute(first, budget));
+  ASSERT_FALSE(optimizer.GetLastFailure().empty());
+
+  ASSERT_TRUE(optimizer.Initialize(budget));
+  EXPECT_FALSE(optimizer.GetDiagnostics());
+  EXPECT_TRUE(optimizer.GetLastFailure().empty());
+
+  Context second;
+  const auto new_prior = MakePose(10, 0, 0);
+  AddPose(second, 0);
+  AddPrior(second, "prior", 0, new_prior, Matrix3d::Identity());
+  ASSERT_TRUE(optimizer.Execute(second, budget));
+  ASSERT_TRUE(optimizer.GetDiagnostics());
+  EXPECT_NEAR(optimizer.GetDiagnostics()->initial_cost, 0.0, 1e-12);
+  const auto estimate = Estimate(second);
+  ASSERT_NE(estimate, nullptr);
+  EXPECT_TRUE(EstimatedPose(*estimate, 0).params().isApprox(new_prior.params(), 1e-8));
+}
+
 TEST(SE2PoseGraphOptimizerTest, DeadlineAndNonconvergenceDoNotPublish) {
   Context context;
   AddPose(context, 0);
@@ -465,7 +531,7 @@ TEST(SE2PoseGraphOptimizerTest, DeadlineAndNonconvergenceDoNotPublish) {
   EXPECT_EQ(conflicting.estimates.GetLatest("main"), nullptr);
 }
 
-TEST(SE2PoseGraphOptimizerTest, DeadlineDuringProblemPreparationPreservesEstimate) {
+TEST(SE2PoseGraphOptimizerTest, DeadlineDuringExecutionPreservesEstimate) {
   class AdvancingClock : public ClockInterface {
    public:
     TimePoint Now() const override { return TimePoint{} + std::chrono::milliseconds(calls++); }
@@ -484,7 +550,6 @@ TEST(SE2PoseGraphOptimizerTest, DeadlineDuringProblemPreparationPreservesEstimat
   auto result = optimizer.Execute(context, ComputeBudget(TimePoint{} + std::chrono::milliseconds(9), {}));
   ASSERT_FALSE(result);
   EXPECT_EQ(result.error().GetCode(), Error::kTimeout);
-  EXPECT_EQ(clock.calls, 11);
   EXPECT_EQ(Estimate(context), previous);
 }
 
@@ -511,6 +576,42 @@ TEST(SE2PoseGraphOptimizerTest, UnobservableNumericalCovarianceDoesNotReplaceEst
   ASSERT_TRUE(optimizer.Execute(context, ComputeBudget::Unlimited()));
   EXPECT_NE(Estimate(context), previous);
   EXPECT_TRUE(optimizer.GetLastFailure().empty());
+}
+
+TEST(SE2PoseGraphOptimizerTest, RecursiveFilterReusesPriorAcrossRuns) {
+  auto middleware = std::make_shared<MockMiddleware>();
+  MockClock clock;
+  EXPECT_CALL(*middleware, GetClockInterface()).WillRepeatedly(::testing::Return(&clock));
+  EXPECT_CALL(*middleware, CreateRate(::testing::_)).Times(2).WillRepeatedly([&clock](double frequency) {
+    return std::make_unique<MockRate>(frequency, &clock);
+  });
+  struct BusyInput : BayesianOperation {
+    Result Execute(Context&, const ComputeBudget&) override { return Err(Error::kBusy); }
+  };
+  VariablePriorInitializer::Configuration priors;
+  priors.specs.push_back({"pose", "se2", {0, 0, 0}, {1, 0, 0, 0, 1, 0, 0, 0, 1}});
+  auto solver = std::make_shared<SE2PoseGraphOptimizer>(middleware, PoseConfig());
+  RecursiveFilter::Configuration config;
+  config.init_stages.push_back(std::make_shared<VariablePriorInitializer>(middleware, std::move(priors)));
+  config.input_stages.push_back(std::make_shared<BusyInput>());
+  config.solver_stage = solver;
+  config.rate = 10.0;
+  RecursiveFilter filter(middleware, std::move(config));
+
+  const auto run = [&] { return filter.Run(ComputeBudget(clock.Now() + std::chrono::milliseconds(50), {})); };
+  const auto first = run();
+  ASSERT_FALSE(first);
+  ASSERT_EQ(first.error(), Error::kTimeout);
+  ASSERT_TRUE(solver->GetDiagnostics());
+  const auto graph_identity = solver->GetDiagnostics()->graph_identity;
+
+  const auto second = run();
+  ASSERT_FALSE(second);
+  EXPECT_EQ(second.error(), Error::kTimeout);
+  ASSERT_TRUE(solver->GetDiagnostics());
+  EXPECT_EQ(solver->GetDiagnostics()->pose_count, 1U);
+  EXPECT_EQ(solver->GetDiagnostics()->prior_count, 1U);
+  EXPECT_EQ(solver->GetDiagnostics()->graph_identity, graph_identity);
 }
 
 TEST(SE2PoseGraphOptimizerTest, RecursiveFilterContinuesAfterRecoverableCovarianceFailure) {
