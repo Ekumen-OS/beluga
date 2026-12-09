@@ -451,4 +451,21 @@ const SlamFrontend::Configuration& SlamFrontend::GetConfiguration() const noexce
   return impl_->config;
 }
 
+SlamFrontend::GraphState SlamFrontend::GetGraphState() const noexcept {
+  return {impl_->revision, impl_->keyframes.size(),
+          impl_->keyframes.empty() ? TimePoint{} : impl_->keyframes.back().scan.stamp};
+}
+
+std::shared_ptr<MiddlewareInterface> SlamFrontend::GetMiddleware() const {
+  return impl_->middleware;
+}
+
+void SlamFrontend::RecordPipelineEvent(
+    Role role, Decision decision, double elapsed_ms, std::optional<double> output_age_s) {
+  auto event = impl_->Event(role, decision, impl_->keyframes.back().scan);
+  event.elapsed_ms = elapsed_ms;
+  event.output_age_s = output_age_s;
+  impl_->Record(std::move(event));
+}
+
 }  // namespace beluga_slam

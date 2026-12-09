@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <functional>
 #include <limits>
 #include <memory>
 #include <utility>
@@ -24,10 +25,18 @@
 #include <gtest/gtest.h>
 
 #include <beluga_slam/slam_frontend.hpp>
+#include <beluga_slam/slam_pipeline.hpp>
 #include <beluga_estimation/constraints/se2_normal_pose_constraint.hpp>
 #include <beluga_estimation/constraints/se2_normal_pose_prior_constraint.hpp>
+#include <beluga_estimation/core/on_manifold_estimate.hpp>
+#include <beluga_estimation/core/tangent_distribution.hpp>
+#include <beluga_estimation/distributions/normal_distribution.hpp>
 #include <beluga_estimation/middleware/middleware_interface.hpp>
 #include <beluga_estimation/variables/se2_variable.hpp>
+
+#if defined(BELUGA_SLAM_TEST_CERES)
+#include <beluga_estimation/compute/operations/solvers/se2_pose_graph_optimizer.hpp>
+#endif
 
 #include "../src/insert_pose_then_factor.hpp"
 #include "../src/slam_scan_covariance.hpp"
@@ -37,6 +46,7 @@ namespace {
 using namespace beluga_estimation;
 using namespace beluga_slam;
 using namespace std::chrono_literals;
+using ::testing::_;
 using ::testing::NiceMock;
 using Decision = SlamFrontend::Decision;
 using Outcome = experimental::PlanarScanMatchOutcome;
@@ -83,6 +93,45 @@ SlamFrontend::Configuration Config() {
   return config;
 }
 
+class TestSolver final : public BayesianOperation {
+ public:
+  Result Initialize(const ComputeBudget&) override {
+    ++initializations;
+    return Ok();
+  }
+
+  Result Execute(Context& context, const ComputeBudget&) override {
+    ++executions;
+    if (busy) {
+      return Err(Error::kBusy);
+    }
+    if (omit_estimate) {
+      return Ok();
+    }
+    const auto pose = context.dbn.GetLatestVariable("slam_pose");
+    if (!pose) {
+      return Err("Missing pose");
+    }
+    auto normal = std::make_shared<NormalDistribution_<double, 3>>(Vector3d::Zero(), Matrix3d::Identity());
+    auto tangent = std::make_shared<SE2TangentDistribution>(normal);
+    auto estimate = std::make_shared<OnManifoldEstimate>(
+        std::vector<std::shared_ptr<const Variable>>{pose}, std::move(tangent));
+    context.estimates.Add({"slam_estimate", pose->Id().timestamp}, std::move(estimate), MatchScope::kSemantic);
+    return Ok();
+  }
+
+  Result Finalize(const ComputeBudget&) override {
+    ++finalizations;
+    return Ok();
+  }
+
+  int initializations = 0;
+  int executions = 0;
+  int finalizations = 0;
+  bool busy = false;
+  bool omit_estimate = false;
+};
+
 class TestClock final : public ClockInterface {
  public:
   TimePoint Now() const override { return time_; }
@@ -90,6 +139,23 @@ class TestClock final : public ClockInterface {
 
  private:
   TimePoint time_{};
+};
+
+class TestRate final : public RateInterface {
+ public:
+  TestRate(TestClock& clock, double frequency)
+      : clock_(clock),
+        period_(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::duration<double>(1.0 / frequency))) {}
+
+  Result Sleep(const ComputeBudget&) override {
+    clock_.SetTime(clock_.Now() + period_);
+    return Ok();
+  }
+  void Reset() override {}
+
+ private:
+  TestClock& clock_;
+  std::chrono::nanoseconds period_;
 };
 
 class MockTransform : public TransformInterface {
@@ -131,6 +197,13 @@ class SlamFrontendTest : public ::testing::Test {
  protected:
   std::shared_ptr<SlamFrontend> Make(const SlamFrontend::Configuration& config = Config()) {
     return std::make_shared<SlamFrontend>(middleware, config);
+  }
+
+  void Attach(
+      const std::shared_ptr<SlamFrontend>& frontend,
+      RecursiveFilter::Configuration& pipeline,
+      std::shared_ptr<BayesianOperation> solver = std::make_shared<TestSolver>()) {
+    AttachSlamPipeline(pipeline, frontend, std::move(solver), {"map"});
   }
 
   Result Feed(SlamFrontend& frontend, const SE2d& pose, TimePoint stamp, const SE2d& extrinsic = SE2d{}) {
@@ -328,6 +401,147 @@ TEST_F(SlamFrontendTest, MissingOrInvalidNoiseRejectsWithoutFallback) {
     EXPECT_FALSE(event.covariance);
   }
 }
+
+TEST_F(SlamFrontendTest, GuardSurvivesForcedFirstSolveAndPublishesFreshNamedPose) {
+  auto frontend = Make();
+  class OdomInput final : public BayesianOperation {
+   public:
+    explicit OdomInput(std::function<void(int)> callback) : callback_(std::move(callback)) {}
+    Result Execute(Context& ctx, const ComputeBudget&) override {
+      if (tick_ == 0) {
+        auto odom = std::make_shared<SE2Variable>(Identifier{"odom", TimePoint{}});
+        if (auto added = ctx.dbn.Add(odom); !added) {
+          return added;
+        }
+      }
+      callback_(tick_++);
+      return Ok();
+    }
+
+   private:
+    std::function<void(int)> callback_;
+    int tick_ = 0;
+  };
+  std_future::stop_source stop;
+  auto odom = std::make_shared<OdomInput>([&](int tick) {
+    if (tick == 1 || tick == 2) {
+      EXPECT_EQ(frontend->Submit(Scan(room, Pose(tick == 1 ? 0 : 0.1), clock.Now())), Decision::kQueued);
+    }
+    if (tick == 4) {
+      stop.request_stop();
+    }
+  });
+  EXPECT_CALL(*middleware, CreateRate(10.0)).WillOnce([this](double rate) {
+    return std::make_unique<TestRate>(clock, rate);
+  });
+  EXPECT_CALL(middleware->transform, BroadcastTransform("map", "base", TimePoint{} + 200ms, _)).Times(1);
+  RecursiveFilter::Configuration pipeline{};
+  pipeline.input_stages.push_back(odom);
+  pipeline.rate = 10;
+  auto solver = std::make_shared<TestSolver>();
+  Attach(frontend, pipeline, solver);
+  RecursiveFilter filter(middleware, std::move(pipeline));
+  auto result = filter.Run(ComputeBudget::Unlimited(stop.get_token()));
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error().GetCode(), Error::kInterrupted);
+  EXPECT_EQ(solver->initializations, 1);
+  EXPECT_EQ(solver->executions, 1);
+  EXPECT_EQ(solver->finalizations, 1);
+  const auto records = frontend->TakeDiagnostics().records;
+  EXPECT_EQ(
+      std::count_if(
+          records.begin(), records.end(), [](const auto& item) { return item.decision == Decision::kSolved; }),
+      1);
+}
+
+TEST_F(SlamFrontendTest, SuppressesStaleOutputAndRejectsIncompatibleCapacity) {
+  auto frontend = Make();
+  RecursiveFilter::Configuration pipeline{};
+  Attach(frontend, pipeline);
+  const auto t = TimePoint{};
+  ASSERT_TRUE(Feed(*frontend, Pose(0), t));
+  ASSERT_TRUE(Feed(*frontend, Pose(0.1), t + 1s));
+  ASSERT_TRUE(pipeline.solver_stage->Execute(context, ComputeBudget::Unlimited()));
+  EXPECT_CALL(middleware->transform, BroadcastTransform(_, _, _, _)).Times(0);
+  clock.SetTime(t + 500ms);  // The middleware clock moved behind the scan timestamp.
+  auto before_scan = pipeline.output_stages.back()->Execute(context, ComputeBudget::Unlimited());
+  ASSERT_FALSE(before_scan);
+  EXPECT_EQ(before_scan.error().GetCode(), Error::kBusy);
+  clock.SetTime(t + 3s);
+  auto output = pipeline.output_stages.back()->Execute(context, ComputeBudget::Unlimited());
+  ASSERT_FALSE(output);
+  EXPECT_EQ(output.error().GetCode(), Error::kBusy);
+  EXPECT_EQ(frontend->TakeDiagnostics().records.back().decision, Decision::kOutputStale);
+
+  auto config = Config();
+  config.keyframe_capacity = 301;
+  RecursiveFilter::Configuration limited{};
+  EXPECT_THROW(Attach(Make(config), limited), std::runtime_error);
+}
+
+TEST_F(SlamFrontendTest, RetriesTheSameRevisionAndPublishesOnlyTheSolvedScan) {
+  auto frontend = Make();
+  auto solver = std::make_shared<TestSolver>();
+  RecursiveFilter::Configuration pipeline{};
+  Attach(frontend, pipeline, solver);
+  const auto budget = ComputeBudget::Unlimited();
+  const auto t = TimePoint{};
+  ASSERT_TRUE(Feed(*frontend, Pose(0), t));
+  ASSERT_TRUE(Feed(*frontend, Pose(0.1), t + 1s));
+  EXPECT_CALL(middleware->transform, BroadcastTransform("map", "base", t + 1s, _)).Times(1);
+  auto& solve = *pipeline.solver_stage;
+  auto& publish = *pipeline.output_stages.back();
+  solver->busy = true;
+  ASSERT_FALSE(solve.Execute(context, budget));
+  EXPECT_FALSE(publish.Execute(context, budget));
+  EXPECT_TRUE(pipeline.input_stages.back()->Execute(context, budget));
+  solver->busy = false;
+  clock.SetTime(t + 1500ms);
+  ASSERT_TRUE(solve.Execute(context, budget));
+  ASSERT_TRUE(publish.Execute(context, budget));
+  EXPECT_FALSE(publish.Execute(context, budget));
+  EXPECT_EQ(solver->executions, 2);
+}
+
+TEST_F(SlamFrontendTest, SolverSuccessWithoutANewEstimateDoesNotPublish) {
+  auto frontend = Make();
+  auto solver = std::make_shared<TestSolver>();
+  RecursiveFilter::Configuration pipeline{};
+  Attach(frontend, pipeline, solver);
+  const auto budget = ComputeBudget::Unlimited();
+  const auto t = TimePoint{};
+  ASSERT_TRUE(Feed(*frontend, Pose(0), t));
+  ASSERT_TRUE(Feed(*frontend, Pose(0.1), t + 1s));
+  solver->omit_estimate = true;
+  EXPECT_CALL(middleware->transform, BroadcastTransform(_, _, _, _)).Times(0);
+  EXPECT_FALSE(pipeline.solver_stage->Execute(context, budget));
+  EXPECT_FALSE(pipeline.output_stages.back()->Execute(context, budget));
+}
+
+#if defined(BELUGA_SLAM_TEST_CERES)
+TEST_F(SlamFrontendTest, CeresSolvesTheSequentialGraphAndPublishesTheScanPose) {
+  auto frontend = Make();
+  SE2PoseGraphOptimizer::Configuration solver_config;
+  solver_config.pose_variable_names = {frontend->GetConfiguration().pose_name};
+  solver_config.estimate_name = "slam_estimate";
+  auto solver = std::make_shared<SE2PoseGraphOptimizer>(middleware, solver_config);
+  RecursiveFilter::Configuration pipeline{};
+  Attach(frontend, pipeline, std::move(solver));
+  const auto budget = ComputeBudget::Unlimited();
+  const auto t = TimePoint{};
+  const SE2d expected = Pose(0.1, 0.04, 0.01);
+  ASSERT_TRUE(Feed(*frontend, Pose(0), t));
+  ASSERT_TRUE(Feed(*frontend, expected, t + 1s));
+  clock.SetTime(t + 1500ms);
+  EXPECT_CALL(middleware->transform, BroadcastTransform("map", "base", t + 1s, _))
+      .WillOnce([&](auto&&, auto&&, TimePoint, const SE3d& pose) {
+        EXPECT_LT((expected.inverse() * ToSE2(pose)).log().norm(), 0.005);
+      });
+  ASSERT_TRUE(pipeline.solver_stage->Execute(context, budget));
+  ASSERT_TRUE(pipeline.output_stages.back()->Execute(context, budget));
+  EXPECT_TRUE(context.estimates.GetLatest(solver_config.estimate_name));
+}
+#endif
 
 TEST(SlamGraphInsertion, RollsBackNewPoseWhenFactorInsertionFails) {
   Context ctx;
