@@ -117,6 +117,13 @@ class SE2PoseGraphOptimizer : public BayesianOperation {
   SE2PoseGraphOptimizer(std::shared_ptr<MiddlewareInterface> middleware, Configuration config);
 
   /**
+   * @brief Starts a new lifecycle, clearing warm-start poses and previous diagnostics.
+   * @param budget Unused.
+   * @return Success.
+   */
+  Result Initialize(const ComputeBudget& budget) override;
+
+  /**
    * @brief Solves the selected pose graph and publishes a joint estimate.
    *
    * Publishes the optimized poses and their dense joint covariance in right tangent
@@ -132,15 +139,22 @@ class SE2PoseGraphOptimizer : public BayesianOperation {
   Result Execute(Context& context, const ComputeBudget& budget) override;
 
   /**
+   * @brief Clears warm-start poses while retaining diagnostics for inspection.
+   * @param budget Unused.
+   * @return Success.
+   */
+  Result Finalize(const ComputeBudget& budget) override;
+
+  /**
    * @brief Retrieves diagnostics for the last successful publication.
-   * @return Diagnostics, or an empty optional before the first successful publication.
+   * @return Diagnostics, or an empty optional before the first successful publication in the current lifecycle.
    */
   const std::optional<Diagnostics>& GetDiagnostics() const noexcept { return diagnostics_; }
 
   /**
    * @brief Retrieves the most recent error message from the Ceres backend.
    *
-   * Failures outside the backend leave this value unchanged. Successful publication clears it.
+   * Failures outside the backend leave this value unchanged. Initialization and successful publication clear it.
    *
    * @return The recorded backend error message, or an empty string if none is recorded.
    */

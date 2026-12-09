@@ -38,6 +38,7 @@
 #include <beluga_estimation/constraints/normal_prior_constraint.hpp>
 #include <beluga_estimation/constraints/se2_normal_pose_prior_constraint.hpp>
 #include <beluga_estimation/core/identifier.hpp>
+#include <beluga_estimation/core/variable.hpp>
 #include <beluga_estimation/distributions/normal_distribution.hpp>
 #include <beluga_estimation/distributions/se2_normal_distribution.hpp>
 #include <beluga_estimation/middleware/middleware_interface.hpp>
@@ -52,8 +53,8 @@ namespace beluga_estimation {
  * On the first @ref Execute call, this operation creates, at the current time,
  * a variable and its normal prior constraint for each configured variable
  * (either SE(2) or Euclidean), and reports success. Subsequent calls are
- * no-ops that also report success. @ref Finalize resets the operation so
- * the next @ref Execute call re-initializes the variables at a new timestamp.
+ * no-ops until @ref Finalize. On the next run, variables previously seeded
+ * by this operation and still present in the DBN are reused.
  *
  * The parameter schema, under the operation prefix, is:
  * - `<prefix>variables`: list of variable names.
@@ -143,7 +144,9 @@ class VariablePriorInitializer_ : public BayesianOperation_<T> {
    * @param config The operation configuration.
    */
   explicit VariablePriorInitializer_(std::shared_ptr<MiddlewareInterface> middleware, Configuration config)
-      : middleware_(std::move(middleware)), config_(std::move(config)) {}
+      : middleware_(std::move(middleware)),
+        config_(std::move(config)),
+        initialized_variables_(config_.specs.size()) {}
 
   /**
    * @brief Validates the configuration.
@@ -160,43 +163,50 @@ class VariablePriorInitializer_ : public BayesianOperation_<T> {
   Result Initialize(const ComputeBudget& /*budget*/) override { return ValidateConfiguration(); }
 
   /**
-   * @brief Sets the configured variables and prior constraints at the current time.
+   * @brief Seeds configured variables and their priors when needed.
    *
-   * Only the first call performs any work; subsequent calls are no-ops. The
-   * configuration is assumed to have been validated by @ref Initialize. The
-   * call fails with `Error::kFailure` if a variable or constraint cannot be
-   * added to the network (e.g., a same-named variable already exists at the
-   * current timestamp).
+   * The first call in each run reuses previously seeded variables that are
+   * still in the DBN and adds the remaining variables at the current time.
+   * Subsequent calls in the same run are no-ops. The configuration is assumed
+   * to have been validated by @ref Initialize. The call fails with `Error::kFailure`
+   * if a variable or constraint cannot be added to the network (e.g., a same-named
+   * variable already exists at the current timestamp).
    *
    * @param context Execution context with DBN and estimate store.
    * @param budget Resource limits for this invocation.
    * @return Success (including no-op calls), or an error with `Error::kFailure` on failure to add.
    */
   Result Execute(Context_<T>& context, const ComputeBudget& /*budget*/) override {
-    // This operation performs a bounded amount of work (one variable and one
-    // constraint per configured name) and never loops, so the budget is not
-    // consulted.
+    // The work is bounded by the configured variable count.
     if (executed_once_) {
       return Ok();
     }
 
-    // All variables share a single timestamp captured once.
+    // All new variables share a single timestamp.
     const auto now = middleware_->GetClockInterface()->Now();
 
-    for (const auto& spec : config_.specs) {
+    std::size_t added = 0;
+    for (std::size_t i = 0; i < config_.specs.size(); ++i) {
+      auto& initialized = initialized_variables_[i];
+      if (const auto variable = initialized.lock(); variable && context.dbn.GetVariable(variable->Id()) == variable) {
+        continue;
+      }
+      const auto& spec = config_.specs[i];
       Result status = AddVariableAndPrior(context, spec, now);
       if (!status) {
         return Err(CollectError(status));
       }
+      initialized = context.dbn.GetVariable(Identifier{spec.name, now});
+      ++added;
     }
 
     executed_once_ = true;
-    middleware_->Debug("VariablePriorInitializer: initialized {} variable prior(s)", config_.specs.size());
+    middleware_->Debug("VariablePriorInitializer: initialized {} variable prior(s)", added);
     return Ok();
   }
 
   /**
-   * @brief Releases resources and resets the one-shot state.
+   * @brief Rearms initialization for the next run without changing the DBN.
    * @param budget Resource limits for finalization.
    * @return Success.
    */
@@ -344,6 +354,7 @@ class VariablePriorInitializer_ : public BayesianOperation_<T> {
 
   std::shared_ptr<MiddlewareInterface> middleware_;
   Configuration config_;
+  std::vector<std::weak_ptr<const Variable_<T>>> initialized_variables_;
   bool executed_once_{false};
 };
 

@@ -270,6 +270,18 @@ SE2PoseGraphOptimizer::SE2PoseGraphOptimizer(std::shared_ptr<MiddlewareInterface
 SE2PoseGraphOptimizer::SE2PoseGraphOptimizer(std::shared_ptr<MiddlewareInterface> middleware, Configuration config)
     : middleware_(std::move(middleware)), config_(std::move(config)) {}
 
+Result SE2PoseGraphOptimizer::Initialize(const ComputeBudget& /*budget*/) {
+  last_poses_.clear();
+  diagnostics_.reset();
+  last_failure_.clear();
+  return Ok();
+}
+
+Result SE2PoseGraphOptimizer::Finalize(const ComputeBudget& /*budget*/) {
+  last_poses_.clear();
+  return Ok();
+}
+
 Result SE2PoseGraphOptimizer::Execute(Context& context, const ComputeBudget& budget) {
   if (!middleware_ || config_.estimate_name.empty() || config_.max_iterations <= 0 ||
       config_.max_covariance_poses == 0 ||
