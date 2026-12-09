@@ -1,0 +1,6 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(beluga_estimation REQUIRED)
+include("${CMAKE_CURRENT_LIST_DIR}/beluga_slamTargets.cmake")
+check_required_components(beluga_slam)
