@@ -28,8 +28,6 @@
   <exec_depend>libceres</exec_depend>
 
   <build_export_depend>eigen</build_export_depend>
-  <build_export_depend>fmt</build_export_depend>
-  <build_export_depend>libceres-dev</build_export_depend>
   <build_export_depend>libhdf5-dev</build_export_depend>
   <build_export_depend>libnanoflann-dev</build_export_depend>
   <build_export_depend>range-v3</build_export_depend>
