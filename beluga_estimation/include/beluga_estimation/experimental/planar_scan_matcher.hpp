@@ -32,8 +32,8 @@ namespace beluga_estimation::experimental {
  * @brief A non-owning view of an unordered planar point scan.
  *
  * Coordinates are finite values in meters in a right-handed planar frame, with
- * x forward and y left. All points in both scans must already be expressed at a
- * common acquisition time.
+ * x forward and y left. Points within each scan must already be expressed at
+ * that scan's reference acquisition time.
  */
 template <typename T>
 using PlanarScanView = std_future::span<const Vector2<T>>;
@@ -57,6 +57,10 @@ struct PlanarScanMatchDiagnostics_ {
   std::size_t iteration_count{0};
   /// Number of transform candidates evaluated, when meaningful for the matcher.
   std::optional<std::size_t> candidate_count;
+  /// Final number of supported target points, when available.
+  std::optional<std::size_t> correspondence_count;
+  /// Supported fraction of the complete target scan, when available.
+  std::optional<T> inlier_fraction;
 };
 
 /** @brief Result of matching a target scan to a reference scan. */
