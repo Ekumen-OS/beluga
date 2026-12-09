@@ -60,6 +60,12 @@ struct Keyframe {
   SE2d chain_pose;
 };
 
+struct LoopMatch {
+  std::size_t reference_index;
+  Accepted measurement;
+  SlamFrontend::Diagnostic diagnostic;
+};
+
 }  // namespace
 
 struct SlamFrontend::Impl {
@@ -75,9 +81,11 @@ struct SlamFrontend::Impl {
     BELUGA_ESTIMATION_DEMAND(
         this->config.queue_capacity > 0 && this->config.diagnostic_capacity > 0 &&
             this->config.keyframe_capacity >= 2 && this->config.max_scan_age.count() > 0 &&
-            Positive(this->config.min_target_spread_m) &&
-            Positive(this->config.max_translation_stddev_m) && Positive(this->config.max_yaw_stddev_rad) &&
-            Positive(this->config.max_prediction_translation_m) && Positive(this->config.max_prediction_rotation_rad),
+            this->config.loop_min_keyframes >= 3 && this->config.loop_min_elapsed.count() > 0 &&
+            Positive(this->config.loop_radius_m) && Positive(this->config.loop_heading_rad) &&
+            Positive(this->config.min_target_spread_m) && Positive(this->config.max_translation_stddev_m) &&
+            Positive(this->config.max_yaw_stddev_rad) && Positive(this->config.max_prediction_translation_m) &&
+            Positive(this->config.max_prediction_rotation_rad),
         "Invalid SLAM frontend limits");
     keyframes.reserve(this->config.keyframe_capacity);
   }
@@ -135,9 +143,9 @@ struct SlamFrontend::Impl {
 
   Identifier PoseId(TimePoint stamp) const { return {config.pose_name, stamp}; }
 
-  Identifier EdgeId(TimePoint reference, TimePoint target) const {
+  Identifier EdgeId(Role role, TimePoint reference, TimePoint target) const {
     const auto count = reference.time_since_epoch().count();
-    return {config.pose_name + ".relative." + std::to_string(count), target};
+    return {config.pose_name + (role == Role::kLoop ? ".loop." : ".relative.") + std::to_string(count), target};
   }
 
   Result AddKeyframe(Context& context, Keyframe frame, std::shared_ptr<const Constraint> factor) {
@@ -147,8 +155,7 @@ struct SlamFrontend::Impl {
       return Err("SLAM pose or factor identifier already exists");
     }
     auto variable = std::make_shared<SE2Variable>(id);
-    auto inserted = detail::InsertPoseThenFactor(
-        dbn, variable, [&dbn, &factor] { return dbn.Add(std::move(factor)); });
+    auto inserted = detail::InsertPoseThenFactor(dbn, variable, [&dbn, &factor] { return dbn.Add(std::move(factor)); });
     if (!inserted) {
       return inserted;
     }
@@ -278,6 +285,150 @@ struct SlamFrontend::Impl {
     return budget.Check({});
   }
 
+  bool VerifyLoop(
+      const Keyframe& reference,
+      const Keyframe& target,
+      const SE2d& guess,
+      const Match& center,
+      const experimental::PointToLineScanMatcher& loop_matcher,
+      const ComputeBudget& budget,
+      Diagnostic& event) const {
+    const SE2d disagreement = guess.inverse() * *center.match.reference_T_target;
+    if (event.verification_source.empty()) {
+      event.verification_source = "lidar_chain";
+      event.verification_disagreement_m = disagreement.translation().norm();
+      event.verification_disagreement_rad = std::abs(disagreement.so2().log());
+    }
+    if (disagreement.translation().norm() > config.loop_radius_m ||
+        std::abs(disagreement.so2().log()) > config.loop_heading_rad) {
+      event.decision = Decision::kAmbiguousLoop;
+      return false;
+    }
+
+    const auto start = Clock::now();
+    const Vector3d weak_direction = center.geometry->eigenvectors.col(0);
+    Vector3d probe = 0.16 * weak_direction;
+    probe.z() /= center.geometry->rotation_scale_m;
+    for (double sign : {-1.0, 1.0}) {
+      if (!CheckBudget(budget)) {
+        event.decision = Decision::kLoopBudget;
+        break;
+      }
+      const auto alternative =
+          Align(reference, target, *center.match.reference_T_target * SE2d::exp(sign * probe), loop_matcher);
+      if (alternative.match.outcome != Outcome::kConverged || !HasSupport(alternative) ||
+          *alternative.match.diagnostics.inlier_fraction < 0.8 * *center.match.diagnostics.inlier_fraction) {
+        event.decision = Decision::kLoopVerificationIncomplete;
+        break;
+      }
+      const SE2d difference = center.match.reference_T_target->inverse() * *alternative.match.reference_T_target;
+      if (difference.translation().norm() > 0.07 || std::abs(difference.so2().log()) > 0.07 ||
+          *alternative.match.diagnostics.score > *center.match.diagnostics.score + 0.01) {
+        event.decision = Decision::kAmbiguousLoop;
+        break;
+      }
+    }
+    event.verification_ms = Milliseconds(start);
+    event.elapsed_ms += event.verification_ms;
+    return event.decision == Decision::kAccepted;
+  }
+
+  Result AddLoop(Context& context, const ComputeBudget& budget) {
+    if (config.loop_candidates == 0 || keyframes.size() < config.loop_min_keyframes) {
+      return Ok();
+    }
+    const auto& target = keyframes.back();
+    std::vector<std::pair<double, std::size_t>> candidates;
+    for (std::size_t index = 0; index + config.loop_min_keyframes <= keyframes.size(); ++index) {
+      const auto& reference = keyframes[index];
+      if (target.scan.stamp - reference.scan.stamp < config.loop_min_elapsed) {
+        auto event = Event(Role::kLoop, Decision::kLoopTooRecent, target.scan);
+        event.reference_stamp = reference.scan.stamp;
+        Record(std::move(event));
+        continue;
+      }
+      const SE2d guess = reference.chain_pose.inverse() * target.chain_pose;
+      const double distance = guess.translation().norm();
+      if (distance <= config.loop_radius_m && std::abs(guess.so2().log()) <= config.loop_heading_rad) {
+        candidates.emplace_back(distance, index);
+      } else {
+        auto event = Event(Role::kLoop, Decision::kLoopOutsideNeighborhood, target.scan);
+        event.reference_stamp = reference.scan.stamp;
+        Record(std::move(event));
+      }
+    }
+    if (candidates.empty()) {
+      return Ok();
+    }
+    std::sort(candidates.begin(), candidates.end());
+    auto loop_config = config.matcher;
+    loop_config.min_inlier_fraction = std::max(0.55, loop_config.min_inlier_fraction);
+    loop_config.max_rmse *= 0.75;
+    const experimental::PointToLineScanMatcher loop_matcher(loop_config);
+
+    std::vector<LoopMatch> viable;
+    for (std::size_t rank = 0; rank < candidates.size(); ++rank) {
+      const auto index = candidates[rank].second;
+      const auto& reference = keyframes[index];
+      if (rank >= config.loop_candidates || !CheckBudget(budget)) {
+        auto event = Event(Role::kLoop, Decision::kLoopBudget, target.scan);
+        event.reference_stamp = reference.scan.stamp;
+        Record(std::move(event));
+        continue;
+      }
+      const SE2d guess = reference.chain_pose.inverse() * target.chain_pose;
+      const auto started = Clock::now();
+      const auto match = Align(reference, target, guess, loop_matcher);
+      auto event = MatchEvent(Role::kLoop, reference, target, guess, match, "lidar_chain", started);
+      if (auto accepted = Admit(reference, target, match, event);
+          accepted && VerifyLoop(reference, target, guess, match, loop_matcher, budget, event)) {
+        viable.push_back({index, *accepted, std::move(event)});
+      } else {
+        Record(std::move(event));
+      }
+    }
+    if (viable.empty()) {
+      return Ok();
+    }
+    auto best = std::min_element(viable.begin(), viable.end(), [](const auto& a, const auto& b) {
+      return *a.diagnostic.match->score < *b.diagnostic.match->score;
+    });
+    const SE2d best_pose = keyframes[best->reference_index].chain_pose * best->measurement.reference_T_target;
+    const bool ambiguous = std::any_of(viable.begin(), viable.end(), [&](const auto& candidate) {
+      const SE2d difference = best_pose.inverse() * keyframes[candidate.reference_index].chain_pose *
+                              candidate.measurement.reference_T_target;
+      return (*candidate.diagnostic.match->score - *best->diagnostic.match->score <= 0.01) &&
+             (difference.translation().norm() > 0.07 || std::abs(difference.so2().log()) > 0.07);
+    });
+    for (auto it = viable.begin(); it != viable.end(); ++it) {
+      if (ambiguous || it != best) {
+        it->diagnostic.decision = ambiguous ? Decision::kAmbiguousLoop : Decision::kLoopRedundant;
+        Record(std::move(it->diagnostic));
+      }
+    }
+    if (ambiguous) {
+      return Ok();
+    }
+    if (!CheckBudget(budget)) {
+      best->diagnostic.decision = Decision::kLoopBudget;
+      Record(std::move(best->diagnostic));
+      return Ok();
+    }
+
+    const auto reference_stamp = keyframes[best->reference_index].scan.stamp;
+    const auto factor_id = EdgeId(Role::kLoop, reference_stamp, target.scan.stamp);
+    auto factor = experimental::MakeScanMatchConstraint(
+        best->measurement, factor_id, PoseId(reference_stamp), PoseId(target.scan.stamp));
+    auto result = factor ? context.dbn.Add(*factor) : Err(CollectError(factor));
+    if (!result) {
+      best->diagnostic.decision = Decision::kGraphFailure;
+    } else {
+      ++revision;
+    }
+    Record(std::move(best->diagnostic));
+    return result;
+  }
+
   Result Process(Context& context, const ComputeBudget& budget, SlamScan scan) {
     Keyframe target{std::move(scan), {}, SE2d{}};
     target.points.reserve(target.scan.beams.size());
@@ -346,7 +497,7 @@ struct SlamFrontend::Impl {
     }
     target.chain_pose = reference.chain_pose * accepted->reference_T_target;
     auto factor = experimental::MakeScanMatchConstraint(
-        *accepted, EdgeId(reference_stamp, stamp), PoseId(reference_stamp), PoseId(stamp));
+        *accepted, EdgeId(Role::kSequential, reference_stamp, stamp), PoseId(reference_stamp), PoseId(stamp));
     auto result = factor ? AddKeyframe(context, std::move(target), *factor) : Err(CollectError(factor));
     if (!result) {
       event.decision = Decision::kGraphFailure;
@@ -355,7 +506,7 @@ struct SlamFrontend::Impl {
       tracking = TrackingState::kTracking;
     }
     Record(std::move(event));
-    return result;
+    return result ? AddLoop(context, budget) : std::move(result);
   }
 
   std::shared_ptr<MiddlewareInterface> middleware;
@@ -452,8 +603,9 @@ const SlamFrontend::Configuration& SlamFrontend::GetConfiguration() const noexce
 }
 
 SlamFrontend::GraphState SlamFrontend::GetGraphState() const noexcept {
-  return {impl_->revision, impl_->keyframes.size(),
-          impl_->keyframes.empty() ? TimePoint{} : impl_->keyframes.back().scan.stamp};
+  return {
+      impl_->revision, impl_->keyframes.size(),
+      impl_->keyframes.empty() ? TimePoint{} : impl_->keyframes.back().scan.stamp};
 }
 
 std::shared_ptr<MiddlewareInterface> SlamFrontend::GetMiddleware() const {
@@ -461,7 +613,10 @@ std::shared_ptr<MiddlewareInterface> SlamFrontend::GetMiddleware() const {
 }
 
 void SlamFrontend::RecordPipelineEvent(
-    Role role, Decision decision, double elapsed_ms, std::optional<double> output_age_s) {
+    Role role,
+    Decision decision,
+    double elapsed_ms,
+    std::optional<double> output_age_s) {
   auto event = impl_->Event(role, decision, impl_->keyframes.back().scan);
   event.elapsed_ms = elapsed_ms;
   event.output_age_s = output_age_s;

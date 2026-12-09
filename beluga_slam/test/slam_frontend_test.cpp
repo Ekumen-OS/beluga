@@ -24,8 +24,6 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
-#include <beluga_slam/slam_frontend.hpp>
-#include <beluga_slam/slam_pipeline.hpp>
 #include <beluga_estimation/constraints/se2_normal_pose_constraint.hpp>
 #include <beluga_estimation/constraints/se2_normal_pose_prior_constraint.hpp>
 #include <beluga_estimation/core/on_manifold_estimate.hpp>
@@ -33,6 +31,8 @@
 #include <beluga_estimation/distributions/normal_distribution.hpp>
 #include <beluga_estimation/middleware/middleware_interface.hpp>
 #include <beluga_estimation/variables/se2_variable.hpp>
+#include <beluga_slam/slam_frontend.hpp>
+#include <beluga_slam/slam_pipeline.hpp>
 
 #if defined(BELUGA_SLAM_TEST_CERES)
 #include <beluga_estimation/compute/operations/solvers/se2_pose_graph_optimizer.hpp>
@@ -114,8 +114,8 @@ class TestSolver final : public BayesianOperation {
     }
     auto normal = std::make_shared<NormalDistribution_<double, 3>>(Vector3d::Zero(), Matrix3d::Identity());
     auto tangent = std::make_shared<SE2TangentDistribution>(normal);
-    auto estimate = std::make_shared<OnManifoldEstimate>(
-        std::vector<std::shared_ptr<const Variable>>{pose}, std::move(tangent));
+    auto estimate =
+        std::make_shared<OnManifoldEstimate>(std::vector<std::shared_ptr<const Variable>>{pose}, std::move(tangent));
     context.estimates.Add({"slam_estimate", pose->Id().timestamp}, std::move(estimate), MatchScope::kSemantic);
     return Ok();
   }
@@ -255,14 +255,14 @@ TEST(SlamScanCovariance, AnalyticDiagonalAndCorrelatedTerms) {
   const Matrix3d normal = jacobian.array().square().matrix().asDiagonal();
   Matrix3d residual_variance = Vector3d{0.01, 0.04, 0.01}.asDiagonal();
   Matrix3d expected = Vector3d{0.01, 0.04, 0.0025}.asDiagonal();
-  auto covariance =
-      beluga_slam::detail::SolveMeasurementCovariance(normal, jacobian.asDiagonal() * residual_variance * jacobian.asDiagonal());
+  auto covariance = beluga_slam::detail::SolveMeasurementCovariance(
+      normal, jacobian.asDiagonal() * residual_variance * jacobian.asDiagonal());
   ASSERT_TRUE(covariance);
   EXPECT_TRUE(covariance->isApprox(expected));
   residual_variance(0, 2) = residual_variance(2, 0) = 0.002;
   expected(0, 2) = expected(2, 0) = 0.001;
-  covariance =
-      beluga_slam::detail::SolveMeasurementCovariance(normal, jacobian.asDiagonal() * residual_variance * jacobian.asDiagonal());
+  covariance = beluga_slam::detail::SolveMeasurementCovariance(
+      normal, jacobian.asDiagonal() * residual_variance * jacobian.asDiagonal());
   ASSERT_TRUE(covariance);
   EXPECT_TRUE(covariance->isApprox(expected));
   EXPECT_FALSE(beluga_slam::detail::SolveMeasurementCovariance(Matrix3d::Zero(), residual_variance));
@@ -609,6 +609,43 @@ TEST_F(SlamFrontendTest, RejectedSupportLeavesDatabaseTopologyUnchanged) {
   const auto event = frontend->TakeDiagnostics().records.back();
   EXPECT_EQ(event.outcome, Outcome::kConverged);
   EXPECT_EQ(event.decision, Decision::kPoorSupport);
+}
+
+TEST_F(SlamFrontendTest, AddsLoopBetweenTheExpectedPoses) {
+  auto config = Config();
+  config.loop_min_elapsed = 4s;  // Only the anchor is eligible at the final scan.
+  auto frontend = Make(config);
+  const auto t = TimePoint{};
+  ASSERT_TRUE(Feed(*frontend, Pose(0), t));
+  ASSERT_TRUE(Feed(*frontend, Pose(0.1, 0.04, 0.01), t + 1s));
+  ASSERT_TRUE(Feed(*frontend, Pose(0.18, 0.03, 0.01), t + 2s));
+  ASSERT_TRUE(Feed(*frontend, Pose(0.09, 0.01), t + 3s));
+  ASSERT_TRUE(Feed(*frontend, Pose(0), t + 4s));
+
+  auto loop = context.dbn.GetConstraint<SE2NormalPoseConstraint>({"slam_pose.loop.0", t + 4s});
+  ASSERT_TRUE(loop && *loop);
+  EXPECT_EQ((*loop)->ConditioningVariables().front(), (Identifier{"slam_pose", t}));
+  EXPECT_EQ((*loop)->DependentVariables().front(), (Identifier{"slam_pose", t + 4s}));
+}
+
+TEST_F(SlamFrontendTest, PreservesSequentialFactorsWhenLoopCandidatesAreTooRecent) {
+  auto config = Config();
+  config.loop_min_elapsed = 10s;
+  auto frontend = Make(config);
+  const auto t = TimePoint{};
+  for (auto offset : {0s, 1s, 2s, 3s, 4s}) {
+    ASSERT_TRUE(Feed(*frontend, Pose(0.03 * static_cast<double>(offset.count())), t + offset));
+  }
+
+  ASSERT_TRUE(
+      context.dbn.GetConstraint({"slam_pose.relative." + std::to_string((t + 3s).time_since_epoch().count()), t + 4s}));
+  const auto trace = frontend->TakeDiagnostics();
+  EXPECT_TRUE(std::any_of(trace.records.begin(), trace.records.end(), [](const auto& event) {
+    return event.role == Role::kLoop && event.decision == Decision::kLoopTooRecent;
+  }));
+  EXPECT_TRUE(std::none_of(trace.records.begin(), trace.records.end(), [](const auto& event) {
+    return event.role == Role::kLoop && event.decision == Decision::kAccepted;
+  }));
 }
 
 }  // namespace
