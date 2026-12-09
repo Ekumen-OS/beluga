@@ -26,6 +26,7 @@
   <depend>sophus</depend>
 
   <exec_depend>libceres</exec_depend>
+  <exec_depend>libtbb</exec_depend> <!-- waiting for https://github.com/ros/rosdistro/pull/56061 -->
 
   <build_export_depend>eigen</build_export_depend>
   <build_export_depend>libhdf5-dev</build_export_depend>
