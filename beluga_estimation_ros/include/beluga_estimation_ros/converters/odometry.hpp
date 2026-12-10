@@ -75,20 +75,22 @@ inline beluga_estimation::Matrix6d RpyToTangentSpaceCovariance(
   const double roll = ypr(2);
   const double pitch = ypr(1);
 
-  // Body-frame RPY Jacobian: ω_body = j_rpy * [φ̇, θ̇, ψ̇]ᵀ.
+  // Body-frame RPY Jacobian: ω_body = J_rpy * [φ̇, θ̇, ψ̇]ᵀ.
   const double cr = std::cos(roll);
   const double sr = std::sin(roll);
   const double cp = std::cos(pitch);
   const double sp = std::sin(pitch);
-  beluga_estimation::Matrix3d j_rpy;
-  j_rpy << 1.0, 0.0, -sp, 0.0, cr, cp * sr, 0.0, -sr, cp * cr;
+  // NOLINTNEXTLINE(readability-identifier-naming)
+  beluga_estimation::Matrix3d J_rpy;
+  J_rpy << 1.0, 0.0, -sp, 0.0, cr, cp * sr, 0.0, -sr, cp * cr;
 
-  // Full 6×6 Jacobian: identity on translation, j_rpy on rotation.
-  beluga_estimation::Matrix6d j = beluga_estimation::Matrix6d::Zero();
-  j.topLeftCorner<3, 3>().setIdentity();
-  j.bottomRightCorner<3, 3>() = j_rpy;
+  // Full 6×6 Jacobian: identity on translation, J_rpy on rotation.
+  // NOLINTNEXTLINE(readability-identifier-naming)
+  beluga_estimation::Matrix6d J = beluga_estimation::Matrix6d::Zero();
+  J.topLeftCorner<3, 3>().setIdentity();
+  J.bottomRightCorner<3, 3>() = J_rpy;
 
-  return j * rpy_covariance * j.transpose();
+  return J * rpy_covariance * J.transpose();
 }
 
 /**
