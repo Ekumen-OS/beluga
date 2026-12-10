@@ -78,6 +78,7 @@ class RecursiveFilter_ : public BayesianProgram_<T> {
      * - `<prefix>preprocess.stages`: List of stage names for preprocessing (optional, defaults to none)
      * - `<prefix>solver.type`: Type name for the solver stage
      * - `<prefix>output.stages`: List of stage names for output publishing
+     * - `<prefix>output.only_after_solve`: Skip output unless the solver succeeds (default: false)
      * - `<prefix>rate`: Loop execution rate in Hz (default: 10.0)
      *
      * Each stage is instantiated via the registry using its type parameter.
@@ -131,6 +132,7 @@ class RecursiveFilter_ : public BayesianProgram_<T> {
       config.output_stages = Unwrap(output_result);
 
       config.rate = middleware->DeclareParameter<double>(prefix + "rate");
+      config.output_only_after_solve = middleware->DeclareParameter<bool>(prefix + "output.only_after_solve", false);
       return config;
     }
 
@@ -146,6 +148,8 @@ class RecursiveFilter_ : public BayesianProgram_<T> {
     std::vector<std::shared_ptr<BayesianOperation_<T>>> output_stages;
     /// Loop execution rate in Hz.
     double rate;
+    /// Run output stages only after the solver succeeds in the current iteration.
+    bool output_only_after_solve = false;
   };
 
   /**
@@ -194,27 +198,28 @@ class RecursiveFilter_ : public BayesianProgram_<T> {
    * @brief Runs the recursive filter loop until completion or budget exhaustion.
    *
    * Execution proceeds in the following phases:
-   * 1. **Initialize**: Calls `Initialize()` on all stages in sequence.
-   * 2. **Main loop**: Executes at the configured rate:
-   *    - Runs init stages
-   *    - Loops until budget is exhausted over:
+   * 1. **Initialize**: Calls `Initialize()` on all stages in sequence, then executes the init stages once.
+   * 2. **Main loop**: Executes the following stages at the configured rate:
    *      - Input stages (skips preprocessing if BUSY)
    *      - Preprocess stages
    *      - Solver stage (runs on the first iteration even if inputs are BUSY,
    *        so it can bootstrap from the initialized state)
-   *      - Output stages
-   * 3. **Finalize**: Calls `Finalize()` on all stages in reverse order.
+   *      - Output stages (with @ref Configuration::output_only_after_solve enabled,
+   *        these run only if the solver succeeds in the current iteration)
+   * 3. **Finalize**: Calls `Finalize()` on successfully initialized stages in reverse order.
    *
    * The loop continues until:
    * - The compute budget is exhausted (returns an error with `Error::kTimeout`
    *   or `Error::kInterrupted`)
-   * - Any stage returns an error result
+   * - An input, preprocess, solver, or output stage returns an error other than `Error::kBusy`.
+   *
+   * `Error::kBusy` from those stages allows the loop to continue. Any error from
+   * `Initialize()` or from executing an init stage prevents entry into the loop.
    *
    * @param budget Resource limits (deadline and/or stop token) for this run.
-   * @return The resulting result (success, or an error with
-   *         `Error::kTimeout`/`kInterrupted`/`kFailure`). A configuration
-   *         without input stages or without a solver stage is rejected with
-   *         `Error::kFailure` before any stage is initialized.
+   * @return The run outcome. A configuration without input stages or a solver
+   *   stage returns `Error::kFailure` before initialization. Finalization errors
+   *   are attached to an existing error or reported as `Error::kFailure`.
    */
   Result Run(const ComputeBudget& budget) override {
     Result outcome;
@@ -376,6 +381,7 @@ class RecursiveFilter_ : public BayesianProgram_<T> {
         middleware_->Debug("RecursiveFilter: first iteration, solving from initialized state anyways");
         skip_solver = false;
       }
+      bool solved = false;
       if (!skip_solver) {
         middleware_->Debug("RecursiveFilter: executing solver stage");
         Result stage_outcome = config_.solver_stage->Execute(*context_, budget);
@@ -384,14 +390,19 @@ class RecursiveFilter_ : public BayesianProgram_<T> {
           return stage_outcome;
         }
         if (!stage_outcome) {
-          middleware_->Debug("RecursiveFilter: solver stage is busy");
+          middleware_->Debug("RecursiveFilter: solver stage is busy: {}", stage_outcome.error());
+        } else {
+          solved = true;
         }
       } else {
         middleware_->Debug("RecursiveFilter: skipping solver stage due to busy input/preprocess stage(s)");
       }
-      // Output stages keep their pace regardless of the loop status.
+      // Output stages normally keep their pace regardless of the loop status.
       const size_t num_output_stages = config_.output_stages.size();
       for (auto&& [index, stage] : ranges::views::zip(ranges::views::iota(1u), config_.output_stages)) {
+        if (config_.output_only_after_solve && !solved) {
+          break;
+        }
         middleware_->Debug("RecursiveFilter: executing output stage {}/{}", index, num_output_stages);
         Result stage_outcome = stage->Execute(*context_, budget);
         if (!stage_outcome) {

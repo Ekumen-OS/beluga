@@ -271,7 +271,7 @@ TEST_F(VariablePriorInitializerTest, InitializeFailsOnNoSpecs) {
   EXPECT_EQ(initializer.Initialize(budget_).error(), Error::kFailure);
 }
 
-TEST_F(VariablePriorInitializerTest, FinalizeAllowsReinitialization) {
+TEST_F(VariablePriorInitializerTest, FinalizeReusesSeedsAndSupportsFreshContext) {
   VariablePriorInitializer initializer(middleware_, MakeMixedConfig());
   Context ctx;
 
@@ -279,12 +279,18 @@ TEST_F(VariablePriorInitializerTest, FinalizeAllowsReinitialization) {
   ASSERT_TRUE(initializer.Execute(ctx, budget_));
   EXPECT_EQ(ranges::distance(ctx.dbn.GetVariables()), 2);
 
-  EXPECT_TRUE(initializer.Finalize(budget_));
+  ASSERT_TRUE(initializer.Finalize(budget_));
   clock_->Advance(std::chrono::seconds(1));
 
-  EXPECT_TRUE(initializer.Execute(ctx, budget_));
-  EXPECT_EQ(ranges::distance(ctx.dbn.GetVariables()), 4);
-  EXPECT_EQ(ranges::distance(ctx.dbn.GetConstraints()), 4);
+  ASSERT_TRUE(initializer.Execute(ctx, budget_));
+  EXPECT_EQ(ranges::distance(ctx.dbn.GetVariables()), 2);
+  EXPECT_EQ(ranges::distance(ctx.dbn.GetConstraints()), 2);
+
+  ASSERT_TRUE(initializer.Finalize(budget_));
+  Context fresh_context;
+  ASSERT_TRUE(initializer.Execute(fresh_context, budget_));
+  EXPECT_EQ(ranges::distance(fresh_context.dbn.GetVariables()), 2);
+  EXPECT_EQ(ranges::distance(fresh_context.dbn.GetConstraints()), 2);
 }
 
 TEST_F(VariablePriorInitializerTest, ExecuteFailsWhenVariableAlreadyExists) {

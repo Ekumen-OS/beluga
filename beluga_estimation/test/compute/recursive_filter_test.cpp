@@ -529,6 +529,47 @@ TEST_F(RecursiveFilterTest, PreprocessStageBusyHandling) {
   EXPECT_EQ(solver_op->ExecCount(), 1);
 }
 
+TEST_F(RecursiveFilterTest, OutputGatingHandlesBusyAndSkippedSolver) {
+  enum class BusyStage { kInput, kPreprocess, kSolver };
+  for (const bool gated : {false, true}) {
+    for (const auto busy : {BusyStage::kInput, BusyStage::kPreprocess, BusyStage::kSolver}) {
+      SCOPED_TRACE(::testing::Message() << "gated=" << gated << ", busy=" << static_cast<int>(busy));
+      clock_->SetTime(TimePoint{});
+      RecursiveFilter::Configuration config;
+      auto input = AddInputStage(config);
+      auto preprocess = std::make_shared<MockBayesianOperation>("preprocess");
+      auto solver = std::make_shared<MockBayesianOperation>("solver");
+      auto output = std::make_shared<MockBayesianOperation>("output");
+      if (busy == BusyStage::kInput) {
+        input->SetExecResult(Err(Error::kBusy));
+      } else if (busy == BusyStage::kPreprocess) {
+        preprocess->SetExecResult(Err(Error::kBusy));
+      } else {
+        solver->SetExecResult(Err(Error::kBusy));
+      }
+      config.preprocess_stages.push_back(preprocess);
+      config.solver_stage = solver;
+      config.output_stages.push_back(output);
+      if (gated) {
+        config.output_only_after_solve = true;
+      }
+      config.rate = 10.0;
+      RecursiveFilter filter(middleware_, std::move(config));
+      const auto status = filter.Run(ComputeBudget(clock_->Now() + std::chrono::milliseconds(350), {}));
+      ASSERT_FALSE(status);
+      EXPECT_EQ(status.error(), Error::kTimeout);
+      ASSERT_GE(input->ExecCount(), 2);
+      if (busy == BusyStage::kSolver) {
+        EXPECT_EQ(solver->ExecCount(), input->ExecCount());
+        EXPECT_EQ(output->ExecCount(), gated ? 0 : input->ExecCount());
+      } else {
+        EXPECT_EQ(solver->ExecCount(), 1);
+        EXPECT_EQ(output->ExecCount(), gated ? 1 : input->ExecCount());
+      }
+    }
+  }
+}
+
 // Test rate is created with correct frequency
 TEST_F(RecursiveFilterTest, RateCreatedWithCorrectFrequency) {
   RecursiveFilter::Configuration config;
@@ -626,6 +667,8 @@ TEST_F(RecursiveFilterTest, LoadFromParamsConstructor) {
 
   EXPECT_CALL(*middleware_->parameters, DeclareParameter("filter.rate", ParameterType::kDouble))
       .WillOnce(::testing::Return(ParameterValue{10.0}));
+  EXPECT_CALL(*middleware_->parameters, DeclareParameter("filter.output.only_after_solve", ParameterValue{false}))
+      .WillOnce(::testing::Return(ParameterValue{false}));
 
   // Construct using the Make path
   auto filter_result = RecursiveFilter::Make(middleware_, "filter.");

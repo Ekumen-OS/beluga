@@ -30,6 +30,7 @@ TEST(BuiltinRegistryTest, UmbrellaHeaderRegistersOperations) {
   EXPECT_TRUE(registry->HasType("beluga_estimation::SE2KinematicStateConnector"));
   EXPECT_TRUE(registry->HasType("beluga_estimation::SE2PoseBroadcaster"));
   EXPECT_TRUE(registry->HasType("beluga_estimation::ExtendedKalmanFilter"));
+  EXPECT_TRUE(registry->HasType("beluga_estimation::SE2PoseGraphOptimizer"));
   EXPECT_TRUE(registry->HasType("beluga_estimation::VariablePriorInitializer"));
 }
 

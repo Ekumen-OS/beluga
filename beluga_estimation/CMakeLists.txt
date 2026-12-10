@@ -54,6 +54,7 @@ target_sources(
   ${PROJECT_NAME}
   PRIVATE src/common/random.cpp
           src/compute/operations/solvers/se2_pose_graph_ceres.cpp
+          src/compute/operations/solvers/se2_pose_graph_optimizer.cpp
           src/core/network.cpp
           src/core/estimate_store.cpp
           src/interfaces/parameter_value.cpp
