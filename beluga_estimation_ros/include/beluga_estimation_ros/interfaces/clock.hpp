@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_ROS_INTERFACES_CLOCK_HPP
+#define BELUGA_ESTIMATION_ROS_INTERFACES_CLOCK_HPP
 
 #include <memory>
 
@@ -37,10 +38,12 @@ class Clock : public beluga_estimation::ClockInterface {
   explicit Clock(std::shared_ptr<rclcpp::Clock> clock);
 
   /// \copydoc beluga_estimation::ClockInterface::Now
-  beluga_estimation::TimePoint Now() const override;
+  [[nodiscard]] beluga_estimation::TimePoint Now() const override;
 
  private:
   std::shared_ptr<rclcpp::Clock> clock_;
 };
 
 }  // namespace beluga_estimation_ros
+
+#endif  // BELUGA_ESTIMATION_ROS_INTERFACES_CLOCK_HPP

@@ -37,7 +37,7 @@ class NodeTest : public ::testing::Test {
 
   void TearDown() override { rclcpp::shutdown(); }
 
-  rclcpp::NodeOptions MakeNodeOptions(const std::string& method_type, bool managed = false) {
+  static rclcpp::NodeOptions MakeNodeOptions(const std::string& method_type, bool managed = false) {
     rclcpp::NodeOptions options;
     options.append_parameter_override("method.type", method_type);
     options.append_parameter_override("managed", managed);

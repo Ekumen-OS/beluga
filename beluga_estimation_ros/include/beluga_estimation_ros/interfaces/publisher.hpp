@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_ROS_INTERFACES_PUBLISHER_HPP
+#define BELUGA_ESTIMATION_ROS_INTERFACES_PUBLISHER_HPP
 
 #include <memory>
 #include <string_view>
@@ -59,10 +60,10 @@ class Publisher : public beluga_estimation::Publisher<B> {
             transient_local ? rclcpp::QoS(rclcpp::KeepLast(1)).reliable().transient_local() : rclcpp::QoS(10))) {}
 
   /// \copydoc beluga_estimation::PublisherBase::GetTopicName
-  std::string_view GetTopicName() const final { return publisher_->get_topic_name(); }
+  [[nodiscard]] std::string_view GetTopicName() const final { return publisher_->get_topic_name(); }
 
   /// \copydoc beluga_estimation::PublisherBase::GetSubscriptionCount
-  std::size_t GetSubscriptionCount() const final { return publisher_->get_subscription_count(); }
+  [[nodiscard]] std::size_t GetSubscriptionCount() const final { return publisher_->get_subscription_count(); }
 
  protected:
   /// \copydoc beluga_estimation::Publisher::PublishImpl
@@ -73,3 +74,5 @@ class Publisher : public beluga_estimation::Publisher<B> {
 };
 
 }  // namespace beluga_estimation_ros
+
+#endif  // BELUGA_ESTIMATION_ROS_INTERFACES_PUBLISHER_HPP

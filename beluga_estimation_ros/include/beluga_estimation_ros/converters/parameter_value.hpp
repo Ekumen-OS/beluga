@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_ROS_CONVERTERS_PARAMETER_VALUE_HPP
+#define BELUGA_ESTIMATION_ROS_CONVERTERS_PARAMETER_VALUE_HPP
 
 /**
  * @file
@@ -51,3 +52,5 @@ template <>
 struct TypeConverter<rclcpp::ParameterValue> : TypeConverter<beluga_estimation::ParameterValue> {};
 
 }  // namespace beluga_estimation_ros
+
+#endif  // BELUGA_ESTIMATION_ROS_CONVERTERS_PARAMETER_VALUE_HPP

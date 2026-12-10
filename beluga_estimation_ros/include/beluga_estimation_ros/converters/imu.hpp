@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_ROS_CONVERTERS_IMU_HPP
+#define BELUGA_ESTIMATION_ROS_CONVERTERS_IMU_HPP
 
 /**
  * @file
@@ -81,35 +82,37 @@ class ImuImpl : public Base {
   explicit ImuImpl(RosType&& message) : ImuImpl(std::make_shared<RosType>(std::move(message))) {}
 
   /// @brief Returns a pointer to the underlying ROS 2 message.
-  const void* GetNativeHandle() const override { return message_.get(); }
+  [[nodiscard]] const void* GetNativeHandle() const override { return message_.get(); }
 
   /// @brief Returns the timestamp from the ROS 2 message.
-  beluga_estimation::TimePoint GetTimestamp() const override {
+  [[nodiscard]] beluga_estimation::TimePoint GetTimestamp() const override {
     return beluga_estimation_ros::FromRos(message_->header.stamp);
   }
 
   /// @brief Returns the frame the measurements are expressed in.
-  std::string_view GetFrameId() const override { return message_->header.frame_id; }
+  [[nodiscard]] std::string_view GetFrameId() const override { return message_->header.frame_id; }
 
   /// @brief Returns the orientation estimate.
-  QuaternionView GetOrientation() const override { return QuaternionView(orientation_.coeffs().data()); }
+  [[nodiscard]] QuaternionView GetOrientation() const override { return QuaternionView(orientation_.coeffs().data()); }
 
   /// @brief Returns the angular velocity.
-  Vector3View GetAngularVelocity() const override { return Vector3View(angular_velocity_.data()); }
+  [[nodiscard]] Vector3View GetAngularVelocity() const override { return Vector3View(angular_velocity_.data()); }
 
   /// @brief Returns the linear acceleration.
-  Vector3View GetLinearAcceleration() const override { return Vector3View(linear_acceleration_.data()); }
+  [[nodiscard]] Vector3View GetLinearAcceleration() const override { return Vector3View(linear_acceleration_.data()); }
 
   /// @brief Returns the orientation covariance matrix.
-  Matrix3View GetOrientationCovariance() const override { return Matrix3View(message_->orientation_covariance.data()); }
+  [[nodiscard]] Matrix3View GetOrientationCovariance() const override {
+    return Matrix3View(message_->orientation_covariance.data());
+  }
 
   /// @brief Returns the angular velocity covariance matrix.
-  Matrix3View GetAngularVelocityCovariance() const override {
+  [[nodiscard]] Matrix3View GetAngularVelocityCovariance() const override {
     return Matrix3View(message_->angular_velocity_covariance.data());
   }
 
   /// @brief Returns the linear acceleration covariance matrix.
-  Matrix3View GetLinearAccelerationCovariance() const override {
+  [[nodiscard]] Matrix3View GetLinearAccelerationCovariance() const override {
     return Matrix3View(message_->linear_acceleration_covariance.data());
   }
 
@@ -149,7 +152,7 @@ class MutableImu : public detail::ImuImpl<beluga_estimation::msg::MutableImu> {
    * @brief Conversion operator to a read-only Imu view.
    * @return An Imu instance sharing the same underlying message.
    */
-  operator beluga_estimation_ros::msg::Imu() const { return beluga_estimation_ros::msg::Imu(this->message_); }
+  explicit operator beluga_estimation_ros::msg::Imu() const { return beluga_estimation_ros::msg::Imu(this->message_); }
 };
 
 }  // namespace beluga_estimation_ros::msg
@@ -178,3 +181,5 @@ template <>
 struct TypeConverter<sensor_msgs::msg::Imu> : TypeConverter<beluga_estimation::msg::Imu> {};
 
 }  // namespace beluga_estimation_ros
+
+#endif  // BELUGA_ESTIMATION_ROS_CONVERTERS_IMU_HPP

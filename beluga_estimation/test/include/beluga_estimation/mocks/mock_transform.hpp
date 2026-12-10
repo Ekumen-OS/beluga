@@ -28,6 +28,7 @@ namespace beluga_estimation {
 class MockTransform : public TransformInterface {
  public:
   using TransformInterface::BroadcastTransform;
+  using TransformInterface::LookupTransform;
 
   MOCK_METHOD(
       std::optional<beluga_estimation::SE3d>,
