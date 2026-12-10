@@ -22,6 +22,7 @@
 #include <range/v3/algorithm/find.hpp>
 #include <range/v3/iterator/operations.hpp>
 #include <range/v3/range/conversion.hpp>
+#include <range/v3/view/transform.hpp>
 
 #include <beluga_estimation/common/std_future.hpp>
 #include <beluga_estimation/core/network.hpp>
@@ -210,6 +211,48 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesSince) {
   ASSERT_EQ(ranges::distance(variables), 4);
 }
 
+TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesByEmptyInterval) {
+  // (2, 2) — both bounds open at the same time: no variables.
+  TimeInterval open_interval = TimeInterval::Open(TimePoint(2s), TimePoint(2s));
+  ASSERT_EQ(ranges::distance(this->network_.GetVariables(open_interval)), 0);
+
+  // [3, 1] — lower bound after upper bound: no variables.
+  TimeInterval inverted_interval = TimeInterval::Closed(TimePoint(3s), TimePoint(1s));
+  ASSERT_EQ(ranges::distance(this->network_.GetVariables(inverted_interval)), 0);
+}
+
+TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesKeepsTimeOrderForLateVariables) {
+  // Variables that arrive out of time order go to their time position.
+  auto late = std::make_shared<MockVariable_<TypeParam>>(Identifier{"var", TimePoint(2500ms)});
+  auto earliest = std::make_shared<MockVariable_<TypeParam>>(Identifier{"var", TimePoint(-1s)});
+
+  ASSERT_TRUE(this->network_.Add(late));
+  ASSERT_TRUE(this->network_.Add(earliest));
+
+  const auto timestamps = this->network_.GetVariables("var") |
+                          ranges::views::transform([](const auto& variable) { return variable->Id().timestamp; }) |
+                          ranges::to<std::vector>;
+  EXPECT_TRUE(std::is_sorted(timestamps.begin(), timestamps.end()));
+  EXPECT_EQ(timestamps.size(), 7U);
+  EXPECT_EQ(this->network_.GetLatestVariable("var", TimePoint(2900ms)), late);
+  EXPECT_EQ(this->network_.GetEarliestVariable("var"), earliest);
+
+  // (2, 3) — both bounds open: only the late variable at t=2.5.
+  TimeInterval interval = TimeInterval::Open(TimePoint(2s), TimePoint(3s));
+  EXPECT_EQ(ranges::distance(this->network_.GetVariables(interval)), 1);
+}
+
+TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesViewIsUnaffectedByLaterWrites) {
+  // A view keeps the variables it had when it was created.
+  auto variables = this->network_.GetVariables("var");
+  auto newer = std::make_shared<MockVariable_<TypeParam>>(Identifier{"var", TimePoint(10s)});
+
+  ASSERT_TRUE(this->network_.Add(newer));
+
+  EXPECT_EQ(ranges::distance(variables), 5);
+  EXPECT_EQ(ranges::distance(this->network_.GetVariables("var")), 6);
+}
+
 TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesDowncasted) {
   auto variables = this->network_.template GetVariables<CustomVariable_<TypeParam>>("custom_var");
   ASSERT_EQ(ranges::distance(variables), 2);
@@ -377,6 +420,18 @@ TYPED_TEST(DynamicBayesianNetworkTest, RemoveValue) {
   ASSERT_EQ(this->network_.GetValue(value_id), nullptr);
 }
 
+TYPED_TEST(DynamicBayesianNetworkTest, GetValuesAfterRemove) {
+  ASSERT_EQ(ranges::distance(this->network_.GetValues("value")), 4);
+
+  ASSERT_TRUE(this->network_.Remove(this->values_[1]));
+
+  EXPECT_EQ(ranges::distance(this->network_.GetValues("value")), 3);
+  EXPECT_EQ(this->network_.GetLatestValue("value", TimePoint(1500ms)), this->values_[0]);
+  // [1, 1] — both bounds closed: no values, the value at t=1 was removed.
+  TimeInterval interval = TimeInterval::Closed(TimePoint(1s), TimePoint(1s));
+  EXPECT_EQ(ranges::distance(this->network_.GetValues(interval)), 0);
+}
+
 TYPED_TEST(DynamicBayesianNetworkTest, AddWithConstructor) {
   const auto variable_id = Identifier{"constructor_var"};
   auto variable = this->network_.template Add<MockVariable_<TypeParam>>(variable_id);
@@ -411,6 +466,31 @@ TYPED_TEST(DynamicBayesianNetworkTest, RemoveVariable) {
 TYPED_TEST(DynamicBayesianNetworkTest, RemoveNonExistingVariable) {
   auto variable = std::make_shared<MockVariable_<TypeParam>>(Identifier{"non_existing_var"});
   ASSERT_FALSE(this->network_.Remove(variable));
+}
+
+TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesAfterRemove) {
+  // var@2s has constraints, so add an unconstrained variable at t=2.5 to remove.
+  auto middle = std::make_shared<MockVariable_<TypeParam>>(Identifier{"var", TimePoint(2500ms)});
+  ASSERT_TRUE(this->network_.Add(middle));
+  ASSERT_EQ(ranges::distance(this->network_.GetVariables("var")), 6);
+
+  ASSERT_TRUE(this->network_.Remove(middle));
+
+  EXPECT_EQ(ranges::distance(this->network_.GetVariables("var")), 5);
+  EXPECT_EQ(this->network_.GetLatestVariable("var", TimePoint(2900ms)), this->variables_[2]);
+  // (2, 3) — both bounds open: no variables, the variable at t=2.5 was removed.
+  TimeInterval interval = TimeInterval::Open(TimePoint(2s), TimePoint(3s));
+  EXPECT_EQ(ranges::distance(this->network_.GetVariables(interval)), 0);
+}
+
+TYPED_TEST(DynamicBayesianNetworkTest, GetLatestVariableAfterRemove) {
+  // custom_var@6s is the latest variable and has no constraints.
+  ASSERT_EQ(this->network_.GetLatestVariable("custom_var"), this->variables_[6]);
+
+  ASSERT_TRUE(this->network_.Remove(this->variables_[6]));
+
+  EXPECT_EQ(this->network_.GetLatestVariable("custom_var"), this->variables_[5]);
+  EXPECT_EQ(this->network_.GetLatestVariable(TimePoint(10s)), this->variables_[5]);
 }
 
 TYPED_TEST(DynamicBayesianNetworkTest, AddConstraint) {
@@ -476,6 +556,18 @@ TYPED_TEST(DynamicBayesianNetworkTest, RemoveNonExistingConstraint) {
   ASSERT_FALSE(this->network_.Remove(constraint));
 }
 
+TYPED_TEST(DynamicBayesianNetworkTest, GetConstraintsAfterRemove) {
+  ASSERT_EQ(ranges::distance(this->network_.GetConstraints("constraint")), 3);
+
+  ASSERT_TRUE(this->network_.Remove(this->constraints_[1]));
+
+  EXPECT_EQ(ranges::distance(this->network_.GetConstraints("constraint")), 2);
+  EXPECT_EQ(this->network_.GetLatestConstraint("constraint", TimePoint(1500ms)), this->constraints_[0]);
+  // [1, 1] — both bounds closed: no constraints, the constraint at t=1 was removed.
+  TimeInterval interval = TimeInterval::Closed(TimePoint(1s), TimePoint(1s));
+  EXPECT_EQ(ranges::distance(this->network_.GetConstraints(interval)), 0);
+}
+
 TYPED_TEST(DynamicBayesianNetworkTest, RemoveVariableWithConstraint) {
   ASSERT_THROW(this->network_.Remove(this->variables_.front()), std::runtime_error);
 }
@@ -485,6 +577,26 @@ TYPED_TEST(DynamicBayesianNetworkTest, Clear) {
   ASSERT_EQ(ranges::distance(this->network_.GetVariables()), 0);
   ASSERT_EQ(ranges::distance(this->network_.GetConstraints()), 0);
   ASSERT_EQ(ranges::distance(this->network_.GetValues()), 0);
+}
+
+TYPED_TEST(DynamicBayesianNetworkTest, GetByNameAfterClear) {
+  this->network_.Clear();
+
+  EXPECT_EQ(ranges::distance(this->network_.GetVariables("var")), 0);
+  EXPECT_EQ(ranges::distance(this->network_.GetConstraints("constraint")), 0);
+  EXPECT_EQ(ranges::distance(this->network_.GetValues("value")), 0);
+  EXPECT_EQ(this->network_.GetLatestVariable(TimePoint(10s)), nullptr);
+  EXPECT_EQ(this->network_.GetLatestConstraint(TimePoint(10s)), nullptr);
+  EXPECT_EQ(this->network_.GetLatestValue(TimePoint(10s)), nullptr);
+
+  // A variable added after Clear is the only one returned.
+  auto variable = std::make_shared<MockVariable_<TypeParam>>(Identifier{"var", TimePoint(0s)});
+  ASSERT_TRUE(this->network_.Add(variable));
+
+  EXPECT_EQ(ranges::distance(this->network_.GetVariables("var")), 1);
+  // Since(-1) — open lower bound: only the new variable at t=0.
+  TimeInterval interval = TimeInterval::Since(TimePoint(-1s));
+  EXPECT_EQ(ranges::distance(this->network_.GetVariables(interval)), 1);
 }
 
 TYPED_TEST(DynamicBayesianNetworkTest, MaybeAddNewVariable) {
