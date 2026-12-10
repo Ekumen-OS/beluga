@@ -15,3 +15,10 @@
 add_executable(ekf_test ekf_test.cpp)
 target_link_libraries(ekf_test PRIVATE ${PROJECT_NAME} GTest::gmock_main mocks)
 gtest_discover_tests(ekf_test)
+
+add_executable(se2_pose_graph_ceres_test se2_pose_graph_ceres_test.cpp)
+target_link_libraries(se2_pose_graph_ceres_test
+                      PRIVATE ${PROJECT_NAME} Ceres::ceres GTest::gmock_main)
+target_include_directories(se2_pose_graph_ceres_test
+                           PRIVATE ${PROJECT_SOURCE_DIR}/src)
+gtest_discover_tests(se2_pose_graph_ceres_test)
