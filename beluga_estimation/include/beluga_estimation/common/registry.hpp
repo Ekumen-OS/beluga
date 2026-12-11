@@ -134,9 +134,8 @@ class StaticRegistrySource : public RegistrySource<Base, Args...> {
   StaticRegistrySource(StaticRegistrySource&&) = delete;
   StaticRegistrySource& operator=(StaticRegistrySource&&) = delete;
 
-  const  /// @brief Returns the singleton instance of this static registry source.
-      static const std::shared_ptr<StaticRegistrySource>&
-      Instance() {
+  /// @brief Returns the singleton instance of this static registry source.
+  static const std::shared_ptr<StaticRegistrySource>& Instance() {
     static std::shared_ptr<StaticRegistrySource> instance{new StaticRegistrySource()};
     return instance;
   }
@@ -218,9 +217,8 @@ class Registry {
   Registry(Registry&&) = delete;
   Registry& operator=(Registry&&) = delete;
 
-  const  /// @brief Returns the singleton instance of this registry.
-      static const std::shared_ptr<Registry>&
-      Instance() {
+  /// @brief Returns the singleton instance of this registry.
+  static const std::shared_ptr<Registry>& Instance() {
     static std::shared_ptr<Registry> instance{new Registry()};
     return instance;
   }

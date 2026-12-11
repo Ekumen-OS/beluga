@@ -367,180 +367,178 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
     }
     return variable;
   }
-}
 
-/// @brief Process angular velocity measurement from IMU message.
-/// @param context The computation context.
-/// @param message The IMU message containing the measurement.
-/// @param X_BS Optional pose of the sensor frame S in the body frame B.
-/// When provided, the measurement is re-expressed from the sensor frame to
-/// the body frame.
-/// @return Success, or an error with `Error::kFailure`.
-Result
-ProcessAngularVelocity(
-    Context_<T>& context,
-    const std::shared_ptr<const beluga_estimation::msg::Imu>& message,
-    const std::optional<beluga_estimation::SE3d>& X_BS) {
-  const auto timestamp = message->GetTimestamp();
-  // Gyroscope measurement: angular velocity of the sensor frame S in
-  // the (fixed, distant) inertial reference frame I, expressed in the
-  // sensor frame S.
-  // NOLINTNEXTLINE(readability-identifier-naming)
-  const auto Mw_IS_S = message->GetAngularVelocity();
-  // NOLINTNEXTLINE(readability-identifier-naming)
-  const auto Sww_IS_S = message->GetAngularVelocityCovariance();
-
-  // NOLINTNEXTLINE(readability-identifier-naming)
-  beluga_estimation::Vector3d Mw_IB_B;
-  // NOLINTNEXTLINE(readability-identifier-naming)
-  beluga_estimation::Matrix3d Sww_IB_B;
-  if (X_BS) {
-    // NOLINTNEXTLINE(readability-identifier-naming)
-    const auto R_BS = X_BS->rotationMatrix();
-    Mw_IB_B = R_BS * Mw_IS_S;
-    Sww_IB_B = R_BS * Sww_IS_S * R_BS.transpose();
-  } else {
-    // No transform, the body frame B is the sensor frame S.
-    Mw_IB_B = Mw_IS_S;
-    Sww_IB_B = Sww_IS_S;
-  }
-
-  // Create identifiers — variable name is shared across probes (sensor fusion),
-  // constraint name is precomputed at construction from the configured names.
-  Identifier variable_id{config_.velocity_variable_name, timestamp};
-
-  auto variable_result = EnsureEuclideanVariable(context, variable_id);
-  if (!variable_result) {
-    middleware_->Error("IMUProbe: {}", variable_result.error());
-    return Err(CollectError(variable_result));
-  }
-  auto variable = Unwrap(variable_result);
-  BELUGA_ESTIMATION_ASSERT(variable != nullptr);
-  middleware_->Debug(
-      "IMUProbe: added angular velocity variable '{}' at timestamp {} from '{}' device", variable_id.name,
-      variable_id.timestamp.time_since_epoch().count(), config_.device_name);
-
-  // Project the gyroscope distribution onto the fused components. For
-  // Gaussian measurements this is an exact marginalization.
-  auto measurement_distribution = std::make_shared<const NormalDistribution_<T>>(
-      Project(Mw_IB_B.template cast<T>(), config_.angular_velocity_mask),
-      Project(Sww_IB_B.template cast<T>(), config_.angular_velocity_mask));
-  auto constraint = context.dbn.template Add<NormalLikelihoodConstraint_<T>>(
-      Identifier{angular_velocity_constraint_name_, timestamp}, variable->Id(), std::move(measurement_distribution),
-      angular_velocity_projection_);
-  if (!constraint) {
-    middleware_->Error("IMUProbe: {}", constraint.error());
-    return Err(CollectError(constraint));
-  }
-  middleware_->Debug(
-      "IMUProbe: added angular velocity constraint '{}' at timestamp {} from '{}' device",
-      angular_velocity_constraint_name_, timestamp.time_since_epoch().count(), config_.device_name);
-
-  return Ok();
-}
-
-/// @brief Process linear acceleration measurement from IMU message.
-/// @param context The computation context.
-/// @param message The IMU message containing the measurement.
-/// @param X_BS Optional pose of the sensor frame S in the body frame B.
-/// When provided, the measurement is lever-arm corrected and re-expressed
-/// from the sensor frame to the body frame.
-/// @return Success, or an error with `Error::kFailure`.
-Result ProcessLinearAcceleration(
-    Context_<T>& context,
-    const std::shared_ptr<const beluga_estimation::msg::Imu>& message,
-    const std::optional<beluga_estimation::SE3d>& X_BS) {
-  const auto timestamp = message->GetTimestamp();
-  // Accelerometer measurement: linear acceleration of the sensor frame S in
-  // a (local free-falling) inertial reference frame I, expressed in the
-  // sensor frame S.
-  // NOLINTNEXTLINE(readability-identifier-naming)
-  const auto Ma_IS_S = message->GetLinearAcceleration();
-  // NOLINTNEXTLINE(readability-identifier-naming)
-  const auto Saa_IS_S = message->GetLinearAccelerationCovariance();
-
-  // NOLINTNEXTLINE(readability-identifier-naming)
-  beluga_estimation::Vector3d Ma_IB_B;
-  // NOLINTNEXTLINE(readability-identifier-naming)
-  beluga_estimation::Matrix3d Saa_IB_B;
-  if (X_BS) {
-    // First order approximation of linear acceleration transformation,
-    // ignoring angular acceleration (which would require separate estimation).
-    //
-    // Transforming the acceleration measurement expressed in the sensor
-    // frame S to the body frame B origin subtracts the centripetal
-    // acceleration term w x (w x r), where r = -R^T t is the lever arm
-    // (sensor offset) expressed in the sensor frame S and w is the angular
-    // velocity (also expressed in the sensor frame S). The covariance is
-    // propagated through the Jacobian of the centripetal acceleration term
-    // with respect to angular velocity.
-    // NOLINTNEXTLINE(readability-identifier-naming)
-    const auto R_BS = X_BS->rotationMatrix();
-    // NOLINTNEXTLINE(readability-identifier-naming)
-    const auto p_BS = X_BS->translation();
+  /// @brief Process angular velocity measurement from IMU message.
+  /// @param context The computation context.
+  /// @param message The IMU message containing the measurement.
+  /// @param X_BS Optional pose of the sensor frame S in the body frame B.
+  /// When provided, the measurement is re-expressed from the sensor frame to
+  /// the body frame.
+  /// @return Success, or an error with `Error::kFailure`.
+  Result ProcessAngularVelocity(
+      Context_<T>& context,
+      const std::shared_ptr<const beluga_estimation::msg::Imu>& message,
+      const std::optional<beluga_estimation::SE3d>& X_BS) {
+    const auto timestamp = message->GetTimestamp();
+    // Gyroscope measurement: angular velocity of the sensor frame S in
+    // the (fixed, distant) inertial reference frame I, expressed in the
+    // sensor frame S.
     // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Mw_IS_S = message->GetAngularVelocity();
     // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Sww_IS_S = message->GetAngularVelocityCovariance();
+
     // NOLINTNEXTLINE(readability-identifier-naming)
-    const auto p_SB = -R_BS.transpose() * p_BS;
-    const auto w_cross = ToCrossProductMatrix(Mw_IS_S);
-    const auto r_cross = ToCrossProductMatrix(p_SB);
+    beluga_estimation::Vector3d Mw_IB_B;
     // NOLINTNEXTLINE(readability-identifier-naming)
-    const auto Mca_IS_S = Mw_IS_S.cross(Mw_IS_S.cross(p_SB));
-    // NOLINTNEXTLINE(readability-identifier-naming)
-    const auto Jw_ca_IS_S = r_cross * w_cross - 2 * w_cross * r_cross;
-    Ma_IB_B = R_BS * (Ma_IS_S + Mca_IS_S);
-    Saa_IB_B = R_BS * (Saa_IS_S + Jw_ca_IS_S * Sww_IS_S * Jw_ca_IS_S.transpose()) * R_BS.transpose();
-  } else {
-    // No transform, the body frame B is the sensor frame S.
-    Ma_IB_B = Ma_IS_S;
-    Saa_IB_B = Saa_IS_S;
+    beluga_estimation::Matrix3d Sww_IB_B;
+    if (X_BS) {
+      // NOLINTNEXTLINE(readability-identifier-naming)
+      const auto R_BS = X_BS->rotationMatrix();
+      Mw_IB_B = R_BS * Mw_IS_S;
+      Sww_IB_B = R_BS * Sww_IS_S * R_BS.transpose();
+    } else {
+      // No transform, the body frame B is the sensor frame S.
+      Mw_IB_B = Mw_IS_S;
+      Sww_IB_B = Sww_IS_S;
+    }
+
+    // Create identifiers — variable name is shared across probes (sensor fusion),
+    // constraint name is precomputed at construction from the configured names.
+    Identifier variable_id{config_.velocity_variable_name, timestamp};
+
+    auto variable_result = EnsureEuclideanVariable(context, variable_id);
+    if (!variable_result) {
+      middleware_->Error("IMUProbe: {}", variable_result.error());
+      return Err(CollectError(variable_result));
+    }
+    auto variable = Unwrap(variable_result);
+    BELUGA_ESTIMATION_ASSERT(variable != nullptr);
+    middleware_->Debug(
+        "IMUProbe: added angular velocity variable '{}' at timestamp {} from '{}' device", variable_id.name,
+        variable_id.timestamp.time_since_epoch().count(), config_.device_name);
+
+    // Project the gyroscope distribution onto the fused components. For
+    // Gaussian measurements this is an exact marginalization.
+    auto measurement_distribution = std::make_shared<const NormalDistribution_<T>>(
+        Project(Mw_IB_B.template cast<T>(), config_.angular_velocity_mask),
+        Project(Sww_IB_B.template cast<T>(), config_.angular_velocity_mask));
+    auto constraint = context.dbn.template Add<NormalLikelihoodConstraint_<T>>(
+        Identifier{angular_velocity_constraint_name_, timestamp}, variable->Id(), std::move(measurement_distribution),
+        angular_velocity_projection_);
+    if (!constraint) {
+      middleware_->Error("IMUProbe: {}", constraint.error());
+      return Err(CollectError(constraint));
+    }
+    middleware_->Debug(
+        "IMUProbe: added angular velocity constraint '{}' at timestamp {} from '{}' device",
+        angular_velocity_constraint_name_, timestamp.time_since_epoch().count(), config_.device_name);
+
+    return Ok();
   }
 
-  // Create identifiers — variable name is shared across probes (sensor fusion),
-  // constraint name is precomputed at construction from the configured names.
-  Identifier variable_id{config_.acceleration_variable_name, timestamp};
+  /// @brief Process linear acceleration measurement from IMU message.
+  /// @param context The computation context.
+  /// @param message The IMU message containing the measurement.
+  /// @param X_BS Optional pose of the sensor frame S in the body frame B.
+  /// When provided, the measurement is lever-arm corrected and re-expressed
+  /// from the sensor frame to the body frame.
+  /// @return Success, or an error with `Error::kFailure`.
+  Result ProcessLinearAcceleration(
+      Context_<T>& context,
+      const std::shared_ptr<const beluga_estimation::msg::Imu>& message,
+      const std::optional<beluga_estimation::SE3d>& X_BS) {
+    const auto timestamp = message->GetTimestamp();
+    // Accelerometer measurement: linear acceleration of the sensor frame S in
+    // a (local free-falling) inertial reference frame I, expressed in the
+    // sensor frame S.
+    // NOLINTNEXTLINE(readability-identifier-naming)
+    const auto Ma_IS_S = message->GetLinearAcceleration();
+    // NOLINTNEXTLINE(readability-identifier-naming)
+    const auto Saa_IS_S = message->GetLinearAccelerationCovariance();
 
-  auto variable_result = EnsureEuclideanVariable(context, variable_id);
-  if (!variable_result) {
-    middleware_->Error("IMUProbe: {}", variable_result.error());
-    return Err(CollectError(variable_result));
+    // NOLINTNEXTLINE(readability-identifier-naming)
+    beluga_estimation::Vector3d Ma_IB_B;
+    // NOLINTNEXTLINE(readability-identifier-naming)
+    beluga_estimation::Matrix3d Saa_IB_B;
+    if (X_BS) {
+      // First order approximation of linear acceleration transformation,
+      // ignoring angular acceleration (which would require separate estimation).
+      //
+      // Transforming the acceleration measurement expressed in the sensor
+      // frame S to the body frame B origin subtracts the centripetal
+      // acceleration term w x (w x r), where r = -R^T t is the lever arm
+      // (sensor offset) expressed in the sensor frame S and w is the angular
+      // velocity (also expressed in the sensor frame S). The covariance is
+      // propagated through the Jacobian of the centripetal acceleration term
+      // with respect to angular velocity.
+      // NOLINTNEXTLINE(readability-identifier-naming)
+      const auto R_BS = X_BS->rotationMatrix();
+      // NOLINTNEXTLINE(readability-identifier-naming)
+      const auto p_BS = X_BS->translation();
+      // NOLINTNEXTLINE(readability-identifier-naming)
+      const auto Mw_IS_S = message->GetAngularVelocity();
+      // NOLINTNEXTLINE(readability-identifier-naming)
+      const auto Sww_IS_S = message->GetAngularVelocityCovariance();
+      // NOLINTNEXTLINE(readability-identifier-naming)
+      const auto p_SB = -R_BS.transpose() * p_BS;
+      const auto w_cross = ToCrossProductMatrix(Mw_IS_S);
+      const auto r_cross = ToCrossProductMatrix(p_SB);
+      // NOLINTNEXTLINE(readability-identifier-naming)
+      const auto Mca_IS_S = Mw_IS_S.cross(Mw_IS_S.cross(p_SB));
+      // NOLINTNEXTLINE(readability-identifier-naming)
+      const auto Jw_ca_IS_S = r_cross * w_cross - 2 * w_cross * r_cross;
+      Ma_IB_B = R_BS * (Ma_IS_S + Mca_IS_S);
+      Saa_IB_B = R_BS * (Saa_IS_S + Jw_ca_IS_S * Sww_IS_S * Jw_ca_IS_S.transpose()) * R_BS.transpose();
+    } else {
+      // No transform, the body frame B is the sensor frame S.
+      Ma_IB_B = Ma_IS_S;
+      Saa_IB_B = Saa_IS_S;
+    }
+
+    // Create identifiers — variable name is shared across probes (sensor fusion),
+    // constraint name is precomputed at construction from the configured names.
+    Identifier variable_id{config_.acceleration_variable_name, timestamp};
+
+    auto variable_result = EnsureEuclideanVariable(context, variable_id);
+    if (!variable_result) {
+      middleware_->Error("IMUProbe: {}", variable_result.error());
+      return Err(CollectError(variable_result));
+    }
+    auto variable = Unwrap(variable_result);
+    BELUGA_ESTIMATION_ASSERT(variable != nullptr);
+    middleware_->Debug(
+        "IMUProbe: added acceleration variable '{}' at timestamp {} from '{}' device", variable_id.name,
+        variable_id.timestamp.time_since_epoch().count(), config_.device_name);
+
+    // Project the accelerometer distribution onto the fused components. For
+    // Gaussian measurements this is an exact marginalization.
+    auto measurement_distribution = std::make_shared<const NormalDistribution_<T>>(
+        Project(Ma_IB_B.template cast<T>(), config_.linear_acceleration_mask),
+        Project(Saa_IB_B.template cast<T>(), config_.linear_acceleration_mask));
+    auto constraint = context.dbn.template Add<NormalLikelihoodConstraint_<T>>(
+        Identifier{acceleration_constraint_name_, timestamp}, variable->Id(), std::move(measurement_distribution),
+        acceleration_projection_);
+    if (!constraint) {
+      middleware_->Error("IMUProbe: {}", constraint.error());
+      return Err(CollectError(constraint));
+    }
+    middleware_->Debug(
+        "IMUProbe: added acceleration constraint '{}' at timestamp {} from '{}' device", acceleration_constraint_name_,
+        timestamp.time_since_epoch().count(), config_.device_name);
+
+    return Ok();
   }
-  auto variable = Unwrap(variable_result);
-  BELUGA_ESTIMATION_ASSERT(variable != nullptr);
-  middleware_->Debug(
-      "IMUProbe: added acceleration variable '{}' at timestamp {} from '{}' device", variable_id.name,
-      variable_id.timestamp.time_since_epoch().count(), config_.device_name);
 
-  // Project the accelerometer distribution onto the fused components. For
-  // Gaussian measurements this is an exact marginalization.
-  auto measurement_distribution = std::make_shared<const NormalDistribution_<T>>(
-      Project(Ma_IB_B.template cast<T>(), config_.linear_acceleration_mask),
-      Project(Saa_IB_B.template cast<T>(), config_.linear_acceleration_mask));
-  auto constraint = context.dbn.template Add<NormalLikelihoodConstraint_<T>>(
-      Identifier{acceleration_constraint_name_, timestamp}, variable->Id(), std::move(measurement_distribution),
-      acceleration_projection_);
-  if (!constraint) {
-    middleware_->Error("IMUProbe: {}", constraint.error());
-    return Err(CollectError(constraint));
-  }
-  middleware_->Debug(
-      "IMUProbe: added acceleration constraint '{}' at timestamp {} from '{}' device", acceleration_constraint_name_,
-      timestamp.time_since_epoch().count(), config_.device_name);
-
-  return Ok();
-}
-
-Configuration config_;
-std::shared_ptr<beluga_estimation::MiddlewareInterface> middleware_;
-MessagePipe<beluga_estimation::msg::Imu> message_pipe_;
-bool use_angular_velocity_ = false;
-bool use_linear_acceleration_ = false;
-std::string angular_velocity_constraint_name_;
-std::string acceleration_constraint_name_;
-beluga_estimation::MatrixX<T> angular_velocity_projection_;
-beluga_estimation::MatrixX<T> acceleration_projection_;
+  Configuration config_;
+  std::shared_ptr<beluga_estimation::MiddlewareInterface> middleware_;
+  MessagePipe<beluga_estimation::msg::Imu> message_pipe_;
+  bool use_angular_velocity_ = false;
+  bool use_linear_acceleration_ = false;
+  std::string angular_velocity_constraint_name_;
+  std::string acceleration_constraint_name_;
+  beluga_estimation::MatrixX<T> angular_velocity_projection_;
+  beluga_estimation::MatrixX<T> acceleration_projection_;
 };
 
 using IMUProbe = IMUProbe_<DefaultScalar>;
