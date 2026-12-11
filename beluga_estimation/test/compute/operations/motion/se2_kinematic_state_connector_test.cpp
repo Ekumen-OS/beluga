@@ -71,7 +71,7 @@ class SE2KinematicStateConnectorTest : public ::testing::Test {
   std::shared_ptr<beluga_estimation::MockMiddleware> middleware_;
   std::unique_ptr<beluga_estimation::SE2KinematicStateConnector> connector_;
 
-  TimePoint MakeTime(int seconds) { return TimePoint{std::chrono::seconds{seconds}}; }
+  static TimePoint MakeTime(int seconds) { return TimePoint{std::chrono::seconds{seconds}}; }
 
   void AddPoseVariable(TimePoint t) {
     const Identifier id{"pose", t};
@@ -86,11 +86,11 @@ class SE2KinematicStateConnectorTest : public ::testing::Test {
     ASSERT_TRUE(context_.dbn.Add<EuclideanVariable>(id, ndim));
   }
 
-  std::size_t CountConstraints(std::string_view name) {
+  [[nodiscard]] std::size_t CountConstraints(std::string_view name) const {
     return static_cast<std::size_t>(ranges::distance(context_.dbn.GetConstraints(name)));
   }
 
-  std::size_t CountVariables(std::string_view name) {
+  [[nodiscard]] std::size_t CountVariables(std::string_view name) const {
     return static_cast<std::size_t>(ranges::distance(context_.dbn.GetVariables(name)));
   }
 };

@@ -27,11 +27,9 @@
 #include <beluga_estimation/mocks/mock_middleware.hpp>
 #include <beluga_estimation/mocks/mock_subscriber.hpp>
 
-using ::testing::_;
-using ::testing::Eq;
-using ::testing::Return;
-
 namespace {
+
+using ::testing::Eq;
 
 using beluga_estimation::Message;
 using beluga_estimation::MessageId;

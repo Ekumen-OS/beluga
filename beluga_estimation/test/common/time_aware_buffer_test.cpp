@@ -276,7 +276,7 @@ TEST(TimeAwareBufferTest, LookupFunctionalMayExtrapolateWhenTooEarly) {
 TEST(TimeAwareBufferTest, LookupFunctionalOnEmptyMayStillReturn) {
   const TimeAwareBuffer<int> buffer;
   auto zero_order_hold_with_fallback = [](const TimeAwareBuffer<int>::Entry* before,
-                                          const TimeAwareBuffer<int>::Entry* after, TimePoint) -> int {
+                                          const TimeAwareBuffer<int>::Entry* /*after*/, TimePoint) -> int {
     if (before == nullptr) {
       return 0;  // No entries at all.
     }

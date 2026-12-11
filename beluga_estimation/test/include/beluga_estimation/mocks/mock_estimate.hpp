@@ -34,11 +34,13 @@ template <class T>
 // NOLINTNEXTLINE(readability-identifier-naming)
 class MockEstimate_ : public Estimate_<T> {
  public:
+  // NOLINTNEXTLINE(bugprone-exception-escape)
   MOCK_METHOD(
       (beluga_estimation::view<std::shared_ptr<const Variable_<T>>>),
       GetVariables,
       (),
       (const, noexcept, override));
+  // NOLINTNEXTLINE(bugprone-exception-escape)
   MOCK_METHOD(std::shared_ptr<const Distribution_<T>>, DoGetDistribution, (), (const, noexcept, override));
   MOCK_METHOD(
       std::shared_ptr<Estimate_<T>>,

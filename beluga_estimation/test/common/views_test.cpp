@@ -381,9 +381,10 @@ TEST(DirectConversion, ArithmeticContainer) {
 
 TEST(VisibleRange, VectorOfVectors) {
   std::vector<beluga_estimation::Vector3d> vecs;
-  vecs.push_back(beluga_estimation::Vector3d(1.0, 2.0, 3.0));
-  vecs.push_back(beluga_estimation::Vector3d(4.0, 5.0, 6.0));
-  vecs.push_back(beluga_estimation::Vector3d(7.0, 8.0, 9.0));
+  vecs.reserve(3);
+  vecs.emplace_back(1.0, 2.0, 3.0);
+  vecs.emplace_back(4.0, 5.0, 6.0);
+  vecs.emplace_back(7.0, 8.0, 9.0);
 
   beluga_estimation::view<beluga_estimation::std_future::span<double, 3>> view = beluga_estimation::to_view(vecs);
 
@@ -419,8 +420,9 @@ TEST(VisibleRange, VectorOfVectors) {
 
 TEST(VisibleRange, VectorOfLieGroups) {
   std::vector<beluga_estimation::SE2d> poses;
-  poses.push_back(beluga_estimation::SE2d(beluga_estimation::SO2d(0.1), beluga_estimation::Vector2d(1.0, 2.0)));
-  poses.push_back(beluga_estimation::SE2d(beluga_estimation::SO2d(0.2), beluga_estimation::Vector2d(3.0, 4.0)));
+  poses.reserve(2);
+  poses.emplace_back(beluga_estimation::SO2d(0.1), beluga_estimation::Vector2d(1.0, 2.0));
+  poses.emplace_back(beluga_estimation::SO2d(0.2), beluga_estimation::Vector2d(3.0, 4.0));
 
   beluga_estimation::view<beluga_estimation::std_future::span<double>> view = beluga_estimation::to_view(poses);
 
@@ -644,7 +646,7 @@ TEST(EdgeCases, SingleElement) {
 TEST(EdgeCases, ConstCorrectness) {
   // Mutable container
   std::vector<beluga_estimation::Vector3d> mutable_vecs;
-  mutable_vecs.push_back(beluga_estimation::Vector3d(1.0, 2.0, 3.0));
+  mutable_vecs.emplace_back(1.0, 2.0, 3.0);
 
   auto mutable_view = beluga_estimation::to_view(mutable_vecs);
   auto mutable_span = mutable_view[0];
@@ -666,10 +668,12 @@ TEST(EdgeCases, ConstCorrectness) {
 TEST(EdgeCases, LargeNestedStructure) {
   // Stress test: large nested visible range
   std::vector<std::vector<beluga_estimation::Vector2d>> large_nested;
+  large_nested.reserve(100);
   for (int i = 0; i < 100; ++i) {
     std::vector<beluga_estimation::Vector2d> inner;
+    inner.reserve(10);
     for (int j = 0; j < 10; ++j) {
-      inner.push_back(beluga_estimation::Vector2d(static_cast<double>(i), static_cast<double>(j)));
+      inner.emplace_back(static_cast<double>(i), static_cast<double>(j));
     }
     large_nested.push_back(inner);
   }

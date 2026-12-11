@@ -36,8 +36,9 @@
 #include <beluga_estimation/variables/euclidean_variable.hpp>
 #include <beluga_estimation/variables/se2_variable.hpp>
 
+namespace {
+
 using namespace beluga_estimation;
-using ::testing::_;
 using ::testing::Eq;
 using ::testing::Return;
 
@@ -638,7 +639,7 @@ TEST_F(OdomProbeTest, PoseCovarianceIsAssembledFromMessage) {
   // Run once with no reference frame and once with a nontrivial transform:
   // the right-trivialized (body-frame) covariance is invariant under left
   // composition with a fixed transform.
-  for (const auto world_frame : {std::string{""}, std::string{"map"}}) {
+  for (const auto& world_frame : {std::string{""}, std::string{"map"}}) {
     auto config = MakeConfig();
     config.world_frame = world_frame;
     OdomProbe probe(middleware_, config);
@@ -824,7 +825,7 @@ TEST_F(OdomProbeTest, VelocityTransformIncludesLeverArmAndCrossCovariance) {
   // Independent expectation: v' = R v + p x (R w) and w' = R w.
   // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d R = transform.rotationMatrix();
-  const beluga_estimation::Vector3d p = transform.translation();
+  const beluga_estimation::Vector3d& p = transform.translation();
   const beluga_estimation::Vector3d expected_linear = R * linear_velocity + p.cross(R * angular_velocity);
   const beluga_estimation::Vector3d expected_angular = R * angular_velocity;
 
@@ -1028,3 +1029,5 @@ TEST_F(OdomProbeTest, FloatInstantiationProcessesMessage) {
   ASSERT_TRUE(variable_result);
   EXPECT_NE(Unwrap(variable_result), nullptr);
 }
+
+}  // namespace

@@ -32,11 +32,10 @@
 #include <beluga_estimation/mocks/mock_subscriber.hpp>
 #include <beluga_estimation/msg/imu.hpp>
 
-using namespace beluga_estimation;
-using ::testing::_;
-using ::testing::Return;
-
 namespace {
+
+using namespace beluga_estimation;
+using ::testing::Return;
 
 // -----------------------------------------------------------------------------
 // Test-only IMU message and header implementations.
@@ -63,10 +62,10 @@ class TestImu : public beluga_estimation::msg::Imu {
       beluga_estimation::Vector3d linear_acceleration,
       beluga_estimation::Matrix3d linear_acceleration_covariance)
       : timestamp_(stamp),
-        angular_velocity_(angular_velocity),
-        linear_acceleration_(linear_acceleration),
-        angular_velocity_covariance_(angular_velocity_covariance),
-        linear_acceleration_covariance_(linear_acceleration_covariance),
+        angular_velocity_(std::move(angular_velocity)),
+        linear_acceleration_(std::move(linear_acceleration)),
+        angular_velocity_covariance_(std::move(angular_velocity_covariance)),
+        linear_acceleration_covariance_(std::move(linear_acceleration_covariance)),
         orientation_covariance_(beluga_estimation::Matrix3d::Identity()) {
     orientation_.coeffs() << 1.0, 0.0, 0.0, 0.0;
   }

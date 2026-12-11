@@ -35,8 +35,9 @@
 #include <beluga_estimation/mocks/mock_subscriber.hpp>
 #include <beluga_estimation/variables/se2_variable.hpp>
 
+namespace {
+
 using namespace beluga_estimation;
-using ::testing::_;
 using ::testing::AnyNumber;
 using ::testing::Invoke;
 using ::testing::Return;
@@ -140,7 +141,7 @@ class OdometryPluginTest : public ::testing::Test {
     odometry_callback_(msg);
   }
 
-  std::shared_ptr<SE2Variable_<double>> MakePoseVariable(TimePoint t) {
+  static std::shared_ptr<SE2Variable_<double>> MakePoseVariable(TimePoint t) {
     return std::make_shared<SE2Variable_<double>>(Identifier{"pose", t});
   }
 
@@ -510,3 +511,5 @@ TEST_F(OdometryPluginTest, Eviction_WithAnchorPreservesEntryBeforeAnchor) {
   EXPECT_TRUE(plugin_->LookupAt(Secs(2)).has_value());
   EXPECT_TRUE(plugin_->LookupAt(Secs(3)).has_value());
 }
+
+}  // namespace

@@ -189,12 +189,13 @@ class Error {
   friend std::ostream& operator<<(std::ostream& os, const Error& error);
 
  private:
-  Code code_;                          ///< The error code.
-  std::string description_{};          ///< Optional human-readable detail string.
-  std::unique_ptr<Error> cause_{};     ///< Optional earlier error.
-  std::vector<Error> side_effects_{};  ///< Failures that happened while handling this one.
+  Code code_;                        ///< The error code.
+  std::string description_;          ///< Optional human-readable detail string.
+  std::unique_ptr<Error> cause_;     ///< Optional earlier error.
+  std::vector<Error> side_effects_;  ///< Failures that happened while handling this one.
 };
 
+// NOLINTNEXTLINE(misc-no-recursion)
 inline std::ostream& operator<<(std::ostream& os, const Error& error) {
   switch (error.code_) {
     case Error::kBusy:

@@ -47,7 +47,6 @@
 namespace {
 
 using namespace beluga_estimation;
-using ::testing::_;
 using ::testing::Return;
 
 constexpr double kTolerance = 5e-4;
@@ -442,7 +441,7 @@ TEST_F(ExtendedKalmanFilterTest, PredictThenUpdateWithSlicedMeasurement) {
   auto ekf = MakeFilter({"x"});
   ASSERT_TRUE(ekf->Execute(context_, ComputeBudget::Unlimited()));
 
-  const Vector3d predicted_mean = prior_mean;
+  const Vector3d& predicted_mean = prior_mean;
   const Matrix3d predicted_covariance = prior_covariance + process_covariance;
   const Vector3d h{0.0, 0.0, 1.0};
   const double innovation = observed - h.dot(predicted_mean);
@@ -517,7 +516,7 @@ TEST_F(ExtendedKalmanFilterTest, PredictThenPartialUpdate) {
   const Vector2d expected_x_mean = prior_x_mean + process_mean;
   const Vector2d expected_y_mean = prior_y_mean + process_mean + y_kalman_gain * (measurement_y_mean - prior_y_mean);
 
-  const Matrix2d expected_x_covariance = x_prediction_covariance;
+  const Matrix2d& expected_x_covariance = x_prediction_covariance;
   const Matrix2d expected_y_covariance = (Matrix2d::Identity() - y_kalman_gain) * y_prediction_covariance;
 
   auto distribution = estimate->GetDistribution();
@@ -910,7 +909,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenUpdate) {
   // Predict step expectations.
   const SE2d delta = SE2d::exp(prior_vel);
   const SE2d predicted_pose = prior_pose * delta;
-  const Vector3d predicted_vel = prior_vel;
+  const Vector3d& predicted_vel = prior_vel;
 
   // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix<DefaultScalar, 6, 6> P_prior = Matrix<DefaultScalar, 6, 6>::Zero();
@@ -919,7 +918,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenUpdate) {
 
   // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix3d Jr = Matrix3d::Identity();
-  const Vector3d w = prior_vel;
+  const Vector3d& w = prior_vel;
   Jr(0, 1) = w(2) / 2.0;
   Jr(1, 0) = -w(2) / 2.0;
   Jr(0, 2) = -w(1) / 2.0;
@@ -1034,7 +1033,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenPartialUpdate) {
   // Predict step expectations.
   const SE2d delta = SE2d::exp(prior_vel);
   const SE2d predicted_pose = prior_pose * delta;
-  const Vector3d predicted_vel = prior_vel;
+  const Vector3d& predicted_vel = prior_vel;
 
   // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix<DefaultScalar, 6, 6> P_prior = Matrix<DefaultScalar, 6, 6>::Zero();
@@ -1043,7 +1042,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenPartialUpdate) {
 
   // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix3d Jr = Matrix3d::Identity();
-  const Vector3d w = prior_vel;
+  const Vector3d& w = prior_vel;
   Jr(0, 1) = w(2) / 2.0;
   Jr(1, 0) = -w(2) / 2.0;
   Jr(0, 2) = -w(1) / 2.0;
@@ -1162,7 +1161,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenUpdateRepeatedly) {
     const SE2d delta = SE2d::exp(velocity);
     // NOLINTNEXTLINE(readability-identifier-naming)
     Matrix3d Jr = Matrix3d::Identity();
-    const Vector3d w = velocity;
+    const Vector3d& w = velocity;
     Jr(0, 1) = w(2) / 2.0;
     Jr(1, 0) = -w(2) / 2.0;
     Jr(0, 2) = -w(1) / 2.0;
@@ -1204,7 +1203,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenUpdateRepeatedly) {
 
   const SE2d delta1 = SE2d::exp(prior_vel);
   const SE2d predicted_pose_1 = prior_pose * delta1;
-  const Vector3d predicted_vel_1 = prior_vel;
+  const Vector3d& predicted_vel_1 = prior_vel;
   // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 6, 6> F1 = process_jacobian(prior_vel);
   // NOLINTNEXTLINE(readability-identifier-naming)
@@ -1231,7 +1230,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenUpdateRepeatedly) {
   // Step 2
   const SE2d delta2 = SE2d::exp(expected_vel_1);
   const SE2d predicted_pose_2 = expected_pose_1 * delta2;
-  const Vector3d predicted_vel_2 = expected_vel_1;
+  const Vector3d& predicted_vel_2 = expected_vel_1;
   // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 6, 6> F2 = process_jacobian(expected_vel_1);
   // NOLINTNEXTLINE(readability-identifier-naming)

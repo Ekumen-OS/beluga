@@ -52,7 +52,7 @@ TYPED_TEST(SE2PoseKinematicConstraintTest, LogLikelihood_PeakAtExpected) {
 
   SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{0.3}}, Vector2<TypeParam>{TypeParam{1}, TypeParam{2}});
   // With no velocity, pose_j_expected = pose_i
-  SE2<TypeParam> pose_j_expected = pose_i;
+  const SE2<TypeParam>& pose_j_expected = pose_i;
   // Offset by 1 along x (Mahalanobis distance = 1 with identity covariance)
   SE2<TypeParam> pose_j_offset(SO2<TypeParam>{TypeParam{0.3}}, Vector2<TypeParam>{TypeParam{2}, TypeParam{2}});
 
@@ -129,7 +129,7 @@ TYPED_TEST(SE2PoseKinematicConstraintTest, CalcResidual_ZeroWhenAtExpected) {
       Identifier{"c"}, Identifier{"pose_i"}, Identifier{"pose_j"}, Matrix3<TypeParam>::Identity());
 
   SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{0.5}}, Vector2<TypeParam>{TypeParam{1}, TypeParam{2}});
-  SE2<TypeParam> pose_j = pose_i;
+  const SE2<TypeParam>& pose_j = pose_i;
 
   std::vector<SE2<TypeParam>> conditioning = {pose_i};
   std::vector<SE2<TypeParam>> dependent = {pose_j};

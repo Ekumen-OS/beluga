@@ -36,7 +36,6 @@ namespace {
 using namespace beluga_estimation;
 using namespace std::chrono_literals;
 using ::testing::Return;
-using ::testing::ReturnRef;
 
 // Concrete variable classes for testing safe downcasting.
 template <class T>
@@ -735,7 +734,8 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetConditioningConstraintsMultipleVars) {
   // So querying variables_[1, 2] should return constraints 0 and 1.
   std::array<Identifier, 2> ids{this->variables_[1]->Id(), this->variables_[2]->Id()};
   auto constraints = this->network_.GetConditioningConstraints(ids);
-  bool found0 = false, found1 = false;
+  bool found0 = false;
+  bool found1 = false;
   int count = 0;
   for (const auto& c : constraints) {
     ++count;

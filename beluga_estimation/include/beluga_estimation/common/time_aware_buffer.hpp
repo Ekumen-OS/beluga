@@ -130,7 +130,7 @@ class TimeAwareBuffer {
    * timestamp falls before all buffered range.
    */
   [[nodiscard]] std::optional<Entry> Lookup(TimePoint timestamp) const {
-    return Lookup(timestamp, [](const Entry* before, const Entry* after, TimePoint) -> std::optional<Entry> {
+    return Lookup(timestamp, [](const Entry* before, const Entry* /*after*/, TimePoint) -> std::optional<Entry> {
       if (before == nullptr) {
         return std::nullopt;  // Lookup too early.
       }

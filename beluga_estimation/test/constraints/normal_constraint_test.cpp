@@ -79,7 +79,7 @@ TYPED_TEST(NormalConstraintTypedTest, ComputeLogLikelihood) {
   auto log_likelihood_perfect = constraint.ComputeLogLikelihood(xj_perfect, xi);
   auto log_likelihood_offset = constraint.ComputeLogLikelihood(xj_offset, xi);
 
-  constexpr TypeParam expected_normalization = static_cast<TypeParam>(-0.5 * 2 * 1.837877066409345);
+  constexpr auto expected_normalization = static_cast<TypeParam>(-0.5 * 2 * 1.837877066409345);
   EXPECT_NEAR(log_likelihood_perfect, expected_normalization, 1e-5);
   EXPECT_NEAR(log_likelihood_offset, expected_normalization - TypeParam(0.5), 1e-5);
 }
@@ -279,7 +279,7 @@ TYPED_TEST(NormalConstraintViewTest, ComputeLogLikelihood) {
 
   auto log_likelihood = constraint.ComputeLogLikelihood(to_view(dependent), to_view(conditioning));
 
-  constexpr TypeParam expected = static_cast<TypeParam>(-0.5 * 2 * 1.837877066409345);
+  constexpr auto expected = static_cast<TypeParam>(-0.5 * 2 * 1.837877066409345);
   EXPECT_NEAR(log_likelihood, expected, 1e-5);
 }
 

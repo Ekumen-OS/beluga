@@ -109,7 +109,8 @@ class Distribution_ {
   }
 
  protected:
-  virtual std::shared_ptr<Distribution_<T>> DoMarginalize(beluga_estimation::view<const contiguous_slice> dims) const {
+  virtual std::shared_ptr<Distribution_<T>> DoMarginalize(
+      beluga_estimation::view<const contiguous_slice> /*dims*/) const {
     return nullptr;
   }
 };

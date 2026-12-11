@@ -64,8 +64,9 @@ TEST(TransposeView, SinglePassColumns) {
   // its columns by value, and the views are moved into the vector below.
   std::vector<std::vector<int>> sources{{1, 2, 3}, {10, 20, 30}};
   std::vector<single_pass_view<int>> columns;
+  columns.reserve(sources.size());
   for (auto& source : sources) {
-    columns.push_back(single_pass_view<int>{source});
+    columns.emplace_back(source);
   }
 
   auto view = views::transpose(columns);
@@ -179,8 +180,9 @@ TEST(MaterializedTransposeView, TruncatesToShortestColumn) {
 TEST(MaterializedTransposeView, SinglePassColumns) {
   std::vector<std::vector<int>> sources{{1, 2, 3}, {10, 20, 30}};
   std::vector<single_pass_view<int>> columns;
+  columns.reserve(sources.size());
   for (auto& source : sources) {
-    columns.push_back(single_pass_view<int>{source});
+    columns.emplace_back(source);
   }
 
   auto view = views::materialized_transpose(columns);
@@ -227,8 +229,9 @@ TEST(MaterializedTransposeView, RowsAreForwardRanges) {
   // distance(); the materialized row is an owned copy and is not.
   std::vector<std::vector<int>> sources{{1, 2, 3}, {10, 20, 30}};
   std::vector<single_pass_view<int>> columns;
+  columns.reserve(sources.size());
   for (auto& source : sources) {
-    columns.push_back(single_pass_view<int>{source});
+    columns.emplace_back(source);
   }
   auto view = views::materialized_transpose(columns);
 

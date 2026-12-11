@@ -122,7 +122,7 @@ class MutableImu : public Imu {
   /// @brief Indicates if this class is a view. False for mutable interfaces.
   static constexpr bool kIsReadOnly = false;
 
-  // TODO: Complete mutable interface.
+  // TODO(beluga): Complete mutable interface.
 };
 
 }  // namespace beluga_estimation::msg

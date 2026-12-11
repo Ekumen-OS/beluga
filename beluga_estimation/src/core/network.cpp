@@ -70,14 +70,16 @@ struct TimeAwareIdentifierCompare {
 // @return The half-open iterator range `[first, last)` covered by @p interval.
 template <typename Index>
 auto make_index_range(const Index& index, const TimeInterval& interval) {
-  auto first = interval.lower_bound.has_value()
-                   ? (interval.lower_bound->closed ? index.lower_bound(interval.lower_bound->value)
-                                                   : index.upper_bound(interval.lower_bound->value))
-                   : index.begin();
-  auto last = interval.upper_bound.has_value()
-                  ? (interval.upper_bound->closed ? index.upper_bound(interval.upper_bound->value)
-                                                  : index.lower_bound(interval.upper_bound->value))
-                  : index.end();
+  auto first = index.begin();
+  if (interval.lower_bound.has_value()) {
+    first = interval.lower_bound->closed ? index.lower_bound(interval.lower_bound->value)
+                                         : index.upper_bound(interval.lower_bound->value);
+  }
+  auto last = index.end();
+  if (interval.upper_bound.has_value()) {
+    last = interval.upper_bound->closed ? index.upper_bound(interval.upper_bound->value)
+                                        : index.lower_bound(interval.upper_bound->value);
+  }
   return std::make_pair(first, last);
 }
 
@@ -669,9 +671,8 @@ bool DynamicBayesianNetwork_<T>::Accept(DynamicBayesianNetworkVisitor_<T>& visit
   std::size_t visited_count = 0;
 
   while (!ready_queue.empty()) {
-    auto it = ready_queue.begin();
-    const Identifier current = *it;
-    ready_queue.erase(it);
+    auto node = ready_queue.extract(ready_queue.begin());
+    const auto& current = node.value();
     visited_count++;
 
     if (auto val_it = impl_->values_.find(current); val_it != impl_->values_.end()) {

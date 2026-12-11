@@ -140,6 +140,7 @@ TEST(GenericTangentDistribution, SampleViaVirtualInterface) {
   RandomNumberGenerator rng(42);
   std::vector<std::vector<double>> buffers(5, std::vector<double>(2, 0.0));
   std::vector<std_future::span<double>> spans;
+  spans.reserve(buffers.size());
   for (auto& buf : buffers) {
     spans.emplace_back(buf.data(), 2);
   }

@@ -26,7 +26,6 @@
 
 namespace {
 
-using ::testing::DoubleNear;
 using ::testing::Pointwise;
 
 using beluga_estimation::contiguous_slice;

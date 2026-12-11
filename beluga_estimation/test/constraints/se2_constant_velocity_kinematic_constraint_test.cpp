@@ -57,7 +57,7 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, Variables) {
 TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, LogLikelihood_PeakAtExpected) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
-  const TypeParam dt = TypeParam{1.0};
+  const auto dt = TypeParam{1.0};
   SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Identifier{"vel_j", t1}, Matrix3<TypeParam>::Identity(), Matrix3<TypeParam>::Identity());
@@ -67,7 +67,7 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, LogLikelihood_PeakAtExpec
 
   // With pose_j and vel_j at their expected values, likelihood should peak.
   SE2<TypeParam> pose_j_expected = pose_i * SE2<TypeParam>::exp(vel_i * dt);
-  Vector3<TypeParam> vel_j_expected = vel_i;
+  const Vector3<TypeParam>& vel_j_expected = vel_i;
   // Offset pose by 1 along x and velocity by 1 along x (Mahalanobis distance = 1 each, identity covariance).
   const Vector2<TypeParam> offset{TypeParam{1}, TypeParam{0}};
   SE2<TypeParam> pose_j_offset(SO2<TypeParam>{}, pose_j_expected.translation() + offset);
@@ -84,7 +84,7 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, LogLikelihood_PeakAtExpec
 TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, TakeSamples_NearExpected) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
-  const TypeParam dt = TypeParam{1.0};
+  const auto dt = TypeParam{1.0};
   SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Identifier{"vel_j", t1}, Matrix3<TypeParam>::Identity() * TypeParam{0.01},
@@ -109,7 +109,7 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, TakeSamples_NearExpected)
 TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcMean_CorrectPoseVelocityAndJacobian) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
-  const TypeParam dt = TypeParam{1.0};
+  const auto dt = TypeParam{1.0};
   SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Identifier{"vel_j", t1}, Matrix3<TypeParam>::Identity(), Matrix3<TypeParam>::Identity());
@@ -183,7 +183,7 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcCovariance_BlockDiago
 TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcResidual_ZeroWhenAtExpected) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
-  const TypeParam dt = TypeParam{1.0};
+  const auto dt = TypeParam{1.0};
   SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Identifier{"vel_j", t1}, Matrix3<TypeParam>::Identity(), Matrix3<TypeParam>::Identity());

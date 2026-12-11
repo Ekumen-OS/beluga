@@ -90,10 +90,10 @@ class SE2NormalPoseLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
    * @throws std::runtime_error always.
    */
   void CalcMean(
-      view<std_future::span<const T>> conditioning_variables,
-      std_future::span<T> mean,
-      std::optional<std_future::mdspan<T, 2>> jacobian,
-      std::optional<std_future::mdspan<T, 2>> hessian) const override {
+      [[maybe_unused]] view<std_future::span<const T>> conditioning_variables,
+      [[maybe_unused]] std_future::span<T> mean,
+      [[maybe_unused]] std::optional<std_future::mdspan<T, 2>> jacobian,
+      [[maybe_unused]] std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_DEMAND(false, "mean calculation is not supported for likelihood constraints");
   }
 

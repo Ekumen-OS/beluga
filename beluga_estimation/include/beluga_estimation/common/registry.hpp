@@ -128,7 +128,7 @@ class StaticRegistrySource : public RegistrySource<Base, Args...> {
  public:
   static constexpr int kPriority = RegistrySource<Base, Args...>::kDefaultPriority + 10;
 
-  ~StaticRegistrySource() = default;
+  ~StaticRegistrySource() override = default;
   StaticRegistrySource(const StaticRegistrySource&) = delete;
   StaticRegistrySource& operator=(const StaticRegistrySource&) = delete;
   StaticRegistrySource(StaticRegistrySource&&) = delete;
@@ -244,14 +244,12 @@ class Registry {
 
   bool HasType(std::string_view type_name) const {
     std::lock_guard lock(mutex_);
-    for (const auto& source_ref : sources_) {
-      if (auto source = source_ref.lock()) {
-        if (source->HasType(type_name)) {
-          return true;
-        }
+    return std::any_of(sources_.begin(), sources_.end(), [type_name](const auto& source_ref) {
+      if (const auto source = source_ref.lock()) {
+        return source->HasType(type_name);
       }
-    }
-    return false;
+      return false;
+    });
   }
 
   /// @return The created instance, or an error if the type is not registered or the factory fails.

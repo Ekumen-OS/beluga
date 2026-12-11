@@ -74,6 +74,7 @@ TEST_F(SE2NormalDistributionTest, TypedVsVirtualSample) {
   beluga_estimation::RandomNumberGenerator rng2(42);
   std::vector<std::vector<double>> sample_buffers(100, std::vector<double>(4, 0.0));
   std::vector<beluga_estimation::std_future::span<double>> spans;
+  spans.reserve(sample_buffers.size());
   for (auto& buf : sample_buffers) {
     spans.emplace_back(buf.data(), 4);
   }

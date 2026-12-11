@@ -100,7 +100,7 @@ TYPED_TEST(SE2VelocityKinematicConstraintTest, TakeSamples_NearExpected) {
 TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcMean_CorrectPoseAndJacobian) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
-  const TypeParam dt = TypeParam{1.0};
+  const auto dt = TypeParam{1.0};
   SE2VelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Matrix3<TypeParam>::Identity());
@@ -140,7 +140,7 @@ TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcMean_CorrectPoseAndJacobian) 
 TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcResidual_ZeroWhenAtExpected) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
-  const TypeParam dt = TypeParam{1.0};
+  const auto dt = TypeParam{1.0};
   SE2VelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Matrix3<TypeParam>::Identity());

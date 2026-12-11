@@ -58,7 +58,7 @@ class BayesianOperation_ {
   ///
   /// @param budget Resource limits (deadline and/or stop token) for initialization.
   /// @return Success, or an error result otherwise.
-  virtual Result Initialize(const ComputeBudget& budget) { return Ok(); }
+  virtual Result Initialize(const ComputeBudget& /*budget*/) { return Ok(); }
 
   /// @brief Executes the operation on `context`, respecting the given compute budget.
   ///
@@ -77,7 +77,7 @@ class BayesianOperation_ {
   ///
   /// @param budget Resource limits (deadline and/or stop token) for finalization.
   /// @return Success, or an error result otherwise.
-  virtual Result Finalize(const ComputeBudget& budget) { return Ok(); }
+  virtual Result Finalize(const ComputeBudget& /*budget*/) { return Ok(); }
 };
 
 using BayesianOperation = BayesianOperation_<DefaultScalar>;

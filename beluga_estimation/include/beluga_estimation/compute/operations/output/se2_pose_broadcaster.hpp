@@ -151,7 +151,7 @@ class SE2PoseBroadcaster_ : public BayesianOperation_<T> {
    * @param budget Resource limits for initialization.
    * @return Success.
    */
-  Result Initialize(const ComputeBudget& budget) override { return Ok(); }
+  Result Initialize(const ComputeBudget& /*budget*/) override { return Ok(); }
 
   /**
    * @brief Executes the broadcasting operation.
@@ -164,7 +164,7 @@ class SE2PoseBroadcaster_ : public BayesianOperation_<T> {
    * @param budget Resource limits for this execution.
    * @return Success, or an error with `Error::kFailure` if variable or estimate not found.
    */
-  Result Execute(Context_<T>& context, const ComputeBudget& budget) override {
+  Result Execute(Context_<T>& context, const ComputeBudget& /*budget*/) override {
     auto clock = middleware_->GetClockInterface();
     const auto current_time = clock->Now();
 
@@ -239,7 +239,7 @@ class SE2PoseBroadcaster_ : public BayesianOperation_<T> {
    * @param budget Resource limits for finalization.
    * @return Success.
    */
-  Result Finalize(const ComputeBudget& budget) override { return Ok(); }
+  Result Finalize(const ComputeBudget& /*budget*/) override { return Ok(); }
 
  private:
   std::shared_ptr<MiddlewareInterface> middleware_;
