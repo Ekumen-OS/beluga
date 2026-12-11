@@ -45,22 +45,22 @@ TEST(TimeAwareBufferTest, PushMonotonicAppendsInOrder) {
   {
     const auto entry = buffer.Lookup(t0 + 500ms);
     ASSERT_TRUE(entry.has_value());
-    EXPECT_EQ(entry->timestamp, t0);
-    EXPECT_EQ(entry->value, 0);
+    EXPECT_EQ(entry.value().timestamp, t0);
+    EXPECT_EQ(entry.value().value, 0);
   }
 
   {
     const auto entry = buffer.Lookup(t0 + 1s + 500ms);
     ASSERT_TRUE(entry.has_value());
-    EXPECT_EQ(entry->timestamp, t0 + 1s);
-    EXPECT_EQ(entry->value, 1);
+    EXPECT_EQ(entry.value().timestamp, t0 + 1s);
+    EXPECT_EQ(entry.value().value, 1);
   }
 
   {
     const auto entry = buffer.Lookup(t0 + 2s + 500ms);
     ASSERT_TRUE(entry.has_value());
-    EXPECT_EQ(entry->timestamp, t0 + 2s);
-    EXPECT_EQ(entry->value, 2);
+    EXPECT_EQ(entry.value().timestamp, t0 + 2s);
+    EXPECT_EQ(entry.value().value, 2);
   }
 }
 
@@ -74,7 +74,7 @@ TEST(TimeAwareBufferTest, PushDuplicateTimestampReplacesBack) {
   EXPECT_EQ(buffer.Size(), 1U);
   const auto entry = buffer.Lookup(t0);
   ASSERT_TRUE(entry.has_value());
-  EXPECT_EQ(entry->value, 2);
+  EXPECT_EQ(entry.value().value, 2);
 }
 
 TEST(TimeAwareBufferTest, PushOutOfOrderIsRejected) {
@@ -88,7 +88,7 @@ TEST(TimeAwareBufferTest, PushOutOfOrderIsRejected) {
   EXPECT_EQ(buffer.Size(), 2U);
   const auto entry = buffer.Lookup(t0);
   ASSERT_TRUE(entry.has_value());
-  EXPECT_EQ(entry->value, 0);  // Unchanged.
+  EXPECT_EQ(entry.value().value, 0);  // Unchanged.
 }
 
 // =============================================================================
@@ -107,7 +107,7 @@ TEST(TimeAwareBufferTest, EvictRemovesEntriesOlderThanCutoff) {
   EXPECT_EQ(buffer.Size(), 1U);
   const auto entry = buffer.Lookup(now - 1s);
   ASSERT_TRUE(entry.has_value());
-  EXPECT_EQ(entry->value, 2);
+  EXPECT_EQ(entry.value().value, 2);
 }
 
 TEST(TimeAwareBufferTest, EvictRetainsEntryExactlyAtCutoff) {
@@ -122,7 +122,7 @@ TEST(TimeAwareBufferTest, EvictRetainsEntryExactlyAtCutoff) {
   EXPECT_EQ(buffer.Size(), 1U);
   const auto entry = buffer.Lookup(cutoff);
   ASSERT_TRUE(entry.has_value());
-  EXPECT_EQ(entry->value, 1);
+  EXPECT_EQ(entry.value().value, 1);
 }
 
 TEST(TimeAwareBufferTest, EvictOnEmptyBufferIsNoOp) {
@@ -157,7 +157,7 @@ TEST(TimeAwareBufferTest, PushAfterEvictWorks) {
 
   const auto entry = buffer.Lookup(now);
   ASSERT_TRUE(entry.has_value());
-  EXPECT_EQ(entry->value, 2);
+  EXPECT_EQ(entry.value().value, 2);
 }
 
 // =============================================================================
@@ -177,7 +177,7 @@ TEST(TimeAwareBufferTest, LookupExactMatchReturnsEntry) {
 
   const auto entry = buffer.Lookup(t0 + 1s);
   ASSERT_TRUE(entry.has_value());
-  EXPECT_EQ(entry->value, 2);
+  EXPECT_EQ(entry.value().value, 2);
 }
 
 TEST(TimeAwareBufferTest, LookupBetweenEntriesHoldsLatestValue) {
@@ -188,7 +188,7 @@ TEST(TimeAwareBufferTest, LookupBetweenEntriesHoldsLatestValue) {
 
   const auto entry = buffer.Lookup(t0 + 1s);
   ASSERT_TRUE(entry.has_value());
-  EXPECT_EQ(entry->value, 1);  // Zero-order hold.
+  EXPECT_EQ(entry.value().value, 1);  // Zero-order hold.
 }
 
 TEST(TimeAwareBufferTest, LookupTooEarlyReturnsNullopt) {

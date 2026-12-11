@@ -114,10 +114,10 @@ class NormalDistribution_ : public EuclideanDistribution_<T> {
   T LogProbability(beluga_estimation::Ref<const VectorX<T>> value) const override {
     ComputeCholeskyIfNecessary();
     const Vector<T, N> error = value - mean_;
-    const Vector<T, N> l_inv_error = covariance_llt_->matrixL().solve(error);
+    const Vector<T, N> l_inv_error = covariance_llt_.value().matrixL().solve(error);
     const T mahalanobis_sq = l_inv_error.squaredNorm();
     static const T kLog2Pi = static_cast<T>(std::log(2 * M_PI));
-    return static_cast<T>(-0.5) * (mean_.size() * kLog2Pi + *log_det_sigma_ + mahalanobis_sq);
+    return static_cast<T>(-0.5) * (mean_.size() * kLog2Pi + log_det_sigma_.value() + mahalanobis_sq);
   }
 
   /**
@@ -132,7 +132,7 @@ class NormalDistribution_ : public EuclideanDistribution_<T> {
       for (Eigen::Index i = 0; i < z.size(); ++i) {
         z[i] = standard_normal(gen);
       }
-      ref.noalias() = mean_ + covariance_llt_->matrixL() * z;
+      ref.noalias() = mean_ + covariance_llt_.value().matrixL() * z;
     }
   }
 

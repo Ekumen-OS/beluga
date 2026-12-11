@@ -203,9 +203,9 @@ TEST_F(OdometryPluginTest, LookupAt_ExactTimestampMatch) {
 
   const auto entry = plugin_->LookupAt(Secs(1));
   ASSERT_TRUE(entry.has_value());
-  EXPECT_NEAR(entry->pose.translation().x(), 3.0, kTol);
-  EXPECT_NEAR(entry->pose.translation().y(), 4.0, kTol);
-  EXPECT_NEAR(entry->pose.so2().log(), 0.5, kTol);
+  EXPECT_NEAR(entry.value().pose.translation().x(), 3.0, kTol);
+  EXPECT_NEAR(entry.value().pose.translation().y(), 4.0, kTol);
+  EXPECT_NEAR(entry.value().pose.so2().log(), 0.5, kTol);
 }
 
 TEST_F(OdometryPluginTest, LookupAt_BeforeFirstEntryReturnsNullopt) {
@@ -228,8 +228,8 @@ TEST_F(OdometryPluginTest, LookupAt_InterpolatesAtMidpoint) {
 
   const auto entry = plugin_->LookupAt(Secs(1));
   ASSERT_TRUE(entry.has_value());
-  EXPECT_NEAR(entry->pose.translation().x(), 2.0, kTol);
-  EXPECT_NEAR(entry->pose.translation().y(), 0.0, kTol);
+  EXPECT_NEAR(entry.value().pose.translation().x(), 2.0, kTol);
+  EXPECT_NEAR(entry.value().pose.translation().y(), 0.0, kTol);
 }
 
 TEST_F(OdometryPluginTest, LookupAt_InterpolationPreservesVelocityCovariance) {
@@ -250,7 +250,7 @@ TEST_F(OdometryPluginTest, LookupAt_InterpolationPreservesVelocityCovariance) {
   ASSERT_TRUE(entry.has_value());
   // Log-Euclidean interpolation at alpha=0.5: geometric mean sqrt(1.0 * 4.0) = 2.0.
   // Linear interpolation would give (1.0 + 4.0) / 2 = 2.5, inflating uncertainty.
-  EXPECT_NEAR(entry->velocity_covariance(0, 0), 2.0, kTol);
+  EXPECT_NEAR(entry.value().velocity_covariance(0, 0), 2.0, kTol);
 }
 
 // =============================================================================
@@ -449,7 +449,7 @@ TEST_F(OdometryPluginTest, DrainQueue_DuplicateTimestampKeepsLatest) {
 
   const auto entry = plugin_->LookupAt(Secs(1));
   ASSERT_TRUE(entry.has_value());
-  EXPECT_NEAR(entry->pose.translation().x(), 99.0, kTol);
+  EXPECT_NEAR(entry.value().pose.translation().x(), 99.0, kTol);
 }
 
 // =============================================================================

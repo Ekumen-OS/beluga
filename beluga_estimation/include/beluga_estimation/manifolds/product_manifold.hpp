@@ -93,8 +93,8 @@ class ProductManifold_ : public Manifold_<T> {
     auto block_slices = MapBlockSlices(tangent_dims);
     BELUGA_ESTIMATION_DEMAND(block_slices.has_value(), "invalid tangent_dims");
     std::size_t total = 0;
-    for (const auto& block : *block_slices) {
-      total += *block.ambient_slice.end - *block.ambient_slice.start;
+    for (const auto& block : block_slices.value()) {
+      total += block.ambient_slice.end.value() - block.ambient_slice.start.value();
     }
     return total;
   }
@@ -114,8 +114,8 @@ class ProductManifold_ : public Manifold_<T> {
     auto block_slices = MapBlockSlices(indices);
     BELUGA_ESTIMATION_DEMAND(block_slices.has_value(), "sub-manifold indices must not be empty");
     std::size_t total = 0;
-    for (const auto& block : *block_slices) {
-      total += *block.ambient_slice.end - *block.ambient_slice.start;
+    for (const auto& block : block_slices.value()) {
+      total += block.ambient_slice.end.value() - block.ambient_slice.start.value();
     }
     return total;
   }
@@ -136,8 +136,8 @@ class ProductManifold_ : public Manifold_<T> {
     auto block_slices = MapBlockSlices(indices);
     BELUGA_ESTIMATION_DEMAND(block_slices.has_value(), "sub-manifold indices must not be empty");
     std::size_t total = 0;
-    for (const auto& block : *block_slices) {
-      total += *block.tangent_slice.end - *block.tangent_slice.start;
+    for (const auto& block : block_slices.value()) {
+      total += block.tangent_slice.end.value() - block.tangent_slice.start.value();
     }
     return total;
   }
@@ -167,9 +167,9 @@ class ProductManifold_ : public Manifold_<T> {
     BELUGA_ESTIMATION_DEMAND(block_slices.has_value(), "invalid tangent_dims");
     BELUGA_ESTIMATION_ASSERT(full_ambient.size() == ambient_size_);
     std::size_t sub_offset = 0;
-    for (const auto& block : *block_slices) {
-      const std::size_t ambient_size = *block.ambient_slice.end - *block.ambient_slice.start;
-      auto dst = full_ambient.subspan(*block.ambient_slice.start, ambient_size);
+    for (const auto& block : block_slices.value()) {
+      const std::size_t ambient_size = block.ambient_slice.end.value() - block.ambient_slice.start.value();
+      auto dst = full_ambient.subspan(block.ambient_slice.start.value(), ambient_size);
       auto src = sub_ambient.subspan(sub_offset, ambient_size);
       std::copy(src.begin(), src.end(), dst.begin());
       sub_offset += ambient_size;
@@ -191,10 +191,10 @@ class ProductManifold_ : public Manifold_<T> {
     BELUGA_ESTIMATION_DEMAND(block_slices.has_value(), "invalid tangent_dims");
     BELUGA_ESTIMATION_ASSERT(full_ambient.size() == ambient_size_);
     std::size_t sub_offset = 0;
-    for (const auto& block : *block_slices) {
-      const std::size_t ambient_size = *block.ambient_slice.end - *block.ambient_slice.start;
+    for (const auto& block : block_slices.value()) {
+      const std::size_t ambient_size = block.ambient_slice.end.value() - block.ambient_slice.start.value();
       auto dst = sub_ambient.subspan(sub_offset, ambient_size);
-      auto src = full_ambient.subspan(*block.ambient_slice.start, ambient_size);
+      auto src = full_ambient.subspan(block.ambient_slice.start.value(), ambient_size);
       std::copy(src.begin(), src.end(), dst.begin());
       sub_offset += ambient_size;
     }
@@ -280,10 +280,10 @@ class ProductManifold_ : public Manifold_<T> {
     auto block_slices = MapBlockSlices(indices);
     BELUGA_ESTIMATION_DEMAND(block_slices.has_value(), "sub-manifold indices must not be empty");
     std::size_t sub_offset = 0;
-    for (const auto& block : *block_slices) {
-      const std::size_t tangent_size = *block.tangent_slice.end - *block.tangent_slice.start;
+    for (const auto& block : block_slices.value()) {
+      const std::size_t tangent_size = block.tangent_slice.end.value() - block.tangent_slice.start.value();
       BELUGA_ESTIMATION_ASSERT(sub_tangent.size() >= sub_offset + tangent_size);
-      auto dst = full_tangent.subspan(*block.tangent_slice.start, tangent_size);
+      auto dst = full_tangent.subspan(block.tangent_slice.start.value(), tangent_size);
       auto src = sub_tangent.subspan(sub_offset, tangent_size);
       std::copy(src.begin(), src.end(), dst.begin());
       sub_offset += tangent_size;
@@ -308,11 +308,11 @@ class ProductManifold_ : public Manifold_<T> {
     auto block_slices = MapBlockSlices(indices);
     BELUGA_ESTIMATION_DEMAND(block_slices.has_value(), "sub-manifold indices must not be empty");
     std::size_t sub_offset = 0;
-    for (const auto& block : *block_slices) {
-      const std::size_t tangent_size = *block.tangent_slice.end - *block.tangent_slice.start;
+    for (const auto& block : block_slices.value()) {
+      const std::size_t tangent_size = block.tangent_slice.end.value() - block.tangent_slice.start.value();
       BELUGA_ESTIMATION_ASSERT(sub_tangent.size() >= sub_offset + tangent_size);
       auto dst = sub_tangent.subspan(sub_offset, tangent_size);
-      auto src = full_tangent.subspan(*block.tangent_slice.start, tangent_size);
+      auto src = full_tangent.subspan(block.tangent_slice.start.value(), tangent_size);
       std::copy(src.begin(), src.end(), dst.begin());
       sub_offset += tangent_size;
     }
@@ -338,9 +338,9 @@ class ProductManifold_ : public Manifold_<T> {
     // The same selection is applied to rows and columns, extracting square
     // sub-blocks from the diagonal.
     std::size_t sub_offset = 0;
-    for (const auto& block : *block_slices) {
-      const std::size_t tangent_offset = *block.tangent_slice.start;
-      const std::size_t tangent_size = *block.tangent_slice.end - *block.tangent_slice.start;
+    for (const auto& block : block_slices.value()) {
+      const std::size_t tangent_offset = block.tangent_slice.start.value();
+      const std::size_t tangent_size = block.tangent_slice.end.value() - block.tangent_slice.start.value();
       BELUGA_ESTIMATION_ASSERT(sub_matrix.extent(0) >= sub_offset + tangent_size);
       BELUGA_ESTIMATION_ASSERT(sub_matrix.extent(1) >= sub_offset + tangent_size);
       auto dst = std_future::submdspan(
@@ -382,7 +382,7 @@ class ProductManifold_ : public Manifold_<T> {
       std::optional<std::size_t> axis = std::nullopt) const {
     auto block_slices = MapBlockSlices(indices);
     BELUGA_ESTIMATION_DEMAND(block_slices.has_value(), "sub-manifold indices must not be empty");
-    LiftTangent(sub_matrix, *block_slices, full_matrix, axis);
+    LiftTangent(sub_matrix, block_slices.value(), full_matrix, axis);
   }
 
   /// @brief Lifts a sub-manifold tangent matrix into the full tangent space.
@@ -404,7 +404,7 @@ class ProductManifold_ : public Manifold_<T> {
       std::optional<std::size_t> axis) const {
     auto block_slices = MapBlockSlices(tangent_dims);
     BELUGA_ESTIMATION_DEMAND(block_slices.has_value(), "invalid tangent_dims");
-    LiftTangent(sub_matrix, *block_slices, full_matrix, axis);
+    LiftTangent(sub_matrix, block_slices.value(), full_matrix, axis);
   }
 
   /// @brief Lifts a sub-manifold tangent matrix into the full tangent space.
@@ -476,10 +476,10 @@ class ProductManifold_ : public Manifold_<T> {
     auto block_slices = MapBlockSlices(indices);
     BELUGA_ESTIMATION_DEMAND(block_slices.has_value(), "sub-manifold indices must not be empty");
     std::size_t sub_offset = 0;
-    for (const auto& block : *block_slices) {
-      const std::size_t ambient_size = *block.ambient_slice.end - *block.ambient_slice.start;
+    for (const auto& block : block_slices.value()) {
+      const std::size_t ambient_size = block.ambient_slice.end.value() - block.ambient_slice.start.value();
       BELUGA_ESTIMATION_ASSERT(sub_ambient.size() >= sub_offset + ambient_size);
-      auto dst = full_ambient.subspan(*block.ambient_slice.start, ambient_size);
+      auto dst = full_ambient.subspan(block.ambient_slice.start.value(), ambient_size);
       auto src = sub_ambient.subspan(sub_offset, ambient_size);
       std::copy(src.begin(), src.end(), dst.begin());
       sub_offset += ambient_size;
@@ -504,11 +504,11 @@ class ProductManifold_ : public Manifold_<T> {
     auto block_slices = MapBlockSlices(indices);
     BELUGA_ESTIMATION_DEMAND(block_slices.has_value(), "sub-manifold indices must not be empty");
     std::size_t sub_offset = 0;
-    for (const auto& block : *block_slices) {
-      const std::size_t ambient_size = *block.ambient_slice.end - *block.ambient_slice.start;
+    for (const auto& block : block_slices.value()) {
+      const std::size_t ambient_size = block.ambient_slice.end.value() - block.ambient_slice.start.value();
       BELUGA_ESTIMATION_ASSERT(sub_ambient.size() >= sub_offset + ambient_size);
       auto dst = sub_ambient.subspan(sub_offset, ambient_size);
-      auto src = full_ambient.subspan(*block.ambient_slice.start, ambient_size);
+      auto src = full_ambient.subspan(block.ambient_slice.start.value(), ambient_size);
       std::copy(src.begin(), src.end(), dst.begin());
       sub_offset += ambient_size;
     }
@@ -657,7 +657,7 @@ class ProductManifold_ : public Manifold_<T> {
     }
     ProductManifoldBuilder_<T> builder;
     for (const auto& block : *blocks) {
-      const std::size_t slice_size = *block.tangent_slice.end - *block.tangent_slice.start;
+      const std::size_t slice_size = block.tangent_slice.end.value() - block.tangent_slice.start.value();
       if (slice_size != block.manifold->TangentSize()) {
         auto submanifold = block.manifold->GetSubManifold(ToLocalTangentSlice(block));
         if (!submanifold) {
@@ -857,8 +857,8 @@ class ProductManifold_ : public Manifold_<T> {
     if (!axis.has_value()) {
       std::size_t sub_offset = 0;
       for (const auto& block : block_slices) {
-        const std::size_t tangent_offset = *block.tangent_slice.start;
-        const std::size_t tangent_size = *block.tangent_slice.end - *block.tangent_slice.start;
+        const std::size_t tangent_offset = block.tangent_slice.start.value();
+        const std::size_t tangent_size = block.tangent_slice.end.value() - block.tangent_slice.start.value();
         BELUGA_ESTIMATION_ASSERT(sub_matrix.extent(0) >= sub_offset + tangent_size);
         BELUGA_ESTIMATION_ASSERT(sub_matrix.extent(1) >= sub_offset + tangent_size);
         auto dst = std_future::submdspan(
@@ -878,8 +878,8 @@ class ProductManifold_ : public Manifold_<T> {
       BELUGA_ESTIMATION_ASSERT(sub_matrix.extent(1) == full_matrix.extent(1));
       std::size_t sub_row = 0;
       for (const auto& block : block_slices) {
-        const std::size_t row_start = *block.tangent_slice.start;
-        const std::size_t row_size = *block.tangent_slice.end - *block.tangent_slice.start;
+        const std::size_t row_start = block.tangent_slice.start.value();
+        const std::size_t row_size = block.tangent_slice.end.value() - block.tangent_slice.start.value();
         BELUGA_ESTIMATION_ASSERT(sub_matrix.extent(0) >= sub_row + row_size);
         auto dst = std_future::submdspan(
             full_matrix, std::pair{row_start, row_start + row_size}, std::pair{0, full_matrix.extent(1)});
@@ -893,8 +893,8 @@ class ProductManifold_ : public Manifold_<T> {
       BELUGA_ESTIMATION_ASSERT(sub_matrix.extent(0) == full_matrix.extent(0));
       std::size_t sub_col = 0;
       for (const auto& block : block_slices) {
-        const std::size_t col_start = *block.tangent_slice.start;
-        const std::size_t col_size = *block.tangent_slice.end - *block.tangent_slice.start;
+        const std::size_t col_start = block.tangent_slice.start.value();
+        const std::size_t col_size = block.tangent_slice.end.value() - block.tangent_slice.start.value();
         BELUGA_ESTIMATION_ASSERT(sub_matrix.extent(1) >= sub_col + col_size);
         auto dst = std_future::submdspan(
             full_matrix, std::pair{0, full_matrix.extent(0)}, std::pair{col_start, col_start + col_size});

@@ -35,9 +35,9 @@ TEST(TransformInterfaceTest, LookupTransformSE2) {
 
   const auto result = transform_interface.LookupTransformSE2("map", "odom", time);
   ASSERT_TRUE(result.has_value());
-  EXPECT_NEAR(result->translation().x(), 1.0, kTolerance);
-  EXPECT_NEAR(result->translation().y(), 2.0, kTolerance);
-  EXPECT_NEAR(result->so2().log(), M_PI / 3, kTolerance);
+  EXPECT_NEAR(result.value().translation().x(), 1.0, kTolerance);
+  EXPECT_NEAR(result.value().translation().y(), 2.0, kTolerance);
+  EXPECT_NEAR(result.value().so2().log(), M_PI / 3, kTolerance);
 }
 
 TEST(TransformInterfaceTest, LookupTransformSO3) {
@@ -50,9 +50,9 @@ TEST(TransformInterfaceTest, LookupTransformSO3) {
 
   const auto result = transform_interface.LookupTransformSO3("map", "odom", time);
   ASSERT_TRUE(result.has_value());
-  EXPECT_NEAR(result->log().x(), M_PI / 4, kTolerance);
-  EXPECT_NEAR(result->log().y(), 0.0, kTolerance);
-  EXPECT_NEAR(result->log().z(), 0.0, kTolerance);
+  EXPECT_NEAR(result.value().log().x(), M_PI / 4, kTolerance);
+  EXPECT_NEAR(result.value().log().y(), 0.0, kTolerance);
+  EXPECT_NEAR(result.value().log().z(), 0.0, kTolerance);
 }
 
 TEST(TransformInterfaceTest, LookupTransformSO2) {
@@ -65,7 +65,7 @@ TEST(TransformInterfaceTest, LookupTransformSO2) {
 
   const auto result = transform_interface.LookupTransformSO2("map", "odom", time);
   ASSERT_TRUE(result.has_value());
-  EXPECT_NEAR(result->log(), -M_PI / 6, kTolerance);
+  EXPECT_NEAR(result.value().log(), -M_PI / 6, kTolerance);
 }
 
 TEST(TransformInterfaceTest, LookupTransformNullopt) {

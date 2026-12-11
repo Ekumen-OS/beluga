@@ -78,9 +78,9 @@ TEST(PlanarScanMatcher, AcceptsSpansAndPreservesTransformConvention) {
   const FakeMatcher matcher(PlanarScanMatchOutcome::kConverged);
   const auto result = matcher.Match(pair.reference, pair.target, expected);
   ASSERT_TRUE(result.reference_T_target);
-  ExpectPoseNear(*result.reference_T_target, expected);
+  ExpectPoseNear(result.reference_T_target.value(), expected);
   ASSERT_TRUE(result.diagnostics.candidate_count);
-  EXPECT_EQ(*result.diagnostics.candidate_count, pair.reference.size() + pair.target.size());
+  EXPECT_EQ(result.diagnostics.candidate_count.value(), pair.reference.size() + pair.target.size());
 }
 
 TEST(PlanarScanMatcher, ReportsEveryOutcomeWithPermittedEstimateSemantics) {
@@ -100,7 +100,7 @@ TEST(PlanarScanMatcher, ReportsEveryOutcomeWithPermittedEstimateSemantics) {
     EXPECT_EQ(result.diagnostics.iteration_count, 3U);
     ASSERT_TRUE(result.diagnostics.candidate_count);
     ASSERT_TRUE(result.diagnostics.score);
-    EXPECT_DOUBLE_EQ(*result.diagnostics.score, 0.25);
+    EXPECT_DOUBLE_EQ(result.diagnostics.score.value(), 0.25);
   }
 
   auto invalid_scan = scan;

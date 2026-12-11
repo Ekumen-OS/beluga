@@ -271,7 +271,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetTypedValue) {
   auto value = this->values_.front();
   auto data = this->network_.template GetValue<int>(value->Id());
   ASSERT_TRUE(data);
-  auto data_data = Unwrap(data);
+  auto data_data = Unwrap(data.value());
   ASSERT_TRUE(data_data.has_value());
   ASSERT_EQ(data_data.value(), 0);
 }
@@ -296,7 +296,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetLatestValue) {
 TYPED_TEST(DynamicBayesianNetworkTest, GetTypedLatestValueReturnsData) {
   auto data = this->network_.template GetLatestValue<int>("value");
   ASSERT_TRUE(data);
-  auto typed = Unwrap(data);
+  auto typed = Unwrap(data.value());
   ASSERT_TRUE(typed.has_value());
   EXPECT_EQ(typed.value(), 3);
 }
@@ -363,7 +363,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, UpdateValue) {
   ASSERT_EQ(this->network_.GetValue(this->values_[0]->Id())->Id(), value->Id());
   auto typed_value = this->network_.template GetValue<int>(this->values_[0]->Id());
   ASSERT_TRUE(typed_value);
-  auto typed_value_data = Unwrap(typed_value);
+  auto typed_value_data = Unwrap(typed_value.value());
   ASSERT_TRUE(typed_value_data.has_value());
   ASSERT_EQ(typed_value_data.value(), 42);
 }
@@ -394,7 +394,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, AddWithConstructor) {
   ASSERT_NE(this->network_.GetValue(value_id), nullptr);
   auto typed_value = this->network_.template GetValue<std::string>(value_id);
   ASSERT_TRUE(typed_value);
-  auto typed_value_data = Unwrap(typed_value);
+  auto typed_value_data = Unwrap(typed_value.value());
   ASSERT_TRUE(typed_value_data.has_value());
   ASSERT_EQ(typed_value_data.value(), "hello");
 }
@@ -618,7 +618,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, MaybeAddValueWithConstructor) {
   ASSERT_NE(Unwrap(value1), nullptr);
   auto typed_value = this->network_.template GetValue<std::string>(value_id);
   ASSERT_TRUE(typed_value);
-  auto typed_value_data = Unwrap(typed_value);
+  auto typed_value_data = Unwrap(typed_value.value());
   ASSERT_TRUE(typed_value_data.has_value());
   ASSERT_EQ(typed_value_data.value(), "hello");
 
@@ -626,7 +626,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, MaybeAddValueWithConstructor) {
   ASSERT_EQ(value1, value2);
   auto typed_value2 = this->network_.template GetValue<std::string>(value_id);
   ASSERT_TRUE(typed_value2);
-  auto typed_value2_data = Unwrap(typed_value2);
+  auto typed_value2_data = Unwrap(typed_value2.value());
   ASSERT_TRUE(typed_value2_data.has_value());
   ASSERT_EQ(typed_value2_data.value(), "hello");  // Should still be "hello", not "world"
 }
