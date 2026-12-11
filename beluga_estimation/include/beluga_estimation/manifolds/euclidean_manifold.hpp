@@ -42,6 +42,7 @@ namespace beluga_estimation {
  * @tparam N Dimension of the Euclidean space. Must be greater than zero.
  */
 template <typename T, std::size_t N = 0>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class EuclideanManifold_ : public Manifold_<T> {
   static_assert(N > 0, "EuclideanManifold requires N > 0.");
 

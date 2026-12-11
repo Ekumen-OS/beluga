@@ -161,6 +161,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (e.g. `float` or `double`).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class ExtendedKalmanFilter_ : public BayesianOperation_<T> {
  public:
   struct Configuration {

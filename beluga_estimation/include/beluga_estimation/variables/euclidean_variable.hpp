@@ -45,6 +45,7 @@ namespace beluga_estimation {
  * @tparam T The numeric scalar type.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class EuclideanVariable_ : public Variable_<T> {
  public:
   /**

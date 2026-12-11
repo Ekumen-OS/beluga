@@ -41,6 +41,7 @@ namespace beluga_estimation {
  * operations (Lift/Embed) between a manifold and its sub-manifolds.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class Manifold_ : public std::enable_shared_from_this<Manifold_<T>> {
  public:
   virtual ~Manifold_() = default;
@@ -89,8 +90,26 @@ class Manifold_ : public std::enable_shared_from_this<Manifold_<T>> {
       std_future::span<const T> lhs,
       std_future::span<const T> rhs,
       std_future::span<T> result,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const = 0;
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const = 0;
+
+  /**
+   * @brief Plus operation without jacobian or hessian.
+   */
+  void Plus(std_future::span<const T> lhs, std_future::span<const T> rhs, std_future::span<T> result) const {
+    Plus(lhs, rhs, result, std::nullopt, std::nullopt);
+  }
+
+  /**
+   * @brief Plus operation with optional jacobian.
+   */
+  void Plus(
+      std_future::span<const T> lhs,
+      std_future::span<const T> rhs,
+      std_future::span<T> result,
+      std::optional<std_future::mdspan<T, 2>> jacobian) const {
+    Plus(lhs, rhs, result, jacobian, std::nullopt);
+  }
 
   /**
    * @brief Minus ($\ominus$) operation (State - State -> Tangent).
@@ -107,8 +126,26 @@ class Manifold_ : public std::enable_shared_from_this<Manifold_<T>> {
       std_future::span<const T> lhs,
       std_future::span<const T> rhs,
       std_future::span<T> result,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const = 0;
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const = 0;
+
+  /**
+   * @brief Minus operation without jacobian or hessian.
+   */
+  void Minus(std_future::span<const T> lhs, std_future::span<const T> rhs, std_future::span<T> result) const {
+    Minus(lhs, rhs, result, std::nullopt, std::nullopt);
+  }
+
+  /**
+   * @brief Minus operation with optional jacobian.
+   */
+  void Minus(
+      std_future::span<const T> lhs,
+      std_future::span<const T> rhs,
+      std_future::span<T> result,
+      std::optional<std_future::mdspan<T, 2>> jacobian) const {
+    Minus(lhs, rhs, result, jacobian, std::nullopt);
+  }
 
   /**
    * @brief Lifts a sub-manifold tangent vector into the full tangent space.

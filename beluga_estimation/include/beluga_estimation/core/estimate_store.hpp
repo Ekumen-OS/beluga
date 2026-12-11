@@ -63,6 +63,7 @@ enum class MatchScope : std::uint8_t {
 ///
 /// @tparam T Scalar type (e.g. `float` or `double`).
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class EstimateStore_ final {
  public:
   /// @brief Default constructor. Creates an empty store.

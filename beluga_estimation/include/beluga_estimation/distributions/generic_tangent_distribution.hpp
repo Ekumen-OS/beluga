@@ -52,6 +52,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (e.g., `float` or `double`).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class GenericTangentDistribution_ : public TangentDistribution_<T> {
  public:
   /**

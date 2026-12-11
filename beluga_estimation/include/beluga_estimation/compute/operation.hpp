@@ -46,6 +46,7 @@ namespace beluga_estimation {
 ///
 /// @tparam T Scalar type used by the underlying Bayesian network (e.g. `float` or `double`).
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class BayesianOperation_ {
  public:
   virtual ~BayesianOperation_() = default;

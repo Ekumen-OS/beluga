@@ -61,6 +61,7 @@ namespace beluga_estimation {
  * @tparam N Dimension of the Euclidean space each point lives in.
  */
 template <typename T, int N = Eigen::Dynamic>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class DiracMixtureDistribution_ : public EuclideanDistribution_<T> {
  public:
   // Bring base class span-based methods into overload set

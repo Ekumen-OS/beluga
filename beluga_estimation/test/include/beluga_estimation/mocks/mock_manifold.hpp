@@ -29,6 +29,7 @@
 namespace beluga_estimation {
 
 template <class T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class MockManifold_ : public Manifold_<T> {
  public:
   MOCK_METHOD(std::size_t, AmbientSize, (), (const, override));

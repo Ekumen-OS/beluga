@@ -62,6 +62,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (float or double).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class SE2OdometryConnector_ : public BayesianOperation_<T> {
  public:
   /// @brief Time-stamped odometry snapshot stored in the buffer.
@@ -349,6 +350,7 @@ class SE2OdometryConnector_ : public BayesianOperation_<T> {
     // power spectral densities [units²/s]; approximation if driver reports discrete variances.
     // Ref: SLAM Handbook (Barfoot et al.), Chapter 12, Eq. (12.34).
     const T dt = DurationToScalar(t_j - t_i);
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const beluga_estimation::Matrix3<T> Q =
         (entry_i->velocity_covariance + entry_j->velocity_covariance) * (T(0.5) * dt);
 

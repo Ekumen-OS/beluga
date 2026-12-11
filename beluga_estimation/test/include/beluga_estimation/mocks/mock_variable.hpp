@@ -22,6 +22,7 @@
 namespace beluga_estimation {
 
 template <class T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class MockVariable_ : public Variable_<T> {
  public:
   using Base = Variable_<T>;

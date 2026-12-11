@@ -724,6 +724,7 @@ TEST_F(OdomProbeTest, PoseCovarianceTransformedByBaseFrameTransform) {
   beluga_estimation::Matrix6d full_covariance = beluga_estimation::Matrix6d::Zero();
   full_covariance.topLeftCorner<3, 3>() = position_covariance;
   full_covariance.bottomRightCorner<3, 3>() = orientation_covariance;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const auto Ad = transform.Adj();
   full_covariance = Ad * full_covariance * Ad.transpose();
   const beluga_estimation::Matrix3d expected_covariance = beluga_estimation::ToSE2Covariance(full_covariance);
@@ -801,8 +802,11 @@ TEST_F(OdomProbeTest, VelocityTransformIncludesLeverArmAndCrossCovariance) {
 
   const beluga_estimation::Vector3d linear_velocity(1.0, 0.0, 0.0);
   const beluga_estimation::Vector3d angular_velocity(0.0, 0.0, 0.5);
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Svv = beluga_estimation::Vector3d(0.1, 0.2, 0.3).asDiagonal();
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Sww = beluga_estimation::Vector3d(0.4, 0.5, 0.6).asDiagonal();
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Sx = 0.05 * beluga_estimation::Matrix3d::Identity();
   beluga_estimation::Matrix6d twist_covariance = beluga_estimation::Matrix6d::Zero();
   twist_covariance.topLeftCorner<3, 3>() = Svv;
@@ -818,6 +822,7 @@ TEST_F(OdomProbeTest, VelocityTransformIncludesLeverArmAndCrossCovariance) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // Independent expectation: v' = R v + p x (R w) and w' = R w.
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d R = transform.rotationMatrix();
   const beluga_estimation::Vector3d p = transform.translation();
   const beluga_estimation::Vector3d expected_linear = R * linear_velocity + p.cross(R * angular_velocity);
@@ -825,6 +830,7 @@ TEST_F(OdomProbeTest, VelocityTransformIncludesLeverArmAndCrossCovariance) {
 
   // Independent expectation for the covariance: the adjoint built from R and
   // [p]x R, propagated through the full twist covariance.
+  // NOLINTNEXTLINE(readability-identifier-naming)
   beluga_estimation::Matrix6d Ad = beluga_estimation::Matrix6d::Zero();
   Ad.topLeftCorner<3, 3>() = R;
   Ad.topRightCorner<3, 3>() = ToCrossProductMatrix(p) * R;
@@ -893,6 +899,7 @@ TEST_F(OdomProbeTest, VelocityCovarianceIsTransformed) {
 
   // The adjoint applies R(π/2) to the twist: the planar block is
   // [R * diag(0.1, 0.2) * Rᵀ, 0; 0, 0.4].
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix2d R = Eigen::Rotation2D<double>(M_PI / 2.0).toRotationMatrix().cast<double>();
   beluga_estimation::Matrix3d expected_covariance = beluga_estimation::Matrix3d::Zero();
   expected_covariance.topLeftCorner<2, 2>() = R * beluga_estimation::Vector2d(0.1, 0.2).asDiagonal() * R.transpose();

@@ -42,7 +42,9 @@ class NormalDistributionTest : public ::testing::Test {
     covariance << 1.0, 0.3, 0.3, 1.0;
   }
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   beluga_estimation::Vector2d mean;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   beluga_estimation::Matrix2d covariance;
 };
 

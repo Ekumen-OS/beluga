@@ -35,7 +35,9 @@ class SE2NormalDistributionTest : public ::testing::Test {
     covariance = beluga_estimation::Matrix3d::Identity() * 0.05;
   }
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   beluga_estimation::SE2d mean;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   beluga_estimation::Matrix3d covariance;
 };
 

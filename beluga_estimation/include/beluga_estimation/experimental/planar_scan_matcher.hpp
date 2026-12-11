@@ -52,6 +52,7 @@ enum class PlanarScanMatchOutcome : std::uint8_t {
 
 /** @brief Algorithm-specific diagnostics for a scan-matching attempt. */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 struct PlanarScanMatchDiagnostics_ {
   /// Score defined by the matcher; scores from different matchers are not comparable.
   std::optional<T> score;
@@ -63,6 +64,7 @@ struct PlanarScanMatchDiagnostics_ {
 
 /** @brief Result of matching a target scan to a reference scan. */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 struct PlanarScanMatchResult_ {
   /// A converged result must contain an estimate.
   PlanarScanMatchOutcome outcome{PlanarScanMatchOutcome::kInvalidInput};
@@ -82,6 +84,7 @@ struct PlanarScanMatchResult_ {
  * numerical-failure results must not contain an estimate.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class PlanarScanMatcher_ {
  public:
   virtual ~PlanarScanMatcher_() = default;

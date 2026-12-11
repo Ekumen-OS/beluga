@@ -66,8 +66,12 @@ namespace beluga_estimation {
  * @tparam N The dimension of the measurement distribution. Can be Eigen::Dynamic for runtime dimension.
  */
 template <typename T, int N = Eigen::Dynamic>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class NormalLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
  public:
+  using LocallyNormalConstraint_<T>::CalcMean;
+  using LocallyNormalConstraint_<T>::CalcResidual;
+
   using VectorType = beluga_estimation::Vector<T, N>;
   using MatrixType = beluga_estimation::Matrix<T, N, N>;
 
@@ -185,8 +189,8 @@ class NormalLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
   void CalcMean(
       [[maybe_unused]] view<std_future::span<const T>> conditioning_variables,
       [[maybe_unused]] std_future::span<T> mean_span,
-      [[maybe_unused]] std::optional<std_future::mdspan<T, 2>> jacobian_span = std::nullopt,
-      [[maybe_unused]] std::optional<std_future::mdspan<T, 2>> hessian_span = std::nullopt) const override {
+      [[maybe_unused]] std::optional<std_future::mdspan<T, 2>> jacobian_span,
+      [[maybe_unused]] std::optional<std_future::mdspan<T, 2>> hessian_span) const override {
     BELUGA_ESTIMATION_DEMAND(false, "mean calculation is not supported for likelihood constraints");
   }
 
@@ -261,8 +265,8 @@ class NormalLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
       view<std_future::span<const T>> dependent_variables,
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> residual_span,
-      std::optional<std_future::mdspan<T, 2>> jacobian_span = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian_span = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian_span,
+      std::optional<std_future::mdspan<T, 2>> hessian_span) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_variables.size() == 0);
     BELUGA_ESTIMATION_ASSERT(conditioning_variables.size() == 1);
 

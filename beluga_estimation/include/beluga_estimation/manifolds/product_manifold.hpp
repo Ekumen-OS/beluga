@@ -42,6 +42,7 @@ inline constexpr std::size_t kRowsAxis = 0;
 inline constexpr std::size_t kColsAxis = 1;
 
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class ProductManifoldBuilder_;
 
 /// @brief Product manifold formed by one or more sub-manifolds.
@@ -60,6 +61,7 @@ class ProductManifoldBuilder_;
 ///
 /// @tparam T The numeric scalar type (e.g., `double`, `float`).
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class ProductManifold_ : public Manifold_<T> {
  public:
   /// @brief Constructs a product manifold from a sequence of sub-manifolds.
@@ -572,6 +574,9 @@ class ProductManifold_ : public Manifold_<T> {
   /// by their respective counts.
   [[nodiscard]] std::size_t TangentSize() const override { return tangent_size_; }
 
+  using Manifold_<T>::Plus;
+  using Manifold_<T>::Minus;
+
   /// @brief Applies the Plus ($\oplus$) operation component-wise.
   ///
   /// For each sub-manifold block, delegates to its `Plus()` method with the
@@ -583,8 +588,8 @@ class ProductManifold_ : public Manifold_<T> {
       std_future::span<const T> lhs,
       std_future::span<const T> rhs,
       std_future::span<T> result,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> /*hessian*/ = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> /*hessian*/) const override {
     BELUGA_ESTIMATION_ASSERT(lhs.size() == ambient_size_);
     BELUGA_ESTIMATION_ASSERT(rhs.size() == tangent_size_);
     BELUGA_ESTIMATION_ASSERT(result.size() == ambient_size_);
@@ -615,8 +620,8 @@ class ProductManifold_ : public Manifold_<T> {
       std_future::span<const T> lhs,
       std_future::span<const T> rhs,
       std_future::span<T> result,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> /*hessian*/ = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> /*hessian*/) const override {
     BELUGA_ESTIMATION_ASSERT(lhs.size() == ambient_size_);
     BELUGA_ESTIMATION_ASSERT(rhs.size() == ambient_size_);
     BELUGA_ESTIMATION_ASSERT(result.size() == tangent_size_);

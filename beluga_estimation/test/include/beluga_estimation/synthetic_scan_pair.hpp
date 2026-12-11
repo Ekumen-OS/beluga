@@ -31,6 +31,7 @@ namespace beluga_estimation::testing {
 enum class SyntheticScene : std::uint8_t { kAsymmetricRoom, kCorridor, kRepeatedGeometry, kSparseNonCollinear };
 
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 struct SyntheticScanCorruption_ {
   T retention_probability{T{1}};
   /// Standard deviation of Gaussian range noise, resampled until the range is positive.
@@ -43,6 +44,7 @@ struct SyntheticScanCorruption_ {
 };
 
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 struct SyntheticScanPair_ {
   std::vector<Vector2<T>> reference;
   std::vector<Vector2<T>> target;
@@ -98,6 +100,7 @@ SyntheticScanPair_<T> MakeSyntheticScanPair(
 
   SyntheticScanPair_<T> scan_pair{MakeSyntheticScene<T>(scene), {}, reference_T_target};
   std::bernoulli_distribution retain(static_cast<double>(corruption.retention_probability));
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const auto target_T_reference = reference_T_target.inverse();
   scan_pair.target.reserve(scan_pair.reference.size());
   std::vector<std::size_t> eligible;

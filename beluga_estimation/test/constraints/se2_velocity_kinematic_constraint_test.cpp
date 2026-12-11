@@ -128,6 +128,7 @@ TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcMean_CorrectPoseAndJacobian) 
   EXPECT_TRUE((jac_out.template block<3, 3>(0, 0).isApprox(delta.inverse().Adj(), TypeParam{1e-5})));
   // d(pose_j) / d(vel_i) = dt * Jr(vel_i * dt), BCH: Jr(ξ) ≈ I - ad(ξ)/2.
   const Vector3<TypeParam> w = vel * dt;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix3<TypeParam> expected_Jr = Matrix3<TypeParam>::Identity();
   expected_Jr(0, 1) = w(2) / TypeParam{2};
   expected_Jr(1, 0) = -w(2) / TypeParam{2};

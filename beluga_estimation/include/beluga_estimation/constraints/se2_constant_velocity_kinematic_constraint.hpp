@@ -51,8 +51,12 @@ namespace beluga_estimation {
  * @tparam T Scalar type (float or double).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<T> {
  public:
+  using LocallyNormalConstraint_<T>::CalcMean;
+  using LocallyNormalConstraint_<T>::CalcResidual;
+
   SE2ConstantVelocityKinematicConstraint_(
       Identifier id,
       Identifier pose_i_id,
@@ -137,6 +141,7 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
     J.template block<3, 3>(0, 0) = delta.inverse().Adj();
     // d(vel_j) / d(vel_i) = I.
     J.template block<3, 3>(3, 3) = beluga_estimation::Matrix3<T>::Identity();
+    // NOLINTNEXTLINE(readability-identifier-naming)
     // d(pose_j) / d(vel_i) = dt * Jr(vel_i * dt), BCH: Jr(ξ) ≈ I - ad(ξ)/2.
     // Ref: sola2018micro, Eq. (70) (BCH) and App. C (SE2 specifics).
     const beluga_estimation::Vector3<T> w = vel_i * dt_;
@@ -178,6 +183,7 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
     // First-order BCH approximation of Jr^{-1}(r) ≈ I + ad(r)/2 for pose part.
     // Ref: sola2018micro, Eq. (79) (Log map) and App. C (SE2 specifics).
     const auto r_pose = r.template head<3>();
+    // NOLINTNEXTLINE(readability-identifier-naming)
     auto J_pose = J.template block<3, 3>(0, 0);
     J_pose.setIdentity();
     const T half_theta = r_pose(2) / T{2};
@@ -234,8 +240,8 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
   void CalcMean(
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> mean,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_ASSERT(conditioning_variables.size() == 2);
     BELUGA_ESTIMATION_ASSERT(conditioning_variables[0].size() == 4);
     BELUGA_ESTIMATION_DEMAND(conditioning_variables[1].size() == 3, "velocity variable must have dimension 3");
@@ -244,6 +250,7 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
     const auto pose_i = beluga_estimation::Map<const beluga_estimation::SE2<T>>(conditioning_variables[0].data());
     const auto vel_i = beluga_estimation::Map<const beluga_estimation::Vector3<T>>(conditioning_variables[1].data());
     if (jacobian) {
+      // NOLINTNEXTLINE(readability-identifier-naming)
       auto J = beluga_estimation::Map<beluga_estimation::Matrix6<T>>(*jacobian);
       CalcMean(
           pose_i, vel_i, beluga_estimation::Map<beluga_estimation::SE2<T>>(mean.data()),
@@ -266,8 +273,8 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
       view<std_future::span<const T>> dependent_variables,
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> residual,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_variables.size() == 2 && conditioning_variables.size() == 2);
     BELUGA_ESTIMATION_ASSERT(dependent_variables[0].size() == 4);
     BELUGA_ESTIMATION_DEMAND(dependent_variables[1].size() == 3, "velocity variable must have dimension 3");
@@ -281,6 +288,7 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
     const auto vel_i = beluga_estimation::Map<const beluga_estimation::Vector3<T>>(conditioning_variables[1].data());
     auto r = beluga_estimation::Map<beluga_estimation::Vector6<T>>(residual.data());
     if (jacobian) {
+      // NOLINTNEXTLINE(readability-identifier-naming)
       auto J = beluga_estimation::Map<beluga_estimation::Matrix6<T>>(*jacobian);
       CalcResidual(pose_j, vel_j, pose_i, vel_i, r, J);
     } else {

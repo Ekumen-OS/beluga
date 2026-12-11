@@ -39,6 +39,7 @@ MATCHER(IsApproxEqual, "") {
 
 class EuclideanManifoldTest : public ::testing::Test {
  protected:
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Euclidean3Manifold& manifold = *beluga_estimation::Euclidean3Manifold::Instance();
 };
 

@@ -28,6 +28,7 @@
 namespace beluga_estimation {
 
 template <class T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class MockConstraint_ : public Constraint_<T> {
  public:
   using Base = Constraint_<T>;

@@ -156,9 +156,11 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcMean_CorrectPoseVeloc
 TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcCovariance_BlockDiagonal) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix3<TypeParam> Q_pose;
   Q_pose << TypeParam{1}, TypeParam{0.1}, TypeParam{0.2}, TypeParam{0.1}, TypeParam{2}, TypeParam{0.3}, TypeParam{0.2},
       TypeParam{0.3}, TypeParam{3};
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix3<TypeParam> Q_vel = Matrix3<TypeParam>::Identity() * TypeParam{0.5};
 
   SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(

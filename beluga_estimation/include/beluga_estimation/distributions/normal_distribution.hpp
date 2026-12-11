@@ -51,6 +51,7 @@ namespace beluga_estimation {
  * @tparam N The dimensionality of the distribution (or @p Eigen::Dynamic).
  */
 template <typename T, int N = Eigen::Dynamic>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class NormalDistribution_ : public EuclideanDistribution_<T> {
  public:
   // Bring base class span-based convenience methods into overload set

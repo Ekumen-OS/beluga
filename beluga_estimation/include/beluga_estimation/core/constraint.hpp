@@ -32,6 +32,7 @@ namespace beluga_estimation {
  * or process models.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class Constraint_ : public Identifiable {
  public:
   using Identifiable::Identifiable;

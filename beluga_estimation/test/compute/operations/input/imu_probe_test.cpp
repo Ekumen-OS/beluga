@@ -646,7 +646,9 @@ TEST_F(IMUProbeTest, LinearAccelerationLeverArmTransform3D) {
   // must be zero: a_origin = a - w x (w x r) = 0.
   const beluga_estimation::Vector3d r = transform.rotationMatrix().transpose() * transform.translation();
   const beluga_estimation::Vector3d a = w.cross(w.cross(r));
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Ew = beluga_estimation::Matrix3d::Identity() * 0.01;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Ea = beluga_estimation::Matrix3d::Identity() * 0.02;
   InjectMessage(timestamp, w, Ew, a, Ea);
 
@@ -669,6 +671,7 @@ TEST_F(IMUProbeTest, LinearAccelerationLeverArmTransform3D) {
   // Expected covariance: R * (Ea + Jw * Ew * Jw^T) * R^T, with Jw = [r]x[w]x - 2[w]x[r]x.
   const beluga_estimation::Matrix3d wx = ToCrossProductMatrix(w);
   const beluga_estimation::Matrix3d rx = ToCrossProductMatrix(r);
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Jw = rx * wx - 2 * wx * rx;
   const beluga_estimation::Matrix3d expected_cov =
       transform.rotationMatrix() * (Ea + Jw * Ew * Jw.transpose()) * transform.rotationMatrix().transpose();
@@ -699,7 +702,9 @@ TEST_F(IMUProbeTest, LinearAccelerationLeverArmTransform2D) {
   // Purely centripetal acceleration (see the 3D test for the rationale).
   const beluga_estimation::Vector3d r = transform.rotationMatrix().transpose() * transform.translation();
   const beluga_estimation::Vector3d a = w.cross(w.cross(r));
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Ew = beluga_estimation::Matrix3d::Identity() * 0.01;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Ea = beluga_estimation::Matrix3d::Identity() * 0.02;
   InjectMessage(timestamp, w, Ew, a, Ea);
 
@@ -733,6 +738,7 @@ TEST_F(IMUProbeTest, LinearAccelerationLeverArmTransform2D) {
   // Expected 2D covariance: top-left 2x2 block of the transformed 3D covariance.
   const beluga_estimation::Matrix3d wx = ToCrossProductMatrix(w);
   const beluga_estimation::Matrix3d rx = ToCrossProductMatrix(r);
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Jw = rx * wx - 2 * wx * rx;
   const beluga_estimation::Matrix3d expected_cov_3d =
       transform.rotationMatrix() * (Ea + Jw * Ew * Jw.transpose()) * transform.rotationMatrix().transpose();

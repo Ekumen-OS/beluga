@@ -50,6 +50,7 @@ namespace beluga_estimation {
 /// int value = dist(rng1);
 /// @endcode
 template <typename ResultType>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class RandomNumberGenerator_ {
  public:
   /// @brief The result type of the random number generator.

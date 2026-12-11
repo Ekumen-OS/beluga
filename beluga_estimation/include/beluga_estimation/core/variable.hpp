@@ -24,6 +24,7 @@
 namespace beluga_estimation {
 
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class Estimate_;
 
 /**
@@ -32,6 +33,7 @@ class Estimate_;
  * inference and optimization over complex state spaces.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class Variable_ : public Identifiable {
  public:
   using Identifiable::Identifiable;

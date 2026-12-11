@@ -34,6 +34,7 @@ namespace beluga_estimation {
  * for inference and optimization.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class Distribution_ {
  public:
   virtual ~Distribution_() = default;

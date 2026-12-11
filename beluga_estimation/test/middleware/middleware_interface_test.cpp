@@ -29,6 +29,7 @@
 /// A value whose formatting is observable, used to prove formatting is lazy.
 struct CountingFormatValue {
   int value;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   static std::size_t format_count;
 };
 

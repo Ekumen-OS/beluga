@@ -54,6 +54,7 @@ std::string GetNodeLabel(const T& node) {
 /// @brief A utility that exports a Dynamic Bayesian Network to a Graphviz .dot format.
 /// @tparam T The underlying data type for the network variables and constraints.
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class GraphvizDumper_ {
  public:
   /// @brief Dumps the Dynamic Bayesian Network to the given output stream in Graphviz format.

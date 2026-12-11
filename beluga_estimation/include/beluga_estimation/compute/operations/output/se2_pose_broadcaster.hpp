@@ -57,6 +57,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type used by the filter (e.g., `float` or `double`).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class SE2PoseBroadcaster_ : public BayesianOperation_<T> {
  public:
   /**

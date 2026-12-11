@@ -132,6 +132,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (float or double)
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class OdomProbe_ : public BayesianOperation_<T> {
  public:
   /**
@@ -255,6 +256,7 @@ class OdomProbe_ : public BayesianOperation_<T> {
       // Resolve frame transforms up front, before touching the DBN, so that a
       // lookup failure leaves the network untouched and no downstream element
       // is processed on behalf of a failed message.
+      // NOLINTNEXTLINE(readability-identifier-naming)
       // X_WO is the pose of the odometry frame O in the world frame W; it maps
       // quantities expressed in O to W.
       std::optional<beluga_estimation::SE3d> X_WO;
@@ -271,6 +273,7 @@ class OdomProbe_ : public BayesianOperation_<T> {
         }
       }
 
+      // NOLINTNEXTLINE(readability-identifier-naming)
       // X_BBo is the pose of the body frame Bo in the base frame B; it maps
       // quantities expressed in Bo to B.
       std::optional<beluga_estimation::SE3d> X_BBo;
@@ -339,9 +342,12 @@ class OdomProbe_ : public BayesianOperation_<T> {
     const auto timestamp = message->GetTimestamp();
 
     // Pose measurement: pose of the body frame Bo in the odometry frame O.
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Mx_OBo = message->GetPose();
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Sxx_OBo = message->GetPoseCovariance();
 
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::SE3d Mx_WBo;
     if (X_WO) {
       Mx_WBo = *X_WO * Mx_OBo;
@@ -351,15 +357,20 @@ class OdomProbe_ : public BayesianOperation_<T> {
     }
     // The right-trivialized (body-frame) covariance is invariant under left
     // composition with a fixed transform.
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Matrix6d Sxx_WBo = Sxx_OBo;
 
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::SE3d Mx_WB;
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Matrix6d Sxx_WB;
     if (X_BBo) {
+      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto X_BoB = X_BBo->inverse();
       Mx_WB = Mx_WBo * X_BoB;
       // Right composition with X_BoB = X_BBo⁻¹ transforms
       // the right-trivialized covariance with the Adjoint of X_BBo.
+      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto Ad_X_BBo = X_BBo->Adj();
       Sxx_WB = Ad_X_BBo * Sxx_WBo * Ad_X_BBo.transpose();
     } else {
@@ -372,7 +383,9 @@ class OdomProbe_ : public BayesianOperation_<T> {
     // constraint name is precomputed at construction from the configured names.
     Identifier variable_id{config_.pose_variable_name, timestamp};
 
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const beluga_estimation::SE2<T> Mx_2d_WB = ToSE2(Mx_WB.template cast<T>());
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const beluga_estimation::Matrix3<T> Sxx_2d_WB = ToSE2Covariance(Sxx_WB.template cast<T>());
     auto candidate = context.dbn.template MaybeAdd<SE2Variable_<T>>(variable_id);
     if (!candidate) {
@@ -422,28 +435,44 @@ class OdomProbe_ : public BayesianOperation_<T> {
 
     // Keep the message views alive in locals; the blocks below are lazy
     // expressions referencing them.
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Mt_WBo_Bo = message->GetTwist();
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Stt_WBo_Bo = message->GetTwistCovariance();
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Mv_WBo_Bo = Mt_WBo_Bo.head<3>();
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Mw_WBo_Bo = Mt_WBo_Bo.tail<3>();
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Svv_WBo_Bo = Stt_WBo_Bo.topLeftCorner<3, 3>();
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Sww_WBo_Bo = Stt_WBo_Bo.bottomRightCorner<3, 3>();
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Svw_WBo_Bo = Stt_WBo_Bo.topRightCorner<3, 3>();
 
     // Linear velocity: re-expressing it in the base frame accounts for the
     // angular velocity and the lever arm. Angular velocity: only the rotation
     // applies. The cross-covariance follows from the same transformation.
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Vector3d Mv_WB_B;
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Vector3d Mw_WB_B;
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Matrix3d Svv_WB_B;
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Matrix3d Sww_WB_B;
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Matrix3d Svw_WB_B;
     if (X_BBo) {
+      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto R_BBo = X_BBo->rotationMatrix();
+      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto p_BBo = X_BBo->translation();
       // Materialize. The cross-product matrix is a temporary, and storing a
       // lazy product of it would dangle once the temporary is destroyed.
+      // NOLINTNEXTLINE(readability-identifier-naming)
       const beluga_estimation::Matrix3d pR_BBo = ToCrossProductMatrix(p_BBo) * R_BBo;
+      // NOLINTNEXTLINE(readability-identifier-naming)
       const beluga_estimation::Matrix3d R_Svw_WBo_Bo = R_BBo * Svw_WBo_Bo;
       Mv_WB_B = R_BBo * Mv_WBo_Bo + p_BBo.cross(R_BBo * Mw_WBo_Bo);
       Mw_WB_B = R_BBo * Mw_WBo_Bo;
@@ -483,11 +512,14 @@ class OdomProbe_ : public BayesianOperation_<T> {
 
     // Assemble the planar twist [vx, vy, omega] and select the coordinates
     // enabled by the mask.
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Vector3d Mv_2d_WB_B;
     Mv_2d_WB_B << Mv_WB_B.head<2>(), Mw_WB_B(2);
     // The cross-covariance of planar linear velocity with the yaw rate is the
     // omega_z column of the linear-angular cross-covariance.
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const beluga_estimation::Vector2d Svw_2d_WB_B = Svw_WB_B.col(2).head<2>();
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Matrix3d Stt_2d_WB_B = beluga_estimation::Matrix3d::Zero();
     Stt_2d_WB_B.topLeftCorner<2, 2>() = Svv_WB_B.topLeftCorner<2, 2>();
     Stt_2d_WB_B.topRightCorner<2, 1>() = Svw_2d_WB_B;

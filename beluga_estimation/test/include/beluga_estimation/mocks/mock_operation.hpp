@@ -38,6 +38,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type used by the Bayesian network.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class MockBayesianOperation_ : public BayesianOperation_<T> {
  public:
   /**

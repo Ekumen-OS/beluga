@@ -75,6 +75,7 @@ namespace beluga_estimation {
  * @endcode
  */
 template <typename Rng>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class transpose_view : public ranges::view_interface<transpose_view<Rng>> {
   using InnerRng = ranges::range_value_t<Rng>;
 
@@ -251,6 +252,7 @@ class transpose_view : public ranges::view_interface<transpose_view<Rng>> {
  * @endcode
  */
 template <typename Rng>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class materialized_transpose_view : public ranges::view_interface<materialized_transpose_view<Rng>> {
   using InnerRng = ranges::range_value_t<Rng>;
   using Row = std::vector<ranges::range_value_t<InnerRng>>;

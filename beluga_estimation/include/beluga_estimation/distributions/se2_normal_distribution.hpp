@@ -40,6 +40,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (e.g., double, float).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class SE2NormalDistribution_ : public SE2TangentDistribution_<T> {
  public:
   /**

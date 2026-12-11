@@ -31,6 +31,7 @@
 namespace beluga_estimation {
 
 template <class T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class MockEstimate_ : public Estimate_<T> {
  public:
   MOCK_METHOD(

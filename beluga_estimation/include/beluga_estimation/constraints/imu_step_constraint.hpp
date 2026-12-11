@@ -69,8 +69,12 @@ struct RawImuMeasurement2D {
  * - Index 2: IMU Bias R^3 (size 3: b_omega, b_ax, b_ay) - only needed in conditioning (optional)
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
  public:
+  using LocallyNormalConstraint_<T>::CalcMean;
+  using LocallyNormalConstraint_<T>::CalcResidual;
+
   /**
    * @brief The specific set of variable identifiers involved in this constraint.
    */
@@ -216,10 +220,12 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
     vel_pred = vel_k + pose_k.so2() * delta_v_meas;
 
     if (jacobian) {
+      // NOLINTNEXTLINE(readability-identifier-naming)
       auto& J = *jacobian;
       J.setZero();
 
       J.template block<3, 3>(0, 0) = delta_p_meas.inverse().Adj();
+      // NOLINTNEXTLINE(readability-identifier-naming)
       beluga_estimation::Vector2<T> J_dv(-delta_v_meas.y(), delta_v_meas.x());
       J.template block<2, 1>(3, 2) = pose_k.so2().matrix() * J_dv;
 
@@ -240,8 +246,8 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
   void CalcMean(
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> mean,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_ASSERT(conditioning_variables.size() >= 2);
     BELUGA_ESTIMATION_ASSERT(mean.size() >= 6);
     BELUGA_ESTIMATION_ASSERT(conditioning_variables[0].size() == 4);
@@ -316,6 +322,7 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
     residual << error_pose, error_vel;
 
     if (jacobian) {
+      // NOLINTNEXTLINE(readability-identifier-naming)
       auto& J = *jacobian;
       J.setZero();
 
@@ -337,8 +344,8 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
       view<std_future::span<const T>> dependent_variables,
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> residual,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_variables.size() >= 2);
     BELUGA_ESTIMATION_ASSERT(conditioning_variables.size() >= 2);
     BELUGA_ESTIMATION_ASSERT(residual.size() >= 5);
@@ -436,6 +443,7 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
     // Jacobian mapping [a_x, a_y, omega] to [pose (3), vel (2)]
     // Note: Sophus SE2 log maps to [x, y, theta] or [theta, x, y] depending on the version.
     // In Beluga 2D, the tangent vector is typically [x, y, theta].
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Matrix<T, 5, 3> J = beluga_estimation::Matrix<T, 5, 3>::Zero();
     T dt2 = dt * dt;
 

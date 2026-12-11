@@ -50,6 +50,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (e.g. `float` or `double`).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class OnManifoldEstimate_ : public Estimate_<T> {
  public:
   /**

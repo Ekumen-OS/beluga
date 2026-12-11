@@ -43,8 +43,12 @@ namespace beluga_estimation {
  * and the measurement uncertainty is expressed in the covariance.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class SE2NormalPoseLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
  public:
+  using LocallyNormalConstraint_<T>::CalcMean;
+  using LocallyNormalConstraint_<T>::CalcResidual;
+
   SE2NormalPoseLikelihoodConstraint_(
       Identifier id,
       const SE2NormalDistribution_<T>& measurement,
@@ -88,8 +92,8 @@ class SE2NormalPoseLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
   void CalcMean(
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> mean,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_DEMAND(false, "mean calculation is not supported for likelihood constraints");
   }
 
@@ -144,6 +148,7 @@ class SE2NormalPoseLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
       // With r = log(x^-1 * z_obs) = -log(z_obs^-1 * x), this equals the
       // inverse right-Jacobian Jr^{-1}(-r) evaluated at r.
       // Ref: \cite sola2018micro, Eq. (70) (BCH), Eq. (79) (Log map), and App. C (SE2 specifics).
+      // NOLINTNEXTLINE(readability-identifier-naming)
       auto& J = *jacobian;
       J.setIdentity();
       const T half_theta = residual(2) / static_cast<T>(2.0);
@@ -162,8 +167,8 @@ class SE2NormalPoseLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
       view<std_future::span<const T>> dependent_variables,
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> residual,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_variables.size() == 0);
     BELUGA_ESTIMATION_ASSERT(conditioning_variables.size() == 1);
     BELUGA_ESTIMATION_ASSERT(conditioning_variables[0].size() == 4);  // SE(2) ambient size.

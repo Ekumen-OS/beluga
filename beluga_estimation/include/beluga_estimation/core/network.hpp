@@ -38,6 +38,7 @@
 namespace beluga_estimation {
 
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class DynamicBayesianNetworkVisitor_;
 
 /// A Dynamic Bayesian Network (DBN) is a probabilistic graphical model
@@ -50,6 +51,7 @@ class DynamicBayesianNetworkVisitor_;
 ///
 /// @tparam T The underlying data type for the network, typically float or double.
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class DynamicBayesianNetwork_ final {
  public:
   static constexpr std::string_view kDefaultName = "any";

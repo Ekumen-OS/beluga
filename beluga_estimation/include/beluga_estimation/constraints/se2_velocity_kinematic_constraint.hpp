@@ -46,8 +46,12 @@ namespace beluga_estimation {
  * @tparam T Scalar type (float or double).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class SE2VelocityKinematicConstraint_ : public LocallyNormalConstraint_<T> {
  public:
+  using LocallyNormalConstraint_<T>::CalcMean;
+  using LocallyNormalConstraint_<T>::CalcResidual;
+
   SE2VelocityKinematicConstraint_(
       Identifier id,
       Identifier pose_i_id,
@@ -109,6 +113,7 @@ class SE2VelocityKinematicConstraint_ : public LocallyNormalConstraint_<T> {
     mean_out = pose_i * delta;
     // d(pose_j) / d(pose_i) = Ad(delta^{-1}). Ref: sola2018micro, Eq. (65) and (99).
     J.template block<3, 3>(0, 0) = delta.inverse().Adj();
+    // NOLINTNEXTLINE(readability-identifier-naming)
     // d(pose_j) / d(vel_i) = dt * Jr(vel_i * dt), BCH: Jr(ξ) ≈ I - ad(ξ)/2.
     // Ref: sola2018micro, Eq. (70) (BCH) and App. C (SE2 specifics).
     const beluga_estimation::Vector3<T> w = vel_i * dt_;
@@ -185,8 +190,8 @@ class SE2VelocityKinematicConstraint_ : public LocallyNormalConstraint_<T> {
   void CalcMean(
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> mean,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_ASSERT(conditioning_variables.size() == 2);
     BELUGA_ESTIMATION_ASSERT(conditioning_variables[0].size() == 4);
     BELUGA_ESTIMATION_DEMAND(conditioning_variables[1].size() == 3, "velocity variable must have dimension 3");
@@ -195,6 +200,7 @@ class SE2VelocityKinematicConstraint_ : public LocallyNormalConstraint_<T> {
     const auto pose_i = beluga_estimation::Map<const beluga_estimation::SE2<T>>(conditioning_variables[0].data());
     const auto vel_i = beluga_estimation::Map<const beluga_estimation::Vector3<T>>(conditioning_variables[1].data());
     if (jacobian) {
+      // NOLINTNEXTLINE(readability-identifier-naming)
       auto J = beluga_estimation::Map<beluga_estimation::Matrix<T, 3, 6>>(*jacobian);
       CalcMean(pose_i, vel_i, beluga_estimation::Map<beluga_estimation::SE2<T>>(mean.data()), J);
     } else {
@@ -213,8 +219,8 @@ class SE2VelocityKinematicConstraint_ : public LocallyNormalConstraint_<T> {
       view<std_future::span<const T>> dependent_variables,
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> residual,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_variables.size() == 1 && conditioning_variables.size() == 2);
     BELUGA_ESTIMATION_ASSERT(dependent_variables[0].size() == 4);
     BELUGA_ESTIMATION_ASSERT(conditioning_variables[0].size() == 4);
@@ -226,6 +232,7 @@ class SE2VelocityKinematicConstraint_ : public LocallyNormalConstraint_<T> {
     const auto vel_i = beluga_estimation::Map<const beluga_estimation::Vector3<T>>(conditioning_variables[1].data());
     auto r = beluga_estimation::Map<beluga_estimation::Vector3<T>>(residual.data());
     if (jacobian) {
+      // NOLINTNEXTLINE(readability-identifier-naming)
       auto J = beluga_estimation::Map<beluga_estimation::Matrix3<T>>(*jacobian);
       CalcResidual(pose_j, pose_i, vel_i, r, J);
     } else {

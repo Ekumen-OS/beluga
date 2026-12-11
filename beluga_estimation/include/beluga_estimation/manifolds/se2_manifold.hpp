@@ -45,6 +45,7 @@ namespace beluga_estimation {
  * @tparam T The scalar type (e.g., double, float).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class SE2Manifold_ : public Manifold_<T> {
  public:
   using Manifold_<T>::AmbientSize;

@@ -54,6 +54,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (e.g. `float` or `double`).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class TangentDistribution_ : public Distribution_<T> {
  public:
   /// @brief Returns the dimensionality of the tangent-space distribution domain.

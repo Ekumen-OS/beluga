@@ -39,8 +39,12 @@ namespace beluga_estimation {
  * Models the prior x ~ N(prior_mean, prior_covariance).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class SE2NormalPosePriorConstraint_ : public LocallyNormalConstraint_<T> {
  public:
+  using LocallyNormalConstraint_<T>::CalcMean;
+  using LocallyNormalConstraint_<T>::CalcResidual;
+
   SE2NormalPosePriorConstraint_(Identifier id, Identifier target_id, const SE2NormalDistribution_<T>& prior)
       : LocallyNormalConstraint_<T>(std::move(id)), target_id_{std::move(target_id)}, prior_{prior} {}
 
@@ -99,8 +103,8 @@ class SE2NormalPosePriorConstraint_ : public LocallyNormalConstraint_<T> {
   void CalcMean(
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> mean,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_ASSERT(conditioning_variables.empty());
 
     std::optional<beluga_estimation::Ref<beluga_estimation::Matrix3<T>>> jacobian_opt;
@@ -161,6 +165,7 @@ class SE2NormalPosePriorConstraint_ : public LocallyNormalConstraint_<T> {
       // Jacobian of the residual r = Log(expected_xj^-1 * xj) w.r.t. xj.
       // This implements the first-order BCH approximation of the inverse right-Jacobian Jr^-1(r).
       // Ref: \cite sola2018micro, Eq. (70) (BCH), Eq. (79) (Log map), and App. C (SE2 specifics).
+      // NOLINTNEXTLINE(readability-identifier-naming)
       auto& J = *jacobian;
       J.setIdentity();
       const T half_theta = residual(2) / static_cast<T>(2.0);
@@ -179,8 +184,8 @@ class SE2NormalPosePriorConstraint_ : public LocallyNormalConstraint_<T> {
       view<std_future::span<const T>> dependent_variables,
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> residual,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_variables.size() == 1);
     BELUGA_ESTIMATION_ASSERT(conditioning_variables.empty());
 

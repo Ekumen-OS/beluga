@@ -39,6 +39,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (e.g. `float` or `double`).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class EuclideanDistribution_ : public Distribution_<T> {
  public:
   ~EuclideanDistribution_() override = default;

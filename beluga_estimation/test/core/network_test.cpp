@@ -40,18 +40,21 @@ using ::testing::ReturnRef;
 
 // Concrete variable classes for testing safe downcasting.
 template <class T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class CustomVariable_ : public MockVariable_<T> {
  public:
   using MockVariable_<T>::MockVariable_;
 };
 
 template <class T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class CustomConstraint_ : public MockConstraint_<T> {
  public:
   using MockConstraint_<T>::MockConstraint_;
 };
 
 template <class T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class MockVisitor_ : public DynamicBayesianNetworkVisitor_<T> {
  public:
   MOCK_METHOD(void, Visit, (const Variable_<T>&), (override));

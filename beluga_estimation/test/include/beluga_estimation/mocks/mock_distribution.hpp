@@ -25,6 +25,7 @@
 namespace beluga_estimation {
 
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class MockDistribution_ : public Distribution_<T> {
  public:
   using CovarianceType = std_future::mdspan<T, 2>;

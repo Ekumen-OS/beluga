@@ -40,6 +40,7 @@ namespace beluga_estimation {
  * @tparam T The scalar type of the variable (e.g., double, float).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class SE2Variable_ : public Variable_<T> {
  public:
   /**
