@@ -207,7 +207,7 @@ TEST(DirectConversion, MatrixFixedSizeRowMajor) {
   beluga_estimation::Matrix<double, 2, 3> mat;
   mat << 1.0, 2.0, 3.0, 4.0, 5.0, 6.0;
 
-  beluga_estimation::std_future::mdspan<double, 2> view = beluga_estimation::to_view(mat);
+  const beluga_estimation::std_future::mdspan<double, 2> view = beluga_estimation::to_view(mat);
 
   // Verify dimensions
   EXPECT_EQ(view.extent(0), 2);
@@ -234,7 +234,7 @@ TEST(DirectConversion, MatrixDynamicSize) {
   beluga_estimation::MatrixX<double> mat(3, 2);
   mat << 1.0, 2.0, 3.0, 4.0, 5.0, 6.0;
 
-  beluga_estimation::std_future::mdspan<double, 2> view = beluga_estimation::to_view(mat);
+  const beluga_estimation::std_future::mdspan<double, 2> view = beluga_estimation::to_view(mat);
 
   EXPECT_EQ(view.extent(0), 3);
   EXPECT_EQ(view.extent(1), 2);
@@ -252,7 +252,7 @@ TEST(DirectConversion, MatrixBlocks) {
 
   {
     beluga_estimation::Ref<beluga_estimation::MatrixXd> block = mat.topLeftCorner(2, 2);
-    beluga_estimation::std_future::mdspan<double, 2> view = beluga_estimation::to_view(block);
+    const beluga_estimation::std_future::mdspan<double, 2> view = beluga_estimation::to_view(block);
 
     EXPECT_EQ(view.extent(0), 2);
     EXPECT_EQ(view.extent(1), 2);
@@ -265,7 +265,7 @@ TEST(DirectConversion, MatrixBlocks) {
 
   {
     beluga_estimation::Ref<beluga_estimation::MatrixXd> block = mat.bottomRightCorner(2, 2);
-    beluga_estimation::std_future::mdspan<double, 2> view = beluga_estimation::to_view(block);
+    const beluga_estimation::std_future::mdspan<double, 2> view = beluga_estimation::to_view(block);
 
     EXPECT_EQ(view.extent(0), 2);
     EXPECT_EQ(view.extent(1), 2);

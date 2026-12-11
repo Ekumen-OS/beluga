@@ -90,7 +90,7 @@ TEST_F(DiracMixtureDistributionTest, TypedVsVirtualComputeMean) {
 TEST_F(DiracMixtureDistributionTest, TypedVsVirtualComputeCovariance) {
   // Call virtual interface
   std::vector<double> cov_virtual_data(1, 0.0);
-  beluga_estimation::std_future::mdspan<double, 2> cov_virtual(cov_virtual_data.data(), 1, 1);
+  const beluga_estimation::std_future::mdspan<double, 2> cov_virtual(cov_virtual_data.data(), 1, 1);
   dist_.ComputeCovariance(cov_virtual);
 
   // Call typed interface (directly pass matrix)
@@ -103,11 +103,11 @@ TEST_F(DiracMixtureDistributionTest, TypedVsVirtualComputeCovariance) {
 TEST_F(DiracMixtureDistributionTest, TypedVsVirtualLogProbability) {
   // Both should return -infinity
   std::vector<double> test_value{1.0};
-  double log_prob_virtual =
+  const double log_prob_virtual =
       dist_.LogProbability(beluga_estimation::std_future::span<const double>(test_value.data(), 1));
 
   Vec1 test_vec(1.0);
-  double log_prob_typed = dist_.LogProbability(test_vec);
+  const double log_prob_typed = dist_.LogProbability(test_vec);
 
   EXPECT_EQ(log_prob_virtual, -std::numeric_limits<double>::infinity());
   EXPECT_EQ(log_prob_typed, -std::numeric_limits<double>::infinity());
@@ -279,7 +279,7 @@ TEST_F(DiracMixtureDistribution2DTest, ComputeMean) {
 
 TEST_F(DiracMixtureDistribution2DTest, ComputeCovariance) {
   std::vector<double> cov_data(4, 0.0);
-  beluga_estimation::std_future::mdspan<double, 2> cov(cov_data.data(), 2, 2);
+  const beluga_estimation::std_future::mdspan<double, 2> cov(cov_data.data(), 2, 2);
   dist_.ComputeCovariance(cov);
   EXPECT_NEAR(cov(0, 0), 1.00, 1e-9);
   EXPECT_NEAR(cov(1, 1), 0.25, 1e-9);

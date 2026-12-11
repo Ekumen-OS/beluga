@@ -56,7 +56,7 @@ void CaptureCallback(MockMiddleware& middleware, const char* topic, SubscriberCa
 
 TEST(MessagePipeTest, IsClosedByDefault) {
   auto middleware = std::make_shared<MockMiddleware>();
-  MessagePipe<MockMessage> pipe(middleware, "test_topic");
+  const MessagePipe<MockMessage> pipe(middleware, "test_topic");
   EXPECT_FALSE(pipe.IsOpen());
   EXPECT_TRUE(pipe.Empty());
 }

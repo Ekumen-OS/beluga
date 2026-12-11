@@ -91,7 +91,7 @@ TEST_F(SE2PoseBroadcasterTest, ConstructionFromParams) {
 // Test Initialize / Finalize
 TEST_F(SE2PoseBroadcasterTest, Initialize) {
   SE2PoseBroadcaster broadcaster(middleware_, config_);
-  ComputeBudget budget = ComputeBudget::Unlimited();
+  const ComputeBudget budget = ComputeBudget::Unlimited();
   EXPECT_TRUE(broadcaster.Initialize(budget));
 }
 
@@ -100,7 +100,7 @@ TEST_F(SE2PoseBroadcasterTest, ExecuteOnEmptyDBN) {
   SE2PoseBroadcaster broadcaster(middleware_, config_);
 
   Context ctx;
-  ComputeBudget budget = ComputeBudget::Unlimited();
+  const ComputeBudget budget = ComputeBudget::Unlimited();
 
   // Initialize first
   ASSERT_TRUE(broadcaster.Initialize(budget));
@@ -115,10 +115,10 @@ TEST_F(SE2PoseBroadcasterTest, ExecuteWithVariable) {
   SE2PoseBroadcaster broadcaster(middleware_, config_);
 
   Context ctx;
-  ComputeBudget budget = ComputeBudget::Unlimited();
+  const ComputeBudget budget = ComputeBudget::Unlimited();
 
   // Create and add an SE2Variable
-  Identifier var_id{"robot_pose", std::chrono::system_clock::now()};
+  const Identifier var_id{"robot_pose", std::chrono::system_clock::now()};
   auto variable = std::make_shared<SE2Variable>(var_id);
 
   ctx.dbn.Add(variable);
@@ -134,7 +134,7 @@ TEST_F(SE2PoseBroadcasterTest, ExecuteWithVariable) {
 // Test finalization lifecycle
 TEST_F(SE2PoseBroadcasterTest, Finalize) {
   SE2PoseBroadcaster broadcaster(middleware_, config_);
-  ComputeBudget budget = ComputeBudget::Unlimited();
+  const ComputeBudget budget = ComputeBudget::Unlimited();
   Result status = broadcaster.Finalize(budget);
 
   EXPECT_TRUE(status);
@@ -145,10 +145,10 @@ TEST_F(SE2PoseBroadcasterTest, LifecycleWithoutEstimate) {
   SE2PoseBroadcaster broadcaster(middleware_, config_);
 
   Context ctx;
-  ComputeBudget budget = ComputeBudget::Unlimited();
+  const ComputeBudget budget = ComputeBudget::Unlimited();
 
   // Add a variable to the DBN
-  Identifier var_id{"robot_pose", std::chrono::system_clock::now()};
+  const Identifier var_id{"robot_pose", std::chrono::system_clock::now()};
   auto variable = std::make_shared<SE2Variable>(var_id);
   ctx.dbn.Add(variable);
 
@@ -161,7 +161,7 @@ TEST_F(SE2PoseBroadcasterTest, LifecycleWithoutEstimate) {
 TEST_F(SE2PoseBroadcasterTest, ExecuteOnEmptyDBNReturnsError) {
   SE2PoseBroadcaster broadcaster(middleware_, config_);
   Context ctx;
-  ComputeBudget budget = ComputeBudget::Unlimited();
+  const ComputeBudget budget = ComputeBudget::Unlimited();
 
   ASSERT_TRUE(broadcaster.Initialize(budget));
   EXPECT_EQ(broadcaster.Execute(ctx, budget).error(), Error::kFailure);
@@ -171,9 +171,9 @@ TEST_F(SE2PoseBroadcasterTest, ExecuteOnEmptyDBNReturnsError) {
 TEST_F(SE2PoseBroadcasterTest, ExecuteWithNoEstimateReturnsError) {
   SE2PoseBroadcaster broadcaster(middleware_, config_);
   Context ctx;
-  ComputeBudget budget = ComputeBudget::Unlimited();
+  const ComputeBudget budget = ComputeBudget::Unlimited();
 
-  Identifier var_id{"robot_pose", TimePoint{std::chrono::seconds(1)}};
+  const Identifier var_id{"robot_pose", TimePoint{std::chrono::seconds(1)}};
   ctx.dbn.Add(std::make_shared<SE2Variable>(var_id));
 
   ASSERT_TRUE(broadcaster.Initialize(budget));
@@ -184,7 +184,7 @@ TEST_F(SE2PoseBroadcasterTest, ExecuteWithNoEstimateReturnsError) {
 TEST_F(SE2PoseBroadcasterTest, ExecuteSuccessAutoEstimate) {
   SE2PoseBroadcaster broadcaster(middleware_, config_);
   Context ctx;
-  Identifier var_id{"robot_pose", TimePoint{std::chrono::seconds(1)}};
+  const Identifier var_id{"robot_pose", TimePoint{std::chrono::seconds(1)}};
 
   auto variable = std::make_shared<SE2Variable>(var_id);
   ctx.dbn.Add(variable);
@@ -198,7 +198,7 @@ TEST_F(SE2PoseBroadcasterTest, ExecuteSuccessAutoEstimate) {
   auto estimate = std::make_shared<OnManifoldEstimate>(std::vector<std::shared_ptr<const Variable>>{variable}, tangent);
   ctx.estimates.Add(var_id, std::move(estimate));
 
-  ComputeBudget budget = ComputeBudget::Unlimited();
+  const ComputeBudget budget = ComputeBudget::Unlimited();
 
   EXPECT_CALL(*middleware_->transform, BroadcastTransform(config_.target_frame, config_.source_frame, _, _)).Times(1);
 
@@ -211,7 +211,7 @@ TEST_F(SE2PoseBroadcasterTest, ExecuteSuccessWithExplicitTargetEstimate) {
   config_.target_estimate = "filtered_pose";
   SE2PoseBroadcaster broadcaster(middleware_, config_);
   Context ctx;
-  Identifier var_id{"robot_pose", TimePoint{std::chrono::seconds(1)}};
+  const Identifier var_id{"robot_pose", TimePoint{std::chrono::seconds(1)}};
 
   auto variable = std::make_shared<SE2Variable>(var_id);
   ctx.dbn.Add(variable);
@@ -223,7 +223,7 @@ TEST_F(SE2PoseBroadcasterTest, ExecuteSuccessWithExplicitTargetEstimate) {
   auto estimate = std::make_shared<OnManifoldEstimate>(std::vector<std::shared_ptr<const Variable>>{variable}, tangent);
   ctx.estimates.Add(Identifier{"filtered_pose", TimePoint{std::chrono::seconds(2)}}, std::move(estimate));
 
-  ComputeBudget budget = ComputeBudget::Unlimited();
+  const ComputeBudget budget = ComputeBudget::Unlimited();
 
   EXPECT_CALL(*middleware_->transform, BroadcastTransform(config_.target_frame, config_.source_frame, _, _)).Times(1);
 
@@ -236,7 +236,7 @@ TEST_F(SE2PoseBroadcasterTest, ExecuteWithMissingTargetEstimateReturnsError) {
   config_.target_estimate = "missing_estimate";
   SE2PoseBroadcaster broadcaster(middleware_, config_);
   Context ctx;
-  Identifier var_id{"robot_pose", TimePoint{std::chrono::seconds(1)}};
+  const Identifier var_id{"robot_pose", TimePoint{std::chrono::seconds(1)}};
 
   auto variable = std::make_shared<SE2Variable>(var_id);
   ctx.dbn.Add(variable);
@@ -250,7 +250,7 @@ TEST_F(SE2PoseBroadcasterTest, ExecuteWithMissingTargetEstimateReturnsError) {
   auto estimate = std::make_shared<OnManifoldEstimate>(std::vector<std::shared_ptr<const Variable>>{variable}, tangent);
   ctx.estimates.Add(var_id, std::move(estimate));
 
-  ComputeBudget budget = ComputeBudget::Unlimited();
+  const ComputeBudget budget = ComputeBudget::Unlimited();
 
   ASSERT_TRUE(broadcaster.Initialize(budget));
   EXPECT_EQ(broadcaster.Execute(ctx, budget).error(), Error::kFailure);
@@ -260,7 +260,7 @@ TEST_F(SE2PoseBroadcasterTest, ExecuteWithMissingTargetEstimateReturnsError) {
 TEST_F(SE2PoseBroadcasterTest, BroadcastRateThrottling) {
   SE2PoseBroadcaster broadcaster(middleware_, config_);
   Context ctx;
-  Identifier var_id{"robot_pose", TimePoint{std::chrono::seconds(1)}};
+  const Identifier var_id{"robot_pose", TimePoint{std::chrono::seconds(1)}};
 
   auto variable = std::make_shared<SE2Variable>(var_id);
   ctx.dbn.Add(variable);
@@ -274,7 +274,7 @@ TEST_F(SE2PoseBroadcasterTest, BroadcastRateThrottling) {
   auto estimate = std::make_shared<OnManifoldEstimate>(std::vector<std::shared_ptr<const Variable>>{variable}, tangent);
   ctx.estimates.Add(var_id, std::move(estimate));
 
-  ComputeBudget budget = ComputeBudget::Unlimited();
+  const ComputeBudget budget = ComputeBudget::Unlimited();
 
   EXPECT_CALL(*middleware_->transform, BroadcastTransform(config_.target_frame, config_.source_frame, _, _)).Times(1);
 
@@ -287,7 +287,7 @@ TEST_F(SE2PoseBroadcasterTest, BroadcastRateThrottling) {
 TEST_F(SE2PoseBroadcasterTest, FullLifecycle) {
   SE2PoseBroadcaster broadcaster(middleware_, config_);
   Context ctx;
-  Identifier var_id{"robot_pose", TimePoint{std::chrono::seconds(1)}};
+  const Identifier var_id{"robot_pose", TimePoint{std::chrono::seconds(1)}};
 
   auto variable = std::make_shared<SE2Variable>(var_id);
   ctx.dbn.Add(variable);
@@ -301,7 +301,7 @@ TEST_F(SE2PoseBroadcasterTest, FullLifecycle) {
   auto estimate = std::make_shared<OnManifoldEstimate>(std::vector<std::shared_ptr<const Variable>>{variable}, tangent);
   ctx.estimates.Add(var_id, std::move(estimate));
 
-  ComputeBudget budget = ComputeBudget::Unlimited();
+  const ComputeBudget budget = ComputeBudget::Unlimited();
 
   EXPECT_CALL(*middleware_->transform, BroadcastTransform(config_.target_frame, config_.source_frame, _, _)).Times(1);
 
@@ -327,10 +327,10 @@ TEST(SE2PoseBroadcasterRateTest, BroadcastRateEnforcement) {
   config.source_frame = "base_link";
 
   SE2PoseBroadcaster broadcaster(test_middleware, config);
-  ComputeBudget budget = ComputeBudget::Unlimited();
+  const ComputeBudget budget = ComputeBudget::Unlimited();
 
   Context ctx;
-  Identifier var_id{"robot_pose", std::chrono::system_clock::now()};
+  const Identifier var_id{"robot_pose", std::chrono::system_clock::now()};
   auto variable = std::make_shared<SE2Variable>(var_id);
   ctx.dbn.Add(variable);
 
@@ -368,10 +368,10 @@ TEST(SE2PoseBroadcasterRateTest, ZeroBroadcastRateBroadcastsAlways) {
   config.source_frame = "base_link";
 
   SE2PoseBroadcaster broadcaster(test_middleware, config);
-  ComputeBudget budget = ComputeBudget::Unlimited();
+  const ComputeBudget budget = ComputeBudget::Unlimited();
 
   Context ctx;
-  Identifier var_id{"robot_pose", std::chrono::system_clock::now()};
+  const Identifier var_id{"robot_pose", std::chrono::system_clock::now()};
   auto variable = std::make_shared<SE2Variable>(var_id);
   ctx.dbn.Add(variable);
 
@@ -395,7 +395,7 @@ TEST(SE2PoseBroadcasterRateTest, ZeroBroadcastRateBroadcastsAlways) {
 TEST_F(SE2PoseBroadcasterTest, EmitsDebugMessageWhenBroadcasting) {
   SE2PoseBroadcaster broadcaster(middleware_, config_);
   Context ctx;
-  Identifier var_id{"robot_pose", TimePoint{std::chrono::seconds(1)}};
+  const Identifier var_id{"robot_pose", TimePoint{std::chrono::seconds(1)}};
 
   auto variable = std::make_shared<SE2Variable>(var_id);
   ctx.dbn.Add(variable);
@@ -409,7 +409,7 @@ TEST_F(SE2PoseBroadcasterTest, EmitsDebugMessageWhenBroadcasting) {
   ON_CALL(*middleware_->logger, Log(LogLevel::kDebug, _))
       .WillByDefault([&debug_messages](LogLevel, std::string_view message) { debug_messages.emplace_back(message); });
 
-  ComputeBudget budget = ComputeBudget::Unlimited();
+  const ComputeBudget budget = ComputeBudget::Unlimited();
 
   ASSERT_TRUE(broadcaster.Initialize(budget));
   ASSERT_TRUE(broadcaster.Execute(ctx, budget));

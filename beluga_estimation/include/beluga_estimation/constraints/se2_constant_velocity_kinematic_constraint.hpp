@@ -98,8 +98,8 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
       const beluga_estimation::SE2<T>& pose_i,
       const beluga_estimation::Vector3<T>& vel_i) const {
     const beluga_estimation::SE2<T> expected_pose = pose_i * beluga_estimation::SE2<T>::exp(vel_i * dt_);
-    SE2NormalDistribution_<T> pose_dist(expected_pose, Q_pose_);
-    NormalDistribution_<T, 3> vel_dist(vel_i, Q_vel_);
+    const SE2NormalDistribution_<T> pose_dist(expected_pose, Q_pose_);
+    const NormalDistribution_<T, 3> vel_dist(vel_i, Q_vel_);
     return pose_dist.LogProbability(std_future::span<const T>{pose_j.data(), 4}) +
            vel_dist.LogProbability(std_future::span<const T>{vel_j.data(), 3});
   }
@@ -111,10 +111,10 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
       view<beluga_estimation::Ref<beluga_estimation::Vector3<T>>> vel_j_samples,
       RandomNumberGenerator& gen) const {
     const beluga_estimation::SE2<T> expected_pose = pose_i * beluga_estimation::SE2<T>::exp(vel_i * dt_);
-    SE2NormalDistribution_<T> pose_dist(expected_pose, Q_pose_);
+    const SE2NormalDistribution_<T> pose_dist(expected_pose, Q_pose_);
     pose_dist.Sample(pose_j_samples, gen);
 
-    NormalDistribution_<T, 3> vel_dist(vel_i, Q_vel_);
+    const NormalDistribution_<T, 3> vel_dist(vel_i, Q_vel_);
     vel_dist.Sample(vel_j_samples, gen);
   }
 

@@ -81,7 +81,7 @@ TEST_F(SE2TangentDistributionTest, MeanWithNonZeroTangent) {
   // ambient_mean = origin ⊕ tangent_mean
   beluga_estimation::Vector3d tangent_mean(1.0, 0.0, 0.0);
   auto normal = std::make_shared<NormalDistribution_<double, 3>>(tangent_mean, beluga_estimation::Matrix3d::Identity());
-  SE2TangentDistribution_<double> dist(normal, origin_);
+  const SE2TangentDistribution_<double> dist(normal, origin_);
 
   beluga_estimation::SE2d mean;
   dist.ComputeMean(mean);
@@ -98,7 +98,7 @@ TEST_F(SE2TangentDistributionTest, CovarianceMatchesEmbedded) {
   cov << 0.1, 0.0, 0.0, 0.0, 0.2, 0.0, 0.0, 0.0, 0.3;
 
   auto normal = std::make_shared<NormalDistribution_<double, 3>>(beluga_estimation::Vector3d::Zero(), cov);
-  SE2TangentDistribution_<double> dist(normal, origin_);
+  const SE2TangentDistribution_<double> dist(normal, origin_);
 
   beluga_estimation::Matrix3d computed_cov;
   dist.ComputeCovariance(computed_cov);
@@ -112,7 +112,7 @@ TEST_F(SE2TangentDistributionTest, CovarianceMatchesEmbedded) {
 
 TEST_F(SE2TangentDistributionTest, LogProbabilityAtOrigin) {
   // At origin, tangent error = 0 → log-PDF = -0.5 * (N * log(2π))
-  double expected = -0.5 * 3.0 * std::log(2.0 * M_PI);
+  const double expected = -0.5 * 3.0 * std::log(2.0 * M_PI);
   EXPECT_NEAR(dist_->LogProbability(origin_), expected, kTolerance);
 }
 
@@ -124,7 +124,7 @@ TEST_F(SE2TangentDistributionTest, LogProbabilityAtKnownOffset) {
   // Tangent error = (origin^{-1} * displaced).log() = [0.5, 0, 0]
   // Log-PDF = -0.5 * (N*log(2π) + error^T * cov^{-1} * error)
   // With identity covariance: = -0.5 * (3*log(2π) + 0.25)
-  double expected = -0.5 * (3.0 * std::log(2.0 * M_PI) + 0.25);
+  const double expected = -0.5 * (3.0 * std::log(2.0 * M_PI) + 0.25);
   EXPECT_NEAR(dist_->LogProbability(displaced), expected, kTolerance);
 }
 
@@ -146,7 +146,7 @@ TEST_F(SE2TangentDistributionTest, SampleMatchesDistributionParameters) {
   cov << 0.25, 0.05, 0.0, 0.05, 0.16, 0.0, 0.0, 0.0, 0.09;
 
   auto normal = std::make_shared<NormalDistribution_<double, 3>>(tangent_mean, cov);
-  SE2TangentDistribution_<double> dist(normal, origin_);
+  const SE2TangentDistribution_<double> dist(normal, origin_);
 
   RandomNumberGenerator rng(42);
   auto samples = dist.Sample(kNumSamples, rng);

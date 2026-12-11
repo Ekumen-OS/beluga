@@ -200,12 +200,12 @@ TEST_F(ExtendedKalmanFilterTest, CanInstantiateConfigurationStruct) {
 }
 
 TEST_F(ExtendedKalmanFilterTest, DefaultEstimateNameIsMain) {
-  ExtendedKalmanFilter::Configuration config;
+  const ExtendedKalmanFilter::Configuration config;
   EXPECT_EQ(config.estimate_name, "main");
 }
 
 TEST_F(ExtendedKalmanFilterTest, DefaultTrackedVariableNamesIsEmpty) {
-  ExtendedKalmanFilter::Configuration config;
+  const ExtendedKalmanFilter::Configuration config;
   EXPECT_TRUE(config.tracked_variable_names.empty());
 }
 

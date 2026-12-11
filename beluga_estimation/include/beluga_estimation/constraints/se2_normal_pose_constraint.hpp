@@ -75,7 +75,7 @@ class SE2NormalPoseConstraint_ : public LocallyNormalConstraint_<T> {
 
     // The mean of the dependent variable x_j is (x_i * measurement)
     const auto mean = xi * measurement_.Mean();
-    SE2NormalDistribution_<T> dist(mean, measurement_.Covariance());
+    const SE2NormalDistribution_<T> dist(mean, measurement_.Covariance());
 
     // We pass the raw data of x_j (size 4) to the distribution
     return dist.LogProbability(dependent_values[0]);
@@ -92,7 +92,7 @@ class SE2NormalPoseConstraint_ : public LocallyNormalConstraint_<T> {
 
     // The mean of the dependent variable x_j is (x_i * measurement)
     const auto mean = xi * measurement_.Mean();
-    SE2NormalDistribution_<T> dist(mean, measurement_.Covariance());
+    const SE2NormalDistribution_<T> dist(mean, measurement_.Covariance());
 
     // Sample directly into the output span
     dist.Sample(sampled_dependent_values[0], generator);

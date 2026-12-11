@@ -62,7 +62,7 @@ class DummyLogger : public beluga_estimation::LoggerInterface {
 };
 
 TEST(MiddlewareInterfaceTest, GetBackendName) {
-  beluga_estimation::MockMiddleware mock;
+  const beluga_estimation::MockMiddleware mock;
   EXPECT_CALL(mock, GetBackendName()).WillOnce(Return("ROS2"));
   EXPECT_EQ(mock.GetBackendName(), "ROS2");
 }
@@ -89,7 +89,7 @@ TEST(MiddlewareInterfaceTest, TemplateDeclareParameter) {
 }
 
 TEST(MiddlewareInterfaceTest, TemplateGetParameter) {
-  beluga_estimation::MockMiddleware mock;
+  const beluga_estimation::MockMiddleware mock;
 
   EXPECT_CALL(*mock.parameters, GetParameter(Eq("test_param"))).WillOnce(Return(ParameterValue(0.5)));
 
@@ -108,7 +108,7 @@ TEST(MiddlewareInterfaceTest, CreatePublisherForwardsToTopicsInterface) {
 }
 
 TEST(LoggerInterfaceTest, IsEnabledDefaultsToTrue) {
-  DummyLogger logger;
+  const DummyLogger logger;
   EXPECT_TRUE(logger.IsEnabled(beluga_estimation::LogLevel::kDebug));
   EXPECT_TRUE(logger.IsEnabled(beluga_estimation::LogLevel::kInfo));
   EXPECT_TRUE(logger.IsEnabled(beluga_estimation::LogLevel::kWarn));

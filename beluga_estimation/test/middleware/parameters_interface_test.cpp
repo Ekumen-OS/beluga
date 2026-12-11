@@ -50,7 +50,7 @@ TEST(ParametersInterfaceTest, TemplateDeclareWithType) {
 }
 
 TEST(ParametersInterfaceTest, TemplateGetParameter) {
-  beluga_estimation::MockParameters mock;
+  const beluga_estimation::MockParameters mock;
   EXPECT_CALL(mock, GetParameter(Eq("test_param"))).WillOnce(Return(ParameterValue(std::string{"hello"})));
 
   EXPECT_EQ(mock.GetParameter<std::string>("test_param"), "hello");

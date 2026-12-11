@@ -42,9 +42,9 @@ using TestTypes = ::testing::Types<float, double>;
 TYPED_TEST_SUITE(NormalConstraintTypedTest, TestTypes);
 
 TYPED_TEST(NormalConstraintTypedTest, ConstructorAndIdentifiers) {
-  Identifier id{"test_binary"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test_binary"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
   Eigen::Vector<TypeParam, 2> mean{{1.0, 2.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
@@ -61,9 +61,9 @@ TYPED_TEST(NormalConstraintTypedTest, ConstructorAndIdentifiers) {
 }
 
 TYPED_TEST(NormalConstraintTypedTest, ComputeLogLikelihood) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
   Eigen::Vector<TypeParam, 2> mean{{1.0, 2.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
@@ -85,9 +85,9 @@ TYPED_TEST(NormalConstraintTypedTest, ComputeLogLikelihood) {
 }
 
 TYPED_TEST(NormalConstraintTypedTest, TakeSamples) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
   Eigen::Vector<TypeParam, 2> mean{{1.0, 0.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity() * 0.01;
@@ -110,9 +110,9 @@ TYPED_TEST(NormalConstraintTypedTest, TakeSamples) {
 }
 
 TYPED_TEST(NormalConstraintTypedTest, CalcMean) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
   Eigen::Vector<TypeParam, 2> mean{{2.0, -1.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
@@ -131,9 +131,9 @@ TYPED_TEST(NormalConstraintTypedTest, CalcMean) {
 }
 
 TYPED_TEST(NormalConstraintTypedTest, CalcMeanWithJacobian) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
   Eigen::Vector<TypeParam, 2> mean{{1.0, 1.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
@@ -155,9 +155,9 @@ TYPED_TEST(NormalConstraintTypedTest, CalcMeanWithJacobian) {
 }
 
 TYPED_TEST(NormalConstraintTypedTest, CalcCovariance) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
   Eigen::Vector<TypeParam, 2> mean{{0.0, 0.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov;
@@ -176,9 +176,9 @@ TYPED_TEST(NormalConstraintTypedTest, CalcCovariance) {
 }
 
 TYPED_TEST(NormalConstraintTypedTest, CalcResidual) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
   Eigen::Vector<TypeParam, 2> mean{{1.0, 2.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
@@ -202,9 +202,9 @@ TYPED_TEST(NormalConstraintTypedTest, CalcResidual) {
 }
 
 TYPED_TEST(NormalConstraintTypedTest, CalcResidualWithJacobian) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
   Eigen::Vector<TypeParam, 2> mean{{0.0, 0.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
@@ -231,9 +231,9 @@ TYPED_TEST(NormalConstraintTypedTest, CalcResidualWithJacobian) {
 
 // Test dynamic dimension
 TEST(NormalConstraintTypedTest, DynamicDimension) {
-  Identifier id{"test_dynamic"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test_dynamic"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
   constexpr int N = 5;
   Eigen::VectorXd mean = Eigen::VectorXd::Ones(N);
@@ -249,7 +249,7 @@ TEST(NormalConstraintTypedTest, DynamicDimension) {
   constraint.TakeSamples(xi, xj_samples, generator);
 
   Eigen::VectorXd expected = Eigen::VectorXd::Ones(N);
-  double error = (xj_samples[0] - expected).norm();
+  const double error = (xj_samples[0] - expected).norm();
 
   EXPECT_LT(error, 3.0);  // Increased tolerance for 5D random sample
 }
@@ -264,9 +264,9 @@ class NormalConstraintViewTest : public ::testing::Test {};
 TYPED_TEST_SUITE(NormalConstraintViewTest, TestTypes);
 
 TYPED_TEST(NormalConstraintViewTest, ComputeLogLikelihood) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
   Eigen::Vector<TypeParam, 2> mean{{1.0, 2.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
@@ -284,9 +284,9 @@ TYPED_TEST(NormalConstraintViewTest, ComputeLogLikelihood) {
 }
 
 TYPED_TEST(NormalConstraintViewTest, TakeSamples) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
   Eigen::Vector<TypeParam, 2> mean{{1.0, 0.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity() * 0.01;

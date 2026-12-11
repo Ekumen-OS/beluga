@@ -65,7 +65,7 @@ auto MakeEstimate(std::vector<Identifier> ids) {
 // -----------------------------------------------------------------------------
 
 TEST(EstimateStoreImplTest, InitiallyEmpty) {
-  EstimateStore_<double> store;
+  const EstimateStore_<double> store;
   EXPECT_EQ(store.Size(), 0U);
 }
 
@@ -83,7 +83,7 @@ TEST(EstimateStoreImplTest, ClearEmptiesStore) {
 
 TEST(EstimateStoreImplTest, InsertByIdNewEntry) {
   EstimateStore_<double> store;
-  bool replaced = store.Add(Id("x"), MakeEstimate({Id("x")}), MatchScope::kExact);
+  const bool replaced = store.Add(Id("x"), MakeEstimate({Id("x")}), MatchScope::kExact);
   EXPECT_FALSE(replaced);
   EXPECT_EQ(store.Size(), 1U);
 }
@@ -93,7 +93,7 @@ TEST(EstimateStoreImplTest, InsertByIdReplacesExisting) {
   auto first = MakeEstimate({Id("x")});
   auto second = MakeEstimate({Id("x")});
   store.Add(Id("x"), first, MatchScope::kExact);
-  bool replaced = store.Add(Id("x"), second, MatchScope::kExact);
+  const bool replaced = store.Add(Id("x"), second, MatchScope::kExact);
   EXPECT_TRUE(replaced);
   EXPECT_EQ(store.Size(), 1U);
 
@@ -116,7 +116,7 @@ TEST(EstimateStoreImplTest, InsertByIdSemanticReplacesByName) {
   auto first = MakeEstimate({Id("x")});
   auto second = MakeEstimate({Id("x")});
   store.Add(Id("x", 1), first, MatchScope::kExact);
-  bool replaced = store.Add(Id("x", 99), second, MatchScope::kSemantic);
+  const bool replaced = store.Add(Id("x", 99), second, MatchScope::kSemantic);
   EXPECT_TRUE(replaced);
   EXPECT_EQ(store.Size(), 1U);
 
@@ -141,7 +141,7 @@ TEST(EstimateStoreImplTest, InsertByIdSemanticDoesNotAffectDifferentName) {
   EXPECT_EQ(store.Size(), 2U);
 
   // Semantic insert of "a" should not affect "b".
-  bool replaced = store.Add(Id("a", 99), MakeEstimate({Id("a")}), MatchScope::kSemantic);
+  const bool replaced = store.Add(Id("a", 99), MakeEstimate({Id("a")}), MatchScope::kSemantic);
   EXPECT_TRUE(replaced);
   EXPECT_EQ(store.Size(), 2U);
 
@@ -218,7 +218,7 @@ TEST(EstimateStoreImplTest, TypedGetByIdReturnsEstimate) {
 }
 
 TEST(EstimateStoreImplTest, TypedGetByIdNotFoundReturnsNullptr) {
-  EstimateStore_<double> store;
+  const EstimateStore_<double> store;
   auto result = store.Get<MockEstimate_<double>>(Id("pose"));
   ASSERT_TRUE(result);
   EXPECT_EQ(Unwrap(result), nullptr);
@@ -425,7 +425,7 @@ TEST(EstimateStoreTest, GetLatestForVariableNoMatchReturnsNull) {
 }
 
 TEST(EstimateStoreTest, GetLatestForVariableEmptyStoreReturnsNull) {
-  EstimateStore_<double> store;
+  const EstimateStore_<double> store;
   auto result = store.GetLatestForVariable(Id("robot_pose"));
   EXPECT_EQ(result, nullptr);
 }
@@ -502,7 +502,7 @@ TEST(EstimateStoreTest, GetLatestForVariableWithMultipleNamesDifferentVars) {
 // -----------------------------------------------------------------------------
 
 TEST(EstimateStoreTest, GetNumEstimateNamesEmptyStore) {
-  EstimateStore_<double> store;
+  const EstimateStore_<double> store;
   EXPECT_EQ(store.GetNumEstimateNames(), 0U);
 }
 
@@ -585,7 +585,7 @@ TEST(EstimateStoreTest, GetEstimateNames) {
 }
 
 TEST(EstimateStoreTest, GetEstimateNamesEmpty) {
-  EstimateStore_<double> store;
+  const EstimateStore_<double> store;
   bool any_iterated = false;
   for ([[maybe_unused]] const auto& name : store.GetEstimateNames()) {
     any_iterated = true;

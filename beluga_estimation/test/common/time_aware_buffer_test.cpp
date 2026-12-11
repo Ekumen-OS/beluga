@@ -165,7 +165,7 @@ TEST(TimeAwareBufferTest, PushAfterEvictWorks) {
 // =============================================================================
 
 TEST(TimeAwareBufferTest, LookupEmptyBufferReturnsNullopt) {
-  TimeAwareBuffer<int> buffer;
+  const TimeAwareBuffer<int> buffer;
   EXPECT_FALSE(buffer.Lookup(TimePoint{}).has_value());
 }
 
@@ -274,7 +274,7 @@ TEST(TimeAwareBufferTest, LookupFunctionalMayExtrapolateWhenTooEarly) {
 }
 
 TEST(TimeAwareBufferTest, LookupFunctionalOnEmptyMayStillReturn) {
-  TimeAwareBuffer<int> buffer;
+  const TimeAwareBuffer<int> buffer;
   auto zero_order_hold_with_fallback = [](const TimeAwareBuffer<int>::Entry* before,
                                           const TimeAwareBuffer<int>::Entry* after, TimePoint) -> int {
     if (before == nullptr) {

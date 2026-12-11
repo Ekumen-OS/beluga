@@ -87,7 +87,7 @@ class SE2PoseKinematicConstraint_ : public LocallyNormalConstraint_<T> {
   [[nodiscard]] std::size_t ResidualSize() const override { return beluga_estimation::SE2<T>::DoF; }
 
   T ComputeLogLikelihood(const beluga_estimation::SE2<T>& pose_j, const beluga_estimation::SE2<T>& pose_i) const {
-    SE2NormalDistribution_<T> dist(pose_i * delta_, Q_);
+    const SE2NormalDistribution_<T> dist(pose_i * delta_, Q_);
     return dist.LogProbability(std_future::span<const T>{pose_j.data(), 4});
   }
 

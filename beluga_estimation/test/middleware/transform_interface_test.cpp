@@ -26,7 +26,7 @@ using testing::Return;
 constexpr double kTolerance = 1e-6;
 
 TEST(TransformInterfaceTest, LookupTransformSE2) {
-  beluga_estimation::MockTransform transform_interface;
+  const beluga_estimation::MockTransform transform_interface;
   beluga_estimation::TimePoint time;
   beluga_estimation::SE3d expected_se3{
       Eigen::Quaterniond{Eigen::AngleAxisd{M_PI / 3, Eigen::Vector3d::UnitZ()}}, Eigen::Vector3d{1.0, 2.0, 3.0}};
@@ -41,7 +41,7 @@ TEST(TransformInterfaceTest, LookupTransformSE2) {
 }
 
 TEST(TransformInterfaceTest, LookupTransformSO3) {
-  beluga_estimation::MockTransform transform_interface;
+  const beluga_estimation::MockTransform transform_interface;
   beluga_estimation::TimePoint time;
   beluga_estimation::SE3d expected_se3{
       Eigen::Quaterniond{Eigen::AngleAxisd{M_PI / 4, Eigen::Vector3d::UnitX()}}, Eigen::Vector3d{1.0, 2.0, 3.0}};
@@ -56,7 +56,7 @@ TEST(TransformInterfaceTest, LookupTransformSO3) {
 }
 
 TEST(TransformInterfaceTest, LookupTransformSO2) {
-  beluga_estimation::MockTransform transform_interface;
+  const beluga_estimation::MockTransform transform_interface;
   beluga_estimation::TimePoint time;
   beluga_estimation::SE3d expected_se3{
       Eigen::Quaterniond{Eigen::AngleAxisd{-M_PI / 6, Eigen::Vector3d::UnitZ()}}, Eigen::Vector3d{1.0, 2.0, 3.0}};
@@ -69,7 +69,7 @@ TEST(TransformInterfaceTest, LookupTransformSO2) {
 }
 
 TEST(TransformInterfaceTest, LookupTransformNullopt) {
-  beluga_estimation::MockTransform transform_interface;
+  const beluga_estimation::MockTransform transform_interface;
   beluga_estimation::TimePoint time;
 
   EXPECT_CALL(transform_interface, LookupTransform("map", "odom", time, _)).WillRepeatedly(Return(std::nullopt));

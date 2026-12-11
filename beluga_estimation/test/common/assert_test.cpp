@@ -27,7 +27,7 @@ namespace {
 
 TEST(BelugaDemandTest, DoesNotThrowWhenConditionHolds) {
   EXPECT_NO_THROW({ BELUGA_ESTIMATION_DEMAND(true); });
-  int value = 42;
+  const int value = 42;
   EXPECT_NO_THROW({ BELUGA_ESTIMATION_DEMAND(value == 42); });
 }
 
@@ -35,7 +35,7 @@ TEST(BelugaDemandTest, ThrowsRuntimeErrorWhenConditionFails) {
   EXPECT_THROW({ BELUGA_ESTIMATION_DEMAND(false); }, std::runtime_error);
   EXPECT_THROW(
       {
-        int value = 0;
+        const int value = 0;
         BELUGA_ESTIMATION_DEMAND(value != 0);
       },
       std::runtime_error);

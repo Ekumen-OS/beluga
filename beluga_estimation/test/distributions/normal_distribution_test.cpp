@@ -56,7 +56,7 @@ using NormalDistributionDeathTest = NormalDistributionTest;
 // ============================================================================
 
 TEST_F(NormalDistributionTest, TypedVsVirtualComputeMean) {
-  beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
+  const beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
 
   // Call virtual interface
   beluga_estimation::Vector2d mean_virtual;
@@ -71,7 +71,7 @@ TEST_F(NormalDistributionTest, TypedVsVirtualComputeMean) {
 }
 
 TEST_F(NormalDistributionTest, TypedVsVirtualComputeCovariance) {
-  beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
+  const beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
 
   // Call virtual interface
   beluga_estimation::Matrix2d cov_virtual;
@@ -86,16 +86,16 @@ TEST_F(NormalDistributionTest, TypedVsVirtualComputeCovariance) {
 }
 
 TEST_F(NormalDistributionTest, TypedVsVirtualLogProbability) {
-  beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
+  const beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
 
   beluga_estimation::Vector2d test_value = mean;
   test_value[0] += 0.5;
 
   // Call virtual interface
-  double log_prob_virtual = dist.LogProbability(beluga_estimation::to_view(test_value));
+  const double log_prob_virtual = dist.LogProbability(beluga_estimation::to_view(test_value));
 
   // Call typed interface (directly pass vector)
-  double log_prob_typed = dist.LogProbability(test_value);
+  const double log_prob_typed = dist.LogProbability(test_value);
 
   EXPECT_NEAR(log_prob_virtual, log_prob_typed, kTolerance);
 }
@@ -125,7 +125,7 @@ TEST_F(NormalDistributionTest, TypedVsVirtualSample) {
 // ============================================================================
 
 TEST_F(NormalDistributionTest, ComputeMean) {
-  beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
+  const beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
 
   beluga_estimation::Vector2d result = beluga_estimation::Vector2d::Zero();
   dist.ComputeMean(result);
@@ -134,7 +134,7 @@ TEST_F(NormalDistributionTest, ComputeMean) {
 }
 
 TEST_F(NormalDistributionTest, ComputeCovariance) {
-  beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
+  const beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
 
   beluga_estimation::Matrix2d result = beluga_estimation::Matrix2d::Zero();
   dist.ComputeCovariance(result);
@@ -144,29 +144,29 @@ TEST_F(NormalDistributionTest, ComputeCovariance) {
 
 TEST_F(NormalDistributionTest, LogProbabilityAbsoluteValue) {
   // Using an identity matrix makes the math easy to verify by hand
-  beluga_estimation::NormalDistribution_<double, 2> identity_dist(
+  const beluga_estimation::NormalDistribution_<double, 2> identity_dist(
       beluga_estimation::Vector2d::Zero(), beluga_estimation::Matrix2d::Identity());
 
   beluga_estimation::Vector2d state = beluga_estimation::Vector2d::Zero();
-  double log_prob = identity_dist.LogProbability(state);
+  const double log_prob = identity_dist.LogProbability(state);
 
   // For a 2D standard normal distribution evaluated at the mean,
   // the log pdf is exactly -log(2 * PI)
-  double expected_log_prob = -std::log(2 * M_PI);
+  const double expected_log_prob = -std::log(2 * M_PI);
 
   EXPECT_NEAR(log_prob, expected_log_prob, kTolerance);
 }
 
 TEST_F(NormalDistributionTest, LogProbabilityPerturbed) {
-  beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
+  const beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
 
   // Log-probability at the mean must be the maximum
-  double max_log_prob = dist.LogProbability(mean);
+  const double max_log_prob = dist.LogProbability(mean);
 
   // A perturbed point must be less likely than the mean
   beluga_estimation::Vector2d perturbed = mean;
   perturbed[0] += 1.0;
-  double log_prob = dist.LogProbability(perturbed);
+  const double log_prob = dist.LogProbability(perturbed);
   EXPECT_LT(log_prob, max_log_prob);
   EXPECT_GT(log_prob, -100.0);
 }
@@ -209,12 +209,12 @@ INSTANTIATE_TEST_SUITE_P(
 // ============================================================================
 
 TEST_F(NormalDistributionDeathTest, AssertOnSizeMismatch) {
-  beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
+  const beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
 
   std::vector<double> result(1, 0.0);  // Intentionally wrong size
   auto span_result = beluga_estimation::std_future::span<double>{result};
 
-  EXPECT_DEBUG_DEATH(dist.ComputeMean(span_result), "mean span must have size N");
+  const EXPECT_DEBUG_DEATH(dist.ComputeMean(span_result), "mean span must have size N");
 }
 
 TEST_F(NormalDistributionDeathTest, AssertOnCovarianceSizeMismatch) {
@@ -224,7 +224,7 @@ TEST_F(NormalDistributionDeathTest, AssertOnCovarianceSizeMismatch) {
   beluga_estimation::Matrix3d bad_result = beluga_estimation::Matrix3d::Zero();
   auto bad_mdspan = beluga_estimation::std_future::mdspan<double, 2>{bad_result.data(), 3, 3};
 
-  EXPECT_DEBUG_DEATH(dist.ComputeCovariance(bad_mdspan), "covariance mdspan must have rows == N");
+  const EXPECT_DEBUG_DEATH(dist.ComputeCovariance(bad_mdspan), "covariance mdspan must have rows == N");
 }
 
 TEST_F(NormalDistributionDeathTest, AssertOnLogProbabilitySizeMismatch) {
@@ -276,9 +276,9 @@ TEST(NormalDistributionDynamicTest, LogProbabilityCalculatesCorrectly) {
   beluga_estimation::NormalDistribution dist(mean, covariance);
 
   Eigen::VectorXd state = Eigen::VectorXd::Zero(2);
-  double log_prob = dist.LogProbability(state);
+  const double log_prob = dist.LogProbability(state);
 
-  double expected_log_prob = -std::log(2 * M_PI);
+  const double expected_log_prob = -std::log(2 * M_PI);
   EXPECT_NEAR(log_prob, expected_log_prob, kTolerance);
 }
 
@@ -301,7 +301,7 @@ TEST(NormalDistributionDynamicTest, SampleMatchesDistributionParameters) {
 // ============================================================================
 
 TEST_F(NormalDistributionTest, MarginalizeSingleDimension) {
-  beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
+  const beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
 
   auto marginalized = dist.Marginalize(beluga_estimation::contiguous_slice::Span(0, 1));
   ASSERT_NE(marginalized, nullptr);
@@ -320,7 +320,7 @@ TEST_F(NormalDistributionTest, MarginalizeMultipleSlices) {
   beluga_estimation::Vector3d mean3{1.0, 2.0, 3.0};
   beluga_estimation::Matrix3d cov3;
   cov3 << 1.0, 0.2, 0.1, 0.2, 2.0, 0.3, 0.1, 0.3, 3.0;
-  beluga_estimation::NormalDistribution_<double, 3> dist(mean3, cov3);
+  const beluga_estimation::NormalDistribution_<double, 3> dist(mean3, cov3);
 
   // Retain dimensions 0 and 2 (skip dim 1)
   beluga_estimation::contiguous_slice dims[]{
@@ -342,7 +342,7 @@ TEST_F(NormalDistributionTest, MarginalizeMultipleSlices) {
 }
 
 TEST_F(NormalDistributionTest, MarginalizeContiguousBlock) {
-  beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
+  const beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
 
   auto marginalized = dist.Marginalize(beluga_estimation::contiguous_slice::Span(0, 2));
   ASSERT_NE(marginalized, nullptr);

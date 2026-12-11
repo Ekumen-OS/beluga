@@ -61,7 +61,7 @@ TEST(ImuConstraint2_Test, ComputeLogLikelihood) {
 
   const std::vector<beluga_estimation::VectorXd> dep_values = {pose_kp1_vec, vel_kp1_vec};
 
-  double perfect_ll =
+  const double perfect_ll =
       constraint.ComputeLogLikelihood(beluga_estimation::to_view(dep_values), beluga_estimation::to_view(cond_values));
 
   // dependent (k+1): imperfect match in velocity

@@ -66,7 +66,7 @@ class Message {
  */
 constexpr std::uint64_t HashStringView(std::string_view str) {
   std::uint64_t hash = 0xcbf29ce484222325ULL;
-  for (char c : str) {
+  for (const char c : str) {
     hash ^= static_cast<std::uint64_t>(c);
     hash *= 0x100000001b3ULL;
   }

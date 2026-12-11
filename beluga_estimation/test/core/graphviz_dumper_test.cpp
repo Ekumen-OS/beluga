@@ -69,8 +69,8 @@ TEST(GraphvizDumperTest, DumpNetwork) {
 
   // Use the __FILE__ macro to reliably find the repository root.
   // It resolves to something like /ws/src/beluga/test/core/graphviz_dumper_test.cpp
-  std::filesystem::path test_file_path = std::filesystem::absolute(__FILE__);
-  std::filesystem::path repo_root = test_file_path.parent_path().parent_path().parent_path().parent_path();
+  const std::filesystem::path test_file_path = std::filesystem::absolute(__FILE__);
+  const std::filesystem::path repo_root = test_file_path.parent_path().parent_path().parent_path().parent_path();
 
   const std::filesystem::path tmp_dir = repo_root / "temp";
   std::filesystem::create_directories(tmp_dir);

@@ -47,7 +47,7 @@ TEST(Interval, SinceCreatesOpenLowerBound) {
 }
 
 TEST(Interval, DefaultHasNoBounds) {
-  beluga_estimation::Interval<int> interval;
+  const beluga_estimation::Interval<int> interval;
   ASSERT_FALSE(interval.lower_bound.has_value());
   ASSERT_FALSE(interval.upper_bound.has_value());
 }

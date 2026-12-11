@@ -670,7 +670,7 @@ bool DynamicBayesianNetwork_<T>::Accept(DynamicBayesianNetworkVisitor_<T>& visit
 
   while (!ready_queue.empty()) {
     auto it = ready_queue.begin();
-    Identifier current = *it;
+    const Identifier current = *it;
     ready_queue.erase(it);
     visited_count++;
 

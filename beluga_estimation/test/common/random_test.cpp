@@ -155,7 +155,7 @@ TEST(RandomNumberGenerator, WorksWithUniformIntDistribution) {
 
   std::vector<int> rolls;
   for (int i = 0; i < 100; ++i) {
-    int roll = dist(rng);
+    const int roll = dist(rng);
     EXPECT_GE(roll, 1);
     EXPECT_LE(roll, 6);
     rolls.push_back(roll);
@@ -170,7 +170,7 @@ TEST(RandomNumberGenerator, WorksWithUniformRealDistribution) {
 
   std::vector<double> values;
   for (int i = 0; i < 100; ++i) {
-    double value = dist(rng);
+    const double value = dist(rng);
     EXPECT_GE(value, 0.0);
     EXPECT_LT(value, 1.0);
     values.push_back(value);
@@ -189,16 +189,16 @@ TEST(RandomNumberGenerator, WorksWithNormalDistribution) {
   }
 
   double sum = 0.0;
-  for (double v : values) {
+  for (const double v : values) {
     sum += v;
   }
-  double mean = sum / values.size();
+  const double mean = sum / values.size();
 
   double variance_sum = 0.0;
-  for (double v : values) {
+  for (const double v : values) {
     variance_sum += (v - mean) * (v - mean);
   }
-  double stddev = std::sqrt(variance_sum / values.size());
+  const double stddev = std::sqrt(variance_sum / values.size());
 
   EXPECT_NEAR(mean, 0.0, 0.1);
   EXPECT_NEAR(stddev, 1.0, 0.1);

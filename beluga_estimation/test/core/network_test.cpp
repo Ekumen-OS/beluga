@@ -706,7 +706,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetConditionedConstraintsEmpty) {
 }
 
 TYPED_TEST(DynamicBayesianNetworkTest, GetConditionedConstraintsNotFound) {
-  Identifier unknown{"nonexistent"};
+  const Identifier unknown{"nonexistent"};
   auto constraints = this->network_.GetConditionedConstraints(unknown);
   ASSERT_EQ(ranges::distance(constraints), 0);
 }
@@ -769,7 +769,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetConditioningConstraintsEmpty) {
 }
 
 TYPED_TEST(DynamicBayesianNetworkTest, GetConditioningConstraintsNotFound) {
-  Identifier unknown{"nonexistent"};
+  const Identifier unknown{"nonexistent"};
   auto constraints = this->network_.GetConditioningConstraints(unknown);
   ASSERT_EQ(ranges::distance(constraints), 0);
 }

@@ -58,7 +58,7 @@ TEST_F(SE2NormalDistributionTest, TypedVsVirtualLogProbability) {
   double log_prob_virtual = dist.LogProbability(beluga_estimation::std_future::span<const double>(test_vec.data(), 4));
 
   // Call typed interface
-  double log_prob_typed = dist.LogProbability(test_pose);
+  const double log_prob_typed = dist.LogProbability(test_pose);
 
   EXPECT_NEAR(log_prob_virtual, log_prob_typed, kTolerance);
 }
@@ -115,7 +115,7 @@ TEST_F(SE2NormalDistributionTest, ConstructionAndQuery) {
 
   // Definition of Done: Successful query of its covariance
   std::vector<double> cov_out_vec(9, 0.0);
-  beluga_estimation::std_future::mdspan<double, 2> cov_out(cov_out_vec.data(), 3, 3);
+  const beluga_estimation::std_future::mdspan<double, 2> cov_out(cov_out_vec.data(), 3, 3);
   dist.ComputeCovariance(cov_out);
 
   EXPECT_NEAR(cov_out(0, 0), 0.1, kTolerance);
@@ -147,7 +147,7 @@ TEST_F(SE2NormalDistributionTest, LogProbability) {
   std::vector<double> mean_vec(4, 0.0);
   beluga_estimation::std_future::span<double> mean_out(mean_vec.data(), mean_vec.size());
   dist.ComputeMean(mean_out);
-  double max_log_prob = dist.LogProbability(mean_out);
+  const double max_log_prob = dist.LogProbability(mean_out);
 
   // Provide a perturbed sample
   std::vector<double> sample_vec = mean_vec;
@@ -155,7 +155,7 @@ TEST_F(SE2NormalDistributionTest, LogProbability) {
   sample_vec[3] -= 0.5;  // Offset in Y
   beluga_estimation::std_future::span<double> sample_out(sample_vec.data(), sample_vec.size());
 
-  double log_prob = dist.LogProbability(sample_out);
+  const double log_prob = dist.LogProbability(sample_out);
 
   EXPECT_LT(log_prob, max_log_prob);  // A sample is less likely than the exact mean
   EXPECT_GT(log_prob, -100.0);        // But should be a reasonable value, not infinitely unlikely
@@ -165,12 +165,12 @@ TEST_F(SE2NormalDistributionTest, LogProbabilityAtMean) {
   beluga_estimation::SE2NormalDistribution dist(mean, covariance);
 
   // Log-probability at mean should be higher than at perturbed poses
-  double log_prob_at_mean = dist.LogProbability(mean);
+  const double log_prob_at_mean = dist.LogProbability(mean);
 
   // Create a perturbed pose
   beluga_estimation::SE2<double> perturbed =
       mean * beluga_estimation::SE2<double>::exp(beluga_estimation::Vector3d(0.1, 0.1, 0.1));
-  double log_prob_perturbed = dist.LogProbability(perturbed);
+  const double log_prob_perturbed = dist.LogProbability(perturbed);
 
   EXPECT_GT(log_prob_at_mean, log_prob_perturbed);
 }

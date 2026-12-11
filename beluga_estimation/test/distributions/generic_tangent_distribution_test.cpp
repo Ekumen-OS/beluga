@@ -49,7 +49,7 @@ TEST(GenericTangentDistribution, GetOrigin) {
       beluga_estimation::Vector2d(0.0, 0.0), beluga_estimation::Matrix2d::Identity());
   beluga_estimation::VectorXd origin(2);
   origin << 1.0, 2.0;
-  GenericTangentDistribution_<double> dist(manifold, normal, origin);
+  const GenericTangentDistribution_<double> dist(manifold, normal, origin);
 
   EXPECT_EQ(dist.GetManifold()->AmbientSize(), 2U);
   EXPECT_EQ(dist.GetManifold()->TangentSize(), 2U);
@@ -70,7 +70,7 @@ TEST(GenericTangentDistribution, TangentSizeViaInnerDistribution) {
   auto manifold = EuclideanManifold_<double, 3>::Instance();
   auto normal = std::make_shared<NormalDistribution_<double>>(
       beluga_estimation::Vector3d(0.0, 0.0, 0.0), beluga_estimation::Matrix3d::Identity());
-  GenericTangentDistribution_<double> dist(manifold, normal);
+  const GenericTangentDistribution_<double> dist(manifold, normal);
   EXPECT_EQ(dist.GetEmbeddedDistribution()->DomainSize(), 3U);
 }
 
@@ -84,7 +84,7 @@ TEST(GenericTangentDistribution, ComputeMeanViaVirtualInterface) {
       beluga_estimation::Vector2d(3.0, 4.0), beluga_estimation::Matrix2d::Identity());
   beluga_estimation::VectorXd origin(2);
   origin << 1.0, 2.0;
-  GenericTangentDistribution_<double> dist(manifold, normal, origin);
+  const GenericTangentDistribution_<double> dist(manifold, normal, origin);
 
   // Compute mean via the virtual Distribution_ interface with a span.
   std::vector<double> mean_span(2, 0.0);
@@ -120,13 +120,13 @@ TEST(GenericTangentDistribution, LogProbabilityViaVirtualInterface) {
   auto manifold = EuclideanManifold_<double, 2>::Instance();
   auto normal = std::make_shared<NormalDistribution_<double>>(
       beluga_estimation::Vector2d::Zero(), beluga_estimation::Matrix2d::Identity());
-  GenericTangentDistribution_<double> dist(manifold, normal);
+  const GenericTangentDistribution_<double> dist(manifold, normal);
 
   std::vector<double> value{1.0, 0.5};
   double log_prob = dist.LogProbability(std_future::span<const double>(value.data(), 2));
 
   // Expected: -0.5 * (2*log(2π) + 1² + 0.5²)
-  double expected = -0.5 * (2.0 * std::log(2.0 * M_PI) + 1.25);
+  const double expected = -0.5 * (2.0 * std::log(2.0 * M_PI) + 1.25);
   EXPECT_NEAR(log_prob, expected, kTolerance);
 }
 
@@ -160,7 +160,7 @@ TEST(GenericTangentDistribution, MarginalizeFullSet) {
   auto manifold = EuclideanManifold_<double, 3>::Instance();
   auto normal = std::make_shared<NormalDistribution_<double>>(
       beluga_estimation::Vector3d(1.0, 2.0, 3.0), beluga_estimation::Matrix3d::Identity());
-  GenericTangentDistribution_<double> dist(manifold, normal);
+  const GenericTangentDistribution_<double> dist(manifold, normal);
 
   beluga_estimation::contiguous_slice dims[]{beluga_estimation::contiguous_slice::Span(0, 3)};
   auto result = dist.Marginalize(dims);
@@ -173,7 +173,7 @@ TEST(GenericTangentDistribution, MarginalizeSingleDimension) {
   auto manifold = EuclideanManifold_<double, 3>::Instance();
   auto normal = std::make_shared<NormalDistribution_<double>>(
       beluga_estimation::Vector3d(1.0, 2.0, 3.0), beluga_estimation::Matrix3d::Identity());
-  GenericTangentDistribution_<double> dist(manifold, normal);
+  const GenericTangentDistribution_<double> dist(manifold, normal);
 
   beluga_estimation::contiguous_slice dims[]{beluga_estimation::contiguous_slice::Span(1, 1)};
   auto result = dist.Marginalize(dims);
@@ -192,7 +192,7 @@ TEST(GenericTangentDistribution, MarginalizeMultipleSlices) {
   cov << 1.0, 0.2, 0.1, 0.2, 2.0, 0.3, 0.1, 0.3, 3.0;
 
   auto normal = std::make_shared<NormalDistribution_<double>>(beluga_estimation::Vector3d(1.0, 2.0, 3.0), cov);
-  GenericTangentDistribution_<double> dist(manifold, normal);
+  const GenericTangentDistribution_<double> dist(manifold, normal);
 
   // Retain dimensions 0 and 2 (skip dim 1).
   beluga_estimation::contiguous_slice dims[]{
@@ -221,7 +221,7 @@ TEST(GenericTangentDistribution, MarginalizeContiguousBlock) {
   auto manifold = EuclideanManifold_<double, 2>::Instance();
   auto normal = std::make_shared<NormalDistribution_<double>>(
       beluga_estimation::Vector2d(5.0, 6.0), beluga_estimation::Matrix2d::Identity());
-  GenericTangentDistribution_<double> dist(manifold, normal);
+  const GenericTangentDistribution_<double> dist(manifold, normal);
 
   // Retain both dimensions.
   beluga_estimation::contiguous_slice dims[]{beluga_estimation::contiguous_slice::Span(0, 2)};
@@ -240,7 +240,7 @@ TEST(GenericTangentDistribution, MarginalizeOutOfRangeReturnsNull) {
   auto manifold = EuclideanManifold_<double, 2>::Instance();
   auto normal = std::make_shared<NormalDistribution_<double>>(
       beluga_estimation::Vector2d(0.0, 0.0), beluga_estimation::Matrix2d::Identity());
-  GenericTangentDistribution_<double> dist(manifold, normal);
+  const GenericTangentDistribution_<double> dist(manifold, normal);
 
   beluga_estimation::contiguous_slice dims[]{beluga_estimation::contiguous_slice::Span(5, 1)};  // out of range
   auto result = dist.Marginalize(dims);
@@ -251,7 +251,7 @@ TEST(GenericTangentDistribution, MarginalizeEmptyReturnsNull) {
   auto manifold = EuclideanManifold_<double, 2>::Instance();
   auto normal = std::make_shared<NormalDistribution_<double>>(
       beluga_estimation::Vector2d(0.0, 0.0), beluga_estimation::Matrix2d::Identity());
-  GenericTangentDistribution_<double> dist(manifold, normal);
+  const GenericTangentDistribution_<double> dist(manifold, normal);
 
   auto result = dist.Marginalize(beluga_estimation::view<const beluga_estimation::contiguous_slice>{});
   EXPECT_EQ(result, nullptr);
@@ -261,7 +261,7 @@ TEST(GenericTangentDistribution, MarginalizeOverlappingSlicesReturnsNull) {
   auto manifold = EuclideanManifold_<double, 3>::Instance();
   auto normal = std::make_shared<NormalDistribution_<double>>(
       beluga_estimation::Vector3d(0.0, 0.0, 0.0), beluga_estimation::Matrix3d::Identity());
-  GenericTangentDistribution_<double> dist(manifold, normal);
+  const GenericTangentDistribution_<double> dist(manifold, normal);
 
   // Overlap at dimension 1.
   beluga_estimation::contiguous_slice dims[]{

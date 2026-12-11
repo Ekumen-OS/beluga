@@ -43,8 +43,8 @@ using TestTypes = ::testing::Types<float, double>;
 TYPED_TEST_SUITE(NormalLikelihoodConstraintTypedTest, TestTypes);
 
 TYPED_TEST(NormalLikelihoodConstraintTypedTest, ConstructorAndIdentifiers) {
-  Identifier id{"test_likelihood"};
-  Identifier conditioning_id{"y"};
+  const Identifier id{"test_likelihood"};
+  const Identifier conditioning_id{"y"};
 
   Eigen::Vector<TypeParam, 2> z_obs{{10.0, 5.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
@@ -60,8 +60,8 @@ TYPED_TEST(NormalLikelihoodConstraintTypedTest, ConstructorAndIdentifiers) {
 }
 
 TYPED_TEST(NormalLikelihoodConstraintTypedTest, ComputeLogLikelihood) {
-  Identifier id{"test"};
-  Identifier conditioning_id{"y"};
+  const Identifier id{"test"};
+  const Identifier conditioning_id{"y"};
 
   Eigen::Vector<TypeParam, 2> z_obs{{10.0, 5.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
@@ -81,8 +81,8 @@ TYPED_TEST(NormalLikelihoodConstraintTypedTest, ComputeLogLikelihood) {
 }
 
 TYPED_TEST(NormalLikelihoodConstraintTypedTest, CalcCovariance) {
-  Identifier id{"test"};
-  Identifier conditioning_id{"y"};
+  const Identifier id{"test"};
+  const Identifier conditioning_id{"y"};
 
   Eigen::Vector<TypeParam, 2> z_obs{{1.0, 2.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov;
@@ -101,8 +101,8 @@ TYPED_TEST(NormalLikelihoodConstraintTypedTest, CalcCovariance) {
 }
 
 TYPED_TEST(NormalLikelihoodConstraintTypedTest, CalcResidual) {
-  Identifier id{"test"};
-  Identifier conditioning_id{"y"};
+  const Identifier id{"test"};
+  const Identifier conditioning_id{"y"};
 
   Eigen::Vector<TypeParam, 2> z_obs{{10.0, 5.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
@@ -124,8 +124,8 @@ TYPED_TEST(NormalLikelihoodConstraintTypedTest, CalcResidual) {
 }
 
 TYPED_TEST(NormalLikelihoodConstraintTypedTest, CalcResidualWithJacobian) {
-  Identifier id{"test"};
-  Identifier conditioning_id{"y"};
+  const Identifier id{"test"};
+  const Identifier conditioning_id{"y"};
 
   Eigen::Vector<TypeParam, 2> z_obs{{5.0, 3.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
@@ -155,8 +155,8 @@ TYPED_TEST(NormalLikelihoodConstraintTypedTest, CalcResidualWithJacobian) {
 
 // Test dynamic dimension
 TEST(NormalLikelihoodConstraintTypedTest, DynamicDimension) {
-  Identifier id{"test_dynamic"};
-  Identifier conditioning_id{"y"};
+  const Identifier id{"test_dynamic"};
+  const Identifier conditioning_id{"y"};
 
   constexpr int N = 3;
   Eigen::VectorXd z_obs(N);
@@ -186,8 +186,8 @@ class NormalLikelihoodConstraintViewTest : public ::testing::Test {};
 TYPED_TEST_SUITE(NormalLikelihoodConstraintViewTest, TestTypes);
 
 TYPED_TEST(NormalLikelihoodConstraintViewTest, ComputeLogLikelihood) {
-  Identifier id{"test"};
-  Identifier conditioning_id{"y"};
+  const Identifier id{"test"};
+  const Identifier conditioning_id{"y"};
 
   Eigen::Vector<TypeParam, 2> z_obs{{10.0, 5.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
@@ -205,8 +205,8 @@ TYPED_TEST(NormalLikelihoodConstraintViewTest, ComputeLogLikelihood) {
 }
 
 TYPED_TEST(NormalLikelihoodConstraintViewTest, TakeSamplesThrows) {
-  Identifier id{"test"};
-  Identifier conditioning_id{"y"};
+  const Identifier id{"test"};
+  const Identifier conditioning_id{"y"};
 
   Eigen::Vector<TypeParam, 2> z_obs{{10.0, 5.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
@@ -226,8 +226,8 @@ TYPED_TEST(NormalLikelihoodConstraintViewTest, TakeSamplesThrows) {
 // ============================================================================
 
 TEST(NormalLikelihoodConstraintProjectionTest, RejectsMismatchedProjectionRows) {
-  Identifier id{"test"};
-  Identifier conditioning_id{"velocity"};
+  const Identifier id{"test"};
+  const Identifier conditioning_id{"velocity"};
   auto dist = std::make_shared<const NormalDistribution_<double>>(Vector2d::Zero(), Matrix2d::Identity());
 
   // Three rows cannot describe a two-dimensional measurement.
@@ -237,8 +237,8 @@ TEST(NormalLikelihoodConstraintProjectionTest, RejectsMismatchedProjectionRows) 
 }
 
 TEST(NormalLikelihoodConstraintProjectionTest, RejectsVariableSizeMismatchAtEvaluation) {
-  Identifier id{"test"};
-  Identifier conditioning_id{"velocity"};
+  const Identifier id{"test"};
+  const Identifier conditioning_id{"velocity"};
   auto dist = std::make_shared<const NormalDistribution_<double>>(Vector1d::Zero(), Matrix1d::Identity());
   beluga_estimation::MatrixX<double> projection(1, 3);
   projection << 0.0, 0.0, 1.0;
@@ -254,8 +254,8 @@ TEST(NormalLikelihoodConstraintProjectionTest, RejectsVariableSizeMismatchAtEval
 }
 
 TEST(NormalLikelihoodConstraintProjectionTest, ResidualAndJacobianUseProjectionMatrix) {
-  Identifier id{"test"};
-  Identifier conditioning_id{"velocity"};
+  const Identifier id{"test"};
+  const Identifier conditioning_id{"velocity"};
   // Fused measurement (1, -2) constraining two of four variable coordinates.
   auto dist = std::make_shared<const NormalDistribution_<double>>(Vector2d{{1.0, -2.0}}, Matrix2d::Identity());
   beluga_estimation::MatrixX<double> projection(2, 4);
@@ -275,8 +275,8 @@ TEST(NormalLikelihoodConstraintProjectionTest, ResidualAndJacobianUseProjectionM
 }
 
 TEST(NormalLikelihoodConstraintProjectionTest, LogLikelihoodUsesProjectedDistribution) {
-  Identifier id{"test"};
-  Identifier conditioning_id{"velocity"};
+  const Identifier id{"test"};
+  const Identifier conditioning_id{"velocity"};
   // Only the third variable coordinate is observed; the others are far off.
   auto dist = std::make_shared<const NormalDistribution_<double>>(Vector1d{{0.5}}, Matrix1d::Identity());
   beluga_estimation::MatrixX<double> projection(1, 3);
@@ -293,8 +293,8 @@ TEST(NormalLikelihoodConstraintProjectionTest, LogLikelihoodUsesProjectedDistrib
 }
 
 TEST(NormalLikelihoodConstraintProjectionTest, SupportsWeightedObservations) {
-  Identifier id{"test"};
-  Identifier conditioning_id{"velocity"};
+  const Identifier id{"test"};
+  const Identifier conditioning_id{"velocity"};
   // The measurement is the average of two variable coordinates, not a selection.
   auto dist = std::make_shared<const NormalDistribution_<double>>(Vector1d::Zero(), Matrix1d::Identity());
   beluga_estimation::MatrixX<double> projection(1, 2);
@@ -315,8 +315,8 @@ TEST(NormalLikelihoodConstraintProjectionTest, SupportsWeightedObservations) {
 }
 
 TEST(NormalLikelihoodConstraintProjectionTest, TypedInterfaceMatchesSpanInterface) {
-  Identifier id{"test"};
-  Identifier conditioning_id{"velocity"};
+  const Identifier id{"test"};
+  const Identifier conditioning_id{"velocity"};
   auto dist = std::make_shared<const NormalDistribution_<double>>(Vector2d{{1.0, -2.0}}, Matrix2d::Identity());
   beluga_estimation::MatrixX<double> projection(2, 4);
   projection << 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0;

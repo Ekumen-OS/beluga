@@ -218,7 +218,7 @@ TEST_F(IMUProbeTest, CanInstantiateConfigurationStruct) {
 
 TEST_F(IMUProbeTest, ConfigurationDefaults) {
   // Default-constructed configurations must match the LoadFromParams defaults.
-  IMUProbe::Configuration config;
+  const IMUProbe::Configuration config;
   EXPECT_FALSE(config.use_2d_mode);
   EXPECT_EQ(config.angular_velocity_mask, std::vector<bool>({true, true, true}));
   EXPECT_EQ(config.linear_acceleration_mask, std::vector<bool>({false, false, false}));
@@ -285,7 +285,7 @@ TEST_F(IMUProbeTest, ProcessAngularVelocityMessage) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // In 3D mode the gyro constrains the angular slice of the 6D velocity variable.
-  Identifier variable_id{std::string(IMUProbe::kVelocityName), timestamp};
+  const Identifier variable_id{std::string(IMUProbe::kVelocityName), timestamp};
   Identifier constraint_id{"imu/velocity/measurement", timestamp};
   auto variable = ctx.dbn.GetVariable<EuclideanVariable_<double>>(variable_id);
   ASSERT_TRUE(variable);
@@ -316,7 +316,7 @@ TEST_F(IMUProbeTest, ProcessAngularVelocityMessage2DMode) {
   EXPECT_TRUE(probe.Execute(ctx, budget_));
 
   // In 2D mode the gyro constrains the angular slice of the 3D velocity variable.
-  Identifier variable_id{std::string(IMUProbe::kVelocityName), timestamp};
+  const Identifier variable_id{std::string(IMUProbe::kVelocityName), timestamp};
   Identifier constraint_id{"imu/velocity/measurement", timestamp};
   auto variable = ctx.dbn.GetVariable<EuclideanVariable_<double>>(variable_id);
   ASSERT_TRUE(variable);
@@ -345,7 +345,7 @@ TEST_F(IMUProbeTest, ProcessAngularVelocityAndAcceleration) {
 
   // Verify both variables were added to the DBN. In 3D mode acceleration
   // mirrors the 6D velocity variable.
-  Identifier vel_id{std::string(IMUProbe::kVelocityName), timestamp};
+  const Identifier vel_id{std::string(IMUProbe::kVelocityName), timestamp};
   {
     auto velocity_result = ctx.dbn.GetVariable<EuclideanVariable_<double>>(vel_id);
     ASSERT_TRUE(velocity_result);
@@ -354,7 +354,7 @@ TEST_F(IMUProbeTest, ProcessAngularVelocityAndAcceleration) {
     EXPECT_EQ(velocity->Size(), 6U);
   }
 
-  Identifier acc_id{std::string(IMUProbe::kAccelerationName), timestamp};
+  const Identifier acc_id{std::string(IMUProbe::kAccelerationName), timestamp};
   {
     auto acceleration_result = ctx.dbn.GetVariable<EuclideanVariable_<double>>(acc_id);
     ASSERT_TRUE(acceleration_result);
@@ -438,7 +438,7 @@ TEST_F(IMUProbeTest, AccelerationMask2DUsesPlanarLinearCoordinates) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier variable_id{std::string(IMUProbe::kAccelerationName), timestamp};
+  const Identifier variable_id{std::string(IMUProbe::kAccelerationName), timestamp};
   {
     auto acceleration_result = ctx.dbn.GetVariable<EuclideanVariable_<double>>(variable_id);
     ASSERT_TRUE(acceleration_result);
@@ -517,9 +517,9 @@ TEST_F(IMUProbeTest, ProcessesMultipleMessagesInOneExecute) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
   EXPECT_EQ(probe.Execute(ctx, budget_).error(), Error::kBusy);
 
-  Identifier ang_vel_id_1{std::string(IMUProbe::kVelocityName), t1};
+  const Identifier ang_vel_id_1{std::string(IMUProbe::kVelocityName), t1};
   EXPECT_NE(ctx.dbn.GetVariable(ang_vel_id_1), nullptr);
-  Identifier ang_vel_id_2{std::string(IMUProbe::kVelocityName), t2};
+  const Identifier ang_vel_id_2{std::string(IMUProbe::kVelocityName), t2};
   EXPECT_NE(ctx.dbn.GetVariable(ang_vel_id_2), nullptr);
 }
 
@@ -568,9 +568,9 @@ TEST_F(IMUProbeTest, SingleTransformLookupPerMessage) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // Both variables should exist.
-  Identifier ang_vel_id{std::string(IMUProbe::kVelocityName), timestamp};
+  const Identifier ang_vel_id{std::string(IMUProbe::kVelocityName), timestamp};
   EXPECT_NE(ctx.dbn.GetVariable(ang_vel_id), nullptr);
-  Identifier lin_acc_id{std::string(IMUProbe::kAccelerationName), timestamp};
+  const Identifier lin_acc_id{std::string(IMUProbe::kAccelerationName), timestamp};
   EXPECT_NE(ctx.dbn.GetVariable(lin_acc_id), nullptr);
 }
 
@@ -616,9 +616,9 @@ TEST_F(IMUProbeTest, NoTransformLookupWhenReferenceFrameEmpty) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // Both variables should exist despite no transform being applied.
-  Identifier ang_vel_id{std::string(IMUProbe::kVelocityName), timestamp};
+  const Identifier ang_vel_id{std::string(IMUProbe::kVelocityName), timestamp};
   EXPECT_NE(ctx.dbn.GetVariable(ang_vel_id), nullptr);
-  Identifier lin_acc_id{std::string(IMUProbe::kAccelerationName), timestamp};
+  const Identifier lin_acc_id{std::string(IMUProbe::kAccelerationName), timestamp};
   EXPECT_NE(ctx.dbn.GetVariable(lin_acc_id), nullptr);
 }
 
@@ -714,7 +714,7 @@ TEST_F(IMUProbeTest, LinearAccelerationLeverArmTransform2D) {
 
   // In 2D mode acceleration mirrors the 3D velocity variable, and the
   // accelerometer observes its linear slice.
-  Identifier variable_id{std::string(IMUProbe::kAccelerationName), timestamp};
+  const Identifier variable_id{std::string(IMUProbe::kAccelerationName), timestamp};
   {
     auto acceleration_result = ctx.dbn.GetVariable<EuclideanVariable_<double>>(variable_id);
     ASSERT_TRUE(acceleration_result);

@@ -257,7 +257,7 @@ TEST(MdspanCopy, EmptyExtentsIsNoOp) {
 
 TEST(Mdspan, MutableConvertsToConst) {
   std::vector<double> data = {1.0, 2.0, 3.0, 4.0};
-  beluga_estimation::std_future::mdspan<double, 2> mutable_view(data.data(), 2, 2);
+  const beluga_estimation::std_future::mdspan<double, 2> mutable_view(data.data(), 2, 2);
   beluga_estimation::std_future::mdspan<const double, 2> const_view = mutable_view;
 
   EXPECT_DOUBLE_EQ(const_view(0, 0), 1.0);

@@ -56,7 +56,7 @@ std::shared_ptr<beluga_estimation::OnManifoldEstimate_<double>> MakeEstimate(
 TEST(EuclideanVariableTest, ManifoldDimension) {
   // Both the compile-time-tagged and the runtime-dimension constructors report
   // their dimension through the variable.
-  beluga_estimation::Identifier id{.name = "test_vector"};
+  const beluga_estimation::Identifier id{.name = "test_vector"};
   beluga_estimation::EuclideanVariable fixed_var(id, beluga_estimation::NDim<3>{});
   EXPECT_EQ(fixed_var.Id().name, std::string("test_vector"));
   EXPECT_EQ(fixed_var.Size(), 3);
@@ -73,7 +73,7 @@ TEST(EuclideanVariableTest, ManifoldDimension) {
 TEST(EuclideanVariableTest, CompileTimeDimensionBindsManifoldSingleton) {
   // The NDim constructor must bind the statically sized singleton rather than
   // allocate a manifold, since probes construct one variable per message.
-  beluga_estimation::Identifier id{.name = "test_vector"};
+  const beluga_estimation::Identifier id{.name = "test_vector"};
   beluga_estimation::EuclideanVariable first(id, beluga_estimation::NDim<3>{});
   beluga_estimation::EuclideanVariable second(id, beluga_estimation::NDim<3>{});
   EXPECT_EQ(first.Manifold(), (beluga_estimation::EuclideanManifold_<double, 3>::Instance()));
@@ -82,14 +82,14 @@ TEST(EuclideanVariableTest, CompileTimeDimensionBindsManifoldSingleton) {
 }
 
 TEST(EuclideanVariableTest, RuntimeDimensionAllocatesOwnManifold) {
-  beluga_estimation::Identifier id{.name = "test_vector"};
+  const beluga_estimation::Identifier id{.name = "test_vector"};
   beluga_estimation::EuclideanVariable first(id, 3);
   beluga_estimation::EuclideanVariable second(id, 3);
   EXPECT_NE(first.Manifold(), second.Manifold());
 }
 
 TEST(EuclideanVariableTest, DynamicVariableGetDistribution) {
-  beluga_estimation::Identifier id{.name = "test_vector"};
+  const beluga_estimation::Identifier id{.name = "test_vector"};
   auto var = std::make_shared<beluga_estimation::EuclideanVariable>(id, 2);
 
   beluga_estimation::VectorXd mean(2);
@@ -107,7 +107,7 @@ TEST(EuclideanVariableTest, DynamicVariableGetDistribution) {
 }
 
 TEST(EuclideanVariableTest, GetDistributionNullptrOnNoMarginalize) {
-  beluga_estimation::Identifier id{.name = "test_vector"};
+  const beluga_estimation::Identifier id{.name = "test_vector"};
   beluga_estimation::EuclideanVariable var(id, beluga_estimation::NDim<3>{});
 
   auto mock_est = std::make_shared<beluga_estimation::MockEstimate_<double>>();
@@ -118,7 +118,7 @@ TEST(EuclideanVariableTest, GetDistributionNullptrOnNoMarginalize) {
 }
 
 TEST(EuclideanVariableTest, GetDistributionReturnsEuclidean) {
-  beluga_estimation::Identifier id{.name = "test_vector"};
+  const beluga_estimation::Identifier id{.name = "test_vector"};
   auto var = std::make_shared<beluga_estimation::EuclideanVariable>(id, beluga_estimation::NDim<3>{});
 
   beluga_estimation::Vector3d mean;

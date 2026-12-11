@@ -140,7 +140,7 @@ class SE2OdometryConnector_ : public BayesianOperation_<T> {
   Result Initialize(const ComputeBudget& /*budget*/) override {
     auto subscription = middleware_->CreateSubscriber<beluga_estimation::msg::Odometry>(
         config_.topic_name, [this](std::shared_ptr<const beluga_estimation::msg::Odometry> msg) {
-          std::lock_guard<std::mutex> lock(queue_mutex_);
+          const std::lock_guard<std::mutex> lock(queue_mutex_);
           incoming_queue_.push(std::move(msg));
         });
     if (!subscription) {
@@ -158,7 +158,7 @@ class SE2OdometryConnector_ : public BayesianOperation_<T> {
   Result Finalize(const ComputeBudget& /*budget*/) override {
     subscription_.reset();
     {
-      std::lock_guard<std::mutex> lock(queue_mutex_);
+      const std::lock_guard<std::mutex> lock(queue_mutex_);
       incoming_queue_ = {};
     }
     buffer_.clear();
@@ -291,7 +291,7 @@ class SE2OdometryConnector_ : public BayesianOperation_<T> {
   void DrainQueueToBuffer() {
     std::queue<std::shared_ptr<const beluga_estimation::msg::Odometry>> local;
     {
-      std::lock_guard<std::mutex> lock(queue_mutex_);
+      const std::lock_guard<std::mutex> lock(queue_mutex_);
       std::swap(local, incoming_queue_);
     }
     while (!local.empty()) {

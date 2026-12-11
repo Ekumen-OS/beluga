@@ -187,7 +187,7 @@ TEST_F(OdomProbeTest, ProcessPoseMessage) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // Verify the SE(2) variable and pose likelihood constraint were added.
-  Identifier variable_id{std::string(OdomProbe::kPoseName), timestamp};
+  const Identifier variable_id{std::string(OdomProbe::kPoseName), timestamp};
   Identifier constraint_id{"odom/pose/measurement", timestamp};
   auto variable_result = ctx.dbn.GetVariable<SE2Variable_<double>>(variable_id);
   ASSERT_TRUE(variable_result);
@@ -218,7 +218,7 @@ TEST_F(OdomProbeTest, ProcessVelocityMessage) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // The twist is measured on the shared 3D velocity variable.
-  Identifier variable_id{std::string(OdomProbe::kVelocityName), timestamp};
+  const Identifier variable_id{std::string(OdomProbe::kVelocityName), timestamp};
   Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto velocity_variable_result = ctx.dbn.GetVariable<EuclideanVariable_<double>>(variable_id);
   ASSERT_TRUE(velocity_variable_result);
@@ -423,9 +423,9 @@ TEST_F(OdomProbeTest, ProcessAllElements) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // Verify the pose and the shared velocity variable were added to the DBN.
-  Identifier pose_id{std::string(OdomProbe::kPoseName), timestamp};
+  const Identifier pose_id{std::string(OdomProbe::kPoseName), timestamp};
   EXPECT_NE(ctx.dbn.GetVariable(pose_id), nullptr);
-  Identifier velocity_id{std::string(OdomProbe::kVelocityName), timestamp};
+  const Identifier velocity_id{std::string(OdomProbe::kVelocityName), timestamp};
   auto velocity = ctx.dbn.GetVariable<EuclideanVariable_<double>>(velocity_id);
   ASSERT_TRUE(velocity);
   auto velocity_ptr = Unwrap(velocity);
@@ -586,9 +586,9 @@ TEST_F(OdomProbeTest, NoTransformLookupWhenReferenceFrameEmpty) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // Both pose and velocity should exist despite no transform being applied.
-  Identifier pose_id{std::string(OdomProbe::kPoseName), timestamp};
+  const Identifier pose_id{std::string(OdomProbe::kPoseName), timestamp};
   EXPECT_NE(ctx.dbn.GetVariable(pose_id), nullptr);
-  Identifier velocity_id{std::string(OdomProbe::kVelocityName), timestamp};
+  const Identifier velocity_id{std::string(OdomProbe::kVelocityName), timestamp};
   auto velocity = ctx.dbn.GetVariable<EuclideanVariable_<double>>(velocity_id);
   ASSERT_TRUE(velocity);
   auto velocity_ptr = Unwrap(velocity);
@@ -948,9 +948,9 @@ TEST_F(OdomProbeTest, ProcessesMultipleMessagesInOneExecute) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
   EXPECT_EQ(probe.Execute(ctx, budget_).error(), Error::kBusy);
 
-  Identifier pose_id_1{std::string(OdomProbe::kPoseName), t1};
+  const Identifier pose_id_1{std::string(OdomProbe::kPoseName), t1};
   EXPECT_NE(ctx.dbn.GetVariable(pose_id_1), nullptr);
-  Identifier pose_id_2{std::string(OdomProbe::kPoseName), t2};
+  const Identifier pose_id_2{std::string(OdomProbe::kPoseName), t2};
   EXPECT_NE(ctx.dbn.GetVariable(pose_id_2), nullptr);
 }
 
@@ -973,7 +973,7 @@ TEST_F(OdomProbeTest, NoWorldTransformLookupForVelocityOnly) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier variable_id{std::string(OdomProbe::kVelocityName), timestamp};
+  const Identifier variable_id{std::string(OdomProbe::kVelocityName), timestamp};
   EXPECT_NE(ctx.dbn.GetVariable(variable_id), nullptr);
 }
 
@@ -988,8 +988,8 @@ TEST_F(OdomProbeTest, BudgetTimeoutStopsProcessing) {
 
   ASSERT_TRUE(probe.Initialize(ComputeBudget::Unlimited()));
 
-  // A budget whose deadline is already in the past relative to the mock clock.
-  ComputeBudget budget{TimePoint{} - std::chrono::seconds(1), {}};
+  const  // A budget whose deadline is already in the past relative to the mock clock.
+      ComputeBudget budget{TimePoint{} - std::chrono::seconds(1), {}};
 
   const auto t1 = TimePoint{std::chrono::seconds(100)};
   const auto t2 = TimePoint{std::chrono::seconds(101)};
@@ -999,9 +999,9 @@ TEST_F(OdomProbeTest, BudgetTimeoutStopsProcessing) {
   // The first message is processed, then the budget check times out.
   EXPECT_EQ(probe.Execute(ctx, budget).error(), Error::kTimeout);
 
-  Identifier pose_id_1{std::string(OdomProbe::kPoseName), t1};
+  const Identifier pose_id_1{std::string(OdomProbe::kPoseName), t1};
   EXPECT_NE(ctx.dbn.GetVariable(pose_id_1), nullptr);
-  Identifier pose_id_2{std::string(OdomProbe::kPoseName), t2};
+  const Identifier pose_id_2{std::string(OdomProbe::kPoseName), t2};
   EXPECT_EQ(ctx.dbn.GetVariable(pose_id_2), nullptr);
 }
 
@@ -1023,7 +1023,7 @@ TEST_F(OdomProbeTest, FloatInstantiationProcessesMessage) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier variable_id{std::string(OdomProbe::kPoseName), timestamp};
+  const Identifier variable_id{std::string(OdomProbe::kPoseName), timestamp};
   auto variable_result = ctx.dbn.GetVariable<SE2Variable_<float>>(variable_id);
   ASSERT_TRUE(variable_result);
   EXPECT_NE(Unwrap(variable_result), nullptr);

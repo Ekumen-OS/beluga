@@ -179,7 +179,7 @@ class EuclideanManifold_ : public Manifold_<T> {
 
   /**
    * @brief Gets the singleton instance.
-   * @return A shared pointer to a statically-allocated instance.
+   const * @return A shared pointer to a statically-allocated instance.
    */
   [[nodiscard]] static std::shared_ptr<const EuclideanManifold_<T, N>> Instance() {
     static std::shared_ptr<EuclideanManifold_<T, N>> instance{new EuclideanManifold_<T, N>()};

@@ -83,7 +83,7 @@ class SE2VelocityKinematicConstraint_ : public LocallyNormalConstraint_<T> {
       const beluga_estimation::SE2<T>& pose_i,
       const beluga_estimation::Vector3<T>& vel_i) const {
     const beluga_estimation::SE2<T> expected = pose_i * beluga_estimation::SE2<T>::exp(vel_i * dt_);
-    SE2NormalDistribution_<T> dist(expected, Q_);
+    const SE2NormalDistribution_<T> dist(expected, Q_);
     return dist.LogProbability(std_future::span<const T>{pose_j.data(), 4});
   }
 
