@@ -29,6 +29,7 @@
 
 namespace {
 
+using ::testing::_;
 using ::testing::Eq;
 
 using beluga_estimation::Message;

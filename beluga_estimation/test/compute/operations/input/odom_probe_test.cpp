@@ -40,6 +40,7 @@ namespace {
 
 // NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
+using ::testing::_;
 using ::testing::Eq;
 using ::testing::Return;
 
@@ -990,8 +991,8 @@ TEST_F(OdomProbeTest, BudgetTimeoutStopsProcessing) {
 
   ASSERT_TRUE(probe.Initialize(ComputeBudget::Unlimited()));
 
-  const  // A budget whose deadline is already in the past relative to the mock clock.
-      ComputeBudget budget{TimePoint{} - std::chrono::seconds(1), {}};
+  // A budget whose deadline is already in the past relative to the mock clock.
+  const ComputeBudget budget{TimePoint{} - std::chrono::seconds(1), {}};
 
   const auto t1 = TimePoint{std::chrono::seconds(100)};
   const auto t2 = TimePoint{std::chrono::seconds(101)};
