@@ -40,7 +40,7 @@ class OtherMessage : public Message {
 
   [[nodiscard]] MessageId GetId() const final { return GetStaticId(); }
 
-  const void* GetNativeHandle() const final { return nullptr; }
+  [[nodiscard]] const void* GetNativeHandle() const final { return nullptr; }
 };
 
 TEST(TopicsInterfaceTest, CreatePublisher) {

@@ -47,7 +47,7 @@ class SE2NormalDistributionTest : public ::testing::Test {
 // ============================================================================
 
 TEST_F(SE2NormalDistributionTest, TypedVsVirtualLogProbability) {
-  beluga_estimation::SE2NormalDistribution dist(mean, covariance);
+  const beluga_estimation::SE2NormalDistribution dist(mean, covariance);
 
   // Create a test pose
   beluga_estimation::SE2<double> test_pose = mean;
@@ -55,7 +55,8 @@ TEST_F(SE2NormalDistributionTest, TypedVsVirtualLogProbability) {
   // Call virtual interface
   std::vector<double> test_vec(4, 0.0);
   beluga_estimation::Map<beluga_estimation::SE2<double>>(test_vec.data()) = test_pose;
-  double log_prob_virtual = dist.LogProbability(beluga_estimation::std_future::span<const double>(test_vec.data(), 4));
+  const double log_prob_virtual =
+      dist.LogProbability(beluga_estimation::std_future::span<const double>(test_vec.data(), 4));
 
   // Call typed interface
   const double log_prob_typed = dist.LogProbability(test_pose);
@@ -64,7 +65,7 @@ TEST_F(SE2NormalDistributionTest, TypedVsVirtualLogProbability) {
 }
 
 TEST_F(SE2NormalDistributionTest, TypedVsVirtualSample) {
-  beluga_estimation::SE2NormalDistribution dist(mean, covariance);
+  const beluga_estimation::SE2NormalDistribution dist(mean, covariance);
 
   // Draw samples via typed interface
   beluga_estimation::RandomNumberGenerator rng1(42);
@@ -78,7 +79,7 @@ TEST_F(SE2NormalDistributionTest, TypedVsVirtualSample) {
   for (auto& buf : sample_buffers) {
     spans.emplace_back(buf.data(), 4);
   }
-  beluga_estimation::std_future::span<beluga_estimation::std_future::span<double>> sample_view(
+  const beluga_estimation::std_future::span<beluga_estimation::std_future::span<double>> sample_view(
       spans.data(), spans.size());
   dist.Sample(beluga_estimation::to_view(spans), rng2);
 
@@ -98,14 +99,14 @@ TEST_F(SE2NormalDistributionTest, TypedVsVirtualSample) {
 
 TEST_F(SE2NormalDistributionTest, ConstructionAndQuery) {
   // Definition of Done: Instantiation of an SE(2) Normal Distribution
-  beluga_estimation::SE2d test_mean(beluga_estimation::SO2d(M_PI / 2.0), beluga_estimation::Vector2d(1.0, 2.0));
-  beluga_estimation::Matrix3d test_covariance = beluga_estimation::Matrix3d::Identity() * 0.1;
+  const beluga_estimation::SE2d test_mean(beluga_estimation::SO2d(M_PI / 2.0), beluga_estimation::Vector2d(1.0, 2.0));
+  const beluga_estimation::Matrix3d test_covariance = beluga_estimation::Matrix3d::Identity() * 0.1;
 
-  beluga_estimation::SE2NormalDistribution dist(test_mean, test_covariance);
+  const beluga_estimation::SE2NormalDistribution dist(test_mean, test_covariance);
 
   // Definition of Done: Successful query of its mean
   std::vector<double> mean_out_vec(4, 0.0);
-  beluga_estimation::std_future::span<double> mean_out(mean_out_vec.data(), mean_out_vec.size());
+  const beluga_estimation::std_future::span<double> mean_out(mean_out_vec.data(), mean_out_vec.size());
   dist.ComputeMean(mean_out);
 
   // mean_out should be [cos(pi/2), sin(pi/2), 1.0, 2.0]
@@ -126,7 +127,7 @@ TEST_F(SE2NormalDistributionTest, ConstructionAndQuery) {
 }
 
 TEST_F(SE2NormalDistributionTest, Sample) {
-  beluga_estimation::SE2NormalDistribution dist(mean, covariance);
+  const beluga_estimation::SE2NormalDistribution dist(mean, covariance);
 
   // Sample
   beluga_estimation::RandomNumberGenerator rng(42);  // deterministic seed
@@ -142,7 +143,7 @@ TEST_F(SE2NormalDistributionTest, Sample) {
 }
 
 TEST_F(SE2NormalDistributionTest, LogProbability) {
-  beluga_estimation::SE2NormalDistribution dist(mean, covariance);
+  const beluga_estimation::SE2NormalDistribution dist(mean, covariance);
 
   // The log-prob of a sample should be negative and relatively close to the mean's log-prob
   std::vector<double> mean_vec(4, 0.0);
@@ -163,7 +164,7 @@ TEST_F(SE2NormalDistributionTest, LogProbability) {
 }
 
 TEST_F(SE2NormalDistributionTest, LogProbabilityAtMean) {
-  beluga_estimation::SE2NormalDistribution dist(mean, covariance);
+  const beluga_estimation::SE2NormalDistribution dist(mean, covariance);
 
   // Log-probability at mean should be higher than at perturbed poses
   const double log_prob_at_mean = dist.LogProbability(mean);
@@ -177,7 +178,7 @@ TEST_F(SE2NormalDistributionTest, LogProbabilityAtMean) {
 }
 
 TEST_F(SE2NormalDistributionTest, MarginalizeReturnsNullptr) {
-  beluga_estimation::SE2NormalDistribution dist(mean, covariance);
+  const beluga_estimation::SE2NormalDistribution dist(mean, covariance);
 
   // SE(2) tangent space is 3D. Full marginalization (all 3 dimensions) is
   // supported and returns the distribution. Partial marginalization of a
@@ -195,20 +196,20 @@ TEST_F(SE2NormalDistributionTest, MarginalizeReturnsNullptr) {
 // ============================================================================
 
 TEST_F(SE2NormalDistributionTest, CalculateResidual) {
-  beluga_estimation::SE2NormalDistribution dist(mean, covariance);
+  const beluga_estimation::SE2NormalDistribution dist(mean, covariance);
 
   // Residual at the mean is zero.
-  beluga_estimation::Vector3d residual_at_mean = dist.CalculateResidual(mean);
+  const beluga_estimation::Vector3d residual_at_mean = dist.CalculateResidual(mean);
   EXPECT_NEAR(residual_at_mean.norm(), 0.0, kTolerance);
 
   // Residual at a displaced pose is non-zero.
-  beluga_estimation::SE2<double> displaced =
+  const beluga_estimation::SE2<double> displaced =
       mean * beluga_estimation::SE2<double>::exp(beluga_estimation::Vector3d(0.5, 0.0, 0.0));
-  beluga_estimation::Vector3d residual_at_displaced = dist.CalculateResidual(displaced);
+  const beluga_estimation::Vector3d residual_at_displaced = dist.CalculateResidual(displaced);
   EXPECT_GT(residual_at_displaced.norm(), 0.0);
 
   // Matches manual computation: (mean^{-1} * displaced).log()
-  beluga_estimation::Vector3d expected = (mean.inverse() * displaced).log();
+  const beluga_estimation::Vector3d expected = (mean.inverse() * displaced).log();
   EXPECT_TRUE(residual_at_displaced.isApprox(expected, kTolerance));
 }
 

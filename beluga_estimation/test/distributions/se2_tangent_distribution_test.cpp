@@ -79,7 +79,7 @@ TEST_F(SE2TangentDistributionTest, MeanAtOrigin) {
 
 TEST_F(SE2TangentDistributionTest, MeanWithNonZeroTangent) {
   // ambient_mean = origin ⊕ tangent_mean
-  beluga_estimation::Vector3d tangent_mean(1.0, 0.0, 0.0);
+  const beluga_estimation::Vector3d tangent_mean(1.0, 0.0, 0.0);
   auto normal = std::make_shared<NormalDistribution_<double, 3>>(tangent_mean, beluga_estimation::Matrix3d::Identity());
   const SE2TangentDistribution_<double> dist(normal, origin_);
 
@@ -141,7 +141,7 @@ TEST_F(SE2TangentDistributionTest, SamplesAreValidSE2) {
 
 TEST_F(SE2TangentDistributionTest, SampleMatchesDistributionParameters) {
   // Use a non-diagonal covariance so cross-term accuracy is visible.
-  beluga_estimation::Vector3d tangent_mean(0.5, -0.3, 0.1);
+  const beluga_estimation::Vector3d tangent_mean(0.5, -0.3, 0.1);
   beluga_estimation::Matrix3d cov;
   cov << 0.25, 0.05, 0.0, 0.05, 0.16, 0.0, 0.0, 0.0, 0.09;
 

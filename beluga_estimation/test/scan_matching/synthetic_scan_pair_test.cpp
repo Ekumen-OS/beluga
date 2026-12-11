@@ -50,7 +50,7 @@ TEST(SyntheticScanPair, ExactCombinedTransformAndWraparound) {
 }
 
 TEST(SyntheticScanPair, IsDeterministicForFixedSeed) {
-  SyntheticScanCorruption corruption{0.65, 0.1, 2, 2, 7.0};
+  const SyntheticScanCorruption corruption{0.65, 0.1, 2, 2, 7.0};
   beluga_estimation::RandomNumberGenerator first_generator(123);
   beluga_estimation::RandomNumberGenerator second_generator(123);
   const auto first = beluga_estimation::testing::MakeSyntheticScanPair<double>(

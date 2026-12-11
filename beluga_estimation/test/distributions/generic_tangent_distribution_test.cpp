@@ -123,7 +123,7 @@ TEST(GenericTangentDistribution, LogProbabilityViaVirtualInterface) {
   const GenericTangentDistribution_<double> dist(manifold, normal);
 
   std::vector<double> value{1.0, 0.5};
-  double log_prob = dist.LogProbability(std_future::span<const double>(value.data(), 2));
+  const double log_prob = dist.LogProbability(std_future::span<const double>(value.data(), 2));
 
   // Expected: -0.5 * (2*log(2π) + 1² + 0.5²)
   const double expected = -0.5 * (2.0 * std::log(2.0 * M_PI) + 1.25);

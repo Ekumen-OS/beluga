@@ -74,21 +74,23 @@ class TestImu : public beluga_estimation::msg::Imu {
 
   [[nodiscard]] beluga_estimation::TimePoint GetTimestamp() const final { return timestamp_; }
 
-  std::string_view GetFrameId() const final { return frame_id_; }
+  [[nodiscard]] std::string_view GetFrameId() const final { return frame_id_; }
 
   [[nodiscard]] QuaternionView GetOrientation() const final { return QuaternionView(orientation_.coeffs().data()); }
 
-  Vector3View GetAngularVelocity() const final { return Vector3View(angular_velocity_.data()); }
+  [[nodiscard]] Vector3View GetAngularVelocity() const final { return Vector3View(angular_velocity_.data()); }
 
   [[nodiscard]] Vector3View GetLinearAcceleration() const final { return Vector3View(linear_acceleration_.data()); }
 
-  Matrix3View GetOrientationCovariance() const final { return Matrix3View(orientation_covariance_.data()); }
+  [[nodiscard]] Matrix3View GetOrientationCovariance() const final {
+    return Matrix3View(orientation_covariance_.data());
+  }
 
   [[nodiscard]] Matrix3View GetAngularVelocityCovariance() const final {
     return Matrix3View(angular_velocity_covariance_.data());
   }
 
-  Matrix3View GetLinearAccelerationCovariance() const final {
+  [[nodiscard]] Matrix3View GetLinearAccelerationCovariance() const final {
     return Matrix3View(linear_acceleration_covariance_.data());
   }
 
@@ -227,12 +229,12 @@ TEST_F(IMUProbeTest, ConfigurationDefaults) {
 }
 
 TEST_F(IMUProbeTest, ConstructionWithExplicitConfig) {
-  EXPECT_NO_THROW({ IMUProbe probe(middleware_, MakeConfig()); });
+  EXPECT_NO_THROW({ const IMUProbe probe(middleware_, MakeConfig()); });
 }
 
 TEST_F(IMUProbeTest, ConstructionFromParams) {
   ExpectDefaultParams(0.0);
-  EXPECT_NO_THROW({ IMUProbe probe(middleware_, "test."); });
+  EXPECT_NO_THROW({ const IMUProbe probe(middleware_, "test."); });
 }
 
 // =============================================================================
@@ -287,7 +289,7 @@ TEST_F(IMUProbeTest, ProcessAngularVelocityMessage) {
 
   // In 3D mode the gyro constrains the angular slice of the 6D velocity variable.
   const Identifier variable_id{std::string(IMUProbe::kVelocityName), timestamp};
-  Identifier constraint_id{"imu/velocity/measurement", timestamp};
+  const Identifier constraint_id{"imu/velocity/measurement", timestamp};
   auto variable = ctx.dbn.GetVariable<EuclideanVariable_<double>>(variable_id);
   ASSERT_TRUE(variable);
   auto variable_ptr = Unwrap(variable);
@@ -318,7 +320,7 @@ TEST_F(IMUProbeTest, ProcessAngularVelocityMessage2DMode) {
 
   // In 2D mode the gyro constrains the angular slice of the 3D velocity variable.
   const Identifier variable_id{std::string(IMUProbe::kVelocityName), timestamp};
-  Identifier constraint_id{"imu/velocity/measurement", timestamp};
+  const Identifier constraint_id{"imu/velocity/measurement", timestamp};
   auto variable = ctx.dbn.GetVariable<EuclideanVariable_<double>>(variable_id);
   ASSERT_TRUE(variable);
   auto variable_ptr = Unwrap(variable);
@@ -379,7 +381,7 @@ TEST_F(IMUProbeTest, VelocityMaskSelectsAngularCoordinates) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier constraint_id{"imu/velocity/measurement", timestamp};
+  const Identifier constraint_id{"imu/velocity/measurement", timestamp};
   auto constraint = Unwrap(ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id));
   ASSERT_NE(constraint, nullptr);
   EXPECT_EQ(constraint->ResidualSize(), 1U);
@@ -408,7 +410,7 @@ TEST_F(IMUProbeTest, AccelerationMaskSelectsLinearCoordinates) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier constraint_id{"imu/acceleration/measurement", timestamp};
+  const Identifier constraint_id{"imu/acceleration/measurement", timestamp};
   auto constraint = Unwrap(ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id));
   ASSERT_NE(constraint, nullptr);
   EXPECT_EQ(constraint->ResidualSize(), 2U);
@@ -448,7 +450,7 @@ TEST_F(IMUProbeTest, AccelerationMask2DUsesPlanarLinearCoordinates) {
     EXPECT_EQ(acceleration->Size(), 3U);
   }
 
-  Identifier constraint_id{"imu/acceleration/measurement", timestamp};
+  const Identifier constraint_id{"imu/acceleration/measurement", timestamp};
   auto constraint = Unwrap(ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id));
   ASSERT_NE(constraint, nullptr);
   EXPECT_EQ(constraint->ResidualSize(), 1U);
@@ -657,7 +659,7 @@ TEST_F(IMUProbeTest, LinearAccelerationLeverArmTransform3D) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier constraint_id{"imu/acceleration/measurement", timestamp};
+  const Identifier constraint_id{"imu/acceleration/measurement", timestamp};
   auto constraint_result = ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint_result);
   auto constraint = Unwrap(constraint_result);
@@ -724,7 +726,7 @@ TEST_F(IMUProbeTest, LinearAccelerationLeverArmTransform2D) {
     EXPECT_EQ(acceleration->Size(), 3U);
   }
 
-  Identifier constraint_id{"imu/acceleration/measurement", timestamp};
+  const Identifier constraint_id{"imu/acceleration/measurement", timestamp};
   auto constraint_result = ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint_result);
   auto constraint = Unwrap(constraint_result);

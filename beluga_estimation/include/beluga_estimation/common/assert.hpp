@@ -86,8 +86,7 @@
 #define BELUGA_ESTIMATION_ASSERT_IS_ARMED
 #endif
 
-namespace beluga_estimation {
-namespace internal {
+namespace beluga_estimation::internal {
 
 /// @brief Detection idiom: evaluates to `true` if `T` is a `Result`-like type.
 template <typename T, typename = void>
@@ -148,8 +147,7 @@ void AppendResultError(std::string& message, const Result& result) {
   throw std::runtime_error(message);
 }
 
-}  // namespace internal
-}  // namespace beluga_estimation
+}  // namespace beluga_estimation::internal
 
 // ---------------------------------------------------------------------------
 // BELUGA_ESTIMATION_DEMAND — always armed, throws std::runtime_error on failure.

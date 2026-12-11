@@ -47,11 +47,11 @@ TYPED_TEST(NormalPriorConstraintTypedTest, ConstructorAndIdentifiers) {
   const Identifier id{"test_prior"};
   const Identifier target_id{"x"};
 
-  Eigen::Vector<TypeParam, 3> mean{{1.0, 2.0, 3.0}};
-  Eigen::Matrix<TypeParam, 3, 3> cov = Eigen::Matrix<TypeParam, 3, 3>::Identity();
+  const Eigen::Vector<TypeParam, 3> mean{{1.0, 2.0, 3.0}};
+  const Eigen::Matrix<TypeParam, 3, 3> cov = Eigen::Matrix<TypeParam, 3, 3>::Identity();
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 3>>(mean, cov);
 
-  NormalPriorConstraint_<TypeParam, 3> constraint(id, target_id, dist);
+  const NormalPriorConstraint_<TypeParam, 3> constraint(id, target_id, dist);
 
   EXPECT_TRUE(constraint.HasDependentVariables());
   EXPECT_FALSE(constraint.HasConditioningVariables());
@@ -64,14 +64,14 @@ TYPED_TEST(NormalPriorConstraintTypedTest, ComputeLogLikelihood) {
   const Identifier id{"test"};
   const Identifier target_id{"x"};
 
-  Eigen::Vector<TypeParam, 2> mean{{5.0, -2.0}};
-  Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
+  const Eigen::Vector<TypeParam, 2> mean{{5.0, -2.0}};
+  const Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
 
-  NormalPriorConstraint_<TypeParam, 2> constraint(id, target_id, dist);
+  const NormalPriorConstraint_<TypeParam, 2> constraint(id, target_id, dist);
 
-  Eigen::Vector<TypeParam, 2> x_perfect{{5.0, -2.0}};
-  Eigen::Vector<TypeParam, 2> x_offset{{6.0, -2.0}};
+  const Eigen::Vector<TypeParam, 2> x_perfect{{5.0, -2.0}};
+  const Eigen::Vector<TypeParam, 2> x_offset{{6.0, -2.0}};
 
   auto log_likelihood_perfect = constraint.ComputeLogLikelihood(x_perfect);
   auto log_likelihood_offset = constraint.ComputeLogLikelihood(x_offset);
@@ -85,10 +85,10 @@ TYPED_TEST(NormalPriorConstraintTypedTest, TakeSamples) {
   const Identifier id{"test"};
   const Identifier target_id{"x"};
 
-  Eigen::Vector<TypeParam, 2> mean{{10.0, -5.0}};
-  Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity() * 0.01;
+  const Eigen::Vector<TypeParam, 2> mean{{10.0, -5.0}};
+  const Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity() * 0.01;
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
-  NormalPriorConstraint_<TypeParam, 2> constraint(id, target_id, dist);
+  const NormalPriorConstraint_<TypeParam, 2> constraint(id, target_id, dist);
 
   std::vector<Eigen::Vector<TypeParam, 2>> x_samples(3);
 
@@ -97,7 +97,7 @@ TYPED_TEST(NormalPriorConstraintTypedTest, TakeSamples) {
 
   // All samples should be close to mean
   for (const auto& sample : x_samples) {
-    TypeParam error = (sample - mean).norm();
+    const TypeParam error = (sample - mean).norm();
     EXPECT_NEAR(error, 0.0, 0.5);
   }
 }
@@ -106,11 +106,11 @@ TYPED_TEST(NormalPriorConstraintTypedTest, CalcMean) {
   const Identifier id{"test"};
   const Identifier target_id{"x"};
 
-  Eigen::Vector<TypeParam, 3> mean{{1.0, 2.0, 3.0}};
-  Eigen::Matrix<TypeParam, 3, 3> cov = Eigen::Matrix<TypeParam, 3, 3>::Identity();
+  const Eigen::Vector<TypeParam, 3> mean{{1.0, 2.0, 3.0}};
+  const Eigen::Matrix<TypeParam, 3, 3> cov = Eigen::Matrix<TypeParam, 3, 3>::Identity();
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 3>>(mean, cov);
 
-  NormalPriorConstraint_<TypeParam, 3> constraint(id, target_id, dist);
+  const NormalPriorConstraint_<TypeParam, 3> constraint(id, target_id, dist);
 
   Eigen::Vector<TypeParam, 3> x_mean;
   constraint.CalcMean(x_mean);
@@ -124,12 +124,12 @@ TYPED_TEST(NormalPriorConstraintTypedTest, CalcCovariance) {
   const Identifier id{"test"};
   const Identifier target_id{"x"};
 
-  Eigen::Vector<TypeParam, 2> mean{{0.0, 0.0}};
+  const Eigen::Vector<TypeParam, 2> mean{{0.0, 0.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov;
   cov << 2.0, 1.0, 1.0, 3.0;
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
 
-  NormalPriorConstraint_<TypeParam, 2> constraint(id, target_id, dist);
+  const NormalPriorConstraint_<TypeParam, 2> constraint(id, target_id, dist);
 
   Eigen::Matrix<TypeParam, 2, 2, Eigen::RowMajor> covariance;
   constraint.CalcCovariance(covariance);
@@ -144,13 +144,13 @@ TYPED_TEST(NormalPriorConstraintTypedTest, CalcResidual) {
   const Identifier id{"test"};
   const Identifier target_id{"x"};
 
-  Eigen::Vector<TypeParam, 2> mean{{3.0, 4.0}};
-  Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
+  const Eigen::Vector<TypeParam, 2> mean{{3.0, 4.0}};
+  const Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
 
-  NormalPriorConstraint_<TypeParam, 2> constraint(id, target_id, dist);
+  const NormalPriorConstraint_<TypeParam, 2> constraint(id, target_id, dist);
 
-  Eigen::Vector<TypeParam, 2> x{{5.0, 7.0}};
+  const Eigen::Vector<TypeParam, 2> x{{5.0, 7.0}};
   Eigen::Vector<TypeParam, 2> residual;
 
   constraint.CalcResidual(x, residual);
@@ -167,13 +167,13 @@ TYPED_TEST(NormalPriorConstraintTypedTest, CalcResidualWithJacobian) {
   const Identifier id{"test"};
   const Identifier target_id{"x"};
 
-  Eigen::Vector<TypeParam, 2> mean{{0.0, 0.0}};
-  Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
+  const Eigen::Vector<TypeParam, 2> mean{{0.0, 0.0}};
+  const Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
 
-  NormalPriorConstraint_<TypeParam, 2> constraint(id, target_id, dist);
+  const NormalPriorConstraint_<TypeParam, 2> constraint(id, target_id, dist);
 
-  Eigen::Vector<TypeParam, 2> x{{1.0, 2.0}};
+  const Eigen::Vector<TypeParam, 2> x{{1.0, 2.0}};
   Eigen::Vector<TypeParam, 2> residual;
   Eigen::Matrix<TypeParam, 2, 2, Eigen::RowMajor> jacobian;
 
@@ -197,10 +197,10 @@ TEST(NormalPriorConstraintTypedTest, DynamicDimension) {
   constexpr int N = 4;
   Eigen::VectorXd mean(N);
   mean << 1.0, 2.0, 3.0, 4.0;
-  Eigen::MatrixXd cov = Eigen::MatrixXd::Identity(N, N) * 0.1;
+  const Eigen::MatrixXd cov = Eigen::MatrixXd::Identity(N, N) * 0.1;
   auto dist = std::make_shared<NormalDistribution_<double>>(mean, cov);
 
-  NormalPriorConstraint_<double> constraint(id, target_id, dist);
+  const NormalPriorConstraint_<double> constraint(id, target_id, dist);
 
   EXPECT_FALSE(constraint.HasConditioningVariables());
   EXPECT_TRUE(constraint.HasDependentVariables());
@@ -230,11 +230,11 @@ TYPED_TEST(NormalPriorConstraintViewTest, ComputeLogLikelihood) {
   const Identifier id{"test"};
   const Identifier target_id{"x"};
 
-  Eigen::Vector<TypeParam, 2> mean{{5.0, -2.0}};
-  Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
+  const Eigen::Vector<TypeParam, 2> mean{{5.0, -2.0}};
+  const Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
 
-  NormalPriorConstraint_<TypeParam, 2> constraint(id, target_id, dist);
+  const NormalPriorConstraint_<TypeParam, 2> constraint(id, target_id, dist);
 
   std::vector<Eigen::Vector<TypeParam, 2>> dependent = {{5.0, -2.0}};
   std::vector<Eigen::Vector<TypeParam, 2>> empty_conditioning;
@@ -249,10 +249,10 @@ TYPED_TEST(NormalPriorConstraintViewTest, TakeSamples) {
   const Identifier id{"test"};
   const Identifier target_id{"x"};
 
-  Eigen::Vector<TypeParam, 2> mean{{10.0, -5.0}};
-  Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity() * 0.01;
+  const Eigen::Vector<TypeParam, 2> mean{{10.0, -5.0}};
+  const Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity() * 0.01;
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
-  NormalPriorConstraint_<TypeParam, 2> constraint(id, target_id, dist);
+  const NormalPriorConstraint_<TypeParam, 2> constraint(id, target_id, dist);
 
   std::vector<Eigen::Vector<TypeParam, 2>> empty_conditioning;
   std::vector<std::vector<Eigen::Vector<TypeParam, 2>>> sampled = {
@@ -263,7 +263,7 @@ TYPED_TEST(NormalPriorConstraintViewTest, TakeSamples) {
 
   // Check all samples are close to mean
   for (const auto& sample : sampled[0]) {
-    TypeParam error = (sample - mean).norm();
+    const TypeParam error = (sample - mean).norm();
     EXPECT_NEAR(error, 0.0, 0.5);
   }
 }

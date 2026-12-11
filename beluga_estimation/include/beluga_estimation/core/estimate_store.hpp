@@ -107,7 +107,7 @@ class EstimateStore_ final {
   ///         success, or an error with `Error::kFailure` if the stored estimate
   ///         has a different type.
   template <typename E>
-  Result_<std::shared_ptr<const E>> Get(const Identifier& id) const {
+  [[nodiscard]] Result_<std::shared_ptr<const E>> Get(const Identifier& id) const {
     return safe_dynamic_pointer_cast<const E>(Get(id), "estimate", id.name);
   }
 
@@ -119,7 +119,7 @@ class EstimateStore_ final {
   ///         success, or an error with `Error::kFailure` if the stored estimate
   ///         has a different type.
   template <typename E>
-  Result_<std::shared_ptr<const E>> GetLatest(std::string_view name) const {
+  [[nodiscard]] Result_<std::shared_ptr<const E>> GetLatest(std::string_view name) const {
     return safe_dynamic_pointer_cast<const E>(GetLatest(name), "estimate", name);
   }
 
@@ -160,7 +160,7 @@ class EstimateStore_ final {
   ///         `Ok(estimate)` on success, or an error with `Error::kFailure` if
   ///         the stored estimate has a different type.
   template <typename E>
-  Result_<std::shared_ptr<const E>> GetLatestForVariable(const Identifier& id) const {
+  [[nodiscard]] Result_<std::shared_ptr<const E>> GetLatestForVariable(const Identifier& id) const {
     return safe_dynamic_pointer_cast<const E>(GetLatestForVariable(id), "estimate", id.name);
   }
 

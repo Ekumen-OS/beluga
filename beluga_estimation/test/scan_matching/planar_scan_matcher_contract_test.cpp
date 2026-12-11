@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <limits>
@@ -59,12 +60,7 @@ class FakeMatcher : public PlanarScanMatcher {
 
  private:
   static bool AllFinite(beluga_estimation::experimental::PlanarScanView<double> scan) {
-    for (const auto& point : scan) {
-      if (!point.allFinite()) {
-        return false;
-      }
-    }
-    return true;
+    return std::all_of(scan.begin(), scan.end(), [](const auto& point) { return point.allFinite(); });
   }
 
   PlanarScanMatchOutcome outcome_;
@@ -78,8 +74,14 @@ TEST(PlanarScanMatcher, AcceptsSpansAndPreservesTransformConvention) {
   const FakeMatcher matcher(PlanarScanMatchOutcome::kConverged);
   const auto result = matcher.Match(pair.reference, pair.target, expected);
   ASSERT_TRUE(result.reference_T_target);
+  if (!result.reference_T_target.has_value()) {
+    return;
+  }
   ExpectPoseNear(result.reference_T_target.value(), expected);
   ASSERT_TRUE(result.diagnostics.candidate_count);
+  if (!result.diagnostics.candidate_count.has_value()) {
+    return;
+  }
   EXPECT_EQ(result.diagnostics.candidate_count.value(), pair.reference.size() + pair.target.size());
 }
 
@@ -100,6 +102,9 @@ TEST(PlanarScanMatcher, ReportsEveryOutcomeWithPermittedEstimateSemantics) {
     EXPECT_EQ(result.diagnostics.iteration_count, 3U);
     ASSERT_TRUE(result.diagnostics.candidate_count);
     ASSERT_TRUE(result.diagnostics.score);
+    if (!result.diagnostics.score.has_value()) {
+      return;
+    }
     EXPECT_DOUBLE_EQ(result.diagnostics.score.value(), 0.25);
   }
 

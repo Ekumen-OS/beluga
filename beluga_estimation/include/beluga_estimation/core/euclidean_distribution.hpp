@@ -118,7 +118,7 @@ class EuclideanDistribution_ : public Distribution_<T> {
    * Creates an @c beluga_estimation::Map from the span and delegates to
    [[nodiscard]] * @ref LogProbability(beluga_estimation::Ref<const Vector<T, N>>).
    */
-  T LogProbability(std_future::span<const T> value) const override {
+  [[nodiscard]] T LogProbability(std_future::span<const T> value) const override {
     BELUGA_ESTIMATION_ASSERT(value.size() == this->DomainSize(), "value span must have size N");
     return this->LogProbability(
         beluga_estimation::Map<const VectorX<T>>(value.data(), static_cast<Eigen::Index>(value.size())));

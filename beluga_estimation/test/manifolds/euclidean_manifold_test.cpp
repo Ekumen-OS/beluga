@@ -56,7 +56,7 @@ TEST_F(EuclideanManifoldTest, PlusOperation) {
       beluga_estimation::to_view(lhs), beluga_estimation::to_view(rhs), beluga_estimation::to_view(result),
       std::nullopt, std::nullopt);
 
-  beluga_estimation::Vector3d expected(1.5, 1.0, 5.5);
+  const beluga_estimation::Vector3d expected(1.5, 1.0, 5.5);
   EXPECT_THAT(result, Pointwise(IsApproxEqual(), expected));
 }
 
@@ -69,7 +69,7 @@ TEST_F(EuclideanManifoldTest, MinusOperation) {
       beluga_estimation::to_view(lhs), beluga_estimation::to_view(rhs), beluga_estimation::to_view(result),
       std::nullopt, std::nullopt);
 
-  beluga_estimation::Vector3d expected(0.5, -1.0, 2.5);
+  const beluga_estimation::Vector3d expected(0.5, -1.0, 2.5);
   EXPECT_THAT(result, Pointwise(IsApproxEqual(), expected));
 }
 

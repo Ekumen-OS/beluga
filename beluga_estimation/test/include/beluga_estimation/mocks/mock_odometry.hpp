@@ -38,8 +38,8 @@ class MockHeader : public beluga_estimation::msg::Header {
   explicit MockHeader(beluga_estimation::TimePoint stamp) : stamp_(stamp) {}
 
   [[nodiscard]] beluga_estimation::TimePoint GetStamp() const override { return stamp_; }
-  std::string_view GetFrameId() const override { return "odom"; }
-  const void* GetNativeHandle() const override { return nullptr; }
+  [[nodiscard]] std::string_view GetFrameId() const override { return "odom"; }
+  [[nodiscard]] const void* GetNativeHandle() const override { return nullptr; }
 
  private:
   beluga_estimation::TimePoint stamp_;
@@ -112,15 +112,15 @@ class MockOdometry : public beluga_estimation::msg::Odometry {
   }
 
   [[nodiscard]] beluga_estimation::TimePoint GetTimestamp() const override { return timestamp_; }
-  std::string_view GetFrameId() const override { return frame_id_; }
-  std::string_view GetBodyFrameId() const override { return body_frame_id_; }
+  [[nodiscard]] std::string_view GetFrameId() const override { return frame_id_; }
+  [[nodiscard]] std::string_view GetBodyFrameId() const override { return body_frame_id_; }
   [[nodiscard]] const void* GetNativeHandle() const override { return nullptr; }
 
-  SE3View GetPose() const override { return SE3View(pose_.data()); }
+  [[nodiscard]] SE3View GetPose() const override { return SE3View(pose_.data()); }
 
   [[nodiscard]] Vector6View GetTwist() const override { return Vector6View(twist_.data()); }
 
-  Matrix6View GetPoseCovariance() const override { return Matrix6View(pose_cov_.data()); }
+  [[nodiscard]] Matrix6View GetPoseCovariance() const override { return Matrix6View(pose_cov_.data()); }
 
   [[nodiscard]] Matrix6View GetTwistCovariance() const override { return Matrix6View(twist_cov_.data()); }
 

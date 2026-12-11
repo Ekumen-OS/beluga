@@ -19,8 +19,7 @@
 
 #include <beluga_estimation/middleware/message_pipe.hpp>
 
-namespace beluga_estimation {
-namespace detail {
+namespace beluga_estimation::detail {
 
 namespace {
 
@@ -57,5 +56,4 @@ std::shared_ptr<MessagePipeImpl> CreateMessagePipeImpl() {
   return std::make_shared<ConcurrentMessagePipeImpl>();
 }
 
-}  // namespace detail
-}  // namespace beluga_estimation
+}  // namespace beluga_estimation::detail

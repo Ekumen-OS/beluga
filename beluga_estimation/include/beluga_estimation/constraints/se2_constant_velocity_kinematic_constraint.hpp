@@ -77,7 +77,7 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
   }
 
   [[nodiscard]] bool HasDependentVariables() const override { return true; }
-  bool HasConditioningVariables() const override { return true; }
+  [[nodiscard]] bool HasConditioningVariables() const override { return true; }
 
   [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override {
     return std_future::span<const Identifier>(dependent_ids_.data(), dependent_ids_.size());
@@ -141,10 +141,10 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
     J.template block<3, 3>(0, 0) = delta.inverse().Adj();
     // d(vel_j) / d(vel_i) = I.
     J.template block<3, 3>(3, 3) = beluga_estimation::Matrix3<T>::Identity();
-    // NOLINTNEXTLINE(readability-identifier-naming)
     // d(pose_j) / d(vel_i) = dt * Jr(vel_i * dt), BCH: Jr(ξ) ≈ I - ad(ξ)/2.
     // Ref: sola2018micro, Eq. (70) (BCH) and App. C (SE2 specifics).
     const beluga_estimation::Vector3<T> w = vel_i * dt_;
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Matrix3<T> Jr = beluga_estimation::Matrix3<T>::Identity();
     Jr(0, 1) = w(2) / T{2};
     Jr(1, 0) = -w(2) / T{2};
@@ -298,7 +298,7 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
 
  private:
   [[nodiscard]] const Identifier& PoseIId() const { return conditioning_ids_[0]; }
-  const Identifier& PoseJId() const { return dependent_ids_[0]; }
+  [[nodiscard]] const Identifier& PoseJId() const { return dependent_ids_[0]; }
 
   static T CalculateDt(const Identifier& pose_i_id, const Identifier& pose_j_id) {
     using std::chrono::duration;

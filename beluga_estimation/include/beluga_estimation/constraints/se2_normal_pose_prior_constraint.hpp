@@ -49,15 +49,15 @@ class SE2NormalPosePriorConstraint_ : public LocallyNormalConstraint_<T> {
       : LocallyNormalConstraint_<T>(std::move(id)), target_id_{std::move(target_id)}, prior_{prior} {}
 
   [[nodiscard]] bool HasDependentVariables() const override { return true; }
-  bool HasConditioningVariables() const override { return false; }
+  [[nodiscard]] bool HasConditioningVariables() const override { return false; }
 
   [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override { return {&target_id_, 1}; }
 
-  std_future::span<const Identifier> ConditioningVariables() const override { return {}; }
+  [[nodiscard]] std_future::span<const Identifier> ConditioningVariables() const override { return {}; }
 
   [[nodiscard]] std::size_t ResidualSize() const override { return beluga_estimation::SE2<T>::DoF; }
 
-  T ComputeLogLikelihood(
+  [[nodiscard]] T ComputeLogLikelihood(
       view<std_future::span<const T>> dependent_values,
       view<std_future::span<const T>> conditioning_values) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_values.size() == 1);

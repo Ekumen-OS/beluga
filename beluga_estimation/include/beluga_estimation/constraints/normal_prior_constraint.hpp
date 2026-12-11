@@ -77,7 +77,7 @@ class NormalPriorConstraint_ : public LocallyNormalConstraint_<T> {
 
   [[nodiscard]] bool HasDependentVariables() const override { return true; }
 
-  bool HasConditioningVariables() const override { return false; }
+  [[nodiscard]] bool HasConditioningVariables() const override { return false; }
 
   [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override {
     return std_future::span<const Identifier>{&target_id_, 1};
@@ -108,7 +108,7 @@ class NormalPriorConstraint_ : public LocallyNormalConstraint_<T> {
    * @param conditioning_values Values of conditioning variables (must be empty).
    * @return The log-probability density.
    */
-  T ComputeLogLikelihood(
+  [[nodiscard]] T ComputeLogLikelihood(
       view<std_future::span<const T>> dependent_values,
       view<std_future::span<const T>> conditioning_values) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_values.size() == 1);
@@ -195,7 +195,7 @@ class NormalPriorConstraint_ : public LocallyNormalConstraint_<T> {
     BELUGA_ESTIMATION_DEMAND(!jacobian_span, "jacobian computation is not supported for a prior constraint");
     BELUGA_ESTIMATION_DEMAND(!hessian_span, "hessian computation is not supported");
 
-    beluga_estimation::Map<VectorType> mean_map(mean_span);
+    const beluga_estimation::Map<VectorType> mean_map(mean_span);
     CalcMean(mean_map);
   }
 

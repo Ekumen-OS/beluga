@@ -87,7 +87,7 @@ TEST_F(RecursiveFilterTest, BasicConstruction) {
   config.rate = 10.0;
 
   // Construct filter
-  RecursiveFilter filter(middleware_, std::move(config));
+  const RecursiveFilter filter(middleware_, std::move(config));
 
   SUCCEED();  // Just verify it constructs
 }

@@ -73,7 +73,7 @@ class GraphvizDumper_ {
   /// @brief Dumps the Dynamic Bayesian Network to a string in Graphviz format.
   /// @param dbn The network to dump.
   /// @return A string containing the Graphviz code.
-  std::string Dump(const DynamicBayesianNetwork_<T>& dbn) const {
+  [[nodiscard]] std::string Dump(const DynamicBayesianNetwork_<T>& dbn) const {
     std::stringstream ss;
     Dump(ss, dbn);
     return ss.str();

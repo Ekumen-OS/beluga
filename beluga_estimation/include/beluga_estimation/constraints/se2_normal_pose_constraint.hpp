@@ -57,15 +57,15 @@ class SE2NormalPoseConstraint_ : public LocallyNormalConstraint_<T> {
         measurement_{measurement} {}
 
   [[nodiscard]] bool HasDependentVariables() const override { return true; }
-  bool HasConditioningVariables() const override { return true; }
+  [[nodiscard]] bool HasConditioningVariables() const override { return true; }
 
   [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override { return {&target_id_, 1}; }
 
-  std_future::span<const Identifier> ConditioningVariables() const override { return {&source_id_, 1}; }
+  [[nodiscard]] std_future::span<const Identifier> ConditioningVariables() const override { return {&source_id_, 1}; }
 
   [[nodiscard]] std::size_t ResidualSize() const override { return beluga_estimation::SE2<T>::DoF; }
 
-  T ComputeLogLikelihood(
+  [[nodiscard]] T ComputeLogLikelihood(
       view<std_future::span<const T>> dependent_values,
       view<std_future::span<const T>> conditioning_values) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_values.size() == 1);
@@ -117,9 +117,9 @@ class SE2NormalPoseConstraint_ : public LocallyNormalConstraint_<T> {
     mean = xi * measurement_.Mean();
 
     if (jacobian) {
-      // NOLINTNEXTLINE(readability-identifier-naming)
       // State transition Jacobian J = Ad(measurement^-1) for Kalman prediction.
       // Based on Eq. (65) and (99), using the identity in Eq. (33) from \cite sola2018micro.
+      // NOLINTNEXTLINE(readability-identifier-naming)
       auto& J = *jacobian;
       J = measurement_.Mean().inverse().Adj();
     }

@@ -284,7 +284,7 @@ TEST(EstimateStoreImplTest, InterleavedSemanticRemoveAcrossNames) {
   EXPECT_EQ(store.Size(), 3U);
 
   // Semantic remove of "a" must erase BOTH a@1 and a@100, not just the first.
-  std::size_t count = store.Remove(Id("a", 1), MatchScope::kSemantic);
+  const std::size_t count = store.Remove(Id("a", 1), MatchScope::kSemantic);
   EXPECT_EQ(count, 2U);
   EXPECT_EQ(store.Size(), 1U);
   EXPECT_EQ(store.Get(Id("a", 1)), nullptr);
@@ -314,7 +314,7 @@ TEST(EstimateStoreImplTest, RemoveByIdExact) {
   store.Add(Id("x"), MakeEstimate({Id("x")}), MatchScope::kExact);
   EXPECT_EQ(store.Size(), 1U);
 
-  std::size_t count = store.Remove(Id("x"), MatchScope::kExact);
+  const std::size_t count = store.Remove(Id("x"), MatchScope::kExact);
   EXPECT_EQ(count, 1U);
   EXPECT_EQ(store.Size(), 0U);
 
@@ -326,7 +326,7 @@ TEST(EstimateStoreImplTest, RemoveByIdNonExisting) {
   store.Add(Id("a"), MakeEstimate({Id("a")}), MatchScope::kExact);
   EXPECT_EQ(store.Size(), 1U);
 
-  std::size_t count = store.Remove(Id("b"), MatchScope::kExact);
+  const std::size_t count = store.Remove(Id("b"), MatchScope::kExact);
   EXPECT_EQ(count, 0U);
   EXPECT_EQ(store.Size(), 1U);
 }
@@ -338,7 +338,7 @@ TEST(EstimateStoreImplTest, RemoveByIdSemantic) {
   EXPECT_EQ(store.Size(), 2U);
 
   // Remove with kSemantic — should remove all entries with name "x".
-  std::size_t count = store.Remove(Id("x", 1), MatchScope::kSemantic);
+  const std::size_t count = store.Remove(Id("x", 1), MatchScope::kSemantic);
   EXPECT_EQ(count, 2U);
   EXPECT_EQ(store.Size(), 0U);
 }
@@ -350,7 +350,7 @@ TEST(EstimateStoreImplTest, RemoveByIdSemanticDoesNotAffectDifferentName) {
   EXPECT_EQ(store.Size(), 2U);
 
   // Remove "a" with semantic should not affect "b".
-  std::size_t count = store.Remove(Id("a"), MatchScope::kSemantic);
+  const std::size_t count = store.Remove(Id("a"), MatchScope::kSemantic);
   EXPECT_EQ(count, 1U);
   EXPECT_EQ(store.Size(), 1U);
   EXPECT_NE(store.Get(Id("b")), nullptr);

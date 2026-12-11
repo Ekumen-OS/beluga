@@ -147,7 +147,7 @@ TEST_F(NormalDistributionTest, LogProbabilityAbsoluteValue) {
   const beluga_estimation::NormalDistribution_<double, 2> identity_dist(
       beluga_estimation::Vector2d::Zero(), beluga_estimation::Matrix2d::Identity());
 
-  beluga_estimation::Vector2d state = beluga_estimation::Vector2d::Zero();
+  const beluga_estimation::Vector2d state = beluga_estimation::Vector2d::Zero();
   const double log_prob = identity_dist.LogProbability(state);
 
   // For a 2D standard normal distribution evaluated at the mean,
@@ -218,7 +218,7 @@ TEST_F(NormalDistributionDeathTest, AssertOnSizeMismatch) {
 }
 
 TEST_F(NormalDistributionDeathTest, AssertOnCovarianceSizeMismatch) {
-  beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
+  const beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
 
   // Intentionally wrong size (3x3 instead of 2x2)
   beluga_estimation::Matrix3d bad_result = beluga_estimation::Matrix3d::Zero();
@@ -228,7 +228,7 @@ TEST_F(NormalDistributionDeathTest, AssertOnCovarianceSizeMismatch) {
 }
 
 TEST_F(NormalDistributionDeathTest, AssertOnLogProbabilitySizeMismatch) {
-  beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
+  const beluga_estimation::NormalDistribution_<double, 2> dist(mean, covariance);
 
   std::vector<double> bad_state(1, 0.0);  // 1D instead of 2D
   EXPECT_DEBUG_DEATH(
@@ -237,7 +237,7 @@ TEST_F(NormalDistributionDeathTest, AssertOnLogProbabilitySizeMismatch) {
 
 TEST_F(NormalDistributionDeathTest, AssertOnNonPositiveDefiniteCovariance) {
   // A matrix of all zeros is symmetric, but NOT strictly positive definite.
-  beluga_estimation::Matrix2d bad_covariance = beluga_estimation::Matrix2d::Zero();
+  const beluga_estimation::Matrix2d bad_covariance = beluga_estimation::Matrix2d::Zero();
 
   // Positive definiteness is asserted on construction (debug builds only).
   EXPECT_DEBUG_DEATH(
@@ -273,9 +273,9 @@ TEST(NormalDistributionDynamicTest, LogProbabilityCalculatesCorrectly) {
   Eigen::MatrixXd covariance(2, 2);
   covariance.setIdentity();
 
-  beluga_estimation::NormalDistribution dist(mean, covariance);
+  const beluga_estimation::NormalDistribution dist(mean, covariance);
 
-  Eigen::VectorXd state = Eigen::VectorXd::Zero(2);
+  const Eigen::VectorXd state = Eigen::VectorXd::Zero(2);
   const double log_prob = dist.LogProbability(state);
 
   const double expected_log_prob = -std::log(2 * M_PI);

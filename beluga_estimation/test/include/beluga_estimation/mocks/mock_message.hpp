@@ -30,7 +30,7 @@ class MockMessage : public Message {
 
   [[nodiscard]] MessageId GetId() const final { return GetStaticId(); }
 
-  const void* GetNativeHandle() const final { return nullptr; }
+  [[nodiscard]] const void* GetNativeHandle() const final { return nullptr; }
 };
 
 }  // namespace beluga_estimation

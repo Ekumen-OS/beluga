@@ -84,7 +84,7 @@ BELUGA_ESTIMATION_REGISTER_TYPE(ImageMoveOnly, DataMoveOnly);
 
 class FailingData : public Data {
  public:
-  std::string Type() const override { return "failing"; }
+  [[nodiscard]] std::string Type() const override { return "failing"; }
 
   static beluga_estimation::Result_<std::unique_ptr<FailingData>> Make(std::string /*prefix*/) {
     return beluga_estimation::Err(beluga_estimation::Error::kFailure, "original failure detail");
@@ -132,7 +132,7 @@ TEST(RegistryTest, MakeInstanceTakesRvalueArguments) {
 
 TEST(RegistryTest, MakeInstanceTakesLvalueArguments) {
   auto registry = beluga_estimation::Registry<Data>::Instance();
-  std::string prefix = "canary";
+  const std::string prefix = "canary";
   auto data = registry->MakeInstance("Audio", prefix);
   ASSERT_TRUE(data);
   ASSERT_NE(*data, nullptr);
@@ -150,8 +150,8 @@ TEST(RegistryTest, MakeInstanceTakesConstLvalueArguments) {
 
 TEST(RegistryTest, MakeInstanceTakesRefLvalueArguments) {
   auto registry = beluga_estimation::Registry<Data>::Instance();
-  std::string prefix = "canary";
-  std::string& prefix_ref = prefix;
+  const std::string prefix = "canary";
+  const std::string& prefix_ref = prefix;
   auto data = registry->MakeInstance("Audio", prefix_ref);
   ASSERT_TRUE(data);
   ASSERT_NE(*data, nullptr);

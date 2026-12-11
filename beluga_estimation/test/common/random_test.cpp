@@ -60,7 +60,7 @@ TEST(RandomNumberGenerator, DifferentSeedsDifferentSequences) {
 }
 
 TEST(RandomNumberGenerator, ConstructFromEngine) {
-  std::mt19937_64 engine(42);
+  const std::mt19937_64 engine(42);
   beluga_estimation::RandomNumberGenerator rng(engine);
   auto value = rng();
   EXPECT_GE(value, beluga_estimation::RandomNumberGenerator::min());
@@ -127,7 +127,7 @@ TEST(RandomNumberGenerator, MoveAssignment) {
 TEST(RandomNumberGenerator, CopyAfterMove) {
   beluga_estimation::RandomNumberGenerator rng1(42);
 
-  beluga_estimation::RandomNumberGenerator rng2(std::move(rng1));
+  const beluga_estimation::RandomNumberGenerator rng2(std::move(rng1));
 
   // NOLINTNEXTLINE(bugprone-use-after-move)
   beluga_estimation::RandomNumberGenerator rng3(rng1);

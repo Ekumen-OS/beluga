@@ -32,7 +32,7 @@ namespace {
 
 TEST(Refs, SO2RefFromSO2) {
   beluga_estimation::SO2d so2(M_PI / 4.0);
-  beluga_estimation::Ref<beluga_estimation::SO2d> ref(so2);
+  const beluga_estimation::Ref<beluga_estimation::SO2d> ref(so2);
 
   // Verify ref acts like so2
   EXPECT_NEAR(ref.log(), M_PI / 4.0, 1e-10);
@@ -42,8 +42,8 @@ TEST(Refs, SO2RefFromSO2) {
 
 TEST(Refs, SO2RefFromMap) {
   std::vector<double> data = {std::cos(M_PI / 3.0), std::sin(M_PI / 3.0)};
-  beluga_estimation::Map<beluga_estimation::SO2d> map(data.data());
-  beluga_estimation::Ref<beluga_estimation::SO2d> ref(map);
+  const beluga_estimation::Map<beluga_estimation::SO2d> map(data.data());
+  const beluga_estimation::Ref<beluga_estimation::SO2d> ref(map);
 
   // Verify ref works
   EXPECT_NEAR(ref.log(), M_PI / 3.0, 1e-10);
@@ -63,7 +63,7 @@ TEST(Refs, SO2RefModifiesOriginal) {
 
 TEST(Refs, ConstSO2Ref) {
   const beluga_estimation::SO2d so2(M_PI / 6.0);
-  beluga_estimation::Ref<const beluga_estimation::SO2d> ref(so2);
+  const beluga_estimation::Ref<const beluga_estimation::SO2d> ref(so2);
 
   // Verify const-correctness
   EXPECT_NEAR(ref.log(), M_PI / 6.0, 1e-10);
@@ -73,7 +73,7 @@ TEST(Refs, ConstSO2Ref) {
 TEST(Refs, ConstSO2RefFromMap) {
   std::vector<double> data = {std::cos(M_PI / 8.0), std::sin(M_PI / 8.0)};
   const beluga_estimation::Map<const beluga_estimation::SO2d> map(data.data());
-  beluga_estimation::Ref<const beluga_estimation::SO2d> ref(map);
+  const beluga_estimation::Ref<const beluga_estimation::SO2d> ref(map);
 
   EXPECT_NEAR(ref.log(), M_PI / 8.0, 1e-10);
 }
@@ -81,8 +81,8 @@ TEST(Refs, ConstSO2RefFromMap) {
 TEST(Refs, SO2RefOperations) {
   beluga_estimation::SO2d so2_a(M_PI / 4.0);
   beluga_estimation::SO2d so2_b(M_PI / 4.0);
-  beluga_estimation::Ref<beluga_estimation::SO2d> ref_a(so2_a);
-  beluga_estimation::Ref<beluga_estimation::SO2d> ref_b(so2_b);
+  const beluga_estimation::Ref<beluga_estimation::SO2d> ref_a(so2_a);
+  const beluga_estimation::Ref<beluga_estimation::SO2d> ref_b(so2_b);
 
   // Test multiplication
   auto result = ref_a * ref_b;
@@ -99,7 +99,7 @@ TEST(Refs, SO2RefOperations) {
 
 TEST(Refs, SO3RefFromSO3) {
   beluga_estimation::SO3d so3 = beluga_estimation::SO3d::exp(beluga_estimation::Vector3d(M_PI / 4.0, 0.0, 0.0));
-  beluga_estimation::Ref<beluga_estimation::SO3d> ref(so3);
+  const beluga_estimation::Ref<beluga_estimation::SO3d> ref(so3);
 
   // Verify ref acts like so3
   auto log_ref = ref.log();
@@ -114,8 +114,8 @@ TEST(Refs, SO3RefFromMap) {
   std::vector<double> data(4);
   std::copy_n(so3.data(), 4, data.begin());
 
-  beluga_estimation::Map<beluga_estimation::SO3d> map(data.data());
-  beluga_estimation::Ref<beluga_estimation::SO3d> ref(map);
+  const beluga_estimation::Map<beluga_estimation::SO3d> map(data.data());
+  const beluga_estimation::Ref<beluga_estimation::SO3d> ref(map);
 
   auto log_ref = ref.log();
   EXPECT_NEAR(log_ref.y(), M_PI / 3.0, 1e-10);
@@ -126,7 +126,7 @@ TEST(Refs, SO3RefModifiesOriginal) {
   beluga_estimation::Ref<beluga_estimation::SO3d> ref(so3);
 
   // Modify through ref
-  beluga_estimation::SO3d new_value = beluga_estimation::SO3d::exp(beluga_estimation::Vector3d(1.0, 0.0, 0.0));
+  const beluga_estimation::SO3d new_value = beluga_estimation::SO3d::exp(beluga_estimation::Vector3d(1.0, 0.0, 0.0));
   ref = new_value;
 
   // Verify original is modified
@@ -137,7 +137,7 @@ TEST(Refs, SO3RefModifiesOriginal) {
 
 TEST(Refs, ConstSO3Ref) {
   const beluga_estimation::SO3d so3 = beluga_estimation::SO3d::exp(beluga_estimation::Vector3d(0.5, 0.5, 0.5));
-  beluga_estimation::Ref<const beluga_estimation::SO3d> ref(so3);
+  const beluga_estimation::Ref<const beluga_estimation::SO3d> ref(so3);
 
   auto log_ref = ref.log();
   auto log_orig = so3.log();
@@ -147,8 +147,8 @@ TEST(Refs, ConstSO3Ref) {
 TEST(Refs, SO3RefOperations) {
   beluga_estimation::SO3d so3_a = beluga_estimation::SO3d::exp(beluga_estimation::Vector3d(M_PI / 4.0, 0.0, 0.0));
   beluga_estimation::SO3d so3_b = beluga_estimation::SO3d::exp(beluga_estimation::Vector3d(0.0, M_PI / 4.0, 0.0));
-  beluga_estimation::Ref<beluga_estimation::SO3d> ref_a(so3_a);
-  beluga_estimation::Ref<beluga_estimation::SO3d> ref_b(so3_b);
+  const beluga_estimation::Ref<beluga_estimation::SO3d> ref_a(so3_a);
+  const beluga_estimation::Ref<beluga_estimation::SO3d> ref_b(so3_b);
 
   // Test multiplication
   auto result = ref_a * ref_b;
@@ -177,7 +177,7 @@ TEST(Refs, SE2RefFromSE2) {
 
 TEST(Refs, SE2RefFromMap) {
   std::vector<double> data = {std::cos(M_PI / 3.0), std::sin(M_PI / 3.0), 3.0, 4.0};
-  beluga_estimation::Map<beluga_estimation::SE2d> map(data.data());
+  const beluga_estimation::Map<beluga_estimation::SE2d> map(data.data());
   beluga_estimation::Ref<beluga_estimation::SE2d> ref(map);
 
   EXPECT_NEAR(ref.so2().log(), M_PI / 3.0, 1e-10);
@@ -215,7 +215,7 @@ TEST(Refs, SE2RefModifiesComponents) {
 
 TEST(Refs, ConstSE2Ref) {
   const beluga_estimation::SE2d se2(beluga_estimation::SO2d(M_PI / 6.0), beluga_estimation::Vector2d(7.0, 8.0));
-  beluga_estimation::Ref<const beluga_estimation::SE2d> ref(se2);
+  const beluga_estimation::Ref<const beluga_estimation::SE2d> ref(se2);
 
   EXPECT_NEAR(ref.so2().log(), M_PI / 6.0, 1e-10);
   EXPECT_NEAR(ref.translation().x(), 7.0, 1e-10);
@@ -225,7 +225,7 @@ TEST(Refs, ConstSE2Ref) {
 TEST(Refs, ConstSE2RefFromMap) {
   std::vector<double> data = {std::cos(M_PI / 8.0), std::sin(M_PI / 8.0), 9.0, 10.0};
   const beluga_estimation::Map<const beluga_estimation::SE2d> map(data.data());
-  beluga_estimation::Ref<const beluga_estimation::SE2d> ref(map);
+  const beluga_estimation::Ref<const beluga_estimation::SE2d> ref(map);
 
   EXPECT_NEAR(ref.so2().log(), M_PI / 8.0, 1e-10);
   EXPECT_NEAR(ref.translation().x(), 9.0, 1e-10);
@@ -234,8 +234,8 @@ TEST(Refs, ConstSE2RefFromMap) {
 TEST(Refs, SE2RefOperations) {
   beluga_estimation::SE2d se2_a(beluga_estimation::SO2d(M_PI / 4.0), beluga_estimation::Vector2d(1.0, 0.0));
   beluga_estimation::SE2d se2_b(beluga_estimation::SO2d(M_PI / 4.0), beluga_estimation::Vector2d(0.0, 1.0));
-  beluga_estimation::Ref<beluga_estimation::SE2d> ref_a(se2_a);
-  beluga_estimation::Ref<beluga_estimation::SE2d> ref_b(se2_b);
+  const beluga_estimation::Ref<beluga_estimation::SE2d> ref_a(se2_a);
+  const beluga_estimation::Ref<beluga_estimation::SE2d> ref_b(se2_b);
 
   // Test multiplication
   auto result = ref_a * ref_b;
@@ -273,7 +273,7 @@ TEST(Refs, SE3RefFromMap) {
   std::vector<double> data(7);
   std::copy_n(se3_orig.data(), 7, data.begin());
 
-  beluga_estimation::Map<beluga_estimation::SE3d> map(data.data());
+  const beluga_estimation::Map<beluga_estimation::SE3d> map(data.data());
   beluga_estimation::Ref<beluga_estimation::SE3d> ref(map);
 
   auto log_so3 = ref.so3().log();
@@ -288,7 +288,7 @@ TEST(Refs, SE3RefModifiesOriginal) {
   beluga_estimation::Ref<beluga_estimation::SE3d> ref(se3);
 
   // Modify through ref
-  beluga_estimation::SE3d new_value(
+  const beluga_estimation::SE3d new_value(
       beluga_estimation::SO3d::exp(beluga_estimation::Vector3d(1.0, 0.0, 0.0)),
       beluga_estimation::Vector3d(7.0, 8.0, 9.0));
   ref = new_value;
@@ -323,7 +323,7 @@ TEST(Refs, ConstSE3Ref) {
   const beluga_estimation::SE3d se3(
       beluga_estimation::SO3d::exp(beluga_estimation::Vector3d(M_PI / 6.0, 0.0, 0.0)),
       beluga_estimation::Vector3d(11.0, 12.0, 13.0));
-  beluga_estimation::Ref<const beluga_estimation::SE3d> ref(se3);
+  const beluga_estimation::Ref<const beluga_estimation::SE3d> ref(se3);
 
   auto log_so3 = ref.so3().log();
   EXPECT_NEAR(log_so3.x(), M_PI / 6.0, 1e-10);
@@ -338,7 +338,7 @@ TEST(Refs, ConstSE3RefFromMap) {
   std::copy_n(se3_orig.data(), 7, data.begin());
 
   const beluga_estimation::Map<const beluga_estimation::SE3d> map(data.data());
-  beluga_estimation::Ref<const beluga_estimation::SE3d> ref(map);
+  const beluga_estimation::Ref<const beluga_estimation::SE3d> ref(map);
 
   auto log_so3 = ref.so3().log();
   EXPECT_NEAR(log_so3.z(), M_PI / 8.0, 1e-10);
@@ -352,8 +352,8 @@ TEST(Refs, SE3RefOperations) {
   beluga_estimation::SE3d se3_b(
       beluga_estimation::SO3d::exp(beluga_estimation::Vector3d(0.0, M_PI / 4.0, 0.0)),
       beluga_estimation::Vector3d(0.0, 1.0, 0.0));
-  beluga_estimation::Ref<beluga_estimation::SE3d> ref_a(se3_a);
-  beluga_estimation::Ref<beluga_estimation::SE3d> ref_b(se3_b);
+  const beluga_estimation::Ref<beluga_estimation::SE3d> ref_a(se3_a);
+  const beluga_estimation::Ref<beluga_estimation::SE3d> ref_b(se3_b);
 
   // Test multiplication
   auto result = ref_a * ref_b;
@@ -393,7 +393,7 @@ TEST(MapAndRef, ConstMatrixRefFromMdspanMap) {
       (beluga_estimation::MatrixXd(2, 3) << 1.0, 2.0, 3.0, 4.0, 5.0, 6.0).finished();
 
   auto map = beluga_estimation::Map<const beluga_estimation::MatrixXd>(beluga_estimation::to_view(matrix));
-  beluga_estimation::Ref<const beluga_estimation::MatrixXd> ref(map);
+  const beluga_estimation::Ref<const beluga_estimation::MatrixXd> ref(map);
 
   EXPECT_EQ(ref.rows(), 2);
   EXPECT_EQ(ref.cols(), 3);
@@ -422,7 +422,7 @@ TEST(MapAndRef, DynamicVectorMapFromSpan) {
 TEST(MapAndRef, SophusSO2MapInteroperatesWithRef) {
   std::vector<double> data = {std::cos(M_PI / 4.0), std::sin(M_PI / 4.0)};
 
-  beluga_estimation::Map<beluga_estimation::SO2d> map(data.data());
+  const beluga_estimation::Map<beluga_estimation::SO2d> map(data.data());
   beluga_estimation::Ref<beluga_estimation::SO2d> ref(map);
 
   EXPECT_NEAR(ref.log(), M_PI / 4.0, 1e-10);
@@ -434,7 +434,7 @@ TEST(MapAndRef, SophusConstSE2MapInteroperatesWithRef) {
   std::vector<double> data = {std::cos(M_PI / 6.0), std::sin(M_PI / 6.0), 2.0, 3.0};
 
   const beluga_estimation::Map<const beluga_estimation::SE2d> map(data.data());
-  beluga_estimation::Ref<const beluga_estimation::SE2d> ref(map);
+  const beluga_estimation::Ref<const beluga_estimation::SE2d> ref(map);
 
   EXPECT_NEAR(ref.so2().log(), M_PI / 6.0, 1e-10);
   EXPECT_DOUBLE_EQ(ref.translation().x(), 2.0);

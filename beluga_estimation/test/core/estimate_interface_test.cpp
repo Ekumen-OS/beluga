@@ -38,7 +38,7 @@ namespace {
 // ---------------------------------------------------------------------------
 
 TEST(MockEstimateTest, CanInstantiateMock) {
-  beluga_estimation::MockEstimate mock;
+  const beluga_estimation::MockEstimate mock;
 
   EXPECT_CALL(mock, GetVariables())
       .WillOnce(
@@ -49,7 +49,7 @@ TEST(MockEstimateTest, CanInstantiateMock) {
 }
 
 TEST(MockEstimateTest, MarginalizeReturnsNullDefault) {
-  beluga_estimation::MockEstimate mock;
+  const beluga_estimation::MockEstimate mock;
 
   auto tp = beluga_estimation::TimePoint{std::chrono::seconds(10)};
   const beluga_estimation::Identifier id{.name = "pose", .timestamp = tp};
@@ -60,7 +60,7 @@ TEST(MockEstimateTest, MarginalizeReturnsNullDefault) {
 }
 
 TEST(MockEstimateTest, MarginalizeSingleIdentifier) {
-  beluga_estimation::MockEstimate mock;
+  const beluga_estimation::MockEstimate mock;
 
   const beluga_estimation::Identifier id{.name = "pose"};
   auto expected = std::make_shared<beluga_estimation::MockEstimate>();

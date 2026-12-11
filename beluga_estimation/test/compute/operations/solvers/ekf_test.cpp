@@ -221,7 +221,7 @@ TEST_F(ExtendedKalmanFilterTest, ConstructionFromParams) {
   EXPECT_CALL(*middleware->parameters, DeclareParameter("test.estimate.name", testing::An<const ParameterValue&>()))
       .WillOnce(Return(ParameterValue{std::string{"main"}}));
 
-  EXPECT_NO_THROW({ ExtendedKalmanFilter ekf(middleware, "test."); });
+  EXPECT_NO_THROW({ const ExtendedKalmanFilter ekf(middleware, "test."); });
 }
 
 TEST_F(ExtendedKalmanFilterTest, BootstrapFromSinglePrior) {
@@ -750,8 +750,8 @@ TEST_F(ExtendedKalmanFilterTest, ProcessesNewChunksAddedAfterFirstCall) {
 }
 
 TEST_F(ExtendedKalmanFilterTest, FailsWhenConstraintReferencesUntrackedVariable) {
-  TimePoint t0{};
-  TimePoint t1{std::chrono::seconds(1)};
+  const TimePoint t0{};
+  const TimePoint t1{std::chrono::seconds(1)};
 
   auto x0 = AddEuclideanVariable<1>(context_, "x", t0);
   auto x1 = AddEuclideanVariable<1>(context_, "x", t1);

@@ -41,7 +41,7 @@ TYPED_TEST_SUITE(SE2ConstantVelocityKinematicConstraintTest, TestTypes);
 TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, Variables) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
-  SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
+  const SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Identifier{"vel_j", t1}, Matrix3<TypeParam>::Identity(), Matrix3<TypeParam>::Identity());
 
@@ -59,20 +59,20 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, LogLikelihoodPeakAtExpect
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
   const auto dt = TypeParam{1.0};
-  SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
+  const SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Identifier{"vel_j", t1}, Matrix3<TypeParam>::Identity(), Matrix3<TypeParam>::Identity());
 
-  SE2<TypeParam> pose_i;
-  Vector3<TypeParam> vel_i{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
+  const SE2<TypeParam> pose_i;
+  const Vector3<TypeParam> vel_i{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
 
   // With pose_j and vel_j at their expected values, likelihood should peak.
   SE2<TypeParam> pose_j_expected = pose_i * SE2<TypeParam>::exp(vel_i * dt);
   const Vector3<TypeParam>& vel_j_expected = vel_i;
   // Offset pose by 1 along x and velocity by 1 along x (Mahalanobis distance = 1 each, identity covariance).
   const Vector2<TypeParam> offset{TypeParam{1}, TypeParam{0}};
-  SE2<TypeParam> pose_j_offset(SO2<TypeParam>{}, pose_j_expected.translation() + offset);
-  Vector3<TypeParam> vel_j_offset = vel_i + Vector3<TypeParam>{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
+  const SE2<TypeParam> pose_j_offset(SO2<TypeParam>{}, pose_j_expected.translation() + offset);
+  const Vector3<TypeParam> vel_j_offset = vel_i + Vector3<TypeParam>{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
 
   const TypeParam ll_expected = constraint.ComputeLogLikelihood(pose_j_expected, vel_j_expected, pose_i, vel_i);
   const TypeParam ll_offset = constraint.ComputeLogLikelihood(pose_j_offset, vel_j_offset, pose_i, vel_i);
@@ -86,13 +86,13 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, TakeSamplesNearExpected) 
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
   const auto dt = TypeParam{1.0};
-  SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
+  const SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Identifier{"vel_j", t1}, Matrix3<TypeParam>::Identity() * TypeParam{0.01},
       Matrix3<TypeParam>::Identity() * TypeParam{0.01});
 
-  SE2<TypeParam> pose_i;
-  Vector3<TypeParam> vel_i{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
+  const SE2<TypeParam> pose_i;
+  const Vector3<TypeParam> vel_i{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
 
   SE2<TypeParam> pose_j_sample;
   Vector3<TypeParam> vel_j_sample;
@@ -111,7 +111,7 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcMeanCorrectPoseVeloci
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
   const auto dt = TypeParam{1.0};
-  SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
+  const SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Identifier{"vel_j", t1}, Matrix3<TypeParam>::Identity(), Matrix3<TypeParam>::Identity());
 
@@ -162,9 +162,9 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcCovarianceBlockDiagon
   Q_pose << TypeParam{1}, TypeParam{0.1}, TypeParam{0.2}, TypeParam{0.1}, TypeParam{2}, TypeParam{0.3}, TypeParam{0.2},
       TypeParam{0.3}, TypeParam{3};
   // NOLINTNEXTLINE(readability-identifier-naming)
-  Matrix3<TypeParam> Q_vel = Matrix3<TypeParam>::Identity() * TypeParam{0.5};
+  const Matrix3<TypeParam> Q_vel = Matrix3<TypeParam>::Identity() * TypeParam{0.5};
 
-  SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
+  const SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Identifier{"vel_j", t1}, Q_pose, Q_vel);
 
@@ -185,7 +185,7 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcResidualZeroWhenAtExp
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
   const auto dt = TypeParam{1.0};
-  SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
+  const SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Identifier{"vel_j", t1}, Matrix3<TypeParam>::Identity(), Matrix3<TypeParam>::Identity());
 

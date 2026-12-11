@@ -130,12 +130,12 @@ TEST_F(OdomProbeTest, CanInstantiateConfigurationStruct) {
 }
 
 TEST_F(OdomProbeTest, ConstructionWithExplicitConfig) {
-  EXPECT_NO_THROW({ OdomProbe probe(middleware_, MakeConfig()); });
+  EXPECT_NO_THROW({ const OdomProbe probe(middleware_, MakeConfig()); });
 }
 
 TEST_F(OdomProbeTest, ConstructionFromParams) {
   ExpectDefaultParams(0.0);
-  EXPECT_NO_THROW({ OdomProbe probe(middleware_, "test."); });
+  EXPECT_NO_THROW({ const OdomProbe probe(middleware_, "test."); });
 }
 
 // =============================================================================
@@ -191,7 +191,7 @@ TEST_F(OdomProbeTest, ProcessPoseMessage) {
 
   // Verify the SE(2) variable and pose likelihood constraint were added.
   const Identifier variable_id{std::string(OdomProbe::kPoseName), timestamp};
-  Identifier constraint_id{"odom/pose/measurement", timestamp};
+  const Identifier constraint_id{"odom/pose/measurement", timestamp};
   auto variable_result = ctx.dbn.GetVariable<SE2Variable_<double>>(variable_id);
   ASSERT_TRUE(variable_result);
   EXPECT_NE(Unwrap(variable_result), nullptr);
@@ -222,7 +222,7 @@ TEST_F(OdomProbeTest, ProcessVelocityMessage) {
 
   // The twist is measured on the shared 3D velocity variable.
   const Identifier variable_id{std::string(OdomProbe::kVelocityName), timestamp};
-  Identifier constraint_id{"odom/velocity/measurement", timestamp};
+  const Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto velocity_variable_result = ctx.dbn.GetVariable<EuclideanVariable_<double>>(variable_id);
   ASSERT_TRUE(velocity_variable_result);
   auto velocity_variable = Unwrap(velocity_variable_result);
@@ -266,7 +266,7 @@ TEST_F(OdomProbeTest, ProcessLinearVelocityMaskOnly) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier constraint_id{"odom/velocity/measurement", timestamp};
+  const Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto constraint = Unwrap(ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id));
   ASSERT_NE(constraint, nullptr);
   EXPECT_EQ(constraint->ResidualSize(), 2U);
@@ -297,7 +297,7 @@ TEST_F(OdomProbeTest, ProcessAngularVelocityMaskOnly) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier constraint_id{"odom/velocity/measurement", timestamp};
+  const Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto constraint = Unwrap(ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id));
   ASSERT_NE(constraint, nullptr);
   EXPECT_EQ(constraint->ResidualSize(), 1U);
@@ -328,7 +328,7 @@ TEST_F(OdomProbeTest, ProcessNonContiguousVelocityMask) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier constraint_id{"odom/velocity/measurement", timestamp};
+  const Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto constraint = Unwrap(ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id));
   ASSERT_NE(constraint, nullptr);
   EXPECT_EQ(constraint->ResidualSize(), 2U);
@@ -483,7 +483,7 @@ TEST_F(OdomProbeTest, PoseTransformIsApplied) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // The measurement must be the transformed pose: T * identity = (1, 0, π/2).
-  Identifier constraint_id{"odom/pose/measurement", timestamp};
+  const Identifier constraint_id{"odom/pose/measurement", timestamp};
   auto constraint_result = ctx.dbn.GetConstraint<SE2NormalPoseLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint_result);
   auto constraint = Unwrap(constraint_result);
@@ -530,7 +530,7 @@ TEST_F(OdomProbeTest, VelocityTransformIsApplied) {
 
   // The rotated measurement must be (0, 1, 0): the adjoint rotates both the
   // linear and the angular components.
-  Identifier constraint_id{"odom/velocity/measurement", timestamp};
+  const Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto constraint_result = ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint_result);
   auto constraint = Unwrap(constraint_result);
@@ -669,7 +669,7 @@ TEST_F(OdomProbeTest, PoseCovarianceIsAssembledFromMessage) {
 
     ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-    Identifier constraint_id{"odom/pose/measurement", timestamp};
+    const Identifier constraint_id{"odom/pose/measurement", timestamp};
     auto constraint_result = ctx.dbn.GetConstraint<SE2NormalPoseLikelihoodConstraint_<double>>(constraint_id);
     ASSERT_TRUE(constraint_result);
     auto constraint = Unwrap(constraint_result);
@@ -716,7 +716,7 @@ TEST_F(OdomProbeTest, PoseCovarianceTransformedByBaseFrameTransform) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier constraint_id{"odom/pose/measurement", timestamp};
+  const Identifier constraint_id{"odom/pose/measurement", timestamp};
   auto constraint_result = ctx.dbn.GetConstraint<SE2NormalPoseLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint_result);
   auto constraint = Unwrap(constraint_result);
@@ -765,7 +765,7 @@ TEST_F(OdomProbeTest, PoseCovariancePreservesCrossTerms) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // The SE(2) covariance must preserve the translation-yaw cross terms.
-  Identifier constraint_id{"odom/pose/measurement", timestamp};
+  const Identifier constraint_id{"odom/pose/measurement", timestamp};
   auto constraint_result = ctx.dbn.GetConstraint<SE2NormalPoseLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint_result);
   auto constraint = Unwrap(constraint_result);
@@ -852,7 +852,7 @@ TEST_F(OdomProbeTest, VelocityTransformIncludesLeverArmAndCrossCovariance) {
   }
   expected_mean << expected_linear(0), expected_linear(1), expected_angular(2);
 
-  Identifier constraint_id{"odom/velocity/measurement", timestamp};
+  const Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto constraint_result = ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint_result);
   auto constraint = Unwrap(constraint_result);
@@ -894,7 +894,7 @@ TEST_F(OdomProbeTest, VelocityCovarianceIsTransformed) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier constraint_id{"odom/velocity/measurement", timestamp};
+  const Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto constraint_result = ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint_result);
   auto constraint = Unwrap(constraint_result);

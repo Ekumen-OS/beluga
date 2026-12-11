@@ -42,12 +42,12 @@ SE2<T> InterpolateSE2Pose(const SE2<T>& pose_a, const SE2<T>& pose_b, T alpha) {
 template <typename T>
 Matrix3<T> InterpolateSPD(const Matrix3<T>& cov_a, const Matrix3<T>& cov_b, T alpha) {
   const auto logm = [](const Matrix3<T>& C) {
-    Eigen::SelfAdjointEigenSolver<Matrix3<T>> es(C);
+    const Eigen::SelfAdjointEigenSolver<Matrix3<T>> es(C);
     return (es.eigenvectors() * es.eigenvalues().array().log().matrix().asDiagonal() * es.eigenvectors().transpose())
         .eval();
   };
   const auto expm = [](const Matrix3<T>& M) {
-    Eigen::SelfAdjointEigenSolver<Matrix3<T>> es(M);
+    const Eigen::SelfAdjointEigenSolver<Matrix3<T>> es(M);
     return (es.eigenvectors() * es.eigenvalues().array().exp().matrix().asDiagonal() * es.eigenvectors().transpose())
         .eval();
   };

@@ -74,6 +74,7 @@ TEST(StopSource, StopRequestedAfterRequestStop) {
 
 TEST(StopSource, EqualityOfCopiedSources) {
   const stop_source a;
+  // NOLINTNEXTLINE(performance-unnecessary-copy-initialization)
   const stop_source b = a;
   EXPECT_EQ(a, b);
 }
@@ -150,7 +151,7 @@ TEST(MdspanCopy, StridedRowsCopiesPerRow) {
       src_data[row * 5 + column] = static_cast<double>(row * 3 + column + 1);
     }
   }
-  using mapping_type = beluga_estimation::std_future::mdspan<double, 2>::mapping_type;
+  const using mapping_type = beluga_estimation::std_future::mdspan<double, 2>::mapping_type;
   mapping_type src_mapping(mapping_type::extents_type(3, 3), std::array<std::size_t, 2>{5, 1});
   auto src = beluga_estimation::std_future::mdspan<const double, 2>(src_data.data(), src_mapping);
   std::vector<double> dst_data(9, 0.0);
@@ -165,7 +166,7 @@ TEST(MdspanCopy, StridedRowsCopiesPerRow) {
 TEST(MdspanCopy, FullyContiguousColumnMajorCopiesCorrectly) {
   // Both views are fully contiguous column-major (stride(0) == 1,
   // stride(1) == num_rows): a single memmove copies the whole matrix.
-  using mapping_type = beluga_estimation::std_future::mdspan<double, 2>::mapping_type;
+  const using mapping_type = beluga_estimation::std_future::mdspan<double, 2>::mapping_type;
   mapping_type src_mapping(mapping_type::extents_type(2, 3), std::array<std::size_t, 2>{1, 2});
   std::vector<double> src_data(6, 0.0);
   for (std::size_t row = 0; row < 2; ++row) {
@@ -173,7 +174,7 @@ TEST(MdspanCopy, FullyContiguousColumnMajorCopiesCorrectly) {
       src_data[row + column * 2] = static_cast<double>(row * 3 + column + 1);
     }
   }
-  auto src = beluga_estimation::std_future::mdspan<const double, 2>(src_data.data(), src_mapping);
+  const auto src = beluga_estimation::std_future::mdspan<const double, 2>(src_data.data(), src_mapping);
   mapping_type dst_mapping(mapping_type::extents_type(2, 3), std::array<std::size_t, 2>{1, 2});
   std::vector<double> dst_data(6, 0.0);
   auto dst = beluga_estimation::std_future::mdspan<double, 2>(dst_data.data(), dst_mapping);
@@ -187,7 +188,7 @@ TEST(MdspanCopy, FullyContiguousColumnMajorCopiesCorrectly) {
 TEST(MdspanCopy, StridedColumnsCopiesPerColumn) {
   // Both views are column-contiguous (stride(0) == 1) but not fully
   // contiguous (stride(1) != num_rows): one memmove per column.
-  using mapping_type = beluga_estimation::std_future::mdspan<double, 2>::mapping_type;
+  const using mapping_type = beluga_estimation::std_future::mdspan<double, 2>::mapping_type;
   mapping_type src_mapping(mapping_type::extents_type(3, 2), std::array<std::size_t, 2>{1, 4});
   std::vector<double> src_data(8, 0.0);
   for (std::size_t row = 0; row < 3; ++row) {
@@ -195,7 +196,7 @@ TEST(MdspanCopy, StridedColumnsCopiesPerColumn) {
       src_data[row + column * 4] = static_cast<double>(row * 2 + column + 1);
     }
   }
-  auto src = beluga_estimation::std_future::mdspan<const double, 2>(src_data.data(), src_mapping);
+  const auto src = beluga_estimation::std_future::mdspan<const double, 2>(src_data.data(), src_mapping);
   mapping_type dst_mapping(mapping_type::extents_type(3, 2), std::array<std::size_t, 2>{1, 4});
   std::vector<double> dst_data(8, 0.0);
   auto dst = beluga_estimation::std_future::mdspan<double, 2>(dst_data.data(), dst_mapping);
@@ -226,7 +227,7 @@ TEST(MdspanCopy, FullyContiguousOverlappingViewsCopyCorrectly) {
 
 TEST(MdspanCopy, NonContiguousFallsBackToElementWise) {
   // Neither rows nor columns are contiguous (strides 2, 2).
-  using mapping_type = beluga_estimation::std_future::mdspan<double, 2>::mapping_type;
+  const using mapping_type = beluga_estimation::std_future::mdspan<double, 2>::mapping_type;
   mapping_type src_mapping(mapping_type::extents_type(2, 2), std::array<std::size_t, 2>{2, 2});
   std::vector<double> src_data = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
   auto src = beluga_estimation::std_future::mdspan<const double, 2>(src_data.data(), src_mapping);

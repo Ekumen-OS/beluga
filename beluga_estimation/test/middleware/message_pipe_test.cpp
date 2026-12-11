@@ -148,7 +148,7 @@ TEST(MessagePipeTest, FetchSingleMessage) {
   auto message = std::make_shared<MockMessage>();
   callback(message);
 
-  std::shared_ptr<const MockMessage> out;
+  const std::shared_ptr<const MockMessage> out;
   EXPECT_EQ(pipe.Fetch(), message);
   EXPECT_EQ(pipe.Fetch(), nullptr);  // Queue is now empty.
 }
@@ -180,7 +180,7 @@ TEST(MessagePipeTest, FetchOnClosedPipeIsEmpty) {
   auto middleware = std::make_shared<MockMiddleware>();
   MessagePipe<MockMessage> pipe(middleware, "test_topic");
 
-  std::shared_ptr<const MockMessage> out;
+  const std::shared_ptr<const MockMessage> out;
   EXPECT_EQ(pipe.Fetch(), nullptr);  // Queue is now empty.
   EXPECT_EQ(pipe.Fetch([](std::shared_ptr<const MockMessage>) {}), 0U);
 }
@@ -205,7 +205,7 @@ TEST(MessagePipeTest, FetchWithThrowingCallbackPropagatesAndKeepsRemainder) {
   EXPECT_EQ(seen, 1);          // First message was processed before the throw.
   EXPECT_FALSE(pipe.Empty());  // Second message remains queued.
 
-  std::shared_ptr<const MockMessage> out;
+  const std::shared_ptr<const MockMessage> out;
   EXPECT_NE(pipe.Fetch(), nullptr);
   EXPECT_EQ(pipe.Fetch(), nullptr);  // Queue now empty.
 }

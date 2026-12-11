@@ -68,17 +68,17 @@ class SE2VelocityKinematicConstraint_ : public LocallyNormalConstraint_<T> {
   }
 
   [[nodiscard]] bool HasDependentVariables() const override { return true; }
-  bool HasConditioningVariables() const override { return true; }
+  [[nodiscard]] bool HasConditioningVariables() const override { return true; }
 
   [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override { return {&pose_j_id_, 1}; }
 
-  std_future::span<const Identifier> ConditioningVariables() const override {
+  [[nodiscard]] std_future::span<const Identifier> ConditioningVariables() const override {
     return std_future::span<const Identifier>(conditioning_ids_.data(), conditioning_ids_.size());
   }
 
   [[nodiscard]] std::size_t ResidualSize() const override { return beluga_estimation::SE2<T>::DoF; }
 
-  T ComputeLogLikelihood(
+  [[nodiscard]] T ComputeLogLikelihood(
       const beluga_estimation::SE2<T>& pose_j,
       const beluga_estimation::SE2<T>& pose_i,
       const beluga_estimation::Vector3<T>& vel_i) const {
@@ -93,7 +93,7 @@ class SE2VelocityKinematicConstraint_ : public LocallyNormalConstraint_<T> {
       view<beluga_estimation::Ref<beluga_estimation::SE2<T>>> pose_j_samples,
       RandomNumberGenerator& gen) const {
     const beluga_estimation::SE2<T> expected = pose_i * beluga_estimation::SE2<T>::exp(vel_i * dt_);
-    SE2NormalDistribution_<T> dist(expected, Q_);
+    const SE2NormalDistribution_<T> dist(expected, Q_);
     dist.Sample(pose_j_samples, gen);
   }
 
@@ -113,10 +113,10 @@ class SE2VelocityKinematicConstraint_ : public LocallyNormalConstraint_<T> {
     mean_out = pose_i * delta;
     // d(pose_j) / d(pose_i) = Ad(delta^{-1}). Ref: sola2018micro, Eq. (65) and (99).
     J.template block<3, 3>(0, 0) = delta.inverse().Adj();
-    // NOLINTNEXTLINE(readability-identifier-naming)
     // d(pose_j) / d(vel_i) = dt * Jr(vel_i * dt), BCH: Jr(ξ) ≈ I - ad(ξ)/2.
     // Ref: sola2018micro, Eq. (70) (BCH) and App. C (SE2 specifics).
     const beluga_estimation::Vector3<T> w = vel_i * dt_;
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Matrix3<T> Jr = beluga_estimation::Matrix3<T>::Identity();
     Jr(0, 1) = w(2) / T{2};
     Jr(1, 0) = -w(2) / T{2};

@@ -69,7 +69,7 @@ class SE2PoseBroadcasterTest : public ::testing::Test {
 
 // Test construction
 TEST_F(SE2PoseBroadcasterTest, Construction) {
-  EXPECT_NO_THROW({ SE2PoseBroadcaster broadcaster(middleware_, config_); });
+  EXPECT_NO_THROW({ const SE2PoseBroadcaster broadcaster(middleware_, config_); });
 }
 
 // Test construction from parameters
@@ -86,7 +86,7 @@ TEST_F(SE2PoseBroadcasterTest, ConstructionFromParams) {
   EXPECT_CALL(*middleware_->parameters, DeclareParameter("test.target_estimate", testing::An<const ParameterValue&>()))
       .WillOnce(Return(ParameterValue{std::string("")}));
 
-  EXPECT_NO_THROW({ SE2PoseBroadcaster broadcaster(middleware_, "test."); });
+  EXPECT_NO_THROW({ const SE2PoseBroadcaster broadcaster(middleware_, "test."); });
 }
 
 // Test Initialize / Finalize
@@ -136,7 +136,7 @@ TEST_F(SE2PoseBroadcasterTest, ExecuteWithVariable) {
 TEST_F(SE2PoseBroadcasterTest, Finalize) {
   SE2PoseBroadcaster broadcaster(middleware_, config_);
   const ComputeBudget budget = ComputeBudget::Unlimited();
-  Result status = broadcaster.Finalize(budget);
+  const Result status = broadcaster.Finalize(budget);
 
   EXPECT_TRUE(status);
 }
@@ -190,8 +190,8 @@ TEST_F(SE2PoseBroadcasterTest, ExecuteSuccessAutoEstimate) {
   auto variable = std::make_shared<SE2Variable>(var_id);
   ctx.dbn.Add(variable);
 
-  Vector3d mean = Vector3d::Zero();
-  Matrix3d cov = Matrix3d::Identity();
+  const Vector3d mean = Vector3d::Zero();
+  const Matrix3d cov = Matrix3d::Identity();
   auto tangent_dist = std::make_shared<NormalDistribution_<double, 3>>(mean, cov);
 
   auto tangent = std::make_shared<SE2TangentDistribution>(tangent_dist);
@@ -217,8 +217,8 @@ TEST_F(SE2PoseBroadcasterTest, ExecuteSuccessWithExplicitTargetEstimate) {
   auto variable = std::make_shared<SE2Variable>(var_id);
   ctx.dbn.Add(variable);
 
-  Vector3d mean = Vector3d::Zero();
-  Matrix3d cov = Matrix3d::Identity();
+  const Vector3d mean = Vector3d::Zero();
+  const Matrix3d cov = Matrix3d::Identity();
   auto tangent_dist = std::make_shared<NormalDistribution_<double, 3>>(mean, cov);
   auto tangent = std::make_shared<SE2TangentDistribution>(tangent_dist);
   auto estimate = std::make_shared<OnManifoldEstimate>(std::vector<std::shared_ptr<const Variable>>{variable}, tangent);
@@ -242,8 +242,8 @@ TEST_F(SE2PoseBroadcasterTest, ExecuteWithMissingTargetEstimateReturnsError) {
   auto variable = std::make_shared<SE2Variable>(var_id);
   ctx.dbn.Add(variable);
 
-  Vector3d mean = Vector3d::Zero();
-  Matrix3d cov = Matrix3d::Identity();
+  const Vector3d mean = Vector3d::Zero();
+  const Matrix3d cov = Matrix3d::Identity();
   auto tangent_dist = std::make_shared<NormalDistribution_<double, 3>>(mean, cov);
 
   auto tangent = std::make_shared<SE2TangentDistribution>(tangent_dist);
@@ -266,8 +266,8 @@ TEST_F(SE2PoseBroadcasterTest, BroadcastRateThrottling) {
   auto variable = std::make_shared<SE2Variable>(var_id);
   ctx.dbn.Add(variable);
 
-  Vector3d mean = Vector3d::Zero();
-  Matrix3d cov = Matrix3d::Identity();
+  const Vector3d mean = Vector3d::Zero();
+  const Matrix3d cov = Matrix3d::Identity();
   auto tangent_dist = std::make_shared<NormalDistribution_<double, 3>>(mean, cov);
 
   auto tangent = std::make_shared<SE2TangentDistribution>(tangent_dist);
@@ -293,8 +293,8 @@ TEST_F(SE2PoseBroadcasterTest, FullLifecycle) {
   auto variable = std::make_shared<SE2Variable>(var_id);
   ctx.dbn.Add(variable);
 
-  Vector3d mean = Vector3d::Zero();
-  Matrix3d cov = Matrix3d::Identity();
+  const Vector3d mean = Vector3d::Zero();
+  const Matrix3d cov = Matrix3d::Identity();
   auto tangent_dist = std::make_shared<NormalDistribution_<double, 3>>(mean, cov);
 
   auto tangent = std::make_shared<SE2TangentDistribution>(tangent_dist);
@@ -336,8 +336,8 @@ TEST(SE2PoseBroadcasterRateTest, BroadcastRateEnforcement) {
   ctx.dbn.Add(variable);
 
   // Add a matching estimate so Execute succeeds.
-  Vector3d mean = Vector3d::Zero();
-  Matrix3d cov = Matrix3d::Identity();
+  const Vector3d mean = Vector3d::Zero();
+  const Matrix3d cov = Matrix3d::Identity();
   auto tangent_dist = std::make_shared<NormalDistribution_<double, 3>>(mean, cov);
   auto tangent = std::make_shared<SE2TangentDistribution>(tangent_dist);
   auto estimate = std::make_shared<OnManifoldEstimate>(std::vector<std::shared_ptr<const Variable>>{variable}, tangent);
@@ -377,8 +377,8 @@ TEST(SE2PoseBroadcasterRateTest, ZeroBroadcastRateBroadcastsAlways) {
   ctx.dbn.Add(variable);
 
   // Add a matching estimate so Execute succeeds.
-  Vector3d mean = Vector3d::Zero();
-  Matrix3d cov = Matrix3d::Identity();
+  const Vector3d mean = Vector3d::Zero();
+  const Matrix3d cov = Matrix3d::Identity();
   auto tangent_dist = std::make_shared<NormalDistribution_<double, 3>>(mean, cov);
   auto tangent = std::make_shared<SE2TangentDistribution>(tangent_dist);
   auto estimate = std::make_shared<OnManifoldEstimate>(std::vector<std::shared_ptr<const Variable>>{variable}, tangent);

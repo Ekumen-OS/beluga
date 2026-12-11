@@ -74,7 +74,7 @@ class ComputeBudget {
   ///
   /// @param time The current time to evaluate against the deadline.
   /// @return The resulting `Result`.
-  Result Check(TimePoint time) const noexcept {
+  [[nodiscard]] Result Check(TimePoint time) const noexcept {
     if (allowance_.stop_requested()) {
       return Err(Error::kInterrupted);
     }

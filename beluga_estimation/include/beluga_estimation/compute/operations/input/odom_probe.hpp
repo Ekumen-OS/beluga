@@ -256,9 +256,9 @@ class OdomProbe_ : public BayesianOperation_<T> {
       // Resolve frame transforms up front, before touching the DBN, so that a
       // lookup failure leaves the network untouched and no downstream element
       // is processed on behalf of a failed message.
-      // NOLINTNEXTLINE(readability-identifier-naming)
       // X_WO is the pose of the odometry frame O in the world frame W; it maps
       // quantities expressed in O to W.
+      // NOLINTNEXTLINE(readability-identifier-naming)
       std::optional<beluga_estimation::SE3d> X_WO;
       if (!config_.world_frame.empty() && config_.use_pose) {
         const auto odom_frame_id = message->GetFrameId();
@@ -273,9 +273,9 @@ class OdomProbe_ : public BayesianOperation_<T> {
         }
       }
 
-      // NOLINTNEXTLINE(readability-identifier-naming)
       // X_BBo is the pose of the body frame Bo in the base frame B; it maps
       // quantities expressed in Bo to B.
+      // NOLINTNEXTLINE(readability-identifier-naming)
       std::optional<beluga_estimation::SE3d> X_BBo;
       if (!config_.base_frame.empty() && (use_pose_ || use_twist_)) {
         const auto body_frame_id = message->GetBodyFrameId();
@@ -358,7 +358,7 @@ class OdomProbe_ : public BayesianOperation_<T> {
     // The right-trivialized (body-frame) covariance is invariant under left
     // composition with a fixed transform.
     // NOLINTNEXTLINE(readability-identifier-naming)
-    beluga_estimation::Matrix6d Sxx_WBo = Sxx_OBo;
+    const beluga_estimation::Matrix6d Sxx_WBo = Sxx_OBo;
 
     // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::SE3d Mx_WB;

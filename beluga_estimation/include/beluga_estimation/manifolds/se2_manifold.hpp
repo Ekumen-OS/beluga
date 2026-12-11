@@ -84,7 +84,7 @@ class SE2Manifold_ : public Manifold_<T> {
    const * @return A shared pointer to the shared static instance.
    */
   static std::shared_ptr<const SE2Manifold_<T>> Instance() {
-    static std::shared_ptr<SE2Manifold_<T>> instance{new SE2Manifold_<T>()};
+    const static std::shared_ptr<SE2Manifold_<T>> instance{new SE2Manifold_<T>()};
     return instance;
   }
 

@@ -78,15 +78,16 @@ class SE2PoseKinematicConstraint_ : public LocallyNormalConstraint_<T> {
   }
 
   [[nodiscard]] bool HasDependentVariables() const override { return true; }
-  bool HasConditioningVariables() const override { return true; }
+  [[nodiscard]] bool HasConditioningVariables() const override { return true; }
 
   [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override { return {&pose_j_id_, 1}; }
 
-  std_future::span<const Identifier> ConditioningVariables() const override { return {&pose_i_id_, 1}; }
+  [[nodiscard]] std_future::span<const Identifier> ConditioningVariables() const override { return {&pose_i_id_, 1}; }
 
   [[nodiscard]] std::size_t ResidualSize() const override { return beluga_estimation::SE2<T>::DoF; }
 
-  T ComputeLogLikelihood(const beluga_estimation::SE2<T>& pose_j, const beluga_estimation::SE2<T>& pose_i) const {
+  [[nodiscard]] T ComputeLogLikelihood(const beluga_estimation::SE2<T>& pose_j, const beluga_estimation::SE2<T>& pose_i)
+      const {
     const SE2NormalDistribution_<T> dist(pose_i * delta_, Q_);
     return dist.LogProbability(std_future::span<const T>{pose_j.data(), 4});
   }
@@ -95,7 +96,7 @@ class SE2PoseKinematicConstraint_ : public LocallyNormalConstraint_<T> {
       const beluga_estimation::SE2<T>& pose_i,
       view<beluga_estimation::Ref<beluga_estimation::SE2<T>>> pose_j_samples,
       RandomNumberGenerator& gen) const {
-    SE2NormalDistribution_<T> dist(pose_i * delta_, Q_);
+    const SE2NormalDistribution_<T> dist(pose_i * delta_, Q_);
     dist.Sample(pose_j_samples, gen);
   }
 

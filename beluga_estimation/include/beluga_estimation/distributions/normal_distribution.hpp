@@ -113,6 +113,9 @@ class NormalDistribution_ : public EuclideanDistribution_<T> {
    */
   T LogProbability(beluga_estimation::Ref<const VectorX<T>> value) const override {
     ComputeCholeskyIfNecessary();
+    if (!covariance_llt_.has_value() || !log_det_sigma_.has_value()) {
+      throw std::runtime_error("NormalDistribution: Cholesky decomposition failed.");
+    }
     const Vector<T, N> error = value - mean_;
     const Vector<T, N> l_inv_error = covariance_llt_.value().matrixL().solve(error);
     const T mahalanobis_sq = l_inv_error.squaredNorm();
@@ -126,6 +129,9 @@ class NormalDistribution_ : public EuclideanDistribution_<T> {
   void Sample(beluga_estimation::view<beluga_estimation::Ref<VectorX<T>>> values, RandomNumberGenerator& gen)
       const override {
     ComputeCholeskyIfNecessary();
+    if (!covariance_llt_.has_value()) {
+      throw std::runtime_error("NormalDistribution: Cholesky decomposition failed.");
+    }
     Vector<T, N> z(mean_.size());
     std::normal_distribution<T> standard_normal;
     for (auto ref : values) {

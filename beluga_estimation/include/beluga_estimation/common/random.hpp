@@ -126,7 +126,7 @@ class RandomNumberGenerator_ {
       return static_cast<result_type>(generator_());
     }
 
-    std::unique_ptr<EngineBase> clone() const override { return std::make_unique<Engine>(generator_); }
+    [[nodiscard]] std::unique_ptr<EngineBase> clone() const override { return std::make_unique<Engine>(generator_); }
 
    private:
     Generator generator_;

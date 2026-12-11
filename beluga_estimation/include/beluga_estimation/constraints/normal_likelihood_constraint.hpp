@@ -126,7 +126,7 @@ class NormalLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
 
   [[nodiscard]] bool HasDependentVariables() const override { return false; }
 
-  bool HasConditioningVariables() const override { return true; }
+  [[nodiscard]] bool HasConditioningVariables() const override { return true; }
 
   [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override {
     return std_future::span<const Identifier>{};
@@ -158,7 +158,7 @@ class NormalLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
    * @param conditioning_values Values of conditioning variables (must contain exactly one span).
    * @return The log-probability density.
    */
-  T ComputeLogLikelihood(
+  [[nodiscard]] T ComputeLogLikelihood(
       view<std_future::span<const T>> dependent_values,
       view<std_future::span<const T>> conditioning_values) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_values.size() == 0);

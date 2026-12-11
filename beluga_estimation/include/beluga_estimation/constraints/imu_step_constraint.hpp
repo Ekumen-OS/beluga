@@ -99,10 +99,10 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
   }
 
   [[nodiscard]] bool HasDependentVariables() const override { return true; }
-  bool HasConditioningVariables() const override { return true; }
+  [[nodiscard]] bool HasConditioningVariables() const override { return true; }
 
   [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override { return dependent_ids_; }
-  std_future::span<const Identifier> ConditioningVariables() const override { return conditioning_ids_; }
+  [[nodiscard]] std_future::span<const Identifier> ConditioningVariables() const override { return conditioning_ids_; }
 
   [[nodiscard]] std::size_t ResidualSize() const override {
     // Pose and linear velocity R^2 residuals
@@ -146,8 +146,8 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
     BELUGA_ESTIMATION_ASSERT(conditioning_values[0].size() == 4);
     BELUGA_ESTIMATION_DEMAND(conditioning_values[1].size() == 2, "velocity variable must have dimension 2");
 
-    beluga_estimation::Map<const beluga_estimation::SE2<T>> pose_k(conditioning_values[0].data());
-    beluga_estimation::Map<const beluga_estimation::Vector2<T>> vel_k(conditioning_values[1].data());
+    const beluga_estimation::Map<const beluga_estimation::SE2<T>> pose_k(conditioning_values[0].data());
+    const beluga_estimation::Map<const beluga_estimation::Vector2<T>> vel_k(conditioning_values[1].data());
 
     std::optional<beluga_estimation::Ref<const beluga_estimation::Vector3<T>>> bias_opt = std::nullopt;
     if (conditioning_values.size() >= 3) {
@@ -173,11 +173,11 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
 
       const beluga_estimation::Vector5<T>& d = d_samples[i];
 
-      beluga_estimation::Vector3<T> d_pose = d.template head<3>();
-      beluga_estimation::Vector2<T> d_vel = d.template tail<2>();
+      const beluga_estimation::Vector3<T> d_pose = d.template head<3>();
+      const beluga_estimation::Vector2<T> d_vel = d.template tail<2>();
 
-      beluga_estimation::SE2<T> pose_sample = pose_pred * beluga_estimation::SE2<T>::exp(d_pose);
-      beluga_estimation::Vector2<T> vel_sample = vel_pred + pose_k.so2() * d_vel;
+      const beluga_estimation::SE2<T> pose_sample = pose_pred * beluga_estimation::SE2<T>::exp(d_pose);
+      const beluga_estimation::Vector2<T> vel_sample = vel_pred + pose_k.so2() * d_vel;
 
       beluga_estimation::Map<beluga_estimation::SE2<T>>(pose_out.data()) = pose_sample;
       beluga_estimation::Map<beluga_estimation::Vector2<T>>(vel_out.data()) = vel_sample;
@@ -206,7 +206,7 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
     }
 
     T corrected_omega = measurement_.angular_velocity - b_omega;
-    beluga_estimation::Vector2<T> corrected_a = measurement_.linear_acceleration - b_a;
+    const beluga_estimation::Vector2<T> corrected_a = measurement_.linear_acceleration - b_a;
 
     beluga_estimation::SE2<T> delta_p_meas;
     delta_p_meas.so2() = beluga_estimation::SO2<T>::exp(corrected_omega * dt_);
@@ -226,7 +226,7 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
 
       J.template block<3, 3>(0, 0) = delta_p_meas.inverse().Adj();
       // NOLINTNEXTLINE(readability-identifier-naming)
-      beluga_estimation::Vector2<T> J_dv(-delta_v_meas.y(), delta_v_meas.x());
+      const beluga_estimation::Vector2<T> J_dv(-delta_v_meas.y(), delta_v_meas.x());
       J.template block<2, 1>(3, 2) = pose_k.so2().matrix() * J_dv;
 
       J.template block<2, 2>(0, 3) = pose_pred.so2().inverse().matrix() * dt_;
@@ -314,10 +314,10 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
     beluga_estimation::Vector2<T> vel_pred;
     CalcMean(pose_k, vel_k, bias_k, pose_pred, vel_pred);
 
-    beluga_estimation::SE2<T> error_se2 = pose_pred.inverse() * pose_kp1;
-    beluga_estimation::Vector3<T> error_pose = error_se2.log();
+    const beluga_estimation::SE2<T> error_se2 = pose_pred.inverse() * pose_kp1;
+    const beluga_estimation::Vector3<T> error_pose = error_se2.log();
 
-    beluga_estimation::Vector2<T> error_vel = pose_k.so2().inverse() * (vel_kp1 - vel_pred);
+    const beluga_estimation::Vector2<T> error_vel = pose_k.so2().inverse() * (vel_kp1 - vel_pred);
 
     residual << error_pose, error_vel;
 

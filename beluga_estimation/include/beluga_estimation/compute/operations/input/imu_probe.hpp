@@ -283,9 +283,9 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
       const auto timestamp = message->GetTimestamp();
 
       // Single TF lookup per dequeued message (shared across processors).
-      // NOLINTNEXTLINE(readability-identifier-naming)
       // X_BS is the pose of the sensor frame S in the body frame B; it
       // maps quantities expressed in S to B.
+      // NOLINTNEXTLINE(readability-identifier-naming)
       std::optional<beluga_estimation::SE3d> X_BS = std::nullopt;
       if (!config_.body_frame.empty() && (use_angular_velocity_ || use_linear_acceleration_)) {
         const auto sensor_frame_id = message->GetFrameId();

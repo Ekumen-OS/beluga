@@ -36,7 +36,7 @@ using TestTypes = ::testing::Types<float, double>;
 TYPED_TEST_SUITE(SE2PoseKinematicConstraintTest, TestTypes);
 
 TYPED_TEST(SE2PoseKinematicConstraintTest, Variables) {
-  SE2PoseKinematicConstraint_<TypeParam> constraint(
+  const SE2PoseKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i"}, Identifier{"pose_j"}, Matrix3<TypeParam>::Identity());
 
   EXPECT_TRUE(constraint.HasDependentVariables());
@@ -48,14 +48,14 @@ TYPED_TEST(SE2PoseKinematicConstraintTest, Variables) {
 }
 
 TYPED_TEST(SE2PoseKinematicConstraintTest, LogLikelihoodPeakAtExpected) {
-  SE2PoseKinematicConstraint_<TypeParam> constraint(
+  const SE2PoseKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i"}, Identifier{"pose_j"}, Matrix3<TypeParam>::Identity());
 
-  SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{0.3}}, Vector2<TypeParam>{TypeParam{1}, TypeParam{2}});
+  const SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{0.3}}, Vector2<TypeParam>{TypeParam{1}, TypeParam{2}});
   // With no velocity, pose_j_expected = pose_i
   const SE2<TypeParam>& pose_j_expected = pose_i;
   // Offset by 1 along x (Mahalanobis distance = 1 with identity covariance)
-  SE2<TypeParam> pose_j_offset(SO2<TypeParam>{TypeParam{0.3}}, Vector2<TypeParam>{TypeParam{2}, TypeParam{2}});
+  const SE2<TypeParam> pose_j_offset(SO2<TypeParam>{TypeParam{0.3}}, Vector2<TypeParam>{TypeParam{2}, TypeParam{2}});
 
   const TypeParam ll_expected = constraint.ComputeLogLikelihood(pose_j_expected, pose_i);
   const TypeParam ll_offset = constraint.ComputeLogLikelihood(pose_j_offset, pose_i);
@@ -64,10 +64,10 @@ TYPED_TEST(SE2PoseKinematicConstraintTest, LogLikelihoodPeakAtExpected) {
 }
 
 TYPED_TEST(SE2PoseKinematicConstraintTest, TakeSamplesNearExpected) {
-  SE2PoseKinematicConstraint_<TypeParam> constraint(
+  const SE2PoseKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i"}, Identifier{"pose_j"}, Matrix3<TypeParam>::Identity() * TypeParam{0.01});
 
-  SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{0.5}}, Vector2<TypeParam>{TypeParam{3}, TypeParam{4}});
+  const SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{0.5}}, Vector2<TypeParam>{TypeParam{3}, TypeParam{4}});
   SE2<TypeParam> pose_j_sample;
 
   RandomNumberGenerator rng(42);
@@ -79,7 +79,7 @@ TYPED_TEST(SE2PoseKinematicConstraintTest, TakeSamplesNearExpected) {
 }
 
 TYPED_TEST(SE2PoseKinematicConstraintTest, CalcMeanCorrectPoseAndIdentityJacobian) {
-  SE2PoseKinematicConstraint_<TypeParam> constraint(
+  const SE2PoseKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i"}, Identifier{"pose_j"}, Matrix3<TypeParam>::Identity());
 
   SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{0.3}}, Vector2<TypeParam>{TypeParam{2}, TypeParam{1}});
@@ -97,11 +97,11 @@ TYPED_TEST(SE2PoseKinematicConstraintTest, CalcMeanCorrectPoseAndIdentityJacobia
 }
 
 TYPED_TEST(SE2PoseKinematicConstraintTest, CalcResidualJacobianMatchesBCH) {
-  SE2PoseKinematicConstraint_<TypeParam> constraint(
+  const SE2PoseKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i"}, Identifier{"pose_j"}, Matrix3<TypeParam>::Identity());
 
-  SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{0.1}}, Vector2<TypeParam>{TypeParam{1}, TypeParam{2}});
-  SE2<TypeParam> pose_j(SO2<TypeParam>{TypeParam{0.3}}, Vector2<TypeParam>{TypeParam{2}, TypeParam{1}});
+  const SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{0.1}}, Vector2<TypeParam>{TypeParam{1}, TypeParam{2}});
+  const SE2<TypeParam> pose_j(SO2<TypeParam>{TypeParam{0.3}}, Vector2<TypeParam>{TypeParam{2}, TypeParam{1}});
 
   std::vector<SE2<TypeParam>> conditioning = {pose_i};
   std::vector<SE2<TypeParam>> dependent = {pose_j};
@@ -126,10 +126,10 @@ TYPED_TEST(SE2PoseKinematicConstraintTest, CalcResidualJacobianMatchesBCH) {
 }
 
 TYPED_TEST(SE2PoseKinematicConstraintTest, CalcResidualZeroWhenAtExpected) {
-  SE2PoseKinematicConstraint_<TypeParam> constraint(
+  const SE2PoseKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i"}, Identifier{"pose_j"}, Matrix3<TypeParam>::Identity());
 
-  SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{0.5}}, Vector2<TypeParam>{TypeParam{1}, TypeParam{2}});
+  const SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{0.5}}, Vector2<TypeParam>{TypeParam{1}, TypeParam{2}});
   const SE2<TypeParam>& pose_j = pose_i;
 
   std::vector<SE2<TypeParam>> conditioning = {pose_i};
@@ -147,11 +147,11 @@ TYPED_TEST(SE2PoseKinematicConstraintTest, CalcResidualZeroWhenAtExpected) {
 TYPED_TEST(SE2PoseKinematicConstraintTest, WithDeltaResidualZeroWhenAtExpected) {
   const SE2<TypeParam> delta(SO2<TypeParam>{TypeParam{M_PI / 4}}, Vector2<TypeParam>{TypeParam{1}, TypeParam{0}});
 
-  SE2PoseKinematicConstraint_<TypeParam> constraint(
+  const SE2PoseKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i"}, Identifier{"pose_j"}, Matrix3<TypeParam>::Identity(), delta);
 
-  SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{0.3}}, Vector2<TypeParam>{TypeParam{2}, TypeParam{1}});
-  SE2<TypeParam> pose_j = pose_i * delta;
+  const SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{0.3}}, Vector2<TypeParam>{TypeParam{2}, TypeParam{1}});
+  const SE2<TypeParam> pose_j = pose_i * delta;
 
   std::vector<SE2<TypeParam>> conditioning = {pose_i};
   std::vector<SE2<TypeParam>> dependent = {pose_j};
@@ -165,10 +165,10 @@ TYPED_TEST(SE2PoseKinematicConstraintTest, WithDeltaResidualZeroWhenAtExpected) 
 TYPED_TEST(SE2PoseKinematicConstraintTest, WithDeltaCalcMeanEqualsExpected) {
   const SE2<TypeParam> delta(SO2<TypeParam>{TypeParam{M_PI / 2}}, Vector2<TypeParam>{TypeParam{3}, TypeParam{1}});
 
-  SE2PoseKinematicConstraint_<TypeParam> constraint(
+  const SE2PoseKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i"}, Identifier{"pose_j"}, Matrix3<TypeParam>::Identity(), delta);
 
-  SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{0.1}}, Vector2<TypeParam>{TypeParam{1}, TypeParam{2}});
+  const SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{0.1}}, Vector2<TypeParam>{TypeParam{1}, TypeParam{2}});
   std::vector<SE2<TypeParam>> conditioning = {pose_i};
 
   SE2<TypeParam> mean_out;

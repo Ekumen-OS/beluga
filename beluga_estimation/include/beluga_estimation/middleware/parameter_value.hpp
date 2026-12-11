@@ -168,7 +168,7 @@ class ParameterValue {
    * @throws ParameterTypeException if the stored type does not match I.
    */
   template <ParameterType I>
-  const auto& As() const {
+  [[nodiscard]] const auto& As() const {
     try {
       return std::get<std_future::to_underlying(I)>(data_);
     } catch (const std::bad_variant_access&) {

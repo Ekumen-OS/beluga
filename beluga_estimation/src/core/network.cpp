@@ -647,7 +647,7 @@ void DynamicBayesianNetwork_<T>::Clear() {
 
 template <typename T>
 bool DynamicBayesianNetwork_<T>::Accept(DynamicBayesianNetworkVisitor_<T>& visitor) const {
-  std::unordered_map<Identifier, std::size_t> in_degree;
+  const std::unordered_map<Identifier, std::size_t> in_degree;
   std::set<Identifier, TimeAwareIdentifierCompare> ready_queue;
 
   for (const auto& [id, _] : impl_->variables_) {

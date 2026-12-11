@@ -77,7 +77,7 @@ class DiracMixtureDistribution2DTest : public ::testing::Test {
 TEST_F(DiracMixtureDistributionTest, TypedVsVirtualComputeMean) {
   // Call virtual interface
   std::vector<double> mean_virtual_data(1, 0.0);
-  beluga_estimation::std_future::span<double> mean_virtual(mean_virtual_data.data(), 1);
+  const beluga_estimation::std_future::span<double> mean_virtual(mean_virtual_data.data(), 1);
   dist_.ComputeMean(mean_virtual);
 
   // Call typed interface (directly pass vector)
@@ -106,7 +106,7 @@ TEST_F(DiracMixtureDistributionTest, TypedVsVirtualLogProbability) {
   const double log_prob_virtual =
       dist_.LogProbability(beluga_estimation::std_future::span<const double>(test_value.data(), 1));
 
-  Vec1 test_vec(1.0);
+  const Vec1 test_vec(1.0);
   const double log_prob_typed = dist_.LogProbability(test_vec);
 
   EXPECT_EQ(log_prob_virtual, -std::numeric_limits<double>::infinity());
@@ -154,7 +154,7 @@ TEST_F(DiracMixtureDistributionTest, ProbabilitiesAreNormalized) {
 }
 
 TEST_F(DiracMixtureDistributionTest, UnnormalizedWeightsGiveSameProbabilities) {
-  beluga_estimation::DiracMixtureNDistribution<1> dist_scaled{{Vec1(0.0), Vec1(1.0), Vec1(2.0)}, {2.0, 4.0, 2.0}};
+  const beluga_estimation::DiracMixtureNDistribution<1> dist_scaled{{Vec1(0.0), Vec1(1.0), Vec1(2.0)}, {2.0, 4.0, 2.0}};
   const auto& p1 = dist_.Probabilities();
   const auto& p2 = dist_scaled.Probabilities();
   for (std::size_t i = 0; i < p1.size(); ++i) {
@@ -176,15 +176,15 @@ TEST_F(DiracMixtureDistributionTest, PointsAreStored) {
 
 TEST_F(DiracMixtureDistributionTest, ComputeMean) {
   std::vector<double> mean_data(1, 0.0);
-  beluga_estimation::std_future::span<double> mean(mean_data.data(), 1);
+  const beluga_estimation::std_future::span<double> mean(mean_data.data(), 1);
   dist_.ComputeMean(mean);
   EXPECT_NEAR(mean[0], 1.0, 1e-9);
 }
 
 TEST(DiracMixtureDistributionMeanTest, EquiprobablePoints) {
-  beluga_estimation::DiracMixtureNDistribution<1> d{{Vec1(0.0), Vec1(10.0)}, {1.0, 1.0}};
+  const beluga_estimation::DiracMixtureNDistribution<1> d{{Vec1(0.0), Vec1(10.0)}, {1.0, 1.0}};
   std::vector<double> mean_data(1, 0.0);
-  beluga_estimation::std_future::span<double> mean(mean_data.data(), 1);
+  const beluga_estimation::std_future::span<double> mean(mean_data.data(), 1);
   d.ComputeMean(mean);
   EXPECT_NEAR(mean[0], 5.0, 1e-9);
 }
@@ -203,7 +203,7 @@ TEST_F(DiracMixtureDistributionTest, ComputeCovarianceValue) {
 
 TEST_F(DiracMixtureDistributionTest, LogProbabilityReturnsNegativeInfinity) {
   std::vector<double> counts{1.0};
-  beluga_estimation::std_future::span<const double> value(counts.data(), 1);
+  const beluga_estimation::std_future::span<const double> value(counts.data(), 1);
   EXPECT_EQ(dist_.LogProbability(value), -std::numeric_limits<double>::infinity());
 }
 
@@ -257,7 +257,7 @@ TEST_F(DiracMixtureDistributionTest, SampleStatisticalFrequencies) {
 }
 
 TEST(DiracMixtureDistributionSampleTest, SinglePointAlwaysSampled) {
-  beluga_estimation::DiracMixtureNDistribution<1> d{{Vec1(42.0)}, {1.0}};
+  const beluga_estimation::DiracMixtureNDistribution<1> d{{Vec1(42.0)}, {1.0}};
   beluga_estimation::RandomNumberGenerator rng(0);
   auto samples = d.Sample(rng) | ranges::views::take(50) | ranges::to<std::vector>();
   for (const auto& s : samples) {
@@ -271,7 +271,7 @@ TEST(DiracMixtureDistributionSampleTest, SinglePointAlwaysSampled) {
 
 TEST_F(DiracMixtureDistribution2DTest, ComputeMean) {
   std::vector<double> mean_data(2, 0.0);
-  beluga_estimation::std_future::span<double> mean(mean_data.data(), 2);
+  const beluga_estimation::std_future::span<double> mean(mean_data.data(), 2);
   dist_.ComputeMean(mean);
   EXPECT_NEAR(mean[0], 1.0, 1e-9);
   EXPECT_NEAR(mean[1], 0.5, 1e-9);
@@ -297,7 +297,7 @@ TEST_F(DiracMixtureDistribution2DTest, SamplePointsAreValid) {
 TEST(DiracMixtureDistribution2DSampleTest, SampleStatisticalFrequencies) {
   // Skewed weights: p = [0.25, 0.75].
   const std::vector<Vec2> pts = {Vec2(0.0, 1.0), Vec2(2.0, 0.0)};
-  beluga_estimation::DiracMixtureNDistribution<2> d{pts, {1.0, 3.0}};
+  const beluga_estimation::DiracMixtureNDistribution<2> d{pts, {1.0, 3.0}};
   beluga_estimation::RandomNumberGenerator rng(42);
 
   constexpr std::size_t kDraws = 100000;
@@ -347,8 +347,8 @@ TEST_F(DiracMixtureDistribution2DTest, MarginalizeContiguousBlock) {
 }
 
 TEST(DiracMixtureDynamicTest, MarginalizeEmptyReturnsNullptr) {
-  std::vector<Eigen::VectorXd> pts = {Eigen::VectorXd::Constant(1, 42.0)};
-  beluga_estimation::DiracMixtureNDistribution<-1> dist(pts, std::vector<double>{1.0});
+  const std::vector<Eigen::VectorXd> pts = {Eigen::VectorXd::Constant(1, 42.0)};
+  const beluga_estimation::DiracMixtureNDistribution<-1> dist(pts, std::vector<double>{1.0});
 
   EXPECT_EQ(dist.Marginalize(beluga_estimation::view<const beluga_estimation::contiguous_slice>{}), nullptr);
 }

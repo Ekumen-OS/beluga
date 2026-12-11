@@ -65,7 +65,7 @@ TEST(GraphvizDumperTest, DumpNetwork) {
   ASSERT_TRUE(network.Add(constraint));
   ASSERT_TRUE(network.Add(value));
 
-  GraphvizDumper dumper;
+  const GraphvizDumper dumper;
   const std::string output = dumper.Dump(network);
 
   // Use the __FILE__ macro to reliably find the repository root.

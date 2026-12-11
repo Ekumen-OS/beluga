@@ -88,8 +88,8 @@ class EuclideanManifold_ : public Manifold_<T> {
     BELUGA_ESTIMATION_ASSERT(rhs.size() == N);
     BELUGA_ESTIMATION_ASSERT(result.size() == N);
 
-    beluga_estimation::Map<const beluga_estimation::Vector<T, N>> lhs_map(lhs.data());
-    beluga_estimation::Map<const beluga_estimation::Vector<T, N>> rhs_map(rhs.data());
+    const beluga_estimation::Map<const beluga_estimation::Vector<T, N>> lhs_map(lhs.data());
+    const beluga_estimation::Map<const beluga_estimation::Vector<T, N>> rhs_map(rhs.data());
     beluga_estimation::Map<beluga_estimation::Vector<T, N>> result_map(result.data());
 
     result_map = lhs_map + rhs_map;
@@ -109,8 +109,8 @@ class EuclideanManifold_ : public Manifold_<T> {
     BELUGA_ESTIMATION_ASSERT(rhs.size() == N);
     BELUGA_ESTIMATION_ASSERT(result.size() == N);
 
-    beluga_estimation::Map<const beluga_estimation::Vector<T, N>> lhs_map(lhs.data());
-    beluga_estimation::Map<const beluga_estimation::Vector<T, N>> rhs_map(rhs.data());
+    const beluga_estimation::Map<const beluga_estimation::Vector<T, N>> lhs_map(lhs.data());
+    const beluga_estimation::Map<const beluga_estimation::Vector<T, N>> rhs_map(rhs.data());
     beluga_estimation::Map<beluga_estimation::Vector<T, N>> result_map(result.data());
 
     result_map = lhs_map - rhs_map;
@@ -182,7 +182,7 @@ class EuclideanManifold_ : public Manifold_<T> {
    const * @return A shared pointer to a statically-allocated instance.
    */
   [[nodiscard]] static std::shared_ptr<const EuclideanManifold_<T, N>> Instance() {
-    static std::shared_ptr<EuclideanManifold_<T, N>> instance{new EuclideanManifold_<T, N>()};
+    const static std::shared_ptr<EuclideanManifold_<T, N>> instance{new EuclideanManifold_<T, N>()};
     return instance;
   }
 
@@ -243,8 +243,10 @@ class EuclideanManifold_<T, 0> : public Manifold_<T> {
     BELUGA_ESTIMATION_ASSERT(rhs.size() == ndim_);
     BELUGA_ESTIMATION_ASSERT(result.size() == ndim_);
 
-    beluga_estimation::Map<const beluga_estimation::VectorX<T>> lhs_map(lhs.data(), static_cast<Eigen::Index>(ndim_));
-    beluga_estimation::Map<const beluga_estimation::VectorX<T>> rhs_map(rhs.data(), static_cast<Eigen::Index>(ndim_));
+    const beluga_estimation::Map<const beluga_estimation::VectorX<T>> lhs_map(
+        lhs.data(), static_cast<Eigen::Index>(ndim_));
+    const beluga_estimation::Map<const beluga_estimation::VectorX<T>> rhs_map(
+        rhs.data(), static_cast<Eigen::Index>(ndim_));
     beluga_estimation::Map<beluga_estimation::VectorX<T>> result_map(result.data(), static_cast<Eigen::Index>(ndim_));
 
     result_map = lhs_map + rhs_map;
@@ -264,8 +266,10 @@ class EuclideanManifold_<T, 0> : public Manifold_<T> {
     BELUGA_ESTIMATION_ASSERT(rhs.size() == ndim_);
     BELUGA_ESTIMATION_ASSERT(result.size() == ndim_);
 
-    beluga_estimation::Map<const beluga_estimation::VectorX<T>> lhs_map(lhs.data(), static_cast<Eigen::Index>(ndim_));
-    beluga_estimation::Map<const beluga_estimation::VectorX<T>> rhs_map(rhs.data(), static_cast<Eigen::Index>(ndim_));
+    const beluga_estimation::Map<const beluga_estimation::VectorX<T>> lhs_map(
+        lhs.data(), static_cast<Eigen::Index>(ndim_));
+    const beluga_estimation::Map<const beluga_estimation::VectorX<T>> rhs_map(
+        rhs.data(), static_cast<Eigen::Index>(ndim_));
     beluga_estimation::Map<beluga_estimation::VectorX<T>> result_map(result.data(), static_cast<Eigen::Index>(ndim_));
 
     result_map = lhs_map - rhs_map;

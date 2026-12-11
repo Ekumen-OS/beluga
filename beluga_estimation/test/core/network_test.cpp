@@ -173,32 +173,32 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesByName) {
 
 TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesByInterval) {
   // [1, 3] — both bounds closed: variables at t=1, 2, 3.
-  TimeInterval interval = TimeInterval::Closed(TimePoint(1s), TimePoint(3s));
+  const TimeInterval interval = TimeInterval::Closed(TimePoint(1s), TimePoint(3s));
   ASSERT_EQ(ranges::distance(this->network_.GetVariables(interval)), 3);  // vars at 1, 2, 3
 }
 
 TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesByNameAndInterval) {
   // [4, 6] — both bounds closed: custom_vars at t=5, 6.
-  TimeInterval interval = TimeInterval::Closed(TimePoint(4s), TimePoint(6s));
+  const TimeInterval interval = TimeInterval::Closed(TimePoint(4s), TimePoint(6s));
   auto variables = this->network_.GetVariables("custom_var", interval);
   ASSERT_EQ(ranges::distance(variables), 2);  // custom_vars at 5, 6
 }
 
 TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesByOpenInterval) {
   // (1, 3) — both bounds open: only the variable at t=2.
-  TimeInterval interval = TimeInterval::Open(TimePoint(1s), TimePoint(3s));
+  const TimeInterval interval = TimeInterval::Open(TimePoint(1s), TimePoint(3s));
   ASSERT_EQ(ranges::distance(this->network_.GetVariables(interval)), 1);
 }
 
 TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesByHalfOpenInterval) {
   // [1, 3) — lower closed, upper open: variables at t=1, 2.
-  TimeInterval interval = TimeInterval::RightOpen(TimePoint(1s), TimePoint(3s));
+  const TimeInterval interval = TimeInterval::RightOpen(TimePoint(1s), TimePoint(3s));
   ASSERT_EQ(ranges::distance(this->network_.GetVariables(interval)), 2);
 }
 
 TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesByHalfOpenIntervalRightClosed) {
   // (1, 3] — lower open, upper closed: variables at t=2, 3.
-  TimeInterval interval = TimeInterval::LeftOpen(TimePoint(1s), TimePoint(3s));
+  const TimeInterval interval = TimeInterval::LeftOpen(TimePoint(1s), TimePoint(3s));
   ASSERT_EQ(ranges::distance(this->network_.GetVariables(interval)), 2);
 }
 

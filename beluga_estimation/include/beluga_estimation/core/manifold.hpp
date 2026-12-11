@@ -65,10 +65,10 @@ class Manifold_ : public std::enable_shared_from_this<Manifold_<T>> {
    * @throws std::invalid_argument if @p tangent_dims are not sorted and
    *   non-overlapping, are out of bounds, or define an unsupported sub-manifold.
    */
-  virtual std::size_t AmbientSize(beluga_estimation::view<const contiguous_slice> tangent_dims) const = 0;
+  [[nodiscard]] virtual std::size_t AmbientSize(beluga_estimation::view<const contiguous_slice> tangent_dims) const = 0;
 
   /// @overload
-  std::size_t AmbientSize(const contiguous_slice& tangent_dims) const {
+  [[nodiscard]] std::size_t AmbientSize(const contiguous_slice& tangent_dims) const {
     return AmbientSize(ranges::views::single(tangent_dims));
   }
 

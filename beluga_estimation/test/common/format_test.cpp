@@ -114,7 +114,7 @@ TEST(VectorLikeTest, UsesSixSignificantDigits) {
 }
 
 TEST(MatrixLikeTest, RendersMatrixDiagonal) {
-  Matrix3d matrix = Matrix3d::Identity() * 1.5;
+  const Matrix3d matrix = Matrix3d::Identity() * 1.5;
   EXPECT_EQ(fmt::format("{}", MatrixLike(matrix, MatrixStyle::kDiagonal)), "[1.5, 1.5, 1.5]");
 }
 

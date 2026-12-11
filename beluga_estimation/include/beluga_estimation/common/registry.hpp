@@ -88,7 +88,7 @@ class RegistrySource {
   /// @brief Higher values are queried first.
   [[nodiscard]] virtual int GetPriority() const = 0;
 
-  virtual bool HasType(std::string_view type_name) const = 0;
+  [[nodiscard]] virtual bool HasType(std::string_view type_name) const = 0;
 
   /// @return An error with `Error::kFailure` if the type is not recognized.
   [[nodiscard]] virtual Result_<std::unique_ptr<Base>> MakeInstance(std::string_view type_name, Args... args) const = 0;
@@ -136,19 +136,19 @@ class StaticRegistrySource : public RegistrySource<Base, Args...> {
 
   /// @brief Returns the singleton instance of this static registry source.
   static const std::shared_ptr<StaticRegistrySource>& Instance() {
-    static std::shared_ptr<StaticRegistrySource> instance{new StaticRegistrySource()};
+    const static std::shared_ptr<StaticRegistrySource> instance{new StaticRegistrySource()};
     return instance;
   }
 
   int GetPriority() const override { return kPriority; }
 
   bool HasType(std::string_view type_name) const override {
-    std::lock_guard lock(mutex_);
+    const std::lock_guard lock(mutex_);
     return factory_map_.count(std::string(type_name)) > 0;
   }
 
   Result_<std::unique_ptr<Base>> MakeInstance(std::string_view type_name, Args... args) const override {
-    std::lock_guard lock(mutex_);
+    const std::lock_guard lock(mutex_);
     const auto it = factory_map_.find(std::string(type_name));
     if (it == factory_map_.end()) {
       return Err(Error::kFailure, fmt::format("type '{}' is not registered", type_name));
@@ -177,7 +177,7 @@ class StaticRegistrySource : public RegistrySource<Base, Args...> {
     static_assert(
         has_make_v<Derived, Args...>,
         "Registered types must provide a static Make(...) returning Result_<std::unique_ptr<Derived>>.");
-    std::lock_guard lock(mutex_);
+    const std::lock_guard lock(mutex_);
     auto key = std::string(type_name);
     BELUGA_ESTIMATION_DEMAND(factory_map_.count(key) == 0, "Type '{}' is already bound.", type_name);
     auto factory = [](Args&&... args) -> Result_<std::unique_ptr<Base>> {
@@ -219,13 +219,13 @@ class Registry {
 
   /// @brief Returns the singleton instance of this registry.
   static const std::shared_ptr<Registry>& Instance() {
-    static std::shared_ptr<Registry> instance{new Registry()};
+    const static std::shared_ptr<Registry> instance{new Registry()};
     return instance;
   }
 
   /// @brief Idempotent. Sources are kept sorted by decreasing priority.
   void RegisterSource(std::shared_ptr<Source> new_source) {
-    std::lock_guard lock(mutex_);
+    const std::lock_guard lock(mutex_);
     auto insert_pos = sources_.begin();
     for (const auto& source_ref : sources_) {
       if (auto source = source_ref.lock()) {
@@ -241,7 +241,7 @@ class Registry {
   }
 
   bool HasType(std::string_view type_name) const {
-    std::lock_guard lock(mutex_);
+    const std::lock_guard lock(mutex_);
     return std::any_of(sources_.begin(), sources_.end(), [type_name](const auto& source_ref) {
       if (const auto source = source_ref.lock()) {
         return source->HasType(type_name);
@@ -253,7 +253,7 @@ class Registry {
   /// @return The created instance, or an error if the type is not registered or the factory fails.
   template <typename... Args>
   Result_<std::unique_ptr<Base>> MakeInstance(std::string_view type_name, Args&&... args) const {
-    std::lock_guard lock(mutex_);
+    const std::lock_guard lock(mutex_);
     for (const auto& source_ref : sources_) {
       if (auto source = source_ref.lock()) {
         // Pre-check if type is available to avoid unnecessary parameter copies if

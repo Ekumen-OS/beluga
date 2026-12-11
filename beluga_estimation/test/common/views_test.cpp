@@ -165,7 +165,7 @@ TEST(TypeTraits, HasOpaqueValue) {
 TEST(DirectConversion, VectorFixedSize) {
   // Mutable vector: read and write
   beluga_estimation::Vector3d vec(1.0, 2.0, 3.0);
-  beluga_estimation::std_future::span<double, 3> view = beluga_estimation::to_view(vec);
+  const beluga_estimation::std_future::span<double, 3> view = beluga_estimation::to_view(vec);
 
   EXPECT_EQ(view.size(), 3);
   EXPECT_DOUBLE_EQ(view[0], 1.0);
@@ -177,7 +177,7 @@ TEST(DirectConversion, VectorFixedSize) {
 
   // Const vector: read-only
   const beluga_estimation::Vector3d const_vec(4.0, 5.0, 6.0);
-  beluga_estimation::std_future::span<const double, 3> const_view = beluga_estimation::to_view(const_vec);
+  const beluga_estimation::std_future::span<const double, 3> const_view = beluga_estimation::to_view(const_vec);
 
   EXPECT_EQ(const_view.size(), 3);
   EXPECT_DOUBLE_EQ(const_view[0], 4.0);
@@ -186,7 +186,7 @@ TEST(DirectConversion, VectorFixedSize) {
 TEST(DirectConversion, VectorDynamicSize) {
   // Mutable dynamic vector
   beluga_estimation::VectorXd vec = beluga_estimation::VectorXd::LinSpaced(5, 0.0, 4.0);
-  beluga_estimation::std_future::span<double> view = beluga_estimation::to_view(vec);
+  const beluga_estimation::std_future::span<double> view = beluga_estimation::to_view(vec);
 
   EXPECT_EQ(view.size(), 5);
   EXPECT_DOUBLE_EQ(view[0], 0.0);
@@ -197,7 +197,7 @@ TEST(DirectConversion, VectorDynamicSize) {
 
   // Const dynamic vector
   const beluga_estimation::VectorXd& const_vec = vec;
-  beluga_estimation::std_future::span<const double> const_view = beluga_estimation::to_view(const_vec);
+  const beluga_estimation::std_future::span<const double> const_view = beluga_estimation::to_view(const_vec);
 
   EXPECT_EQ(const_view.size(), 5);
 }
@@ -227,7 +227,7 @@ TEST(DirectConversion, MatrixFixedSizeRowMajor) {
 
   // Const matrix
   const beluga_estimation::Matrix<double, 2, 3>& const_mat = mat;
-  beluga_estimation::std_future::mdspan<const double, 2> const_view = beluga_estimation::to_view(const_mat);
+  const beluga_estimation::std_future::mdspan<const double, 2> const_view = beluga_estimation::to_view(const_mat);
 }
 
 TEST(DirectConversion, MatrixDynamicSize) {
@@ -251,7 +251,7 @@ TEST(DirectConversion, MatrixBlocks) {
   mat << 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0;
 
   {
-    beluga_estimation::Ref<beluga_estimation::MatrixXd> block = mat.topLeftCorner(2, 2);
+    const beluga_estimation::Ref<beluga_estimation::MatrixXd> block = mat.topLeftCorner(2, 2);
     const beluga_estimation::std_future::mdspan<double, 2> view = beluga_estimation::to_view(block);
 
     EXPECT_EQ(view.extent(0), 2);
@@ -264,7 +264,7 @@ TEST(DirectConversion, MatrixBlocks) {
   }
 
   {
-    beluga_estimation::Ref<beluga_estimation::MatrixXd> block = mat.bottomRightCorner(2, 2);
+    const beluga_estimation::Ref<beluga_estimation::MatrixXd> block = mat.bottomRightCorner(2, 2);
     const beluga_estimation::std_future::mdspan<double, 2> view = beluga_estimation::to_view(block);
 
     EXPECT_EQ(view.extent(0), 2);
@@ -280,7 +280,7 @@ TEST(DirectConversion, MatrixBlocks) {
 TEST(DirectConversion, LieGroupSE2) {
   // SE2: [cos(theta), sin(theta), x, y]
   beluga_estimation::SE2d se2(beluga_estimation::SO2d(0.1), beluga_estimation::Vector2d(1.0, 2.0));
-  beluga_estimation::std_future::span<double> view = beluga_estimation::to_view(se2);
+  const beluga_estimation::std_future::span<double> view = beluga_estimation::to_view(se2);
 
   EXPECT_EQ(view.size(), 4);
   EXPECT_NEAR(view[0], std::cos(0.1), 1e-10);
@@ -294,7 +294,7 @@ TEST(DirectConversion, LieGroupSE2) {
 
   // Const SE2
   const beluga_estimation::SE2d const_se2(beluga_estimation::SO2d(0.2), beluga_estimation::Vector2d(3.0, 4.0));
-  beluga_estimation::std_future::span<const double> const_view = beluga_estimation::to_view(const_se2);
+  const beluga_estimation::std_future::span<const double> const_view = beluga_estimation::to_view(const_se2);
 
   EXPECT_NEAR(const_view[0], std::cos(0.2), 1e-10);
 }
@@ -302,7 +302,7 @@ TEST(DirectConversion, LieGroupSE2) {
 TEST(DirectConversion, LieGroupSO2) {
   // SO2: [cos(theta), sin(theta)]
   beluga_estimation::SO2d so2(0.5);
-  beluga_estimation::std_future::span<double> view = beluga_estimation::to_view(so2);
+  const beluga_estimation::std_future::span<double> view = beluga_estimation::to_view(so2);
 
   EXPECT_EQ(view.size(), 2);
   EXPECT_NEAR(view[0], std::cos(0.5), 1e-10);
@@ -311,11 +311,11 @@ TEST(DirectConversion, LieGroupSO2) {
 
 TEST(DirectConversion, LieGroupSE3) {
   // SE3: [qx, qy, qz, qw, x, y, z]
-  beluga_estimation::Vector3d translation(1.0, 2.0, 3.0);
-  beluga_estimation::Quaterniond rotation(1.0, 0.0, 0.0, 0.0);  // Identity: w=1, x=y=z=0
+  const beluga_estimation::Vector3d translation(1.0, 2.0, 3.0);
+  const beluga_estimation::Quaterniond rotation(1.0, 0.0, 0.0, 0.0);  // Identity: w=1, x=y=z=0
   beluga_estimation::SE3d se3(rotation, translation);
 
-  beluga_estimation::std_future::span<double> view = beluga_estimation::to_view(se3);
+  const beluga_estimation::std_future::span<double> view = beluga_estimation::to_view(se3);
 
   EXPECT_EQ(view.size(), 7);
   // Quaternion: qx, qy, qz, qw
@@ -331,10 +331,10 @@ TEST(DirectConversion, LieGroupSE3) {
 
 TEST(DirectConversion, LieGroupSO3) {
   // SO3: [qx, qy, qz, qw]
-  beluga_estimation::Quaterniond rotation(1.0, 0.0, 0.0, 0.0);  // Identity
+  const beluga_estimation::Quaterniond rotation(1.0, 0.0, 0.0, 0.0);  // Identity
   beluga_estimation::SO3d so3(rotation);
 
-  beluga_estimation::std_future::span<double> view = beluga_estimation::to_view(so3);
+  const beluga_estimation::std_future::span<double> view = beluga_estimation::to_view(so3);
 
   EXPECT_EQ(view.size(), 4);
   EXPECT_DOUBLE_EQ(view[0], 0.0);  // qx
@@ -346,7 +346,7 @@ TEST(DirectConversion, LieGroupSO3) {
 TEST(DirectConversion, ArithmeticContainer) {
   // Test one arithmetic container type (represents all via std::is_arithmetic_v)
   std::vector<double> vec = {1.0, 2.0, 3.0, 4.0, 5.0};
-  beluga_estimation::std_future::span<double> view = beluga_estimation::to_view(vec);
+  const beluga_estimation::std_future::span<double> view = beluga_estimation::to_view(vec);
 
   EXPECT_EQ(view.size(), 5);
   EXPECT_DOUBLE_EQ(view[0], 1.0);
@@ -358,13 +358,13 @@ TEST(DirectConversion, ArithmeticContainer) {
 
   // Const version
   const std::vector<double>& const_vec = vec;
-  beluga_estimation::std_future::span<const double> const_view = beluga_estimation::to_view(const_vec);
+  const beluga_estimation::std_future::span<const double> const_view = beluga_estimation::to_view(const_vec);
 
   EXPECT_EQ(const_view.size(), 5);
 
   // Fixed-size arithmetic array
   std::array<float, 3> arr = {1.0F, 2.0F, 3.0F};
-  beluga_estimation::std_future::span<float, 3> arr_view = beluga_estimation::to_view(arr);
+  const beluga_estimation::std_future::span<float, 3> arr_view = beluga_estimation::to_view(arr);
 
   EXPECT_EQ(arr_view.size(), 3);
   EXPECT_FLOAT_EQ(arr_view[1], 2.0F);
@@ -617,7 +617,7 @@ TEST(EdgeCases, EmptyContainers) {
 
   // Zero-sized array
   std::array<float, 0> zero_arr;
-  beluga_estimation::std_future::span<float, 0> view4 = beluga_estimation::to_view(zero_arr);
+  const beluga_estimation::std_future::span<float, 0> view4 = beluga_estimation::to_view(zero_arr);
   EXPECT_EQ(view4.size(), 0);
 }
 
