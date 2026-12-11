@@ -214,7 +214,7 @@ TEST_F(NormalDistributionDeathTest, AssertOnSizeMismatch) {
   std::vector<double> result(1, 0.0);  // Intentionally wrong size
   auto span_result = beluga_estimation::std_future::span<double>{result};
 
-  const EXPECT_DEBUG_DEATH(dist.ComputeMean(span_result), "mean span must have size N");
+  EXPECT_DEBUG_DEATH(dist.ComputeMean(span_result), "mean span must have size N");
 }
 
 TEST_F(NormalDistributionDeathTest, AssertOnCovarianceSizeMismatch) {
@@ -224,7 +224,7 @@ TEST_F(NormalDistributionDeathTest, AssertOnCovarianceSizeMismatch) {
   beluga_estimation::Matrix3d bad_result = beluga_estimation::Matrix3d::Zero();
   auto bad_mdspan = beluga_estimation::std_future::mdspan<double, 2>{bad_result.data(), 3, 3};
 
-  const EXPECT_DEBUG_DEATH(dist.ComputeCovariance(bad_mdspan), "covariance mdspan must have rows == N");
+  EXPECT_DEBUG_DEATH(dist.ComputeCovariance(bad_mdspan), "covariance mdspan must have rows == N");
 }
 
 TEST_F(NormalDistributionDeathTest, AssertOnLogProbabilitySizeMismatch) {
