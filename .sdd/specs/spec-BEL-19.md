@@ -84,13 +84,13 @@ From GitHub Actions CI Run [#48688393692](https://github.com/Ekumen-OS/beluga/ac
 ### 3.2 Category B: Identifier Naming Remediation (`readability-identifier-naming`)
 The 3,554 naming error occurrences divide into four distinct architectural groups:
 
-1. **Template Parameters in `algebra.hpp` (2,600 occurrences):**
-   - **Root Cause:** `template <typename Scalar_, int Options_>` in `beluga_estimation/include/beluga_estimation/common/algebra.hpp` uses a trailing underscore, violating `TemplateParameterCase: CamelCase`.
-   - **Resolution:** Rename template parameters to `Scalar` and `Options` in all Eigen trait specializations in `algebra.hpp`. This is purely an internal template parameter name and does not change the public API or call sites.
+1. **Template Parameters in `algebra.hpp` (~2,600 occurrences across translation units):**
+   - **Root Cause:** `template <typename Scalar_, int Options_>` in `beluga_estimation/include/beluga_estimation/common/algebra.hpp` uses trailing underscores on template parameters, violating `TemplateParameterCase: CamelCase`.
+   - **User Guidance & Resolution:** In accordance with explicit user instructions on BEL-19, do not rename `Scalar_` and `Options_` to `Scalar` and `Options`. Retain the existing template parameter names (`Scalar_` and `Options_`) to preserve established Eigen and Sophus conventions. To satisfy clang-tidy without modifying the codebase's mathematical/library conventions or altering repository-wide `.clang-tidy` rules, apply `// NOLINTNEXTLINE(readability-identifier-naming)` directly above each of the 26 `template <typename Scalar_, ...>` declarations in `algebra.hpp`.
 
 2. **Core Architectural Template Base Classes with Trailing Underscores (683 occurrences):**
    - **Root Cause:** In Beluga estimation, templated classes use the naming convention `Something_<T>` (e.g., `Distribution_<T>`, `Manifold_<T>`, `Constraint_<T>`, `Variable_<T>`, `Estimate_<T>`), with an alias for double: `using Something = Something_<DefaultScalar>;`. Clang-tidy flags trailing underscores under `ClassCase: CamelCase`.
-   - **Resolution:** Retain the project's established type architecture and add `// NOLINTNEXTLINE(readability-identifier-naming)` above the 51 class declarations in headers.
+   - **Resolution:** Retain the project's established type architecture (explicitly confirmed by user on BEL-19) and add `// NOLINTNEXTLINE(readability-identifier-naming)` above the 51 class declarations in headers.
    - *Alternative Note:* If the team prefers a repository-wide exception, `.clang-tidy` can specify `readability-identifier-naming.ClassIgnoredRegexp: '.*_$'`. In accordance with Andres Brumovsky's guidance ("try not to relax or exclude too much"), the default implementation will apply targeted `// NOLINTNEXTLINE(readability-identifier-naming)` on class declarations.
 
 3. **Standard Library Polyfills in `std_future.hpp` (162 occurrences):**
@@ -185,7 +185,7 @@ The implementer (`SDD-Implementer`) should execute changes in 4 cohesive stages 
 
 ### Stage 1: Header Guards & Fundamental Types
 - Convert all 89 production headers and 21 test headers from `#pragma once` to `#ifndef` macro guards.
-- Rename template parameters in `include/beluga_estimation/common/algebra.hpp` (`Scalar_` -> `Scalar`, `Options_` -> `Options`).
+- Retain template parameter names `Scalar_` and `Options_` in `include/beluga_estimation/common/algebra.hpp` and annotate the 26 template declarations with `// NOLINTNEXTLINE(readability-identifier-naming)`.
 - Add `explicit` to single-argument constructors in `algebra.hpp`.
 - Add `: std::uint8_t` to the 7 scoped enums.
 - Add `// NOLINTNEXTLINE(readability-identifier-naming)` to the 3 polyfill classes in `std_future.hpp`.
