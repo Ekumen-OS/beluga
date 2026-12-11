@@ -96,7 +96,7 @@ class PlanarScanMatcher_ {
    * @param reference_T_target Initial transform mapping target into reference.
    * @return The matching outcome, optional estimate, and diagnostics.
    */
-  virtual PlanarScanMatchResult_<T>
+  [[nodiscard]] virtual PlanarScanMatchResult_<T>
   Match(PlanarScanView<T> reference, PlanarScanView<T> target, const SE2<T>& reference_T_target) const = 0;
 };
 

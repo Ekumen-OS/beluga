@@ -47,7 +47,7 @@ class Message {
    * @brief Returns the unique identifier for the message type.
    * @return The `MessageId` associated with this message's type.
    */
-  virtual MessageId GetId() const = 0;
+  [[nodiscard]] virtual MessageId GetId() const = 0;
 
   /**
    * @brief Returns a pointer to the underlying native message object.
@@ -55,7 +55,7 @@ class Message {
    * The caller is responsible for casting this pointer to the correct type
    * based on the `MessageId`.
    */
-  virtual const void* GetNativeHandle() const = 0;
+  [[nodiscard]] virtual const void* GetNativeHandle() const = 0;
 };
 
 /**

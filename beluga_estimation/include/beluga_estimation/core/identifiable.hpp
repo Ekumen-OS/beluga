@@ -33,7 +33,7 @@ class Identifiable {
   explicit Identifiable(Identifier id) : id_(std::move(id)) {}
   virtual ~Identifiable() = default;
 
-  const Identifier& Id() const { return id_; }
+  [[nodiscard]] const Identifier& Id() const { return id_; }
 
  private:
   Identifier id_;

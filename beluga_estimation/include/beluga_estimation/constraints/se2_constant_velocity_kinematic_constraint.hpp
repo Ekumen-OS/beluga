@@ -76,14 +76,14 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
     BELUGA_ESTIMATION_DEMAND(IsCovarianceMatrix(Q_vel_), "Q_vel must be symmetric positive definite");
   }
 
-  bool HasDependentVariables() const override { return true; }
+  [[nodiscard]] bool HasDependentVariables() const override { return true; }
   bool HasConditioningVariables() const override { return true; }
 
-  std_future::span<const Identifier> DependentVariables() const override {
+  [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override {
     return std_future::span<const Identifier>(dependent_ids_.data(), dependent_ids_.size());
   }
 
-  std_future::span<const Identifier> ConditioningVariables() const override {
+  [[nodiscard]] std_future::span<const Identifier> ConditioningVariables() const override {
     return std_future::span<const Identifier>(conditioning_ids_.data(), conditioning_ids_.size());
   }
 
@@ -92,7 +92,7 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
     return 2 * beluga_estimation::SE2<T>::DoF;
   }
 
-  T ComputeLogLikelihood(
+  [[nodiscard]] T ComputeLogLikelihood(
       const beluga_estimation::SE2<T>& pose_j,
       const beluga_estimation::Vector3<T>& vel_j,
       const beluga_estimation::SE2<T>& pose_i,
@@ -195,7 +195,7 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
     J.template block<3, 3>(3, 3) = beluga_estimation::Matrix3<T>::Identity();
   }
 
-  T ComputeLogLikelihood(
+  [[nodiscard]] T ComputeLogLikelihood(
       view<std_future::span<const T>> dependent_values,
       view<std_future::span<const T>> conditioning_values) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_values.size() == 2 && conditioning_values.size() == 2);
@@ -297,7 +297,7 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
   }
 
  private:
-  const Identifier& PoseIId() const { return conditioning_ids_[0]; }
+  [[nodiscard]] const Identifier& PoseIId() const { return conditioning_ids_[0]; }
   const Identifier& PoseJId() const { return dependent_ids_[0]; }
 
   static T CalculateDt(const Identifier& pose_i_id, const Identifier& pose_j_id) {

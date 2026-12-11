@@ -98,10 +98,10 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
     }
   }
 
-  bool HasDependentVariables() const override { return true; }
+  [[nodiscard]] bool HasDependentVariables() const override { return true; }
   bool HasConditioningVariables() const override { return true; }
 
-  std_future::span<const Identifier> DependentVariables() const override { return dependent_ids_; }
+  [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override { return dependent_ids_; }
   std_future::span<const Identifier> ConditioningVariables() const override { return conditioning_ids_; }
 
   [[nodiscard]] std::size_t ResidualSize() const override {

@@ -170,8 +170,8 @@ TEST(MessagePipeTest, FetchAllMessagesReturnsCountInOrder) {
   auto back_insert = [&seen](std::shared_ptr<const MockMessage> message) { seen.push_back(std::move(message)); };
   const std::size_t count = pipe.Fetch(back_insert);
 
-  EXPECT_EQ(count, 2u);
-  ASSERT_EQ(seen.size(), 2u);
+  EXPECT_EQ(count, 2U);
+  ASSERT_EQ(seen.size(), 2U);
   EXPECT_EQ(seen[0], first);
   EXPECT_EQ(seen[1], second);
   EXPECT_TRUE(pipe.Empty());
@@ -183,7 +183,7 @@ TEST(MessagePipeTest, FetchOnClosedPipeIsEmpty) {
 
   std::shared_ptr<const MockMessage> out;
   EXPECT_EQ(pipe.Fetch(), nullptr);  // Queue is now empty.
-  EXPECT_EQ(pipe.Fetch([](std::shared_ptr<const MockMessage>) {}), 0u);
+  EXPECT_EQ(pipe.Fetch([](std::shared_ptr<const MockMessage>) {}), 0U);
 }
 
 TEST(MessagePipeTest, FetchWithThrowingCallbackPropagatesAndKeepsRemainder) {

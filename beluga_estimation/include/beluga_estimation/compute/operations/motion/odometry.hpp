@@ -241,7 +241,7 @@ class SE2OdometryConnector_ : public BayesianOperation_<T> {
    * @param t Target timestamp.
    * @return Interpolated entry, or `std::nullopt` if `t` is outside the buffered range.
    */
-  std::optional<CachedEntry> LookupAt(const TimePoint& t) const {
+  [[nodiscard]] std::optional<CachedEntry> LookupAt(const TimePoint& t) const {
     if (buffer_.empty()) {
       return std::nullopt;
     }

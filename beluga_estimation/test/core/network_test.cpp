@@ -334,7 +334,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetTypedValuesTypeMismatchReturnsErrors) 
     EXPECT_EQ(result.error(), Error::kFailure);
     ++count;
   }
-  EXPECT_EQ(count, 4u);
+  EXPECT_EQ(count, 4U);
 }
 
 // Modification APIs

@@ -49,7 +49,7 @@ class MiddlewareInterface {
   virtual ~MiddlewareInterface() = default;
 
   /// Gets the name of the middleware backend.
-  virtual std::string_view GetBackendName() const = 0;
+  [[nodiscard]] virtual std::string_view GetBackendName() const = 0;
 
   /**
    * @brief Gets the underlying middleware object.
@@ -204,12 +204,12 @@ class MiddlewareInterface {
    * @return The value of the parameter.
    */
   template <typename T>
-  T GetParameter(std::string_view name) const {
+  [[nodiscard]] T GetParameter(std::string_view name) const {
     return std_future::as_mutable(this)->GetParametersInterface()->GetParameter<T>(name);
   }
 
   /// Checks if a parameter is declared.
-  bool HasParameter(std::string_view name) const {
+  [[nodiscard]] bool HasParameter(std::string_view name) const {
     return std_future::as_mutable(this)->GetParametersInterface()->HasParameter(name);
   }
 

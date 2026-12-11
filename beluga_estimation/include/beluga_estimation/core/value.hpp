@@ -45,7 +45,7 @@ class Value : public AbstractValue {
 
   /// @brief Returns a constant reference to the stored data.
   /// @return A constant reference to the data.
-  const T& GetData() const { return data_; }
+  [[nodiscard]] const T& GetData() const { return data_; }
 
  private:
   T data_;

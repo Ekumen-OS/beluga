@@ -42,7 +42,7 @@ class FakeMatcher : public PlanarScanMatcher {
  public:
   explicit FakeMatcher(PlanarScanMatchOutcome outcome) : outcome_{outcome} {}
 
-  PlanarScanMatchResult Match(
+  [[nodiscard]] PlanarScanMatchResult Match(
       beluga_estimation::experimental::PlanarScanView<double> reference,
       beluga_estimation::experimental::PlanarScanView<double> target,
       const beluga_estimation::SE2d& reference_T_target) const override {

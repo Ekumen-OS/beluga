@@ -67,7 +67,7 @@ class DynamicBayesianNetwork_ final {
   /// @brief Get a variable by its identifier.
   /// @param id The identifier of the variable to retrieve.
   /// @return A shared pointer to the variable, or `nullptr` if not found.
-  std::shared_ptr<const Variable_<T>> GetVariable(const Identifier& id) const;
+  [[nodiscard]] std::shared_ptr<const Variable_<T>> GetVariable(const Identifier& id) const;
 
   /// @brief Get a safely downcasted variable by its identifier.
   /// @tparam ConcreteVariableT The concrete variable type to cast to.
@@ -92,7 +92,7 @@ class DynamicBayesianNetwork_ final {
   /// @brief Get the chronologically last variable with a given name.
   /// @param name The name of the variable to retrieve.
   /// @return A shared pointer to the latest variable with that name, or `nullptr` if none exists.
-  std::shared_ptr<const Variable_<T>> GetLatestVariable(std::string_view name) const;
+  [[nodiscard]] std::shared_ptr<const Variable_<T>> GetLatestVariable(std::string_view name) const;
 
   /// @brief Get the chronologically last variable before or at a given time.
   /// @param time The time point to query.
@@ -131,7 +131,7 @@ class DynamicBayesianNetwork_ final {
   /// @brief Get the chronologically first variable with a given name.
   /// @param name The name of the variable to retrieve.
   /// @return A shared pointer to the earliest variable with that name, or `nullptr` if none exists.
-  std::shared_ptr<const Variable_<T>> GetEarliestVariable(std::string_view name) const;
+  [[nodiscard]] std::shared_ptr<const Variable_<T>> GetEarliestVariable(std::string_view name) const;
 
   /// @brief Get the earliest, safely downcasted variable.
   /// @tparam ConcreteVariableT The concrete variable type to cast to.
@@ -155,7 +155,7 @@ class DynamicBayesianNetwork_ final {
 
   /// @brief Get a range with all variables in the network.
   /// @return A range of shared pointers to the variables.
-  single_pass_view<std::shared_ptr<const Variable_<T>>> GetVariables() const;
+  [[nodiscard]] single_pass_view<std::shared_ptr<const Variable_<T>>> GetVariables() const;
 
   /// @brief Get a range with all variables matching a name.
   /// @param name The name to filter variables by.
@@ -208,7 +208,7 @@ class DynamicBayesianNetwork_ final {
   /// @brief Get a constraint by its identifier.
   /// @param id The identifier of the constraint to retrieve.
   /// @return A shared pointer to the constraint, or `nullptr` if not found.
-  std::shared_ptr<const Constraint_<T>> GetConstraint(const Identifier& id) const;
+  [[nodiscard]] std::shared_ptr<const Constraint_<T>> GetConstraint(const Identifier& id) const;
 
   /// @brief Get a safely downcasted constraint by its identifier.
   /// @tparam ConcreteConstraintT The concrete constraint type to cast to.
@@ -235,7 +235,7 @@ class DynamicBayesianNetwork_ final {
   /// @brief Get the chronologically last constraint with a given name.
   /// @param name The name of the constraint to retrieve.
   /// @return A shared pointer to the latest constraint with that name, or `nullptr` if none exists.
-  std::shared_ptr<const Constraint_<T>> GetLatestConstraint(std::string_view name) const;
+  [[nodiscard]] std::shared_ptr<const Constraint_<T>> GetLatestConstraint(std::string_view name) const;
 
   /// @brief Get the chronologically last constraint before or at a given time.
   /// @param time The time point to query.
@@ -281,7 +281,7 @@ class DynamicBayesianNetwork_ final {
   ///
   /// @param variable_ids The identifiers of the conditioning variables to query.
   /// @return A single-pass view of shared pointers to matching constraints.
-  single_pass_view<std::shared_ptr<const Constraint_<T>>> GetConditionedConstraints(
+  [[nodiscard]] single_pass_view<std::shared_ptr<const Constraint_<T>>> GetConditionedConstraints(
       std_future::span<const Identifier> variable_ids) const;
 
   /// @brief Get constraints conditioned on a single variable.
@@ -297,7 +297,7 @@ class DynamicBayesianNetwork_ final {
   ///
   /// @param variable_ids The identifiers of the dependent variables to query.
   /// @return A single-pass view of shared pointers to matching constraints.
-  single_pass_view<std::shared_ptr<const Constraint_<T>>> GetConditioningConstraints(
+  [[nodiscard]] single_pass_view<std::shared_ptr<const Constraint_<T>>> GetConditioningConstraints(
       std_future::span<const Identifier> variable_ids) const;
 
   /// @brief Get constraints conditioning a single variable.
@@ -316,7 +316,7 @@ class DynamicBayesianNetwork_ final {
   /// @param variable_id The identifier of the variable to query.
   /// @return `true` if at least one constraint has @p variable_id as a
   ///   dependent variable (i.e. it conditions it), `false` otherwise.
-  bool HasConditioningConstraints(const Identifier& variable_id) const;
+  [[nodiscard]] bool HasConditioningConstraints(const Identifier& variable_id) const;
 
   /// @brief Check whether any constraint is conditioned on a given variable.
   ///
@@ -327,11 +327,11 @@ class DynamicBayesianNetwork_ final {
   /// @param variable_id The identifier of the variable to query.
   /// @return `true` if at least one constraint has @p variable_id as a
   ///   conditioning variable, `false` otherwise.
-  bool HasConditionedConstraints(const Identifier& variable_id) const;
+  [[nodiscard]] bool HasConditionedConstraints(const Identifier& variable_id) const;
 
   /// @brief Get a range with all constraints in the network.
   /// @return A range of shared pointers to the constraints.
-  single_pass_view<std::shared_ptr<const Constraint_<T>>> GetConstraints() const;
+  [[nodiscard]] single_pass_view<std::shared_ptr<const Constraint_<T>>> GetConstraints() const;
 
   /// @brief Get a range with all constraints matching a name.
   /// @param name The name to filter constraints by.
@@ -385,7 +385,7 @@ class DynamicBayesianNetwork_ final {
   /// @brief Get a value by its identifier.
   /// @param id The identifier of the value to retrieve.
   /// @return A shared pointer to the value, or `nullptr` if not found.
-  std::shared_ptr<const AbstractValue> GetValue(const Identifier& id) const;
+  [[nodiscard]] std::shared_ptr<const AbstractValue> GetValue(const Identifier& id) const;
 
   /// @brief Get the data of a typed value.
   /// @tparam U The data type of the value.
@@ -405,7 +405,7 @@ class DynamicBayesianNetwork_ final {
   /// @brief Get the chronologically last value with a given name.
   /// @param name The name of the value to retrieve.
   /// @return A shared pointer to the latest value with that name, or `nullptr` if none exists.
-  std::shared_ptr<const AbstractValue> GetLatestValue(std::string_view name) const;
+  [[nodiscard]] std::shared_ptr<const AbstractValue> GetLatestValue(std::string_view name) const;
 
   /// @brief Get the chronologically last value before or at a given time.
   /// @param time The time point to query.
@@ -438,7 +438,7 @@ class DynamicBayesianNetwork_ final {
 
   /// @brief Get a range with all values in the network.
   /// @return A range of shared pointers to the values.
-  single_pass_view<std::shared_ptr<const AbstractValue>> GetValues() const;
+  [[nodiscard]] single_pass_view<std::shared_ptr<const AbstractValue>> GetValues() const;
 
   /// @brief Get a range with all values matching a name.
   /// @param name The name to filter values by.

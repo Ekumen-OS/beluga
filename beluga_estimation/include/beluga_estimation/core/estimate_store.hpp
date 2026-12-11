@@ -89,7 +89,7 @@ class EstimateStore_ final {
   /// @brief Retrieves an estimate by its identifier.
   /// @param id The identifier to look up.
   /// @return A shared pointer to the estimate, or nullptr if not found.
-  std::shared_ptr<const Estimate_<T>> Get(const Identifier& id) const;
+  [[nodiscard]] std::shared_ptr<const Estimate_<T>> Get(const Identifier& id) const;
 
   /// @brief Retrieves the most recent estimate with the given name.
   ///
@@ -97,7 +97,7 @@ class EstimateStore_ final {
   /// timestamp is returned.
   /// @param name The name to look up.
   /// @return A shared pointer to the estimate, or nullptr if not found.
-  std::shared_ptr<const Estimate_<T>> GetLatest(std::string_view name) const;
+  [[nodiscard]] std::shared_ptr<const Estimate_<T>> GetLatest(std::string_view name) const;
 
   /// @brief Typed retrieval: downcasts the result of @ref Get(const Identifier&).
   ///
@@ -130,11 +130,11 @@ class EstimateStore_ final {
   /// determine the result unambiguously and will return nullptr.
   ///
   /// @return The number of unique estimate names.
-  std::size_t GetNumEstimateNames() const noexcept;
+  [[nodiscard]] std::size_t GetNumEstimateNames() const noexcept;
 
   /// @brief Returns a single-pass view over the estimate names in the store.
   /// @return A forward-only view over the unique estimate names.
-  single_pass_view<std::string> GetEstimateNames() const;
+  [[nodiscard]] single_pass_view<std::string> GetEstimateNames() const;
 
   /// @brief Retrieves the most recent estimate that contains a variable
   ///        matching the given identifier.
@@ -151,7 +151,7 @@ class EstimateStore_ final {
   /// @param id The full variable identifier (name + timestamp) to search for.
   /// @return A shared pointer to the matching estimate, or nullptr if not found
   ///   or ambiguous.
-  std::shared_ptr<const Estimate_<T>> GetLatestForVariable(const Identifier& id) const;
+  [[nodiscard]] std::shared_ptr<const Estimate_<T>> GetLatestForVariable(const Identifier& id) const;
 
   /// @brief Typed retrieval for @ref GetLatestForVariable(const Identifier&).
   /// @tparam E The concrete estimate type to downcast to.
@@ -179,7 +179,7 @@ class EstimateStore_ final {
   void Clear() noexcept;
 
   /// @brief Returns the number of estimates currently in the store.
-  std::size_t Size() const noexcept;
+  [[nodiscard]] std::size_t Size() const noexcept;
 
  private:
   class Implementation;

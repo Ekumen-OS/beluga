@@ -37,7 +37,7 @@ class MockClock : public ClockInterface {
   /// Constructs a mock clock starting at time zero.
   MockClock() : current_time_(std::chrono::seconds(0)) {}
 
-  TimePoint Now() const override { return current_time_; }
+  [[nodiscard]] TimePoint Now() const override { return current_time_; }
 
   /// Sets the clock to a specific time point.
   void SetTime(TimePoint time) { current_time_ = time; }

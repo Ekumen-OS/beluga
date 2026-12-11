@@ -51,9 +51,9 @@ TEST(GenericTangentDistribution, GetOrigin) {
   origin << 1.0, 2.0;
   GenericTangentDistribution_<double> dist(manifold, normal, origin);
 
-  EXPECT_EQ(dist.GetManifold()->AmbientSize(), 2u);
-  EXPECT_EQ(dist.GetManifold()->TangentSize(), 2u);
-  EXPECT_EQ(dist.GetEmbeddedDistribution()->DomainSize(), 2u);
+  EXPECT_EQ(dist.GetManifold()->AmbientSize(), 2U);
+  EXPECT_EQ(dist.GetManifold()->TangentSize(), 2U);
+  EXPECT_EQ(dist.GetEmbeddedDistribution()->DomainSize(), 2U);
 
   // Origin() accessor.
   EXPECT_DOUBLE_EQ(dist.Origin()(0), 1.0);
@@ -71,7 +71,7 @@ TEST(GenericTangentDistribution, TangentSizeViaInnerDistribution) {
   auto normal = std::make_shared<NormalDistribution_<double>>(
       beluga_estimation::Vector3d(0.0, 0.0, 0.0), beluga_estimation::Matrix3d::Identity());
   GenericTangentDistribution_<double> dist(manifold, normal);
-  EXPECT_EQ(dist.GetEmbeddedDistribution()->DomainSize(), 3u);
+  EXPECT_EQ(dist.GetEmbeddedDistribution()->DomainSize(), 3U);
 }
 
 // ============================================================================
@@ -148,7 +148,7 @@ TEST(GenericTangentDistribution, SampleViaVirtualInterface) {
 
   // Verify all samples have the correct dimension.
   for (const auto& buf : buffers) {
-    EXPECT_EQ(buf.size(), 2u);
+    EXPECT_EQ(buf.size(), 2U);
   }
 }
 
@@ -165,7 +165,7 @@ TEST(GenericTangentDistribution, MarginalizeFullSet) {
   beluga_estimation::contiguous_slice dims[]{beluga_estimation::contiguous_slice::Span(0, 3)};
   auto result = dist.Marginalize(dims);
   ASSERT_NE(result, nullptr);
-  EXPECT_EQ(result->GetEmbeddedDistribution()->DomainSize(), 3u);
+  EXPECT_EQ(result->GetEmbeddedDistribution()->DomainSize(), 3U);
   EXPECT_NE(result->GetManifold(), nullptr);
 }
 
@@ -178,7 +178,7 @@ TEST(GenericTangentDistribution, MarginalizeSingleDimension) {
   beluga_estimation::contiguous_slice dims[]{beluga_estimation::contiguous_slice::Span(1, 1)};
   auto result = dist.Marginalize(dims);
   ASSERT_NE(result, nullptr);
-  EXPECT_EQ(result->GetEmbeddedDistribution()->DomainSize(), 1u);
+  EXPECT_EQ(result->GetEmbeddedDistribution()->DomainSize(), 1U);
 
   // Verify the marginalized embedded mean (should be 2.0 from dim 1).
   beluga_estimation::VectorXd marg_mean(1);
@@ -199,7 +199,7 @@ TEST(GenericTangentDistribution, MarginalizeMultipleSlices) {
       beluga_estimation::contiguous_slice::Span(0, 1), beluga_estimation::contiguous_slice::Span(2, 1)};
   auto result = dist.Marginalize(dims);
   ASSERT_NE(result, nullptr);
-  EXPECT_EQ(result->GetEmbeddedDistribution()->DomainSize(), 2u);
+  EXPECT_EQ(result->GetEmbeddedDistribution()->DomainSize(), 2U);
 
   // Check marginalized embedded mean: [1.0, 3.0].
   beluga_estimation::VectorXd marg_mean(2);
@@ -227,7 +227,7 @@ TEST(GenericTangentDistribution, MarginalizeContiguousBlock) {
   beluga_estimation::contiguous_slice dims[]{beluga_estimation::contiguous_slice::Span(0, 2)};
   auto result = dist.Marginalize(dims);
   ASSERT_NE(result, nullptr);
-  EXPECT_EQ(result->GetEmbeddedDistribution()->DomainSize(), 2u);
+  EXPECT_EQ(result->GetEmbeddedDistribution()->DomainSize(), 2U);
 
   // Mean should be unchanged: [5.0, 6.0].
   beluga_estimation::VectorXd marg_mean(2);

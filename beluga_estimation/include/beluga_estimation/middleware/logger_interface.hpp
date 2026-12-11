@@ -48,7 +48,7 @@ class LoggerInterface {
    * @param level The severity level to query.
    * @return `true` if messages at @p level would be emitted, `false` otherwise.
    */
-  virtual bool IsEnabled(LogLevel /*level*/) const { return true; }
+  [[nodiscard]] virtual bool IsEnabled(LogLevel /*level*/) const { return true; }
 };
 
 }  // namespace beluga_estimation

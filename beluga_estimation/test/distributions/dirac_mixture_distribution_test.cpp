@@ -164,7 +164,7 @@ TEST_F(DiracMixtureDistributionTest, UnnormalizedWeightsGiveSameProbabilities) {
 
 TEST_F(DiracMixtureDistributionTest, PointsAreStored) {
   const auto& pts = dist_.Points();
-  ASSERT_EQ(pts.size(), 3u);
+  ASSERT_EQ(pts.size(), 3U);
   EXPECT_NEAR(pts[0][0], 0.0, 1e-9);
   EXPECT_NEAR(pts[1][0], 1.0, 1e-9);
   EXPECT_NEAR(pts[2][0], 2.0, 1e-9);

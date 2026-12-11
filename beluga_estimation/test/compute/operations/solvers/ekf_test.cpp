@@ -193,7 +193,7 @@ TEST_F(ExtendedKalmanFilterTest, CanInstantiateConfigurationStruct) {
   config.tracked_variable_names = {"pose", "velocity"};
   config.estimate_name = "ekf_estimate";
 
-  EXPECT_EQ(config.tracked_variable_names.size(), 2u);
+  EXPECT_EQ(config.tracked_variable_names.size(), 2U);
   EXPECT_EQ(config.tracked_variable_names[0], "pose");
   EXPECT_EQ(config.tracked_variable_names[1], "velocity");
   EXPECT_EQ(config.estimate_name, "ekf_estimate");
@@ -237,14 +237,14 @@ TEST_F(ExtendedKalmanFilterTest, BootstrapFromSinglePrior) {
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 1u);
+  ASSERT_EQ(ranges::size(vars), 1U);
   EXPECT_EQ(vars[0]->Id(), variable->Id());
 
   auto distribution = estimate->GetDistribution();
   ASSERT_NE(distribution, nullptr);
   auto embedded = distribution->GetEmbeddedDistribution();
   ASSERT_NE(embedded, nullptr);
-  EXPECT_EQ(embedded->DomainSize(), 2u);
+  EXPECT_EQ(embedded->DomainSize(), 2U);
 
   Vector2d estimate_mean;
   distribution->ComputeMean(to_view(estimate_mean));
@@ -277,14 +277,14 @@ TEST_F(ExtendedKalmanFilterTest, BootstrapFromMultiplePriors) {
   ASSERT_NE(estimate, nullptr);
 
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id(), var_x->Id());
   EXPECT_EQ(vars[1]->Id(), var_y->Id());
 
   auto distribution = estimate->GetDistribution();
   auto embedded = distribution->GetEmbeddedDistribution();
   ASSERT_NE(embedded, nullptr);
-  EXPECT_EQ(embedded->DomainSize(), 5u);
+  EXPECT_EQ(embedded->DomainSize(), 5U);
 
   VectorXd joint_mean(5);
   distribution->ComputeMean(to_view(joint_mean));
@@ -389,7 +389,7 @@ TEST_F(ExtendedKalmanFilterTest, PredictThenUpdate) {
   ASSERT_NE(estimate, nullptr);
 
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 1u);
+  ASSERT_EQ(ranges::size(vars), 1U);
   EXPECT_EQ(vars[0]->Id(), x1->Id());
 
   const Matrix2d prediction_covariance = prior_covariance + process_covariance;
@@ -505,7 +505,7 @@ TEST_F(ExtendedKalmanFilterTest, PredictThenPartialUpdate) {
   ASSERT_NE(estimate, nullptr);
 
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id().timestamp, t1);
   EXPECT_EQ(vars[1]->Id().timestamp, t1);
 
@@ -572,7 +572,7 @@ TEST_F(ExtendedKalmanFilterTest, PredictThenUpdateRepeatedly) {
   ASSERT_NE(estimate, nullptr);
 
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 1u);
+  ASSERT_EQ(ranges::size(vars), 1U);
   EXPECT_EQ(vars[0]->Id(), x2->Id());
 
   const Matrix1d prediction_1_covariance = prior_covariance + process_covariance;
@@ -636,7 +636,7 @@ TEST_F(ExtendedKalmanFilterTest, PredictThenUpdateGreedily) {
   ASSERT_NE(estimate, nullptr);
 
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id(), x1->Id());
   EXPECT_EQ(vars[1]->Id(), y1->Id());
 
@@ -711,7 +711,7 @@ TEST_F(ExtendedKalmanFilterTest, TruncatesToShortestSequence) {
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id().timestamp, t0);
   EXPECT_EQ(vars[1]->Id().timestamp, t0);
 }
@@ -737,7 +737,7 @@ TEST_F(ExtendedKalmanFilterTest, ProcessesNewChunksAddedAfterFirstCall) {
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 1u);
+  ASSERT_EQ(ranges::size(vars), 1U);
   EXPECT_EQ(vars[0]->Id().timestamp, t1);
 
   auto distribution = estimate->GetDistribution();
@@ -787,7 +787,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldBootstrapFromSinglePriors) {
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id(), pose0->Id());
   EXPECT_EQ(vars[1]->Id(), vel0->Id());
 
@@ -838,7 +838,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldBootstrapFromMultiplePriors) {
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 3u);
+  ASSERT_EQ(ranges::size(vars), 3U);
   EXPECT_EQ(vars[0]->Id(), pose0->Id());
   EXPECT_EQ(vars[1]->Id(), vel0->Id());
   EXPECT_EQ(vars[2]->Id(), bias0->Id());
@@ -903,7 +903,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenUpdate) {
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id(), pose1->Id());
   EXPECT_EQ(vars[1]->Id(), vel1->Id());
 
@@ -1027,7 +1027,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenPartialUpdate) {
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id(), pose1->Id());
   EXPECT_EQ(vars[1]->Id(), vel1->Id());
 
@@ -1154,7 +1154,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenUpdateRepeatedly) {
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id(), pose2->Id());
   EXPECT_EQ(vars[1]->Id(), vel2->Id());
 

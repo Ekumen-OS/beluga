@@ -64,7 +64,7 @@ class TransformInterface {
   /// available transform.
   /// @param timeout An optional duration to block and wait for the transform to become available.
   /// @return The coordinate transform, or `std::nullopt` if it could not be found.
-  std::optional<beluga_estimation::SE2d> LookupTransformSE2(
+  [[nodiscard]] std::optional<beluga_estimation::SE2d> LookupTransformSE2(
       std::string_view target_frame,
       std::string_view source_frame,
       TimePoint time,
@@ -85,7 +85,7 @@ class TransformInterface {
   /// available transform.
   /// @param timeout An optional duration to block and wait for the transform to become available.
   /// @return The coordinate transform, or `std::nullopt` if it could not be found.
-  std::optional<beluga_estimation::SO3d> LookupTransformSO3(
+  [[nodiscard]] std::optional<beluga_estimation::SO3d> LookupTransformSO3(
       std::string_view target_frame,
       std::string_view source_frame,
       TimePoint time,
@@ -104,7 +104,7 @@ class TransformInterface {
   /// available transform.
   /// @param timeout An optional duration to block and wait for the transform to become available.
   /// @return The coordinate transform, or `std::nullopt` if it could not be found.
-  std::optional<beluga_estimation::SO2d> LookupTransformSO2(
+  [[nodiscard]] std::optional<beluga_estimation::SO2d> LookupTransformSO2(
       std::string_view target_frame,
       std::string_view source_frame,
       TimePoint time,

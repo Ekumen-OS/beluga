@@ -599,7 +599,7 @@ TEST(MakeProjectionMatrix, MapsMaskedCoordinatesInOrder) {
 
 TEST(MakeProjectionMatrix, WholeMaskYieldsIdentity) {
   const auto matrix = beluga_estimation::MakeProjectionMatrix<float>({true, true, true});
-  EXPECT_TRUE(matrix.isApprox(beluga_estimation::MatrixXf::Identity(3, 3), 1e-6f));
+  EXPECT_TRUE(matrix.isApprox(beluga_estimation::MatrixXf::Identity(3, 3), 1e-6F));
 }
 
 TEST(MakeProjectionMatrix, RejectsEmptySelection) {

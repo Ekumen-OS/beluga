@@ -86,12 +86,12 @@ class RegistrySource {
   virtual ~RegistrySource() = default;
 
   /// @brief Higher values are queried first.
-  virtual int GetPriority() const = 0;
+  [[nodiscard]] virtual int GetPriority() const = 0;
 
   virtual bool HasType(std::string_view type_name) const = 0;
 
   /// @return An error with `Error::kFailure` if the type is not recognized.
-  virtual Result_<std::unique_ptr<Base>> MakeInstance(std::string_view type_name, Args... args) const = 0;
+  [[nodiscard]] virtual Result_<std::unique_ptr<Base>> MakeInstance(std::string_view type_name, Args... args) const = 0;
 };
 
 namespace detail {

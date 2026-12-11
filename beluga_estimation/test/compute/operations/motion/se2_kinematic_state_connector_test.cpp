@@ -99,8 +99,8 @@ TEST_F(SE2KinematicStateConnectorTest, EmptyDbnIsNoOp) {
   const auto status = connector_->Execute(context_, ComputeBudget::Unlimited());
   EXPECT_TRUE(status);
 
-  EXPECT_EQ(CountVariables("pose"), 0u);
-  EXPECT_EQ(CountVariables("velocity"), 0u);
+  EXPECT_EQ(CountVariables("pose"), 0U);
+  EXPECT_EQ(CountVariables("velocity"), 0U);
   EXPECT_EQ(ranges::distance(context_.dbn.GetConstraints()), 0);
 }
 
@@ -122,8 +122,8 @@ TEST_F(SE2KinematicStateConnectorTest, FillsMissingPose) {
   EXPECT_EQ(pose_t1->Id().timestamp, t1);
 
   // The pair (t0, t1) is connected by both a kinematic and a velocity constraint.
-  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1u);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1u);
+  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1U);
+  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1U);
 }
 
 TEST_F(SE2KinematicStateConnectorTest, FillsMissingVelocity) {
@@ -142,11 +142,11 @@ TEST_F(SE2KinematicStateConnectorTest, FillsMissingVelocity) {
     auto velocity = Unwrap(velocity_result);
     ASSERT_NE(velocity, nullptr);
     EXPECT_EQ(velocity->Id().timestamp, t);
-    EXPECT_EQ(velocity->Size(), 3u);
+    EXPECT_EQ(velocity->Size(), 3U);
   }
 
-  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1u);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1u);
+  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1U);
+  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1U);
 }
 
 TEST_F(SE2KinematicStateConnectorTest, AddsConstraintsWhenAllVariablesPresent) {
@@ -162,10 +162,10 @@ TEST_F(SE2KinematicStateConnectorTest, AddsConstraintsWhenAllVariablesPresent) {
   EXPECT_TRUE(status);
 
   // No variable had to be created, but the pair still lacks process models.
-  EXPECT_EQ(CountVariables("pose"), 2u);
-  EXPECT_EQ(CountVariables("velocity"), 2u);
-  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1u);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1u);
+  EXPECT_EQ(CountVariables("pose"), 2U);
+  EXPECT_EQ(CountVariables("velocity"), 2U);
+  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1U);
+  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1U);
 }
 
 TEST_F(SE2KinematicStateConnectorTest, InterleavedGapsFilledSuccessfully) {
@@ -193,15 +193,15 @@ TEST_F(SE2KinematicStateConnectorTest, InterleavedGapsFilledSuccessfully) {
   ASSERT_TRUE(velocity_t1_result);
   auto velocity_t1 = Unwrap(velocity_t1_result);
   ASSERT_NE(velocity_t1, nullptr);
-  EXPECT_EQ(velocity_t1->Size(), 3u);
+  EXPECT_EQ(velocity_t1->Size(), 3U);
 
   auto pose_t2_result = context_.dbn.GetVariable<SE2Variable>({"pose", t2});
   ASSERT_TRUE(pose_t2_result);
   EXPECT_NE(Unwrap(pose_t2_result), nullptr);
 
   // Three consecutive pairs, each with both process models.
-  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 3u);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 3u);
+  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 3U);
+  EXPECT_EQ(CountConstraints(kNormalConstraintName), 3U);
 }
 
 TEST_F(SE2KinematicStateConnectorTest, HandlesUnpairedIntermediateTimestamps) {
@@ -219,11 +219,11 @@ TEST_F(SE2KinematicStateConnectorTest, HandlesUnpairedIntermediateTimestamps) {
   const auto status = connector_->Execute(context_, ComputeBudget::Unlimited());
   EXPECT_TRUE(status);
 
-  EXPECT_EQ(CountVariables("pose"), 3u);
-  EXPECT_EQ(CountVariables("velocity"), 3u);
+  EXPECT_EQ(CountVariables("pose"), 3U);
+  EXPECT_EQ(CountVariables("velocity"), 3U);
   // Timeline is [t0, t1, t3]: two consecutive pairs, each with both factors.
-  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 2u);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 2u);
+  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 2U);
+  EXPECT_EQ(CountConstraints(kNormalConstraintName), 2U);
 }
 
 TEST_F(SE2KinematicStateConnectorTest, RejectsVelocityOfWrongDimension) {
@@ -264,7 +264,7 @@ TEST_F(SE2KinematicStateConnectorTest, CustomConfigurationParameters) {
   auto velocity_t1 = Unwrap(velocity_t1_result);
   ASSERT_NE(velocity_t1, nullptr);
   EXPECT_EQ(velocity_t1->Id().name, "custom_vel");
-  EXPECT_EQ(velocity_t1->Size(), 3u);
+  EXPECT_EQ(velocity_t1->Size(), 3U);
 
   // Constraint names derive from the configured variable names, not the defaults.
   EXPECT_NE(context_.dbn.GetLatestConstraint("custom_pose/kinematics"), nullptr);
@@ -360,8 +360,8 @@ TEST_F(SE2KinematicStateConnectorTest, SkipsKinematicConstraintWhenNextPoseIsAlr
   EXPECT_TRUE(status);
 
   // The pose already has a process model, the velocity does not.
-  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 0u);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1u);
+  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 0U);
+  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1U);
 
   EXPECT_THAT(
       debug_messages, testing::Contains(testing::HasSubstr("skipping kinematic constraint for pose at timestamp")));
@@ -377,8 +377,8 @@ TEST_F(SE2KinematicStateConnectorTest, ConnectsBoundaryPairAcrossExecutions) {
 
   // A single timestamp has no pair to connect yet.
   ASSERT_TRUE(connector_->Execute(context_, ComputeBudget::Unlimited()));
-  ASSERT_EQ(CountConstraints(kKinematicConstraintName), 0u);
-  ASSERT_EQ(CountConstraints(kNormalConstraintName), 0u);
+  ASSERT_EQ(CountConstraints(kKinematicConstraintName), 0U);
+  ASSERT_EQ(CountConstraints(kNormalConstraintName), 0U);
 
   // New data arrives at a later timestamp.
   AddPoseVariable(t1);
@@ -388,8 +388,8 @@ TEST_F(SE2KinematicStateConnectorTest, ConnectsBoundaryPairAcrossExecutions) {
 
   // The boundary pair (t0, t1) must be connected even though t0 was already
   // processed by the previous call.
-  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1u);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1u);
+  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1U);
+  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1U);
 }
 
 TEST_F(SE2KinematicStateConnectorTest, DoesNotRevisitAlreadyProcessedPairs) {
@@ -402,13 +402,13 @@ TEST_F(SE2KinematicStateConnectorTest, DoesNotRevisitAlreadyProcessedPairs) {
   AddVelocityVariable(t1);
 
   ASSERT_TRUE(connector_->Execute(context_, ComputeBudget::Unlimited()));
-  ASSERT_EQ(CountConstraints(kKinematicConstraintName), 1u);
-  ASSERT_EQ(CountConstraints(kNormalConstraintName), 1u);
+  ASSERT_EQ(CountConstraints(kKinematicConstraintName), 1U);
+  ASSERT_EQ(CountConstraints(kNormalConstraintName), 1U);
 
   // A second call without new data must not duplicate anything.
   ASSERT_TRUE(connector_->Execute(context_, ComputeBudget::Unlimited()));
-  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1u);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1u);
+  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1U);
+  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1U);
 
   // Removing the constraint must not make the connector revisit the old pair.
   auto constraint = context_.dbn.GetLatestConstraint(kKinematicConstraintName);
@@ -416,7 +416,7 @@ TEST_F(SE2KinematicStateConnectorTest, DoesNotRevisitAlreadyProcessedPairs) {
   ASSERT_TRUE(context_.dbn.Remove(constraint));
 
   ASSERT_TRUE(connector_->Execute(context_, ComputeBudget::Unlimited()));
-  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 0u);
+  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 0U);
 }
 
 TEST_F(SE2KinematicStateConnectorTest, FinalizeResetsIncrementalState) {
@@ -429,7 +429,7 @@ TEST_F(SE2KinematicStateConnectorTest, FinalizeResetsIncrementalState) {
   AddVelocityVariable(t1);
 
   ASSERT_TRUE(connector_->Execute(context_, ComputeBudget::Unlimited()));
-  ASSERT_EQ(CountConstraints(kKinematicConstraintName), 1u);
+  ASSERT_EQ(CountConstraints(kKinematicConstraintName), 1U);
 
   auto constraint = context_.dbn.GetLatestConstraint(kKinematicConstraintName);
   ASSERT_NE(constraint, nullptr);
@@ -439,8 +439,8 @@ TEST_F(SE2KinematicStateConnectorTest, FinalizeResetsIncrementalState) {
   ASSERT_TRUE(connector_->Finalize(ComputeBudget::Unlimited()));
   ASSERT_TRUE(connector_->Execute(context_, ComputeBudget::Unlimited()));
 
-  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1u);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1u);
+  EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1U);
+  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1U);
 }
 
 TEST_F(SE2KinematicStateConnectorTest, ConflictingConstraintIdentifierReturnsError) {

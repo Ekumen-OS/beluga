@@ -63,16 +63,16 @@ class MockBayesianOperation_ : public BayesianOperation_<T> {
   }
 
   /// Returns true if Initialize() was called.
-  bool InitCalled() const { return init_called_; }
+  [[nodiscard]] bool InitCalled() const { return init_called_; }
 
   /// Returns true if Finalize() was called.
-  bool FinalizeCalled() const { return finalize_called_; }
+  [[nodiscard]] bool FinalizeCalled() const { return finalize_called_; }
 
   /// Returns the number of times Execute() was called.
-  int ExecCount() const { return exec_count_; }
+  [[nodiscard]] int ExecCount() const { return exec_count_; }
 
   /// Returns the operation name.
-  const std::string& Name() const { return name_; }
+  [[nodiscard]] const std::string& Name() const { return name_; }
 
   /// Sets the result to be returned by Initialize().
   void SetInitResult(Result result) { init_result_ = std::move(result); }

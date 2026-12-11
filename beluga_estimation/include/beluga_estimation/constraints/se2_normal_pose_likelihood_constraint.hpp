@@ -57,10 +57,10 @@ class SE2NormalPoseLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
         conditioning_id_{std::move(conditioning_id)},
         measurement_{measurement} {}
 
-  bool HasDependentVariables() const override { return false; }
+  [[nodiscard]] bool HasDependentVariables() const override { return false; }
   bool HasConditioningVariables() const override { return true; }
 
-  std_future::span<const Identifier> DependentVariables() const override { return {}; }
+  [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override { return {}; }
 
   std_future::span<const Identifier> ConditioningVariables() const override { return {&conditioning_id_, 1}; }
 

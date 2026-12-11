@@ -124,15 +124,15 @@ class NormalLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
     BELUGA_ESTIMATION_DEMAND(projection_.rows() == distribution_->Mean().size());
   }
 
-  bool HasDependentVariables() const override { return false; }
+  [[nodiscard]] bool HasDependentVariables() const override { return false; }
 
   bool HasConditioningVariables() const override { return true; }
 
-  std_future::span<const Identifier> DependentVariables() const override {
+  [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override {
     return std_future::span<const Identifier>{};
   }
 
-  std_future::span<const Identifier> ConditioningVariables() const override {
+  [[nodiscard]] std_future::span<const Identifier> ConditioningVariables() const override {
     return std_future::span<const Identifier>{&conditioning_id_, 1};
   }
 
@@ -146,7 +146,7 @@ class NormalLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
    * @param y The conditioning variable value.
    * @return The log-probability density.
    */
-  T ComputeLogLikelihood(beluga_estimation::Ref<const beluga_estimation::VectorX<T>> y) const {
+  [[nodiscard]] T ComputeLogLikelihood(beluga_estimation::Ref<const beluga_estimation::VectorX<T>> y) const {
     BELUGA_ESTIMATION_DEMAND(projection_.cols() == y.size());
     return distribution_->LogProbability(projection_ * y);
   }
@@ -288,7 +288,7 @@ class NormalLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
 
  private:
   /// @brief Number of fused measurement components.
-  std::size_t Count() const { return static_cast<std::size_t>(distribution_->Mean().size()); }
+  [[nodiscard]] std::size_t Count() const { return static_cast<std::size_t>(distribution_->Mean().size()); }
 
   Identifier conditioning_id_;
   std::shared_ptr<const NormalDistribution_<T, N>> distribution_;

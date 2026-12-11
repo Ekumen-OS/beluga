@@ -47,7 +47,7 @@ class Manifold_ : public std::enable_shared_from_this<Manifold_<T>> {
   virtual ~Manifold_() = default;
 
   /// @brief Returns the dimension of the ambient space.
-  virtual std::size_t AmbientSize() const = 0;
+  [[nodiscard]] virtual std::size_t AmbientSize() const = 0;
 
   /**
    * @brief Returns the ambient size of the sub-manifold defined by the given
@@ -73,7 +73,7 @@ class Manifold_ : public std::enable_shared_from_this<Manifold_<T>> {
   }
 
   /// @brief Returns the dimension of the tangent space.
-  virtual std::size_t TangentSize() const = 0;
+  [[nodiscard]] virtual std::size_t TangentSize() const = 0;
 
   /**
    * @brief Plus($\oplus$) operation (State + Tangent -> State).

@@ -112,7 +112,7 @@ class RandomNumberGenerator_ {
    public:
     virtual ~EngineBase() = default;
     virtual result_type operator()() = 0;
-    virtual std::unique_ptr<EngineBase> clone() const = 0;
+    [[nodiscard]] virtual std::unique_ptr<EngineBase> clone() const = 0;
   };
 
   /// @brief Templated implementation that wraps a specific engine type.

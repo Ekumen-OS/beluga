@@ -36,7 +36,7 @@ class ClockInterface {
   virtual ~ClockInterface() = default;
 
   /// Returns the current time according to the underlying clock.
-  virtual TimePoint Now() const = 0;
+  [[nodiscard]] virtual TimePoint Now() const = 0;
 };
 
 }  // namespace beluga_estimation

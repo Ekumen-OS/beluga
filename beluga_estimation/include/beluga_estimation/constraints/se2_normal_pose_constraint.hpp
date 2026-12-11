@@ -56,10 +56,10 @@ class SE2NormalPoseConstraint_ : public LocallyNormalConstraint_<T> {
         target_id_{std::move(target_id)},
         measurement_{measurement} {}
 
-  bool HasDependentVariables() const override { return true; }
+  [[nodiscard]] bool HasDependentVariables() const override { return true; }
   bool HasConditioningVariables() const override { return true; }
 
-  std_future::span<const Identifier> DependentVariables() const override { return {&target_id_, 1}; }
+  [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override { return {&target_id_, 1}; }
 
   std_future::span<const Identifier> ConditioningVariables() const override { return {&source_id_, 1}; }
 

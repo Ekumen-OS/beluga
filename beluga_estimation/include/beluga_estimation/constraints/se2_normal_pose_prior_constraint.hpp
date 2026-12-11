@@ -48,10 +48,10 @@ class SE2NormalPosePriorConstraint_ : public LocallyNormalConstraint_<T> {
   SE2NormalPosePriorConstraint_(Identifier id, Identifier target_id, const SE2NormalDistribution_<T>& prior)
       : LocallyNormalConstraint_<T>(std::move(id)), target_id_{std::move(target_id)}, prior_{prior} {}
 
-  bool HasDependentVariables() const override { return true; }
+  [[nodiscard]] bool HasDependentVariables() const override { return true; }
   bool HasConditioningVariables() const override { return false; }
 
-  std_future::span<const Identifier> DependentVariables() const override { return {&target_id_, 1}; }
+  [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override { return {&target_id_, 1}; }
 
   std_future::span<const Identifier> ConditioningVariables() const override { return {}; }
 

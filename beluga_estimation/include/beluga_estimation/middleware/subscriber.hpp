@@ -44,10 +44,10 @@ class SubscriberBase {
   virtual ~SubscriberBase() = default;
 
   /// Returns the name of the topic this subscriber is subscribed to.
-  virtual std::string_view GetTopicName() const = 0;
+  [[nodiscard]] virtual std::string_view GetTopicName() const = 0;
 
   /// Returns the number of publishers currently publishing to this topic.
-  virtual std::size_t GetPublisherCount() const = 0;
+  [[nodiscard]] virtual std::size_t GetPublisherCount() const = 0;
 };
 
 /**

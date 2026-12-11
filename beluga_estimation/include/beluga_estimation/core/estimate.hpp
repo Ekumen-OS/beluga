@@ -73,7 +73,7 @@ class Estimate_ {
   /// @return A shared pointer to the marginalized estimate, or nullptr if
   ///   marginalization is not supported, the subset is invalid, or any
   ///   variable is not found in this estimate's variable set.
-  std::shared_ptr<Estimate_<T>> Marginalize(std_future::span<const Identifier> variable_ids) const {
+  [[nodiscard]] std::shared_ptr<Estimate_<T>> Marginalize(std_future::span<const Identifier> variable_ids) const {
     return DoMarginalize(variable_ids);
   };
 

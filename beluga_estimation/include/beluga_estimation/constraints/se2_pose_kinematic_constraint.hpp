@@ -77,10 +77,10 @@ class SE2PoseKinematicConstraint_ : public LocallyNormalConstraint_<T> {
     BELUGA_ESTIMATION_DEMAND(IsCovarianceMatrix(Q_), "process_noise must be symmetric positive definite");
   }
 
-  bool HasDependentVariables() const override { return true; }
+  [[nodiscard]] bool HasDependentVariables() const override { return true; }
   bool HasConditioningVariables() const override { return true; }
 
-  std_future::span<const Identifier> DependentVariables() const override { return {&pose_j_id_, 1}; }
+  [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override { return {&pose_j_id_, 1}; }
 
   std_future::span<const Identifier> ConditioningVariables() const override { return {&pose_i_id_, 1}; }
 
@@ -137,7 +137,7 @@ class SE2PoseKinematicConstraint_ : public LocallyNormalConstraint_<T> {
     J(1, 2) = -r(0) / T{2};
   }
 
-  T ComputeLogLikelihood(
+  [[nodiscard]] T ComputeLogLikelihood(
       view<std_future::span<const T>> dependent_values,
       view<std_future::span<const T>> conditioning_values) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_values.size() == 1 && conditioning_values.size() == 1);

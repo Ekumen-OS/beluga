@@ -224,12 +224,12 @@ TEST_F(OdomProbeTest, ProcessVelocityMessage) {
   ASSERT_TRUE(velocity_variable_result);
   auto velocity_variable = Unwrap(velocity_variable_result);
   ASSERT_NE(velocity_variable, nullptr);
-  EXPECT_EQ(velocity_variable->Size(), 3u);
+  EXPECT_EQ(velocity_variable->Size(), 3U);
   auto velocity_constraint_result = ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(velocity_constraint_result);
   auto velocity_constraint = Unwrap(velocity_constraint_result);
   ASSERT_NE(velocity_constraint, nullptr);
-  EXPECT_EQ(velocity_constraint->ResidualSize(), 3u);
+  EXPECT_EQ(velocity_constraint->ResidualSize(), 3U);
 
   // The measurement keeps the planar components and the full covariance block.
   beluga_estimation::VectorXd residual(3);
@@ -266,7 +266,7 @@ TEST_F(OdomProbeTest, ProcessLinearVelocityMaskOnly) {
   Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto constraint = Unwrap(ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id));
   ASSERT_NE(constraint, nullptr);
-  EXPECT_EQ(constraint->ResidualSize(), 2u);
+  EXPECT_EQ(constraint->ResidualSize(), 2U);
 
   // Only the linear coordinates are observed; the yaw rate is ignored.
   std::vector<Vector1d> empty;
@@ -297,7 +297,7 @@ TEST_F(OdomProbeTest, ProcessAngularVelocityMaskOnly) {
   Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto constraint = Unwrap(ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id));
   ASSERT_NE(constraint, nullptr);
-  EXPECT_EQ(constraint->ResidualSize(), 1u);
+  EXPECT_EQ(constraint->ResidualSize(), 1U);
 
   // Only the yaw rate is observed; the linear coordinates are ignored.
   std::vector<Vector1d> empty;
@@ -328,7 +328,7 @@ TEST_F(OdomProbeTest, ProcessNonContiguousVelocityMask) {
   Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto constraint = Unwrap(ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id));
   ASSERT_NE(constraint, nullptr);
-  EXPECT_EQ(constraint->ResidualSize(), 2u);
+  EXPECT_EQ(constraint->ResidualSize(), 2U);
 
   // vx and omega are observed; vy is skipped even though it lies between them.
   std::vector<Vector1d> empty;
@@ -361,7 +361,7 @@ TEST_F(OdomProbeTest, UsesConfiguredVariableNames) {
     ASSERT_TRUE(twist_result);
     auto twist = Unwrap(twist_result);
     ASSERT_NE(twist, nullptr);
-    EXPECT_EQ(twist->Size(), 3u);
+    EXPECT_EQ(twist->Size(), 3U);
   }
   ASSERT_EQ(ctx.dbn.GetVariable(Identifier{std::string(OdomProbe::kPoseName), timestamp}), nullptr);
   ASSERT_EQ(ctx.dbn.GetVariable(Identifier{std::string(OdomProbe::kVelocityName), timestamp}), nullptr);
@@ -430,7 +430,7 @@ TEST_F(OdomProbeTest, ProcessAllElements) {
   ASSERT_TRUE(velocity);
   auto velocity_ptr = Unwrap(velocity);
   EXPECT_NE(velocity_ptr, nullptr);
-  EXPECT_EQ(velocity_ptr->Size(), 3u);
+  EXPECT_EQ(velocity_ptr->Size(), 3U);
 }
 
 TEST_F(OdomProbeTest, EmitsDebugSummaryAfterProcessingMessages) {
@@ -593,7 +593,7 @@ TEST_F(OdomProbeTest, NoTransformLookupWhenReferenceFrameEmpty) {
   ASSERT_TRUE(velocity);
   auto velocity_ptr = Unwrap(velocity);
   EXPECT_NE(velocity_ptr, nullptr);
-  EXPECT_EQ(velocity_ptr->Size(), 3u);
+  EXPECT_EQ(velocity_ptr->Size(), 3U);
 }
 
 // =============================================================================

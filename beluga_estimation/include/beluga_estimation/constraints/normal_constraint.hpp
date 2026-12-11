@@ -77,15 +77,15 @@ class NormalConstraint_ : public LocallyNormalConstraint_<T> {
         target_id_{std::move(target_id)},
         distribution_{std::move(distribution)} {}
 
-  bool HasDependentVariables() const override { return true; }
+  [[nodiscard]] bool HasDependentVariables() const override { return true; }
 
   bool HasConditioningVariables() const override { return true; }
 
-  std_future::span<const Identifier> DependentVariables() const override {
+  [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override {
     return std_future::span<const Identifier>{&target_id_, 1};
   }
 
-  std_future::span<const Identifier> ConditioningVariables() const override {
+  [[nodiscard]] std_future::span<const Identifier> ConditioningVariables() const override {
     return std_future::span<const Identifier>{&source_id_, 1};
   }
 
@@ -102,7 +102,9 @@ class NormalConstraint_ : public LocallyNormalConstraint_<T> {
    * @param y The conditioning variable value.
    * @return The log-probability density.
    */
-  T ComputeLogLikelihood(beluga_estimation::Ref<const VectorType> x, beluga_estimation::Ref<const VectorType> y) const {
+  [[nodiscard]] T ComputeLogLikelihood(
+      beluga_estimation::Ref<const VectorType> x,
+      beluga_estimation::Ref<const VectorType> y) const {
     return distribution_->LogProbability(x - y);
   }
 

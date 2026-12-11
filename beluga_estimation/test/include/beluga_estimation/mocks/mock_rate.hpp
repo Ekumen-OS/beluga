@@ -56,13 +56,13 @@ class MockRate : public RateInterface {
   void Reset() override { reset_count_++; }
 
   /// Returns the configured frequency.
-  double GetFrequency() const { return frequency_; }
+  [[nodiscard]] double GetFrequency() const { return frequency_; }
 
   /// Returns the number of times Sleep() was called.
-  int SleepCount() const { return sleep_count_; }
+  [[nodiscard]] int SleepCount() const { return sleep_count_; }
 
   /// Returns the number of times Reset() was called.
-  int ResetCount() const { return reset_count_; }
+  [[nodiscard]] int ResetCount() const { return reset_count_; }
 
  private:
   double frequency_;

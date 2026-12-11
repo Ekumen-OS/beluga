@@ -583,7 +583,7 @@ class RegisterableOperation : public beluga_estimation::BayesianOperation_<doubl
     return std::make_unique<RegisterableOperation>(std::move(middleware), prefix);
   }
 
-  std::string GetPrefix() const { return prefix_; }
+  [[nodiscard]] std::string GetPrefix() const { return prefix_; }
 
  private:
   std::shared_ptr<beluga_estimation::MiddlewareInterface> middleware_;

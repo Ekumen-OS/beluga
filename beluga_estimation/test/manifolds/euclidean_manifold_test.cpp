@@ -319,10 +319,10 @@ TEST_F(EuclideanManifoldTest, LiftTangentEmptyDimsThrows) {
 
 TEST_F(EuclideanManifoldTest, AmbientSizeOfSubManifold) {
   // The sub-manifold ambient size equals the selected tangent dimensions.
-  EXPECT_EQ(manifold.AmbientSize(contiguous_slice::Span(1, 2)), 2u);
-  EXPECT_EQ(manifold.AmbientSize(contiguous_slice::Span(0, 3)), 3u);
+  EXPECT_EQ(manifold.AmbientSize(contiguous_slice::Span(1, 2)), 2U);
+  EXPECT_EQ(manifold.AmbientSize(contiguous_slice::Span(0, 3)), 3U);
   contiguous_slice dims[]{contiguous_slice::Span(0, 1), contiguous_slice::Span(2, 1)};
-  EXPECT_EQ(manifold.AmbientSize(dims), 2u);
+  EXPECT_EQ(manifold.AmbientSize(dims), 2U);
 }
 
 TEST_F(EuclideanManifoldTest, AmbientSizeOfSubManifoldInvalidThrows) {

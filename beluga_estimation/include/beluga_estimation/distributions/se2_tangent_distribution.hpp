@@ -105,7 +105,7 @@ class SE2TangentDistribution_ : public TangentDistribution_<T> {
   void ComputeCovariance(Ref<Matrix3<T>> covariance) const { this->ComputeCovariance(to_view(covariance)); }
 
   /// @brief Log-probability for SE(2) values.
-  T LogProbability(Ref<SE2<T>> value) const { return this->LogProbability(to_view(value)); }
+  [[nodiscard]] T LogProbability(Ref<SE2<T>> value) const { return this->LogProbability(to_view(value)); }
 
   /// @brief Sample into a view of SE(2) references.
   void Sample(view<Ref<SE2<T>>> values, RandomNumberGenerator& gen) const { Sample(to_view(values), gen); }

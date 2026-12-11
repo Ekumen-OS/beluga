@@ -53,7 +53,7 @@ class SE2Variable_ : public Variable_<T> {
    * @brief Retrieves the manifold associated with this variable type.
    * @return A shared pointer to the global `SE2Manifold_<T>` singleton instance.
    */
-  std::shared_ptr<const beluga_estimation::Manifold_<T>> Manifold() const override {
+  [[nodiscard]] std::shared_ptr<const beluga_estimation::Manifold_<T>> Manifold() const override {
     return SE2Manifold_<T>::Instance();
   }
 

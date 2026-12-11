@@ -254,7 +254,7 @@ TEST(MaterializedTransposeView, ReusesRowBuffer) {
     EXPECT_EQ(&row, first_address);
     ++count;
   }
-  EXPECT_EQ(count, 3u);
+  EXPECT_EQ(count, 3U);
 }
 
 TEST(MaterializedTransposeView, PostIncrementYieldsFollowingRow) {

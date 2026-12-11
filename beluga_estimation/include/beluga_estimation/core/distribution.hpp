@@ -70,7 +70,7 @@ class Distribution_ {
    * @param value A span containing the state to evaluate.
    * @return The log-probability density evaluated at the given state.
    */
-  virtual T LogProbability(std_future::span<const T> value) const = 0;
+  [[nodiscard]] virtual T LogProbability(std_future::span<const T> value) const = 0;
 
   /**
    * @brief Generates random samples from this distribution.

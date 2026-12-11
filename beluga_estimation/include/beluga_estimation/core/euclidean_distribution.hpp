@@ -75,7 +75,7 @@ class EuclideanDistribution_ : public Distribution_<T> {
    * @param value An Eigen::Ref to an N-dimensional vector to evaluate.
    * @return The log-probability density.
    */
-  virtual T LogProbability(beluga_estimation::Ref<const VectorX<T>> value) const = 0;
+  [[nodiscard]] virtual T LogProbability(beluga_estimation::Ref<const VectorX<T>> value) const = 0;
 
   /**
    * @brief Generates random samples (typed interface).
@@ -116,7 +116,7 @@ class EuclideanDistribution_ : public Distribution_<T> {
    * @brief Computes the log-probability density at a given state (span-based interface).
    *
    * Creates an @c beluga_estimation::Map from the span and delegates to
-   * @ref LogProbability(beluga_estimation::Ref<const Vector<T, N>>).
+   [[nodiscard]] * @ref LogProbability(beluga_estimation::Ref<const Vector<T, N>>).
    */
   T LogProbability(std_future::span<const T> value) const override {
     BELUGA_ESTIMATION_ASSERT(value.size() == this->DomainSize(), "value span must have size N");

@@ -28,7 +28,7 @@ class MockMessage : public Message {
  public:
   static MessageId GetStaticId() { return HashStringView("beluga_estimation::MockMessage"); }
 
-  MessageId GetId() const final { return GetStaticId(); }
+  [[nodiscard]] MessageId GetId() const final { return GetStaticId(); }
 
   const void* GetNativeHandle() const final { return nullptr; }
 };

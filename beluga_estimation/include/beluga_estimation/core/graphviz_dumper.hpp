@@ -61,7 +61,7 @@ class GraphvizDumper_ {
   /// @param os The output stream to write the Graphviz code to.
   /// @param dbn The network to dump.
   /// @return A reference to the output stream.
-  std::ostream& Dump(std::ostream& os, const DynamicBayesianNetwork_<T>& dbn) const {
+  [[nodiscard]] std::ostream& Dump(std::ostream& os, const DynamicBayesianNetwork_<T>& dbn) const {
     os << "digraph DBN {\n";
     os << "  node [shape=ellipse];\n";
     Visitor visitor{os};

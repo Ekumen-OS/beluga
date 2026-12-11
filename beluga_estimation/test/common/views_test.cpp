@@ -363,14 +363,14 @@ TEST(DirectConversion, ArithmeticContainer) {
   EXPECT_EQ(const_view.size(), 5);
 
   // Fixed-size arithmetic array
-  std::array<float, 3> arr = {1.0f, 2.0f, 3.0f};
+  std::array<float, 3> arr = {1.0F, 2.0F, 3.0F};
   beluga_estimation::std_future::span<float, 3> arr_view = beluga_estimation::to_view(arr);
 
   EXPECT_EQ(arr_view.size(), 3);
-  EXPECT_FLOAT_EQ(arr_view[1], 2.0f);
+  EXPECT_FLOAT_EQ(arr_view[1], 2.0F);
 
-  arr_view[0] = 99.0f;
-  EXPECT_FLOAT_EQ(arr[0], 99.0f);
+  arr_view[0] = 99.0F;
+  EXPECT_FLOAT_EQ(arr[0], 99.0F);
 }
 
 // ============================================================================

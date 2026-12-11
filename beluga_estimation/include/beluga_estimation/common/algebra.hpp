@@ -596,7 +596,7 @@ class Ref<Sophus::SO2<Scalar_, Options_>> : public Sophus::SO2Base<Ref<Sophus::S
   using Base::operator*;
 
   /// Construct from mutable SO(2) object.
-  SOPHUS_FUNC explicit Ref(Sophus::SO2<Scalar_, Options_>& so2) : unit_complex_(so2.data()) {}
+  [[nodiscard]] SOPHUS_FUNC explicit Ref(Sophus::SO2<Scalar_, Options_>& so2) : unit_complex_(so2.data()) {}
 
   /// Construct from mutable Eigen::Map of SO(2).
   SOPHUS_FUNC explicit Ref(Eigen::Map<Sophus::SO2<Scalar_, Options_>> map) : unit_complex_(map.data()) {}
@@ -607,7 +607,7 @@ class Ref<Sophus::SO2<Scalar_, Options_>> : public Sophus::SO2Base<Ref<Sophus::S
   }
 
   /// Access the unit complex representation (mutable).
-  SOPHUS_FUNC Scalar* data() { return unit_complex_.data(); }
+  [[nodiscard]] SOPHUS_FUNC Scalar* data() { return unit_complex_.data(); }
 
   /// Access the unit complex representation (read-only).
   SOPHUS_FUNC [[nodiscard]] const Scalar* data() const { return unit_complex_.data(); }
@@ -644,10 +644,10 @@ class Ref<const Sophus::SO2<Scalar_, Options_>> : public Sophus::SO2Base<Ref<con
   using Base::operator*;
 
   /// Construct from const SO2
-  SOPHUS_FUNC explicit Ref(const Sophus::SO2<Scalar_, Options_>& so2) : unit_complex_(so2.data()) {}
+  [[nodiscard]] SOPHUS_FUNC explicit Ref(const Sophus::SO2<Scalar_, Options_>& so2) : unit_complex_(so2.data()) {}
 
   /// Construct from const Map<SO2>
-  SOPHUS_FUNC explicit Ref(const Eigen::Map<const Sophus::SO2<Scalar_, Options_>>& map)
+  SOPHUS_FUNC explicit Ref(const Eigen::Map<const Sophus::SO2<Scalar_, Options_>>& map) [[nodiscard]]
       : unit_complex_(map.unit_complex()) {}
 
   /// Accessor of unit_complex
@@ -690,10 +690,11 @@ class Ref<Sophus::SO3<Scalar_, Options_>> : public Sophus::SO3Base<Ref<Sophus::S
   using Base::operator*;
 
   /// Construct from mutable SO3
-  SOPHUS_FUNC explicit Ref(Sophus::SO3<Scalar_, Options_>& so3) : unit_quaternion_(so3.data()) {}
+  [[nodiscard]] SOPHUS_FUNC explicit Ref(Sophus::SO3<Scalar_, Options_>& so3) : unit_quaternion_(so3.data()) {}
 
   /// Construct from mutable Map<SO3>
-  SOPHUS_FUNC explicit Ref(Eigen::Map<Sophus::SO3<Scalar_, Options_>> map) : unit_quaternion_(map.unit_quaternion()) {}
+  [[nodiscard]] SOPHUS_FUNC explicit Ref(Eigen::Map<Sophus::SO3<Scalar_, Options_>> map)
+      : unit_quaternion_(map.unit_quaternion()) {}
 
   /// Accessor of unit_quaternion
   SOPHUS_FUNC [[nodiscard]] const Eigen::Map<Eigen::Quaternion<Scalar_>, Options_>& unit_quaternion() const {
@@ -701,7 +702,7 @@ class Ref<Sophus::SO3<Scalar_, Options_>> : public Sophus::SO3Base<Ref<Sophus::S
   }
 
   /// Access the unit quaternion representation (mutable).
-  SOPHUS_FUNC Scalar* data() { return unit_quaternion_.coeffs().data(); }
+  [[nodiscard]] SOPHUS_FUNC Scalar* data() { return unit_quaternion_.coeffs().data(); }
 
   /// Access the unit quaternion representation (read-only).
   SOPHUS_FUNC [[nodiscard]] const Scalar* data() const { return unit_quaternion_.coeffs().data(); }
@@ -736,10 +737,10 @@ class Ref<const Sophus::SO3<Scalar_, Options_>> : public Sophus::SO3Base<Ref<con
   using Base::operator*;
 
   /// Construct from const SO3
-  SOPHUS_FUNC explicit Ref(const Sophus::SO3<Scalar_, Options_>& so3) : unit_quaternion_(so3.data()) {}
+  [[nodiscard]] SOPHUS_FUNC explicit Ref(const Sophus::SO3<Scalar_, Options_>& so3) : unit_quaternion_(so3.data()) {}
 
   /// Construct from const Map<SO3>
-  SOPHUS_FUNC explicit Ref(const Eigen::Map<const Sophus::SO3<Scalar_, Options_>>& map)
+  SOPHUS_FUNC explicit Ref(const Eigen::Map<const Sophus::SO3<Scalar_, Options_>>& map) [[nodiscard]]
       : unit_quaternion_(map.unit_quaternion()) {}
 
   /// Construct from mutable Map<SO3>
@@ -781,7 +782,7 @@ class Ref<Sophus::SE2<Scalar_, Options_>> : public Sophus::SE2Base<Ref<Sophus::S
   using SO2Member = Eigen::Map<Sophus::SO2<Scalar_, Options_>, Options_>;
   using TranslationMember = Eigen::Map<Sophus::Vector2<Scalar_, Options_>, Options_>;
 
-  /// Base is friend so so2() and translation() can be accessed from Base.
+  [[nodiscard]]  /// Base is friend so so2() and translation() can be accessed from Base.
   friend class Sophus::SE2Base<Ref<Sophus::SE2<Scalar_, Options_>>>;
 
   using Base::operator=;
@@ -789,8 +790,9 @@ class Ref<Sophus::SE2<Scalar_, Options_>> : public Sophus::SE2Base<Ref<Sophus::S
   using Base::operator*;
 
   /// Construct from mutable SE2
-  SOPHUS_FUNC explicit Ref(Sophus::SE2<Scalar_, Options_>& se2)
-      : so2_(se2.data()), translation_(se2.data() + Sophus::SO2<Scalar_>::num_parameters) {}
+  SOPHUS_FUNC explicit Ref(Sophus::SE2<Scalar_, Options_>& se2) [[nodiscard]]
+      : so2_(se2.data()),
+        translation_(se2.data() + Sophus::SO2<Scalar_>::num_parameters) {}
 
   /// Construct from mutable Map<SE2>
   SOPHUS_FUNC explicit Ref(Eigen::Map<Sophus::SE2<Scalar_, Options_>> map)
@@ -844,12 +846,14 @@ class Ref<const Sophus::SE2<Scalar_, Options_>> : public Sophus::SE2Base<Ref<con
   using Base::operator*;
 
   /// Construct from const SE2
-  SOPHUS_FUNC explicit Ref(const Sophus::SE2<Scalar_, Options_>& se2)
-      : so2_(se2.data()), translation_(se2.data() + Sophus::SO2<Scalar_>::num_parameters) {}
+  SOPHUS_FUNC explicit Ref(const Sophus::SE2<Scalar_, Options_>& se2) [[nodiscard]]
+      : so2_(se2.data()),
+        translation_(se2.data() + Sophus::SO2<Scalar_>::num_parameters) {}
 
   /// Construct from const Map<SE2>
-  SOPHUS_FUNC explicit Ref(const Eigen::Map<const Sophus::SE2<Scalar_, Options_>>& map)
-      : so2_(map.so2()), translation_(map.translation()) {}
+  SOPHUS_FUNC explicit Ref(const Eigen::Map<const Sophus::SE2<Scalar_, Options_>>& map) [[nodiscard]]
+      : so2_(map.so2()),
+        translation_(map.translation()) {}
 
   /// Construct from mutable Map<SE2>
   SOPHUS_FUNC explicit Ref(Eigen::Map<Sophus::SE2<Scalar_, Options_>> map)
@@ -892,7 +896,7 @@ class Ref<Sophus::SE3<Scalar_, Options_>> : public Sophus::SE3Base<Ref<Sophus::S
   using SO3Member = Eigen::Map<Sophus::SO3<Scalar_, Options_>, Options_>;
   using TranslationMember = Eigen::Map<Sophus::Vector3<Scalar_, Options_>, Options_>;
 
-  /// Base is friend so so3() and translation() can be accessed from Base.
+  [[nodiscard]]  /// Base is friend so so3() and translation() can be accessed from Base.
   friend class Sophus::SE3Base<Ref<Sophus::SE3<Scalar_, Options_>>>;
 
   using Base::operator=;
@@ -900,15 +904,16 @@ class Ref<Sophus::SE3<Scalar_, Options_>> : public Sophus::SE3Base<Ref<Sophus::S
   using Base::operator*;
 
   /// Construct from mutable SE3
-  SOPHUS_FUNC explicit Ref(Sophus::SE3<Scalar_, Options_>& se3)
-      : so3_(se3.data()), translation_(se3.data() + Sophus::SO3<Scalar_>::num_parameters) {}
+  SOPHUS_FUNC explicit Ref(Sophus::SE3<Scalar_, Options_>& se3) [[nodiscard]]
+      : so3_(se3.data()),
+        translation_(se3.data() + Sophus::SO3<Scalar_>::num_parameters) {}
 
   /// Construct from mutable Map<SE3>
   SOPHUS_FUNC explicit Ref(Eigen::Map<Sophus::SE3<Scalar_, Options_>> map)
       : so3_(map.so3()), translation_(map.translation()) {}
 
   /// Mutator of SO3
-  SOPHUS_FUNC SO3Member& so3() { return so3_; }
+  [[nodiscard]] SOPHUS_FUNC SO3Member& so3() { return so3_; }
 
   /// Accessor of SO3
   SOPHUS_FUNC [[nodiscard]] const SO3Member& so3() const { return so3_; }

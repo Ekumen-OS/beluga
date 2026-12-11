@@ -212,7 +212,7 @@ class VariablePriorInitializer_ : public BayesianOperation_<T> {
   using VariableSpec = typename Configuration::VariableSpec;
 
   /// @brief Validates every configured variable specification.
-  Result ValidateConfiguration() const {
+  [[nodiscard]] Result ValidateConfiguration() const {
     // A configuration with no variable specifications is a configuration error.
     if (config_.specs.empty()) {
       middleware_->Error("VariablePriorInitializer: no variable specifications were configured.");

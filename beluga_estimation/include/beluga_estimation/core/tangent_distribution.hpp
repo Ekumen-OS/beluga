@@ -114,7 +114,7 @@ class TangentDistribution_ : public Distribution_<T> {
    *      $\delta = \text{value} \ominus \text{origin}$.
    *   3. Evaluate the inner Euclidean log-PDF at $\delta$.
    */
-  T LogProbability(std_future::span<const T> value) const override {
+  [[nodiscard]] T LogProbability(std_future::span<const T> value) const override {
     auto manifold = GetManifold();
     auto embedded_distribution = GetEmbeddedDistribution();
 

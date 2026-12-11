@@ -57,7 +57,7 @@ class SE2Manifold_ : public Manifold_<T> {
    * @brief Returns the size of the ambient representation.
    * @return 4, corresponding to `[cos(theta), sin(theta), x, y]`.
    */
-  std::size_t AmbientSize() const override { return 4; }
+  [[nodiscard]] std::size_t AmbientSize() const override { return 4; }
 
   /**
    * @brief Returns the ambient size of the sub-manifold defined by tangent slices.
@@ -77,7 +77,7 @@ class SE2Manifold_ : public Manifold_<T> {
    * @brief Returns the size of the tangent space.
    * @return 3, corresponding to the Lie algebra `[v_x, v_y, omega]`.
    */
-  std::size_t TangentSize() const override { return 3; }
+  [[nodiscard]] std::size_t TangentSize() const override { return 3; }
 
   /**
    * @brief Gets the singleton instance of this manifold.

@@ -63,9 +63,9 @@ class SE2TangentDistributionTest : public ::testing::Test {
 // ============================================================================
 
 TEST_F(SE2TangentDistributionTest, ManifoldAndEmbeddedAccess) {
-  EXPECT_EQ(dist_->GetManifold()->AmbientSize(), 4u);
-  EXPECT_EQ(dist_->GetManifold()->TangentSize(), 3u);
-  EXPECT_EQ(dist_->GetEmbeddedDistribution()->DomainSize(), 3u);
+  EXPECT_EQ(dist_->GetManifold()->AmbientSize(), 4U);
+  EXPECT_EQ(dist_->GetManifold()->TangentSize(), 3U);
+  EXPECT_EQ(dist_->GetEmbeddedDistribution()->DomainSize(), 3U);
 }
 
 TEST_F(SE2TangentDistributionTest, MeanAtOrigin) {
@@ -131,7 +131,7 @@ TEST_F(SE2TangentDistributionTest, LogProbabilityAtKnownOffset) {
 TEST_F(SE2TangentDistributionTest, SamplesAreValidSE2) {
   RandomNumberGenerator rng(42);
   auto samples = dist_->Sample(10, rng);
-  ASSERT_EQ(samples.size(), 10u);
+  ASSERT_EQ(samples.size(), 10U);
 
   for (const auto& sample : samples) {
     const double* data = sample.data();

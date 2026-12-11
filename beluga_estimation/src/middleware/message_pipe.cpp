@@ -31,7 +31,7 @@ namespace {
  */
 class ConcurrentMessagePipeImpl final : public MessagePipeImpl {
  public:
-  bool Empty() const override { return queue_.size_approx() == 0; }
+  [[nodiscard]] bool Empty() const override { return queue_.size_approx() == 0; }
 
   void Enqueue(std::shared_ptr<void> message) override { queue_.enqueue(std::move(message)); }
 
