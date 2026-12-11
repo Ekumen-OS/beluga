@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_EXPERIMENTAL_PLANAR_SCAN_MATCHER_HPP
+#define BELUGA_ESTIMATION_EXPERIMENTAL_PLANAR_SCAN_MATCHER_HPP
 
 /**
  * @file
@@ -20,6 +21,7 @@
  */
 
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 
 #include <beluga_estimation/common/algebra.hpp>
@@ -39,7 +41,7 @@ template <typename T>
 using PlanarScanView = std_future::span<const Vector2<T>>;
 
 /// @brief Outcome of a planar scan-matching attempt.
-enum class PlanarScanMatchOutcome {
+enum class PlanarScanMatchOutcome : std::uint8_t {
   kConverged,
   kRejected,
   kDegenerate,
@@ -100,3 +102,5 @@ using PlanarScanMatchResult = PlanarScanMatchResult_<DefaultScalar>;
 using PlanarScanMatcher = PlanarScanMatcher_<DefaultScalar>;
 
 }  // namespace beluga_estimation::experimental
+
+#endif  // BELUGA_ESTIMATION_EXPERIMENTAL_PLANAR_SCAN_MATCHER_HPP

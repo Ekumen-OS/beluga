@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_VALUE_HPP
+#define BELUGA_ESTIMATION_CORE_VALUE_HPP
 
 #include <utility>
 
@@ -51,3 +52,5 @@ class Value : public AbstractValue {
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_VALUE_HPP

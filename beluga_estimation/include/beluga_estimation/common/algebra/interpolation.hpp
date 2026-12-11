@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_ALGEBRA_INTERPOLATION_HPP
+#define BELUGA_ESTIMATION_COMMON_ALGEBRA_INTERPOLATION_HPP
 
 /**
  * @file
@@ -54,3 +55,5 @@ Matrix3<T> InterpolateSPD(const Matrix3<T>& cov_a, const Matrix3<T>& cov_b, T al
 }
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMMON_ALGEBRA_INTERPOLATION_HPP

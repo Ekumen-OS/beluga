@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_OPERATIONS_VARIABLE_PRIOR_INITIALIZER_HPP
+#define BELUGA_ESTIMATION_COMPUTE_OPERATIONS_VARIABLE_PRIOR_INITIALIZER_HPP
 
 /**
  * @file
@@ -352,3 +353,5 @@ using VariablePriorInitializer = VariablePriorInitializer_<DefaultScalar>;
 }  // namespace beluga_estimation
 
 BELUGA_ESTIMATION_REGISTER_TYPE(beluga_estimation::VariablePriorInitializer, beluga_estimation::BayesianOperation);
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_OPERATIONS_VARIABLE_PRIOR_INITIALIZER_HPP

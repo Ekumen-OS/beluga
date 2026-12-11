@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CONSTRAINTS_NORMAL_CONSTRAINT_HPP
+#define BELUGA_ESTIMATION_CONSTRAINTS_NORMAL_CONSTRAINT_HPP
 
 #include <array>
 #include <cassert>
@@ -343,3 +344,5 @@ using NormalConstraint2 = NormalConstraint_<DefaultScalar, 2>;
 using NormalConstraint3 = NormalConstraint_<DefaultScalar, 3>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CONSTRAINTS_NORMAL_CONSTRAINT_HPP

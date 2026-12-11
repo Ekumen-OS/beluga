@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_EUCLIDEAN_DISTRIBUTION_HPP
+#define BELUGA_ESTIMATION_CORE_EUCLIDEAN_DISTRIBUTION_HPP
 
 #include <cstddef>
 #include <memory>
@@ -154,3 +155,5 @@ class EuclideanDistribution_ : public Distribution_<T> {
 using EuclideanDistribution = EuclideanDistribution_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_EUCLIDEAN_DISTRIBUTION_HPP

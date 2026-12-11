@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_VARIABLES_EUCLIDEAN_VARIABLE_HPP
+#define BELUGA_ESTIMATION_VARIABLES_EUCLIDEAN_VARIABLE_HPP
 
 #include <cassert>
 #include <cstddef>
@@ -120,3 +121,5 @@ class EuclideanVariable_ : public Variable_<T> {
 using EuclideanVariable = EuclideanVariable_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_VARIABLES_EUCLIDEAN_VARIABLE_HPP

@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_IDENTIFIABLE_HPP
+#define BELUGA_ESTIMATION_CORE_IDENTIFIABLE_HPP
 
 #include <string>
 #include <utility>
@@ -39,3 +40,5 @@ class Identifiable {
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_IDENTIFIABLE_HPP

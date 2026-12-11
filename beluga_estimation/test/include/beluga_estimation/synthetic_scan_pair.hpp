@@ -12,11 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_TEST_SYNTHETIC_SCAN_PAIR_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#define BELUGA_ESTIMATION_TEST_SYNTHETIC_SCAN_PAIR_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <random>
 #include <stdexcept>
 #include <vector>
@@ -26,7 +28,7 @@
 
 namespace beluga_estimation::testing {
 
-enum class SyntheticScene { kAsymmetricRoom, kCorridor, kRepeatedGeometry, kSparseNonCollinear };
+enum class SyntheticScene : std::uint8_t { kAsymmetricRoom, kCorridor, kRepeatedGeometry, kSparseNonCollinear };
 
 template <typename T>
 struct SyntheticScanCorruption_ {
@@ -141,3 +143,5 @@ SyntheticScanPair_<T> MakeSyntheticScanPair(
 }
 
 }  // namespace beluga_estimation::testing
+
+#endif  // BELUGA_ESTIMATION_TEST_SYNTHETIC_SCAN_PAIR_HPP

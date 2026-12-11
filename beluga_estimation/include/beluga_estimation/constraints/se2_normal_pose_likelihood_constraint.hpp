@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CONSTRAINTS_SE2_NORMAL_POSE_LIKELIHOOD_CONSTRAINT_HPP
+#define BELUGA_ESTIMATION_CONSTRAINTS_SE2_NORMAL_POSE_LIKELIHOOD_CONSTRAINT_HPP
 
 #include <cassert>
 #include <optional>
@@ -190,3 +191,5 @@ class SE2NormalPoseLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
 using SE2NormalPoseLikelihoodConstraint = SE2NormalPoseLikelihoodConstraint_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CONSTRAINTS_SE2_NORMAL_POSE_LIKELIHOOD_CONSTRAINT_HPP

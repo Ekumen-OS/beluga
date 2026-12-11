@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_REGISTRY_HPP
+#define BELUGA_ESTIMATION_COMMON_REGISTRY_HPP
 
 /**
  * @file
@@ -350,3 +351,5 @@ inline void RegisterType(std::string_view type_name) {
 #define BELUGA_ESTIMATION_REGISTER_TYPE(...)
 /// @endcond
 #endif  // BELUGA_ESTIMATION_LINK_STATIC_REGISTRY
+
+#endif  // BELUGA_ESTIMATION_COMMON_REGISTRY_HPP

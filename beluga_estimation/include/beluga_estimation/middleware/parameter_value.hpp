@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MIDDLEWARE_PARAMETER_VALUE_HPP
+#define BELUGA_ESTIMATION_MIDDLEWARE_PARAMETER_VALUE_HPP
 
 /**
  * @file
@@ -31,7 +32,7 @@
 namespace beluga_estimation {
 
 /// Enumeration of supported parameter types.
-enum class ParameterType : std::size_t {
+enum class ParameterType : std::uint8_t {
   kNotSet,
   kBool,
   kInteger,
@@ -208,3 +209,5 @@ class ParameterValue {
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_MIDDLEWARE_PARAMETER_VALUE_HPP

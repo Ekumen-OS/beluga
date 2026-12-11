@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_PROGRAMS_RECURSIVE_FILTER_HPP
+#define BELUGA_ESTIMATION_COMPUTE_PROGRAMS_RECURSIVE_FILTER_HPP
 
 #include <memory>
 #include <utility>
@@ -423,3 +424,5 @@ using RecursiveFilter = RecursiveFilter_<DefaultScalar>;
 }  // namespace beluga_estimation
 
 BELUGA_ESTIMATION_REGISTER_TYPE(beluga_estimation::RecursiveFilter, beluga_estimation::BayesianProgram);
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_PROGRAMS_RECURSIVE_FILTER_HPP

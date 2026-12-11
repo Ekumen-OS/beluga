@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_MESSAGE_HPP
+#define BELUGA_ESTIMATION_COMMON_MESSAGE_HPP
 
 /**
  * @file
@@ -73,3 +74,5 @@ constexpr std::uint64_t HashStringView(std::string_view str) {
 }
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMMON_MESSAGE_HPP

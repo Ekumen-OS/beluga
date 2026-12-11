@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MANIFOLDS_SE2_MANIFOLD_HPP
+#define BELUGA_ESTIMATION_MANIFOLDS_SE2_MANIFOLD_HPP
 
 #include <algorithm>
 #include <cassert>
@@ -193,3 +194,5 @@ class SE2Manifold_ : public Manifold_<T> {
 using SE2Manifold = SE2Manifold_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_MANIFOLDS_SE2_MANIFOLD_HPP

@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_ALGEBRA_HPP
+#define BELUGA_ESTIMATION_COMMON_ALGEBRA_HPP
 
 /**
  * @file
@@ -195,46 +196,52 @@ inline SE2<typename Derived::Scalar> ToSE2(const Sophus::SE3Base<Derived>& se3) 
 }  // namespace beluga_estimation
 
 // Eigen::internal::traits for beluga_estimation::Ref<Sophus::XXX>
-namespace Eigen {
-namespace internal {
+namespace Eigen::internal {
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_>
 struct traits<beluga_estimation::Ref<Sophus::SO2<Scalar_, Options_>>>
     : traits<Eigen::Map<Sophus::SO2<Scalar_, Options_>>> {};
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_>
 struct traits<beluga_estimation::Ref<const Sophus::SO2<Scalar_, Options_>>>
     : traits<Eigen::Map<const Sophus::SO2<Scalar_, Options_>>> {};
 
 // SO3 traits
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_>
 struct traits<beluga_estimation::Ref<Sophus::SO3<Scalar_, Options_>>>
     : traits<Eigen::Map<Sophus::SO3<Scalar_, Options_>>> {};
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_>
 struct traits<beluga_estimation::Ref<const Sophus::SO3<Scalar_, Options_>>>
     : traits<Eigen::Map<const Sophus::SO3<Scalar_, Options_>>> {};
 
 // SE2 traits
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_>
 struct traits<beluga_estimation::Ref<Sophus::SE2<Scalar_, Options_>>>
     : traits<Eigen::Map<Sophus::SE2<Scalar_, Options_>>> {};
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_>
 struct traits<beluga_estimation::Ref<const Sophus::SE2<Scalar_, Options_>>>
     : traits<Eigen::Map<const Sophus::SE2<Scalar_, Options_>>> {};
 
 // SE3 traits
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_>
 struct traits<beluga_estimation::Ref<Sophus::SE3<Scalar_, Options_>>>
     : traits<Eigen::Map<Sophus::SE3<Scalar_, Options_>>> {};
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_>
 struct traits<beluga_estimation::Ref<const Sophus::SE3<Scalar_, Options_>>>
     : traits<Eigen::Map<const Sophus::SE3<Scalar_, Options_>>> {};
 
-}  // namespace internal
-}  // namespace Eigen
+}  // namespace Eigen::internal
 
 namespace beluga_estimation {
 
@@ -343,7 +350,7 @@ class Map : public Eigen::Map<Derived, Options, Eigen::Stride<Eigen::Dynamic, Ei
             static_cast<Eigen::Index>(span.extent(1)),
             StrideType(static_cast<Eigen::Index>(span.stride(0)), static_cast<Eigen::Index>(span.stride(1)))) {}
 
-  Map(const Eigen::Map<Derived, Options>& other) : Map(other.data(), other.rows(), other.cols()) {}
+  explicit Map(const Eigen::Map<Derived, Options>& other) : Map(other.data(), other.rows(), other.cols()) {}
 
   Map(PointerArgType data, Eigen::Index rows, Eigen::Index cols, const StrideType& stride)
       : Base(data, rows, cols, stride) {}
@@ -351,6 +358,7 @@ class Map : public Eigen::Map<Derived, Options, Eigen::Stride<Eigen::Dynamic, Ei
   using Base::operator=;
 };
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_, int MapOptions>
 class Map<Eigen::Quaternion<Scalar_, Options_>, MapOptions>
     : public Eigen::Map<Eigen::Quaternion<Scalar_, Options_>, MapOptions> {
@@ -361,6 +369,7 @@ class Map<Eigen::Quaternion<Scalar_, Options_>, MapOptions>
   using Base::operator=;
 };
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_, int MapOptions>
 class Map<const Eigen::Quaternion<Scalar_, Options_>, MapOptions>
     : public Eigen::Map<const Eigen::Quaternion<Scalar_, Options_>, MapOptions> {
@@ -375,6 +384,7 @@ class Map<const Eigen::Quaternion<Scalar_, Options_>, MapOptions>
 // Sophus Map specializations
 // ----------------------------------------------------------------------------
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_, int MapOptions>
 class Map<Sophus::SO2<Scalar_, Options_>, MapOptions> : public Eigen::Map<Sophus::SO2<Scalar_, Options_>, MapOptions> {
  public:
@@ -384,6 +394,7 @@ class Map<Sophus::SO2<Scalar_, Options_>, MapOptions> : public Eigen::Map<Sophus
   using Base::operator=;
 };
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_, int MapOptions>
 class Map<const Sophus::SO2<Scalar_, Options_>, MapOptions>
     : public Eigen::Map<const Sophus::SO2<Scalar_, Options_>, MapOptions> {
@@ -394,6 +405,7 @@ class Map<const Sophus::SO2<Scalar_, Options_>, MapOptions>
   using Base::operator=;
 };
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_, int MapOptions>
 class Map<Sophus::SO3<Scalar_, Options_>, MapOptions> : public Eigen::Map<Sophus::SO3<Scalar_, Options_>, MapOptions> {
  public:
@@ -403,6 +415,7 @@ class Map<Sophus::SO3<Scalar_, Options_>, MapOptions> : public Eigen::Map<Sophus
   using Base::operator=;
 };
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_, int MapOptions>
 class Map<const Sophus::SO3<Scalar_, Options_>, MapOptions>
     : public Eigen::Map<const Sophus::SO3<Scalar_, Options_>, MapOptions> {
@@ -413,6 +426,7 @@ class Map<const Sophus::SO3<Scalar_, Options_>, MapOptions>
   using Base::operator=;
 };
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_, int MapOptions>
 class Map<Sophus::SE2<Scalar_, Options_>, MapOptions> : public Eigen::Map<Sophus::SE2<Scalar_, Options_>, MapOptions> {
  public:
@@ -422,6 +436,7 @@ class Map<Sophus::SE2<Scalar_, Options_>, MapOptions> : public Eigen::Map<Sophus
   using Base::operator=;
 };
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_, int MapOptions>
 class Map<const Sophus::SE2<Scalar_, Options_>, MapOptions>
     : public Eigen::Map<const Sophus::SE2<Scalar_, Options_>, MapOptions> {
@@ -432,6 +447,7 @@ class Map<const Sophus::SE2<Scalar_, Options_>, MapOptions>
   using Base::operator=;
 };
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_, int MapOptions>
 class Map<Sophus::SE3<Scalar_, Options_>, MapOptions> : public Eigen::Map<Sophus::SE3<Scalar_, Options_>, MapOptions> {
  public:
@@ -441,6 +457,7 @@ class Map<Sophus::SE3<Scalar_, Options_>, MapOptions> : public Eigen::Map<Sophus
   using Base::operator=;
 };
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_, int MapOptions>
 class Map<const Sophus::SE3<Scalar_, Options_>, MapOptions>
     : public Eigen::Map<const Sophus::SE3<Scalar_, Options_>, MapOptions> {
@@ -559,6 +576,7 @@ class Ref : public Eigen::Ref<Derived, Options, Eigen::Stride<Eigen::Dynamic, Ei
  * @tparam Scalar_ Scalar type (e.g., double, float)
  * @tparam Options_ Eigen alignment options
  */
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_>
 class Ref<Sophus::SO2<Scalar_, Options_>> : public Sophus::SO2Base<Ref<Sophus::SO2<Scalar_, Options_>>> {
  public:
@@ -578,13 +596,13 @@ class Ref<Sophus::SO2<Scalar_, Options_>> : public Sophus::SO2Base<Ref<Sophus::S
   using Base::operator*;
 
   /// Construct from mutable SO(2) object.
-  SOPHUS_FUNC Ref(Sophus::SO2<Scalar_, Options_>& so2) : unit_complex_(so2.data()) {}
+  SOPHUS_FUNC explicit Ref(Sophus::SO2<Scalar_, Options_>& so2) : unit_complex_(so2.data()) {}
 
   /// Construct from mutable Eigen::Map of SO(2).
-  SOPHUS_FUNC Ref(Eigen::Map<Sophus::SO2<Scalar_, Options_>> map) : unit_complex_(map.data()) {}
+  SOPHUS_FUNC explicit Ref(Eigen::Map<Sophus::SO2<Scalar_, Options_>> map) : unit_complex_(map.data()) {}
 
   /// Access the unit complex representation (read-only).
-  SOPHUS_FUNC const Eigen::Map<Sophus::Vector2<Scalar_, Options_>, Options_>& unit_complex() const {
+  SOPHUS_FUNC [[nodiscard]] const Eigen::Map<Sophus::Vector2<Scalar_, Options_>, Options_>& unit_complex() const {
     return unit_complex_;
   }
 
@@ -592,7 +610,7 @@ class Ref<Sophus::SO2<Scalar_, Options_>> : public Sophus::SO2Base<Ref<Sophus::S
   SOPHUS_FUNC Scalar* data() { return unit_complex_.data(); }
 
   /// Access the unit complex representation (read-only).
-  SOPHUS_FUNC const Scalar* data() const { return unit_complex_.data(); }
+  SOPHUS_FUNC [[nodiscard]] const Scalar* data() const { return unit_complex_.data(); }
 
  protected:
   /// Mutator of unit_complex is protected to ensure class invariant.
@@ -611,6 +629,7 @@ class Ref<Sophus::SO2<Scalar_, Options_>> : public Sophus::SO2Base<Ref<Sophus::S
  * @tparam Scalar_ Scalar type (e.g., double, float)
  * @tparam Options_ Eigen alignment options
  */
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_>
 class Ref<const Sophus::SO2<Scalar_, Options_>> : public Sophus::SO2Base<Ref<const Sophus::SO2<Scalar_, Options_>>> {
  public:
@@ -625,18 +644,19 @@ class Ref<const Sophus::SO2<Scalar_, Options_>> : public Sophus::SO2Base<Ref<con
   using Base::operator*;
 
   /// Construct from const SO2
-  SOPHUS_FUNC Ref(const Sophus::SO2<Scalar_, Options_>& so2) : unit_complex_(so2.data()) {}
+  SOPHUS_FUNC explicit Ref(const Sophus::SO2<Scalar_, Options_>& so2) : unit_complex_(so2.data()) {}
 
   /// Construct from const Map<SO2>
-  SOPHUS_FUNC Ref(const Eigen::Map<const Sophus::SO2<Scalar_, Options_>>& map) : unit_complex_(map.unit_complex()) {}
+  SOPHUS_FUNC explicit Ref(const Eigen::Map<const Sophus::SO2<Scalar_, Options_>>& map)
+      : unit_complex_(map.unit_complex()) {}
 
   /// Accessor of unit_complex
-  SOPHUS_FUNC const Eigen::Map<const Sophus::Vector2<Scalar_, Options_>, Options_>& unit_complex() const {
+  SOPHUS_FUNC [[nodiscard]] const Eigen::Map<const Sophus::Vector2<Scalar_, Options_>, Options_>& unit_complex() const {
     return unit_complex_;
   }
 
   /// Access the unit complex representation (read-only).
-  SOPHUS_FUNC const Scalar* data() const { return unit_complex_.data(); }
+  SOPHUS_FUNC [[nodiscard]] const Scalar* data() const { return unit_complex_.data(); }
 
  protected:
   Eigen::Map<const Sophus::Vector2<Scalar_, Options_>, Options_> unit_complex_;
@@ -650,6 +670,7 @@ class Ref<const Sophus::SO2<Scalar_, Options_>> : public Sophus::SO2Base<Ref<con
  * @tparam Scalar_ Scalar type (e.g., double, float)
  * @tparam Options_ Eigen alignment options
  */
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_>
 class Ref<Sophus::SO3<Scalar_, Options_>> : public Sophus::SO3Base<Ref<Sophus::SO3<Scalar_, Options_>>> {
  public:
@@ -669,13 +690,13 @@ class Ref<Sophus::SO3<Scalar_, Options_>> : public Sophus::SO3Base<Ref<Sophus::S
   using Base::operator*;
 
   /// Construct from mutable SO3
-  SOPHUS_FUNC Ref(Sophus::SO3<Scalar_, Options_>& so3) : unit_quaternion_(so3.data()) {}
+  SOPHUS_FUNC explicit Ref(Sophus::SO3<Scalar_, Options_>& so3) : unit_quaternion_(so3.data()) {}
 
   /// Construct from mutable Map<SO3>
-  SOPHUS_FUNC Ref(Eigen::Map<Sophus::SO3<Scalar_, Options_>> map) : unit_quaternion_(map.unit_quaternion()) {}
+  SOPHUS_FUNC explicit Ref(Eigen::Map<Sophus::SO3<Scalar_, Options_>> map) : unit_quaternion_(map.unit_quaternion()) {}
 
   /// Accessor of unit_quaternion
-  SOPHUS_FUNC const Eigen::Map<Eigen::Quaternion<Scalar_>, Options_>& unit_quaternion() const {
+  SOPHUS_FUNC [[nodiscard]] const Eigen::Map<Eigen::Quaternion<Scalar_>, Options_>& unit_quaternion() const {
     return unit_quaternion_;
   }
 
@@ -683,7 +704,7 @@ class Ref<Sophus::SO3<Scalar_, Options_>> : public Sophus::SO3Base<Ref<Sophus::S
   SOPHUS_FUNC Scalar* data() { return unit_quaternion_.coeffs().data(); }
 
   /// Access the unit quaternion representation (read-only).
-  SOPHUS_FUNC const Scalar* data() const { return unit_quaternion_.coeffs().data(); }
+  SOPHUS_FUNC [[nodiscard]] const Scalar* data() const { return unit_quaternion_.coeffs().data(); }
 
  protected:
   /// Mutator of unit_quaternion is protected to ensure class invariant.
@@ -700,6 +721,7 @@ class Ref<Sophus::SO3<Scalar_, Options_>> : public Sophus::SO3Base<Ref<Sophus::S
  * @tparam Scalar_ Scalar type
  * @tparam Options_ Eigen alignment options
  */
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_>
 class Ref<const Sophus::SO3<Scalar_, Options_>> : public Sophus::SO3Base<Ref<const Sophus::SO3<Scalar_, Options_>>> {
  public:
@@ -714,22 +736,23 @@ class Ref<const Sophus::SO3<Scalar_, Options_>> : public Sophus::SO3Base<Ref<con
   using Base::operator*;
 
   /// Construct from const SO3
-  SOPHUS_FUNC Ref(const Sophus::SO3<Scalar_, Options_>& so3) : unit_quaternion_(so3.data()) {}
+  SOPHUS_FUNC explicit Ref(const Sophus::SO3<Scalar_, Options_>& so3) : unit_quaternion_(so3.data()) {}
 
   /// Construct from const Map<SO3>
-  SOPHUS_FUNC Ref(const Eigen::Map<const Sophus::SO3<Scalar_, Options_>>& map)
+  SOPHUS_FUNC explicit Ref(const Eigen::Map<const Sophus::SO3<Scalar_, Options_>>& map)
       : unit_quaternion_(map.unit_quaternion()) {}
 
   /// Construct from mutable Map<SO3>
-  SOPHUS_FUNC Ref(const Eigen::Map<Sophus::SO3<Scalar_, Options_>> map) : unit_quaternion_(map.unit_quaternion()) {}
+  SOPHUS_FUNC explicit Ref(const Eigen::Map<Sophus::SO3<Scalar_, Options_>> map)
+      : unit_quaternion_(map.unit_quaternion()) {}
 
   /// Accessor of unit_quaternion
-  SOPHUS_FUNC const Eigen::Map<const Eigen::Quaternion<Scalar_>, Options_>& unit_quaternion() const {
+  SOPHUS_FUNC [[nodiscard]] const Eigen::Map<const Eigen::Quaternion<Scalar_>, Options_>& unit_quaternion() const {
     return unit_quaternion_;
   }
 
   /// Access the unit quaternion representation (read-only).
-  SOPHUS_FUNC const Scalar* data() const { return unit_quaternion_.coeffs().data(); }
+  SOPHUS_FUNC [[nodiscard]] const Scalar* data() const { return unit_quaternion_.coeffs().data(); }
 
  protected:
   Eigen::Map<const Eigen::Quaternion<Scalar_>, Options_> unit_quaternion_;
@@ -744,6 +767,7 @@ class Ref<const Sophus::SO3<Scalar_, Options_>> : public Sophus::SO3Base<Ref<con
  * @tparam Scalar_ Scalar type
  * @tparam Options_ Eigen alignment options
  */
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_>
 class Ref<Sophus::SE2<Scalar_, Options_>> : public Sophus::SE2Base<Ref<Sophus::SE2<Scalar_, Options_>>> {
  public:
@@ -765,29 +789,30 @@ class Ref<Sophus::SE2<Scalar_, Options_>> : public Sophus::SE2Base<Ref<Sophus::S
   using Base::operator*;
 
   /// Construct from mutable SE2
-  SOPHUS_FUNC Ref(Sophus::SE2<Scalar_, Options_>& se2)
+  SOPHUS_FUNC explicit Ref(Sophus::SE2<Scalar_, Options_>& se2)
       : so2_(se2.data()), translation_(se2.data() + Sophus::SO2<Scalar_>::num_parameters) {}
 
   /// Construct from mutable Map<SE2>
-  SOPHUS_FUNC Ref(Eigen::Map<Sophus::SE2<Scalar_, Options_>> map) : so2_(map.so2()), translation_(map.translation()) {}
+  SOPHUS_FUNC explicit Ref(Eigen::Map<Sophus::SE2<Scalar_, Options_>> map)
+      : so2_(map.so2()), translation_(map.translation()) {}
 
   /// Mutator of SO2
   SOPHUS_FUNC SO2Member& so2() { return so2_; }
 
   /// Accessor of SO2
-  SOPHUS_FUNC const SO2Member& so2() const { return so2_; }
+  SOPHUS_FUNC [[nodiscard]] const SO2Member& so2() const { return so2_; }
 
   /// Mutator of translation vector
   SOPHUS_FUNC TranslationMember& translation() { return translation_; }
 
   /// Accessor of translation vector
-  SOPHUS_FUNC const TranslationMember& translation() const { return translation_; }
+  SOPHUS_FUNC [[nodiscard]] const TranslationMember& translation() const { return translation_; }
 
   /// Access the raw data pointer (mutable).
   SOPHUS_FUNC Scalar* data() { return so2_.data(); }
 
   /// Access the raw data pointer (read-only).
-  SOPHUS_FUNC const Scalar* data() const { return so2_.data(); }
+  SOPHUS_FUNC [[nodiscard]] const Scalar* data() const { return so2_.data(); }
 
  protected:
   SO2Member so2_;
@@ -802,6 +827,7 @@ class Ref<Sophus::SE2<Scalar_, Options_>> : public Sophus::SE2Base<Ref<Sophus::S
  * @tparam Scalar_ Scalar type
  * @tparam Options_ Eigen alignment options
  */
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_>
 class Ref<const Sophus::SE2<Scalar_, Options_>> : public Sophus::SE2Base<Ref<const Sophus::SE2<Scalar_, Options_>>> {
  public:
@@ -818,24 +844,25 @@ class Ref<const Sophus::SE2<Scalar_, Options_>> : public Sophus::SE2Base<Ref<con
   using Base::operator*;
 
   /// Construct from const SE2
-  SOPHUS_FUNC Ref(const Sophus::SE2<Scalar_, Options_>& se2)
+  SOPHUS_FUNC explicit Ref(const Sophus::SE2<Scalar_, Options_>& se2)
       : so2_(se2.data()), translation_(se2.data() + Sophus::SO2<Scalar_>::num_parameters) {}
 
   /// Construct from const Map<SE2>
-  SOPHUS_FUNC Ref(const Eigen::Map<const Sophus::SE2<Scalar_, Options_>>& map)
+  SOPHUS_FUNC explicit Ref(const Eigen::Map<const Sophus::SE2<Scalar_, Options_>>& map)
       : so2_(map.so2()), translation_(map.translation()) {}
 
   /// Construct from mutable Map<SE2>
-  SOPHUS_FUNC Ref(Eigen::Map<Sophus::SE2<Scalar_, Options_>> map) : so2_(map.so2()), translation_(map.translation()) {}
+  SOPHUS_FUNC explicit Ref(Eigen::Map<Sophus::SE2<Scalar_, Options_>> map)
+      : so2_(map.so2()), translation_(map.translation()) {}
 
   /// Accessor of SO2
-  SOPHUS_FUNC const SO2Member& so2() const { return so2_; }
+  SOPHUS_FUNC [[nodiscard]] const SO2Member& so2() const { return so2_; }
 
   /// Accessor of translation vector
-  SOPHUS_FUNC const TranslationMember& translation() const { return translation_; }
+  SOPHUS_FUNC [[nodiscard]] const TranslationMember& translation() const { return translation_; }
 
   /// Access the raw data pointer (read-only).
-  SOPHUS_FUNC const Scalar* data() const { return so2_.data(); }
+  SOPHUS_FUNC [[nodiscard]] const Scalar* data() const { return so2_.data(); }
 
  protected:
   const SO2Member so2_;
@@ -851,6 +878,7 @@ class Ref<const Sophus::SE2<Scalar_, Options_>> : public Sophus::SE2Base<Ref<con
  * @tparam Scalar_ Scalar type
  * @tparam Options_ Eigen alignment options
  */
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_>
 class Ref<Sophus::SE3<Scalar_, Options_>> : public Sophus::SE3Base<Ref<Sophus::SE3<Scalar_, Options_>>> {
  public:
@@ -872,29 +900,30 @@ class Ref<Sophus::SE3<Scalar_, Options_>> : public Sophus::SE3Base<Ref<Sophus::S
   using Base::operator*;
 
   /// Construct from mutable SE3
-  SOPHUS_FUNC Ref(Sophus::SE3<Scalar_, Options_>& se3)
+  SOPHUS_FUNC explicit Ref(Sophus::SE3<Scalar_, Options_>& se3)
       : so3_(se3.data()), translation_(se3.data() + Sophus::SO3<Scalar_>::num_parameters) {}
 
   /// Construct from mutable Map<SE3>
-  SOPHUS_FUNC Ref(Eigen::Map<Sophus::SE3<Scalar_, Options_>> map) : so3_(map.so3()), translation_(map.translation()) {}
+  SOPHUS_FUNC explicit Ref(Eigen::Map<Sophus::SE3<Scalar_, Options_>> map)
+      : so3_(map.so3()), translation_(map.translation()) {}
 
   /// Mutator of SO3
   SOPHUS_FUNC SO3Member& so3() { return so3_; }
 
   /// Accessor of SO3
-  SOPHUS_FUNC const SO3Member& so3() const { return so3_; }
+  SOPHUS_FUNC [[nodiscard]] const SO3Member& so3() const { return so3_; }
 
   /// Mutator of translation vector
   SOPHUS_FUNC TranslationMember& translation() { return translation_; }
 
   /// Accessor of translation vector
-  SOPHUS_FUNC const TranslationMember& translation() const { return translation_; }
+  SOPHUS_FUNC [[nodiscard]] const TranslationMember& translation() const { return translation_; }
 
   /// Access the raw data pointer (mutable).
   SOPHUS_FUNC Scalar* data() { return so3_.data(); }
 
   /// Access the raw data pointer (read-only).
-  SOPHUS_FUNC const Scalar* data() const { return so3_.data(); }
+  SOPHUS_FUNC [[nodiscard]] const Scalar* data() const { return so3_.data(); }
 
  protected:
   SO3Member so3_;
@@ -909,6 +938,7 @@ class Ref<Sophus::SE3<Scalar_, Options_>> : public Sophus::SE3Base<Ref<Sophus::S
  * @tparam Scalar_ Scalar type
  * @tparam Options_ Eigen alignment options
  */
+// NOLINTNEXTLINE(readability-identifier-naming)
 template <typename Scalar_, int Options_>
 class Ref<const Sophus::SE3<Scalar_, Options_>> : public Sophus::SE3Base<Ref<const Sophus::SE3<Scalar_, Options_>>> {
  public:
@@ -925,24 +955,25 @@ class Ref<const Sophus::SE3<Scalar_, Options_>> : public Sophus::SE3Base<Ref<con
   using Base::operator*;
 
   /// Construct from const SE3
-  SOPHUS_FUNC Ref(const Sophus::SE3<Scalar_, Options_>& se3)
+  SOPHUS_FUNC explicit Ref(const Sophus::SE3<Scalar_, Options_>& se3)
       : so3_(se3.data()), translation_(se3.data() + Sophus::SO3<Scalar_>::num_parameters) {}
 
   /// Construct from const Map<SE3>
-  SOPHUS_FUNC Ref(const Eigen::Map<const Sophus::SE3<Scalar_, Options_>>& map)
+  SOPHUS_FUNC explicit Ref(const Eigen::Map<const Sophus::SE3<Scalar_, Options_>>& map)
       : so3_(map.so3()), translation_(map.translation()) {}
 
   /// Construct from mutable Map<SE3>
-  SOPHUS_FUNC Ref(Eigen::Map<Sophus::SE3<Scalar_, Options_>> map) : so3_(map.so3()), translation_(map.translation()) {}
+  SOPHUS_FUNC explicit Ref(Eigen::Map<Sophus::SE3<Scalar_, Options_>> map)
+      : so3_(map.so3()), translation_(map.translation()) {}
 
   /// Accessor of SO3
-  SOPHUS_FUNC const SO3Member& so3() const { return so3_; }
+  SOPHUS_FUNC [[nodiscard]] const SO3Member& so3() const { return so3_; }
 
   /// Accessor of translation vector
-  SOPHUS_FUNC const TranslationMember& translation() const { return translation_; }
+  SOPHUS_FUNC [[nodiscard]] const TranslationMember& translation() const { return translation_; }
 
   /// Access the raw data pointer (read-only).
-  SOPHUS_FUNC const Scalar* data() const { return so3_.data(); }
+  SOPHUS_FUNC [[nodiscard]] const Scalar* data() const { return so3_.data(); }
 
  protected:
   const SO3Member so3_;
@@ -950,3 +981,5 @@ class Ref<const Sophus::SE3<Scalar_, Options_>> : public Sophus::SE3Base<Ref<con
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMMON_ALGEBRA_HPP

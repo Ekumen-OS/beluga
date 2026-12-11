@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CONSTRAINTS_SE2_VELOCITY_KINEMATIC_CONSTRAINT_HPP
+#define BELUGA_ESTIMATION_CONSTRAINTS_SE2_VELOCITY_KINEMATIC_CONSTRAINT_HPP
 
 #include <array>
 #include <cassert>
@@ -250,3 +251,5 @@ class SE2VelocityKinematicConstraint_ : public LocallyNormalConstraint_<T> {
 using SE2VelocityKinematicConstraint = SE2VelocityKinematicConstraint_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CONSTRAINTS_SE2_VELOCITY_KINEMATIC_CONSTRAINT_HPP

@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_DISTRIBUTIONS_NORMAL_DISTRIBUTION_HPP
+#define BELUGA_ESTIMATION_DISTRIBUTIONS_NORMAL_DISTRIBUTION_HPP
 
 #include <cassert>
 #include <cmath>
@@ -272,3 +273,5 @@ template <int N>
 using NormalNDistribution = NormalDistribution_<DefaultScalar, N>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_DISTRIBUTIONS_NORMAL_DISTRIBUTION_HPP

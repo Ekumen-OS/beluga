@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MIDDLEWARE_MIDDLEWARE_INTERFACE_HPP
+#define BELUGA_ESTIMATION_MIDDLEWARE_MIDDLEWARE_INTERFACE_HPP
 
 /**
  * @file
@@ -259,3 +260,5 @@ class MiddlewareInterface {
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_MIDDLEWARE_MIDDLEWARE_INTERFACE_HPP

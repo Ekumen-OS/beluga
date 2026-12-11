@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_RANDOM_HPP
+#define BELUGA_ESTIMATION_COMMON_RANDOM_HPP
 
 /**
  * @file
@@ -147,3 +148,5 @@ using RandomNumberGenerator64 = RandomNumberGenerator_<std::uint64_t>;
 using RandomNumberGenerator = RandomNumberGenerator64;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMMON_RANDOM_HPP

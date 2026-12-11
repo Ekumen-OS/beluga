@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_FORMAT_HPP
+#define BELUGA_ESTIMATION_COMMON_FORMAT_HPP
 
 /**
  * @file
@@ -37,10 +38,11 @@
  * Both accept arbitrary Eigen expressions, so blocks, `beluga_estimation::Ref` and
  * expression templates can be rendered without materializing them first.
  */
-
-#include <algorithm>
+#include <cstdint>
+#include <sstream>
 #include <string>
 #include <string_view>
+#include <type_traits>
 
 #include <fmt/format.h>
 
@@ -55,7 +57,7 @@ namespace beluga_estimation {
  * covariance and information matrices usually need in a log line, and the
  * complete matrix, which is the default.
  */
-enum class MatrixStyle {
+enum class MatrixStyle : std::uint8_t {
   /// Render only the diagonal, as `[m00, m11, ...]`.
   kDiagonal,
   /// Render every entry, as nested bracketed rows.
@@ -189,3 +191,5 @@ struct fmt::formatter<beluga_estimation::MatrixLikeView<Derived>> : fmt::formatt
     return fmt::formatter<std::string_view>::format(rendered, context);
   }
 };
+
+#endif  // BELUGA_ESTIMATION_COMMON_FORMAT_HPP

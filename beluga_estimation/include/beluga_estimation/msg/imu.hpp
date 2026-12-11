@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MSG_IMU_HPP
+#define BELUGA_ESTIMATION_MSG_IMU_HPP
 
 /**
  * @file
@@ -125,3 +126,5 @@ class MutableImu : public Imu {
 };
 
 }  // namespace beluga_estimation::msg
+
+#endif  // BELUGA_ESTIMATION_MSG_IMU_HPP

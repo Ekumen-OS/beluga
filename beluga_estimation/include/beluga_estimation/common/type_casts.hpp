@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_TYPE_CASTS_HPP
+#define BELUGA_ESTIMATION_COMMON_TYPE_CASTS_HPP
 
 #include <memory>
 #include <string_view>
@@ -65,3 +66,5 @@ std::shared_ptr<T> make_aliased(const std::shared_ptr<U>& owner, T* ptr) {
 }
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMMON_TYPE_CASTS_HPP

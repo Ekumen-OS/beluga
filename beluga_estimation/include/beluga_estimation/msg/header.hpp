@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MSG_HEADER_HPP
+#define BELUGA_ESTIMATION_MSG_HEADER_HPP
 
 /**
  * @file
@@ -89,3 +90,5 @@ class MutableHeader : public Header {
 };
 
 }  // namespace beluga_estimation::msg
+
+#endif  // BELUGA_ESTIMATION_MSG_HEADER_HPP

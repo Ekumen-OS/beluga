@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_BITSET_HPP
+#define BELUGA_ESTIMATION_COMMON_BITSET_HPP
 
 /**
  * @file
@@ -104,3 +105,5 @@ inline std::vector<std::size_t> IndexBitSet(const std::vector<bool>& bits) {
 }
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMMON_BITSET_HPP

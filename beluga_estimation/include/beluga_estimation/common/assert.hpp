@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_ASSERT_HPP
+#define BELUGA_ESTIMATION_COMMON_ASSERT_HPP
 
 /**
  * @file
@@ -241,3 +242,5 @@ constexpr bool kBelugaEstimationAssertIsDisarmed = true;
   } while (false)
 
 #endif
+
+#endif  // BELUGA_ESTIMATION_COMMON_ASSERT_HPP

@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_CONSTRAINT_HPP
+#define BELUGA_ESTIMATION_CORE_CONSTRAINT_HPP
 
 #include <random>
 #include <vector>
@@ -85,3 +86,5 @@ class Constraint_ : public Identifiable {
 using Constraint = Constraint_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_CONSTRAINT_HPP

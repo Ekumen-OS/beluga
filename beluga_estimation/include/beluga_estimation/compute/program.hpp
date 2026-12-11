@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_PROGRAM_HPP
+#define BELUGA_ESTIMATION_COMPUTE_PROGRAM_HPP
 
 /**
  * @file
@@ -72,3 +73,5 @@ using BayesianProgram = BayesianProgram_<DefaultScalar>;
 BELUGA_ESTIMATION_EXPORT_TYPE(
     beluga_estimation::BayesianProgram,
     (std::shared_ptr<beluga_estimation::MiddlewareInterface>, std::string_view));
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_PROGRAM_HPP

@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MIDDLEWARE_SUBSCRIBER_HPP
+#define BELUGA_ESTIMATION_MIDDLEWARE_SUBSCRIBER_HPP
 
 /**
  * @file
@@ -57,3 +58,5 @@ template <typename T>
 class Subscriber : public SubscriberBase {};
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_MIDDLEWARE_SUBSCRIBER_HPP

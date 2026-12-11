@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_ESTIMATE_HPP
+#define BELUGA_ESTIMATION_CORE_ESTIMATE_HPP
 
 #include <memory>
 
@@ -103,3 +104,5 @@ class Estimate_ {
 using Estimate = Estimate_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_ESTIMATE_HPP

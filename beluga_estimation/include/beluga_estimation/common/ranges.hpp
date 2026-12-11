@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_RANGES_HPP
+#define BELUGA_ESTIMATION_COMMON_RANGES_HPP
 
 /**
  * @file
@@ -382,3 +383,5 @@ inline constexpr ranges::views::view_closure<detail::materialized_transpose_fn> 
 }  // namespace views
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMMON_RANGES_HPP

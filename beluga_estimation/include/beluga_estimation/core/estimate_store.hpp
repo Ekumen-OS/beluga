@@ -12,9 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_ESTIMATE_STORE_HPP
+#define BELUGA_ESTIMATION_CORE_ESTIMATE_STORE_HPP
 
 #include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -33,7 +35,7 @@ namespace beluga_estimation {
 ///
 /// Controls whether identifier comparison is exact (including timestamp)
 /// or semantic (by name only, ignoring timestamp).
-enum class MatchScope {
+enum class MatchScope : std::uint8_t {
   /// Match by name + timestamp.
   kExact,
 
@@ -186,3 +188,5 @@ class EstimateStore_ final {
 using EstimateStore = EstimateStore_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_ESTIMATE_STORE_HPP

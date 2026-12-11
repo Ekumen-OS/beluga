@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_PROBABILITY_HPP
+#define BELUGA_ESTIMATION_COMMON_PROBABILITY_HPP
 
 /**
  * @file
@@ -86,3 +87,5 @@ beluga_estimation::Matrix3<typename Derived::Scalar> ToSE2Covariance(
 }
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMMON_PROBABILITY_HPP

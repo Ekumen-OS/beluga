@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_ERROR_HPP
+#define BELUGA_ESTIMATION_COMMON_ERROR_HPP
 
 /**
  * @file
@@ -39,6 +40,7 @@
  * description string, not in the code.
  */
 
+#include <cstdint>
 #include <iterator>
 #include <memory>
 #include <ostream>
@@ -62,7 +64,7 @@ namespace beluga_estimation {
 class Error {
  public:
   /// @brief Enumerates the error conditions Beluga's control flow distinguishes.
-  enum Code : int {
+  enum Code : std::uint8_t {
     kBusy = 0,         ///< A required resource was unavailable; retry later.
     kInterrupted = 1,  ///< The operation was cancelled via a stop request.
     kTimeout = 2,      ///< The allotted time was exceeded before completion.
@@ -235,3 +237,5 @@ struct fmt::formatter<beluga_estimation::Error> : fmt::formatter<std::string_vie
     return fmt::formatter<std::string_view>::format(stream.str(), context);
   }
 };
+
+#endif  // BELUGA_ESTIMATION_COMMON_ERROR_HPP

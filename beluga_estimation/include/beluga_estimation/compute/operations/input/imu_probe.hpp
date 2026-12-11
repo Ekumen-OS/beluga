@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_OPERATIONS_INPUT_IMU_PROBE_HPP
+#define BELUGA_ESTIMATION_COMPUTE_OPERATIONS_INPUT_IMU_PROBE_HPP
 
 /**
  * @file
@@ -528,3 +529,5 @@ using IMUProbe = IMUProbe_<DefaultScalar>;
 }  // namespace beluga_estimation
 
 BELUGA_ESTIMATION_REGISTER_TYPE(beluga_estimation::IMUProbe, beluga_estimation::BayesianOperation);
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_OPERATIONS_INPUT_IMU_PROBE_HPP

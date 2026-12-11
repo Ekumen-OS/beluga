@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CONSTRAINTS_SE2_POSE_KINEMATIC_CONSTRAINT_HPP
+#define BELUGA_ESTIMATION_CONSTRAINTS_SE2_POSE_KINEMATIC_CONSTRAINT_HPP
 
 #include <cassert>
 #include <optional>
@@ -215,3 +216,5 @@ class SE2PoseKinematicConstraint_ : public LocallyNormalConstraint_<T> {
 using SE2PoseKinematicConstraint = SE2PoseKinematicConstraint_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CONSTRAINTS_SE2_POSE_KINEMATIC_CONSTRAINT_HPP

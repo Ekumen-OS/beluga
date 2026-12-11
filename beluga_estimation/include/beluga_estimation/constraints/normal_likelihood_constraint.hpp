@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CONSTRAINTS_NORMAL_LIKELIHOOD_CONSTRAINT_HPP
+#define BELUGA_ESTIMATION_CONSTRAINTS_NORMAL_LIKELIHOOD_CONSTRAINT_HPP
 
 #include <cstddef>
 #include <memory>
@@ -298,3 +299,5 @@ using NormalLikelihoodConstraint2 = NormalLikelihoodConstraint_<DefaultScalar, 2
 using NormalLikelihoodConstraint3 = NormalLikelihoodConstraint_<DefaultScalar, 3>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CONSTRAINTS_NORMAL_LIKELIHOOD_CONSTRAINT_HPP

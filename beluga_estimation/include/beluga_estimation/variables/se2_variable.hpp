@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_VARIABLES_SE2_VARIABLE_HPP
+#define BELUGA_ESTIMATION_VARIABLES_SE2_VARIABLE_HPP
 
 #include <memory>
 #include <utility>
@@ -85,3 +86,5 @@ class SE2Variable_ : public Variable_<T> {
 using SE2Variable = SE2Variable_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_VARIABLES_SE2_VARIABLE_HPP

@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_OPERATIONS_MOTION_ODOMETRY_HPP
+#define BELUGA_ESTIMATION_COMPUTE_OPERATIONS_MOTION_ODOMETRY_HPP
 
 /**
  * @file
@@ -386,3 +387,5 @@ using SE2OdometryConnector = SE2OdometryConnector_<DefaultScalar>;
 }  // namespace beluga_estimation
 
 BELUGA_ESTIMATION_REGISTER_TYPE(beluga_estimation::SE2OdometryConnector, beluga_estimation::BayesianOperation);
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_OPERATIONS_MOTION_ODOMETRY_HPP

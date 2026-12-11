@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_DISTRIBUTIONS_GENERIC_TANGENT_DISTRIBUTION_HPP
+#define BELUGA_ESTIMATION_DISTRIBUTIONS_GENERIC_TANGENT_DISTRIBUTION_HPP
 
 #include <algorithm>
 #include <cassert>
@@ -165,3 +166,5 @@ class GenericTangentDistribution_ : public TangentDistribution_<T> {
 using GenericTangentDistribution = GenericTangentDistribution_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_DISTRIBUTIONS_GENERIC_TANGENT_DISTRIBUTION_HPP

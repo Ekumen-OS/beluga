@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_TEST_MOCKS_MOCK_ESTIMATE_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#define BELUGA_ESTIMATION_TEST_MOCKS_MOCK_ESTIMATE_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
 
 #include <memory>
 #include <vector>
@@ -48,3 +49,5 @@ class MockEstimate_ : public Estimate_<T> {
 using MockEstimate = MockEstimate_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_TEST_MOCKS_MOCK_ESTIMATE_HPP

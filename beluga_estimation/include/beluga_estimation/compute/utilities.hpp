@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_UTILITIES_HPP
+#define BELUGA_ESTIMATION_COMPUTE_UTILITIES_HPP
 
 #include <memory>
 #include <string>
@@ -88,3 +89,5 @@ Result_<std::vector<std::shared_ptr<T>>> MakeInstancesFromParams(
 }
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_UTILITIES_HPP

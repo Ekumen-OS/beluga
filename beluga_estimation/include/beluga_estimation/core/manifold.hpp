@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_MANIFOLD_HPP
+#define BELUGA_ESTIMATION_CORE_MANIFOLD_HPP
 
 #include <algorithm>
 #include <cstddef>
@@ -493,3 +494,5 @@ class Manifold_ : public std::enable_shared_from_this<Manifold_<T>> {
 using Manifold = Manifold_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_MANIFOLD_HPP
