@@ -25,6 +25,8 @@
 
 #include <fmt/format.h>
 
+#include <immer/flex_vector.hpp>
+#include <immer/map.hpp>
 #include <range/v3/algorithm/equal.hpp>
 #include <range/v3/view/empty.hpp>
 #include <range/v3/view/filter.hpp>
@@ -81,17 +83,29 @@ auto make_index_range(const Index& index, const TimeInterval& interval) {
   return std::make_pair(first, last);
 }
 
+// Removes every occurrence of `id`, keeping the order of the remaining ids.
+immer::flex_vector<Identifier> WithoutId(immer::flex_vector<Identifier> ids, const Identifier& id) {
+  for (std::size_t index = 0; index < ids.size();) {
+    if (ids[index] == id) {
+      ids = std::move(ids).erase(index);
+    } else {
+      ++index;
+    }
+  }
+  return ids;
+}
+
 }  // namespace
 
 template <typename T>
 class DynamicBayesianNetwork_<T>::Implementation {
  public:
-  std::unordered_map<Identifier, std::vector<Identifier>> incoming_adjacency_list_;
-  std::unordered_map<Identifier, std::vector<Identifier>> outgoing_adjacency_list_;
+  immer::map<Identifier, immer::flex_vector<Identifier>> incoming_adjacency_list_;
+  immer::map<Identifier, immer::flex_vector<Identifier>> outgoing_adjacency_list_;
 
-  std::unordered_map<Identifier, std::shared_ptr<const Variable_<T>>> variables_;
-  std::unordered_map<Identifier, std::shared_ptr<const Constraint_<T>>> constraints_;
-  std::unordered_map<Identifier, std::shared_ptr<const AbstractValue>> values_;
+  immer::map<Identifier, std::shared_ptr<const Variable_<T>>> variables_;
+  immer::map<Identifier, std::shared_ptr<const Constraint_<T>>> constraints_;
+  immer::map<Identifier, std::shared_ptr<const AbstractValue>> values_;
 
   std::unordered_map<std::string, std::set<Identifier, TimeAwareIdentifierCompare>> variable_indices_;
   std::unordered_map<std::string, std::set<Identifier, TimeAwareIdentifierCompare>> constraint_indices_;
@@ -110,7 +124,7 @@ DynamicBayesianNetwork_<T>::~DynamicBayesianNetwork_() = default;
 template <typename T>
 std::shared_ptr<const Variable_<T>> DynamicBayesianNetwork_<T>::GetVariable(const Identifier& id) const {
   auto it = impl_->variables_.find(id);
-  return it != impl_->variables_.end() ? it->second : nullptr;
+  return it != nullptr ? *it : nullptr;
 }
 
 template <typename T>
@@ -120,7 +134,7 @@ std::shared_ptr<const Variable_<T>> DynamicBayesianNetwork_<T>::GetLatestVariabl
     return nullptr;
   }
   auto var_it = impl_->variables_.find(*index_it->second.rbegin());
-  return var_it != impl_->variables_.end() ? var_it->second : nullptr;
+  return var_it != nullptr ? *var_it : nullptr;
 }
 
 template <typename T>
@@ -141,7 +155,7 @@ std::shared_ptr<const Variable_<T>> DynamicBayesianNetwork_<T>::GetLatestVariabl
     return nullptr;
   }
   auto var_it = impl_->variables_.find(*std::prev(it));
-  return var_it != impl_->variables_.end() ? var_it->second : nullptr;
+  return var_it != nullptr ? *var_it : nullptr;
 }
 
 template <typename T>
@@ -151,7 +165,7 @@ std::shared_ptr<const Variable_<T>> DynamicBayesianNetwork_<T>::GetEarliestVaria
     return nullptr;
   }
   auto var_it = impl_->variables_.find(*index_it->second.begin());
-  return var_it != impl_->variables_.end() ? var_it->second : nullptr;
+  return var_it != nullptr ? *var_it : nullptr;
 }
 
 template <typename T>
@@ -194,7 +208,7 @@ single_pass_view<std::shared_ptr<const Variable_<T>>> DynamicBayesianNetwork_<T>
 template <typename T>
 std::shared_ptr<const Constraint_<T>> DynamicBayesianNetwork_<T>::GetConstraint(const Identifier& id) const {
   auto it = impl_->constraints_.find(id);
-  return it != impl_->constraints_.end() ? it->second : nullptr;
+  return it != nullptr ? *it : nullptr;
 }
 
 template <typename T>
@@ -205,7 +219,7 @@ std::shared_ptr<const Constraint_<T>> DynamicBayesianNetwork_<T>::GetLatestConst
   }
   const auto& index = index_it->second;
   auto constraint_it = impl_->constraints_.find(*index.rbegin());
-  return constraint_it != impl_->constraints_.end() ? constraint_it->second : nullptr;
+  return constraint_it != nullptr ? *constraint_it : nullptr;
 }
 
 template <typename T>
@@ -227,7 +241,7 @@ std::shared_ptr<const Constraint_<T>> DynamicBayesianNetwork_<T>::GetLatestConst
     return nullptr;
   }
   auto constraint_it = impl_->constraints_.find(*std::prev(it));
-  return constraint_it != impl_->constraints_.end() ? constraint_it->second : nullptr;
+  return constraint_it != nullptr ? *constraint_it : nullptr;
 }
 
 template <typename T>
@@ -292,39 +306,39 @@ template <typename T>
 single_pass_view<std::shared_ptr<const Constraint_<T>>> DynamicBayesianNetwork_<T>::GetConditionedConstraints(
     const Identifier& variable_id) const {
   auto it = impl_->outgoing_adjacency_list_.find(variable_id);
-  if (it == impl_->outgoing_adjacency_list_.end()) {
+  if (it == nullptr) {
     return {};
   }
-  return it->second | ranges::views::transform([this](const Identifier& cid) { return impl_->constraints_.at(cid); });
+  return *it | ranges::views::transform([this](const Identifier& cid) { return impl_->constraints_.at(cid); });
 }
 
 template <typename T>
 single_pass_view<std::shared_ptr<const Constraint_<T>>> DynamicBayesianNetwork_<T>::GetConditioningConstraints(
     const Identifier& variable_id) const {
   auto it = impl_->incoming_adjacency_list_.find(variable_id);
-  if (it == impl_->incoming_adjacency_list_.end()) {
+  if (it == nullptr) {
     return {};
   }
-  return it->second | ranges::views::transform([this](const Identifier& cid) { return impl_->constraints_.at(cid); });
+  return *it | ranges::views::transform([this](const Identifier& cid) { return impl_->constraints_.at(cid); });
 }
 
 template <typename T>
 bool DynamicBayesianNetwork_<T>::HasConditioningConstraints(const Identifier& variable_id) const {
   auto it = impl_->incoming_adjacency_list_.find(variable_id);
-  return it != impl_->incoming_adjacency_list_.end() && !it->second.empty();
+  return it != nullptr && !it->empty();
 }
 
 template <typename T>
 bool DynamicBayesianNetwork_<T>::HasConditionedConstraints(const Identifier& variable_id) const {
   auto it = impl_->outgoing_adjacency_list_.find(variable_id);
-  return it != impl_->outgoing_adjacency_list_.end() && !it->second.empty();
+  return it != nullptr && !it->empty();
 }
 
 // Value implementations
 template <typename T>
 std::shared_ptr<const AbstractValue> DynamicBayesianNetwork_<T>::GetValue(const Identifier& id) const {
   auto it = impl_->values_.find(id);
-  return it != impl_->values_.end() ? it->second : nullptr;
+  return it != nullptr ? *it : nullptr;
 }
 
 template <typename T>
@@ -334,7 +348,7 @@ std::shared_ptr<const AbstractValue> DynamicBayesianNetwork_<T>::GetLatestValue(
     return nullptr;
   }
   auto value_it = impl_->values_.find(*index_it->second.rbegin());
-  return value_it != impl_->values_.end() ? value_it->second : nullptr;
+  return value_it != nullptr ? *value_it : nullptr;
 }
 
 template <typename T>
@@ -355,7 +369,7 @@ std::shared_ptr<const AbstractValue> DynamicBayesianNetwork_<T>::GetLatestValue(
     return nullptr;
   }
   auto value_it = impl_->values_.find(*std::prev(it));
-  return value_it != impl_->values_.end() ? value_it->second : nullptr;
+  return value_it != nullptr ? *value_it : nullptr;
 }
 
 template <typename T>
@@ -399,11 +413,11 @@ Result DynamicBayesianNetwork_<T>::Add(std::shared_ptr<const Variable_<T>> varia
   if (impl_->variables_.count(id) > 0) {
     return Err(Error::kFailure, fmt::format("variable '{}' already exists in the network", id.name));
   }
-  impl_->incoming_adjacency_list_.emplace(id, std::vector<Identifier>{});
-  impl_->outgoing_adjacency_list_.emplace(id, std::vector<Identifier>{});
+  impl_->incoming_adjacency_list_ = impl_->incoming_adjacency_list_.set(id, {});
+  impl_->outgoing_adjacency_list_ = impl_->outgoing_adjacency_list_.set(id, {});
   impl_->variable_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].insert(id);
   impl_->variable_indices_[id.name].insert(id);
-  impl_->variables_.emplace(id, variable);
+  impl_->variables_ = impl_->variables_.set(id, variable);
   return Ok();
 }
 
@@ -427,17 +441,19 @@ Result DynamicBayesianNetwork_<T>::Add(std::shared_ptr<const Constraint_<T>> con
   }
   if (constraint->HasConditioningVariables()) {
     for (const auto& variable_id : constraint->ConditioningVariables()) {
-      impl_->outgoing_adjacency_list_[variable_id].push_back(id);
+      impl_->outgoing_adjacency_list_ =
+          impl_->outgoing_adjacency_list_.update(variable_id, [&id](auto ids) { return std::move(ids).push_back(id); });
     }
   }
   if (constraint->HasDependentVariables()) {
     for (const auto& variable_id : constraint->DependentVariables()) {
-      impl_->incoming_adjacency_list_[variable_id].push_back(id);
+      impl_->incoming_adjacency_list_ =
+          impl_->incoming_adjacency_list_.update(variable_id, [&id](auto ids) { return std::move(ids).push_back(id); });
     }
   }
   impl_->constraint_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].insert(id);
   impl_->constraint_indices_[id.name].insert(id);
-  impl_->constraints_.emplace(id, constraint);
+  impl_->constraints_ = impl_->constraints_.set(id, constraint);
   return Ok();
 }
 
@@ -449,7 +465,7 @@ Result DynamicBayesianNetwork_<T>::Add(std::shared_ptr<const AbstractValue> valu
   }
   impl_->value_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].insert(id);
   impl_->value_indices_[id.name].insert(id);
-  impl_->values_.emplace(id, value);
+  impl_->values_ = impl_->values_.set(id, value);
   return Ok();
 }
 
@@ -458,19 +474,19 @@ Result_<std::shared_ptr<const Variable_<T>>> DynamicBayesianNetwork_<T>::MaybeAd
     std::shared_ptr<const Variable_<T>> variable) {
   const auto& id = variable->Id();
   auto it = impl_->variables_.find(id);
-  if (it != impl_->variables_.end()) {
+  if (it != nullptr) {
     // The stored variable must be exactly the kind that was proposed; a
     // disagreement means two parts of the system disagree about what it is.
-    if (typeid(*it->second) != typeid(*variable)) {
+    if (typeid(**it) != typeid(*variable)) {
       return Err(Error::kFailure, fmt::format("variable '{}' already exists with a different type", id.name));
     }
-    return it->second;
+    return *it;
   }
-  impl_->incoming_adjacency_list_.emplace(id, std::vector<Identifier>{});
-  impl_->outgoing_adjacency_list_.emplace(id, std::vector<Identifier>{});
+  impl_->incoming_adjacency_list_ = impl_->incoming_adjacency_list_.set(id, {});
+  impl_->outgoing_adjacency_list_ = impl_->outgoing_adjacency_list_.set(id, {});
   impl_->variable_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].insert(id);
   impl_->variable_indices_[id.name].insert(id);
-  impl_->variables_.emplace(id, variable);
+  impl_->variables_ = impl_->variables_.set(id, variable);
   return variable;
 }
 
@@ -479,15 +495,15 @@ Result_<std::shared_ptr<const Constraint_<T>>> DynamicBayesianNetwork_<T>::Maybe
     std::shared_ptr<const Constraint_<T>> constraint) {
   const auto& id = constraint->Id();
   auto it = impl_->constraints_.find(id);
-  if (it != impl_->constraints_.end()) {
+  if (it != nullptr) {
     // The stored constraint must cover the same variables as the proposed one;
     // a disagreement means two parts of the system disagree about what it is.
-    const bool equivalent = ranges::equal(it->second->ConditioningVariables(), constraint->ConditioningVariables()) &&
-                            ranges::equal(it->second->DependentVariables(), constraint->DependentVariables());
+    const bool equivalent = ranges::equal((*it)->ConditioningVariables(), constraint->ConditioningVariables()) &&
+                            ranges::equal((*it)->DependentVariables(), constraint->DependentVariables());
     if (!equivalent) {
       return Err(Error::kFailure, fmt::format("constraint '{}' already exists with different variables", id.name));
     }
-    return it->second;
+    return *it;
   }
   // Validate every referenced variable before touching any adjacency list, so
   // that a failed demand leaves the graph untouched.
@@ -503,17 +519,19 @@ Result_<std::shared_ptr<const Constraint_<T>>> DynamicBayesianNetwork_<T>::Maybe
   }
   if (constraint->HasConditioningVariables()) {
     for (const auto& variable_id : constraint->ConditioningVariables()) {
-      impl_->outgoing_adjacency_list_[variable_id].push_back(id);
+      impl_->outgoing_adjacency_list_ =
+          impl_->outgoing_adjacency_list_.update(variable_id, [&id](auto ids) { return std::move(ids).push_back(id); });
     }
   }
   if (constraint->HasDependentVariables()) {
     for (const auto& variable_id : constraint->DependentVariables()) {
-      impl_->incoming_adjacency_list_[variable_id].push_back(id);
+      impl_->incoming_adjacency_list_ =
+          impl_->incoming_adjacency_list_.update(variable_id, [&id](auto ids) { return std::move(ids).push_back(id); });
     }
   }
   impl_->constraint_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].insert(id);
   impl_->constraint_indices_[id.name].insert(id);
-  impl_->constraints_.emplace(id, constraint);
+  impl_->constraints_ = impl_->constraints_.set(id, constraint);
   return constraint;
 }
 
@@ -522,16 +540,16 @@ Result_<std::shared_ptr<const AbstractValue>> DynamicBayesianNetwork_<T>::MaybeA
     std::shared_ptr<const AbstractValue> value) {
   const auto& id = value->Id();
   auto it = impl_->values_.find(id);
-  if (it != impl_->values_.end()) {
+  if (it != nullptr) {
     // The stored value must be exactly the kind that was proposed.
-    if (typeid(*it->second) != typeid(*value)) {
+    if (typeid(**it) != typeid(*value)) {
       return Err(Error::kFailure, fmt::format("value '{}' already exists with a different type", id.name));
     }
-    return it->second;
+    return *it;
   }
   impl_->value_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].insert(id);
   impl_->value_indices_[id.name].insert(id);
-  impl_->values_.emplace(id, value);
+  impl_->values_ = impl_->values_.set(id, value);
   return value;
 }
 
@@ -541,7 +559,7 @@ Result DynamicBayesianNetwork_<T>::Update(std::shared_ptr<const Variable_<T>> va
   if (impl_->variables_.count(id) == 0) {
     return Err(Error::kFailure, fmt::format("variable '{}' does not exist in the network", id.name));
   }
-  impl_->variables_.insert_or_assign(id, variable);
+  impl_->variables_ = impl_->variables_.set(id, variable);
   return Ok();
 }
 
@@ -556,7 +574,7 @@ Result DynamicBayesianNetwork_<T>::Update(std::shared_ptr<const Constraint_<T>> 
       ranges::equal(prev_constraint->ConditioningVariables(), constraint->ConditioningVariables()) &&
       ranges::equal(prev_constraint->DependentVariables(), constraint->DependentVariables());
   BELUGA_ESTIMATION_DEMAND(equivalent_constraint, "constraints are not equivalent");
-  impl_->constraints_.insert_or_assign(id, constraint);
+  impl_->constraints_ = impl_->constraints_.set(id, constraint);
   return Ok();
 }
 
@@ -566,7 +584,7 @@ Result DynamicBayesianNetwork_<T>::Update(std::shared_ptr<const AbstractValue> v
   if (impl_->values_.count(id) == 0) {
     return Err(Error::kFailure, fmt::format("value '{}' does not exist in the network", id.name));
   }
-  impl_->values_.insert_or_assign(id, value);
+  impl_->values_ = impl_->values_.set(id, value);
   return Ok();
 }
 
@@ -578,11 +596,11 @@ Result DynamicBayesianNetwork_<T>::Remove(std::shared_ptr<const Variable_<T>> va
   }
   BELUGA_ESTIMATION_DEMAND(impl_->incoming_adjacency_list_.at(id).empty(), "variable has incoming constraints");
   BELUGA_ESTIMATION_DEMAND(impl_->outgoing_adjacency_list_.at(id).empty(), "variable has outgoing constraints");
-  impl_->incoming_adjacency_list_.erase(id);
-  impl_->outgoing_adjacency_list_.erase(id);
+  impl_->incoming_adjacency_list_ = impl_->incoming_adjacency_list_.erase(id);
+  impl_->outgoing_adjacency_list_ = impl_->outgoing_adjacency_list_.erase(id);
   impl_->variable_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].erase(id);
   impl_->variable_indices_[id.name].erase(id);
-  impl_->variables_.erase(id);
+  impl_->variables_ = impl_->variables_.erase(id);
   return Ok();
 }
 
@@ -598,24 +616,20 @@ Result DynamicBayesianNetwork_<T>::Remove(std::shared_ptr<const Constraint_<T>> 
       // constraint does, since Remove(Variable) refuses to delete connected
       // variables.
       BELUGA_ESTIMATION_ASSERT(impl_->outgoing_adjacency_list_.count(variable_id) != 0);
-      auto& adjacency_list = impl_->outgoing_adjacency_list_.at(variable_id);
-      if (auto it = std::remove(adjacency_list.begin(), adjacency_list.end(), id); it != adjacency_list.end()) {
-        adjacency_list.erase(it, adjacency_list.end());
-      }
+      impl_->outgoing_adjacency_list_ = impl_->outgoing_adjacency_list_.update(
+          variable_id, [&id](auto ids) { return WithoutId(std::move(ids), id); });
     }
   }
   if (constraint->HasDependentVariables()) {
     for (const auto& variable_id : constraint->DependentVariables()) {
       BELUGA_ESTIMATION_ASSERT(impl_->incoming_adjacency_list_.count(variable_id) != 0);
-      auto& adjacency_list = impl_->incoming_adjacency_list_.at(variable_id);
-      if (auto it = std::remove(adjacency_list.begin(), adjacency_list.end(), id); it != adjacency_list.end()) {
-        adjacency_list.erase(it, adjacency_list.end());
-      }
+      impl_->incoming_adjacency_list_ = impl_->incoming_adjacency_list_.update(
+          variable_id, [&id](auto ids) { return WithoutId(std::move(ids), id); });
     }
   }
   impl_->constraint_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].erase(id);
   impl_->constraint_indices_[id.name].erase(id);
-  impl_->constraints_.erase(id);
+  impl_->constraints_ = impl_->constraints_.erase(id);
   return Ok();
 }
 
@@ -627,20 +641,20 @@ Result DynamicBayesianNetwork_<T>::Remove(std::shared_ptr<const AbstractValue> v
   }
   impl_->value_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].erase(id);
   impl_->value_indices_[id.name].erase(id);
-  impl_->values_.erase(id);
+  impl_->values_ = impl_->values_.erase(id);
   return Ok();
 }
 
 template <typename T>
 void DynamicBayesianNetwork_<T>::Clear() {
-  impl_->incoming_adjacency_list_.clear();
-  impl_->outgoing_adjacency_list_.clear();
+  impl_->incoming_adjacency_list_ = {};
+  impl_->outgoing_adjacency_list_ = {};
   impl_->variable_indices_.clear();
   impl_->constraint_indices_.clear();
   impl_->value_indices_.clear();
-  impl_->variables_.clear();
-  impl_->constraints_.clear();
-  impl_->values_.clear();
+  impl_->variables_ = {};
+  impl_->constraints_ = {};
+  impl_->values_ = {};
 }
 
 template <typename T>
@@ -674,19 +688,19 @@ bool DynamicBayesianNetwork_<T>::Accept(DynamicBayesianNetworkVisitor_<T>& visit
     ready_queue.erase(it);
     visited_count++;
 
-    if (auto val_it = impl_->values_.find(current); val_it != impl_->values_.end()) {
-      visitor.Visit(*val_it->second);
-    } else if (auto var_it = impl_->variables_.find(current); var_it != impl_->variables_.end()) {
-      visitor.Visit(*var_it->second);
+    if (auto val_it = impl_->values_.find(current); val_it != nullptr) {
+      visitor.Visit(**val_it);
+    } else if (auto var_it = impl_->variables_.find(current); var_it != nullptr) {
+      visitor.Visit(**var_it);
       for (const auto& target_constraint : impl_->outgoing_adjacency_list_.at(current)) {
         if (--in_degree[target_constraint] == 0) {
           ready_queue.insert(target_constraint);
         }
       }
-    } else if (auto const_it = impl_->constraints_.find(current); const_it != impl_->constraints_.end()) {
-      visitor.Visit(*const_it->second);
-      if (const_it->second->HasDependentVariables()) {
-        for (const auto& target_var : const_it->second->DependentVariables()) {
+    } else if (auto const_it = impl_->constraints_.find(current); const_it != nullptr) {
+      visitor.Visit(**const_it);
+      if ((*const_it)->HasDependentVariables()) {
+        for (const auto& target_var : (*const_it)->DependentVariables()) {
           if (--in_degree[target_var] == 0) {
             ready_queue.insert(target_var);
           }
