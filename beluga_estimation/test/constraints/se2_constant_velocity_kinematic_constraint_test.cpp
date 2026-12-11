@@ -29,6 +29,7 @@
 
 namespace {
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
 
 template <typename T>
@@ -54,7 +55,7 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, Variables) {
   EXPECT_EQ(constraint.ConditioningVariables()[1].name, "vel_i");
 }
 
-TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, LogLikelihood_PeakAtExpected) {
+TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, LogLikelihoodPeakAtExpected) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
   const auto dt = TypeParam{1.0};
@@ -81,7 +82,7 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, LogLikelihood_PeakAtExpec
   EXPECT_NEAR(static_cast<double>(ll_expected - ll_offset), 1.0, 1e-4);
 }
 
-TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, TakeSamples_NearExpected) {
+TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, TakeSamplesNearExpected) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
   const auto dt = TypeParam{1.0};
@@ -106,7 +107,7 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, TakeSamples_NearExpected)
   EXPECT_NEAR(static_cast<double>((vel_j_sample - vel_i).norm()), 0.0, 0.5);
 }
 
-TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcMean_CorrectPoseVelocityAndJacobian) {
+TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcMeanCorrectPoseVelocityAndJacobian) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
   const auto dt = TypeParam{1.0};
@@ -153,7 +154,7 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcMean_CorrectPoseVeloc
   EXPECT_TRUE((jac_out.template block<3, 3>(3, 0).isZero(TypeParam{1e-5})));
 }
 
-TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcCovariance_BlockDiagonal) {
+TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcCovarianceBlockDiagonal) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
   // NOLINTNEXTLINE(readability-identifier-naming)
@@ -180,7 +181,7 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcCovariance_BlockDiago
   EXPECT_TRUE((cov_out.template block<3, 3>(3, 0).isZero(TypeParam{1e-6})));
 }
 
-TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcResidual_ZeroWhenAtExpected) {
+TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcResidualZeroWhenAtExpected) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
   const auto dt = TypeParam{1.0};

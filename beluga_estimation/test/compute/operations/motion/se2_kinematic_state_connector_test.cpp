@@ -36,6 +36,7 @@
 
 namespace {
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
 
 /// Name of the kinematic process constraints added by the connector.

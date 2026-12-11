@@ -29,6 +29,7 @@
 
 namespace {
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
 
 template <typename T>
@@ -53,7 +54,7 @@ TYPED_TEST(SE2VelocityKinematicConstraintTest, Variables) {
   EXPECT_EQ(constraint.ConditioningVariables()[1].name, "vel_i");
 }
 
-TYPED_TEST(SE2VelocityKinematicConstraintTest, LogLikelihood_PeakAtExpected) {
+TYPED_TEST(SE2VelocityKinematicConstraintTest, LogLikelihoodPeakAtExpected) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
   SE2VelocityKinematicConstraint_<TypeParam> constraint(
@@ -77,7 +78,7 @@ TYPED_TEST(SE2VelocityKinematicConstraintTest, LogLikelihood_PeakAtExpected) {
   EXPECT_NEAR(static_cast<double>(ll_expected - ll_offset), 0.5, 1e-4);
 }
 
-TYPED_TEST(SE2VelocityKinematicConstraintTest, TakeSamples_NearExpected) {
+TYPED_TEST(SE2VelocityKinematicConstraintTest, TakeSamplesNearExpected) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
   SE2VelocityKinematicConstraint_<TypeParam> constraint(
@@ -97,7 +98,7 @@ TYPED_TEST(SE2VelocityKinematicConstraintTest, TakeSamples_NearExpected) {
   EXPECT_NEAR(static_cast<double>(error.norm()), 0.0, 0.5);
 }
 
-TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcMean_CorrectPoseAndJacobian) {
+TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcMeanCorrectPoseAndJacobian) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
   const auto dt = TypeParam{1.0};
@@ -137,7 +138,7 @@ TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcMean_CorrectPoseAndJacobian) 
   EXPECT_TRUE((jac_out.template block<3, 3>(0, 3).isApprox(dt * expected_Jr, TypeParam{1e-5})));
 }
 
-TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcResidual_ZeroWhenAtExpected) {
+TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcResidualZeroWhenAtExpected) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
   const auto dt = TypeParam{1.0};
@@ -163,7 +164,7 @@ TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcResidual_ZeroWhenAtExpected) 
   EXPECT_NEAR(static_cast<double>(residual.norm()), 0.0, 1e-5);
 }
 
-TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcResidual_JacobianMatchesBCH) {
+TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcResidualJacobianMatchesBCH) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
   SE2VelocityKinematicConstraint_<TypeParam> constraint(

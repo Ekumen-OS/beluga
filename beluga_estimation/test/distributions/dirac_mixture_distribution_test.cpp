@@ -246,7 +246,7 @@ TEST_F(DiracMixtureDistributionTest, SamplePointsAreValid) {
 
 TEST_F(DiracMixtureDistributionTest, SampleStatisticalFrequencies) {
   constexpr std::size_t kDraws = 100000;
-  std::size_t counts[3] = {0, 0, 0};
+  std::array<std::size_t, 3> counts = {0, 0, 0};
   for (const auto& s : dist_.Sample(rng_) | ranges::views::take(kDraws)) {
     const int idx = static_cast<int>(std::round(s[0]));
     ++counts[idx];

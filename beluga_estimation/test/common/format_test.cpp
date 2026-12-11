@@ -29,6 +29,7 @@
 
 namespace {
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
 
 /// Counts how many times a format argument is actually rendered.

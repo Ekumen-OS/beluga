@@ -27,7 +27,7 @@
 
 namespace {
 
-TEST(ImuConstraint2_Test, ComputeLogLikelihood) {
+TEST(ImuConstraint2Test, ComputeLogLikelihood) {
   beluga_estimation::RawImuMeasurement2D<double> meas;
   meas.linear_acceleration = Eigen::Vector2d(1.0, 0.0);
   meas.angular_velocity = M_PI / 4.0;
@@ -74,7 +74,7 @@ TEST(ImuConstraint2_Test, ComputeLogLikelihood) {
   EXPECT_GT(perfect_ll, error_ll);
 }
 
-TEST(ImuConstraint2_Test, CalcMean) {
+TEST(ImuConstraint2Test, CalcMean) {
   beluga_estimation::RawImuMeasurement2D<double> meas;
   meas.linear_acceleration = Eigen::Vector2d(1.0, 0.0);
   meas.angular_velocity = M_PI / 4.0;
@@ -112,7 +112,7 @@ TEST(ImuConstraint2_Test, CalcMean) {
   EXPECT_NEAR(vel_pred.y(), 0.0, 1e-6);
 }
 
-TEST(ImuConstraint2_Test, CalcCovariance) {
+TEST(ImuConstraint2Test, CalcCovariance) {
   beluga_estimation::RawImuMeasurement2D<double> meas;
   meas.linear_acceleration = Eigen::Vector2d(1.0, 0.0);
   meas.angular_velocity = M_PI / 4.0;
@@ -141,7 +141,7 @@ TEST(ImuConstraint2_Test, CalcCovariance) {
   }
 }
 
-TEST(ImuConstraint2_Test, CalcResidual) {
+TEST(ImuConstraint2Test, CalcResidual) {
   beluga_estimation::RawImuMeasurement2D<double> meas;
   meas.linear_acceleration = Eigen::Vector2d(1.0, 0.0);
   meas.angular_velocity = M_PI / 4.0;
@@ -199,7 +199,7 @@ TEST(ImuConstraint2_Test, CalcResidual) {
   EXPECT_NEAR(actual_residual[3], 0.5, 1e-6);
 }
 
-TEST(ImuConstraint2_Test, OptionalBias) {
+TEST(ImuConstraint2Test, OptionalBias) {
   beluga_estimation::RawImuMeasurement2D<double> meas;
   meas.linear_acceleration = Eigen::Vector2d(1.0, 0.0);
   meas.angular_velocity = M_PI / 4.0;
@@ -237,7 +237,7 @@ TEST(ImuConstraint2_Test, OptionalBias) {
   EXPECT_NEAR(vel_pred.y(), 0.0, 1e-6);
 }
 
-TEST(ImuConstraint2_Test, CalcMeanJacobian) {
+TEST(ImuConstraint2Test, CalcMeanJacobian) {
   beluga_estimation::RawImuMeasurement2D<double> meas;
   meas.linear_acceleration = Eigen::Vector2d(1.0, 0.0);
   meas.angular_velocity = M_PI / 4.0;
@@ -272,7 +272,7 @@ TEST(ImuConstraint2_Test, CalcMeanJacobian) {
   EXPECT_DOUBLE_EQ(jacobian(2, 5), -1.0);
 }
 
-TEST(ImuConstraint2_Test, CalcResidualJacobian) {
+TEST(ImuConstraint2Test, CalcResidualJacobian) {
   beluga_estimation::RawImuMeasurement2D<double> meas;
   meas.linear_acceleration = Eigen::Vector2d(1.0, 0.0);
   meas.angular_velocity = M_PI / 4.0;
@@ -312,7 +312,7 @@ TEST(ImuConstraint2_Test, CalcResidualJacobian) {
   EXPECT_DOUBLE_EQ(jacobian(4, 4), 1.0);
 }
 
-TEST(ImuConstraint2_Test, RejectsMismatchedVariableDimensions) {
+TEST(ImuConstraint2Test, RejectsMismatchedVariableDimensions) {
   beluga_estimation::RawImuMeasurement2D<double> meas;
   meas.linear_acceleration = Eigen::Vector2d(1.0, 0.0);
   meas.angular_velocity = M_PI / 4.0;

@@ -89,7 +89,8 @@ TEST_F(EuclideanManifoldTest, EmbedAmbientContiguousSlice) {
 TEST_F(EuclideanManifoldTest, EmbedAmbientMultipleSlices) {
   beluga_estimation::Vector3d input(10.0, 20.0, 30.0);
   beluga_estimation::Vector2d output;
-  contiguous_slice dims[]{contiguous_slice::Span(0, 1), contiguous_slice::Span(2, 1)};  // indices 0 and 2
+  const std::array<contiguous_slice, 2> dims{
+      contiguous_slice::Span(0, 1), contiguous_slice::Span(2, 1)};  // indices 0 and 2
 
   manifold.EmbedAmbient(beluga_estimation::to_view(input), dims, beluga_estimation::to_view(output));
 
@@ -153,7 +154,7 @@ TEST_F(EuclideanManifoldTest, LiftTangentLeavesNonSelectedUntouched) {
 TEST_F(EuclideanManifoldTest, LiftTangentMultipleSlices) {
   beluga_estimation::Vector2d sub(10.0, 30.0);
   beluga_estimation::Vector3d full(7.0, 8.0, 9.0);  // sentinel values
-  contiguous_slice dims[]{contiguous_slice::Span(0, 1), contiguous_slice::Span(2, 1)};
+  const std::array<contiguous_slice, 2> dims{contiguous_slice::Span(0, 1), contiguous_slice::Span(2, 1)};
 
   manifold.LiftTangent(beluga_estimation::to_view(sub), dims, beluga_estimation::to_view(full));
 
@@ -293,7 +294,8 @@ TEST_F(EuclideanManifoldTest, LiftTangentMatrixInvalidColDimsThrows) {
 TEST_F(EuclideanManifoldTest, LiftTangentOverlappingDimsThrows) {
   beluga_estimation::Vector3d sub(10.0, 20.0, 30.0);
   beluga_estimation::Vector3d full;
-  contiguous_slice dims[]{contiguous_slice::Span(0, 2), contiguous_slice::Span(1, 1)};  // overlap at 1
+  const std::array<contiguous_slice, 2> dims{
+      contiguous_slice::Span(0, 2), contiguous_slice::Span(1, 1)};  // overlap at 1
   EXPECT_THROW(
       manifold.LiftTangent(beluga_estimation::to_view(sub), dims, beluga_estimation::to_view(full)),
       std::runtime_error);
@@ -320,7 +322,7 @@ TEST_F(EuclideanManifoldTest, AmbientSizeOfSubManifold) {
   // The sub-manifold ambient size equals the selected tangent dimensions.
   EXPECT_EQ(manifold.AmbientSize(contiguous_slice::Span(1, 2)), 2U);
   EXPECT_EQ(manifold.AmbientSize(contiguous_slice::Span(0, 3)), 3U);
-  contiguous_slice dims[]{contiguous_slice::Span(0, 1), contiguous_slice::Span(2, 1)};
+  const std::array<contiguous_slice, 2> dims{contiguous_slice::Span(0, 1), contiguous_slice::Span(2, 1)};
   EXPECT_EQ(manifold.AmbientSize(dims), 2U);
 }
 
@@ -374,7 +376,7 @@ TEST_F(EuclideanManifoldTest, GetSubManifoldDynamicSize) {
 
 TEST_F(EuclideanManifoldTest, GetSubManifoldAllDimensionsViaMultipleSlices) {
   // Two non-overlapping slices that together cover all 3 dimensions.
-  contiguous_slice dims[]{contiguous_slice::Span(0, 1), contiguous_slice::Span(1, 2)};
+  const std::array<contiguous_slice, 2> dims{contiguous_slice::Span(0, 1), contiguous_slice::Span(1, 2)};
   auto sub = manifold.GetSubManifold(dims);
   ASSERT_NE(sub, nullptr);
   EXPECT_EQ(sub->AmbientSize(), 3);

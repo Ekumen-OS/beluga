@@ -33,7 +33,9 @@
 
 namespace {
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace std::chrono_literals;
 using ::testing::Return;
 

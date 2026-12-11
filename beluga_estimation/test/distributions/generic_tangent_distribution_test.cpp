@@ -163,7 +163,7 @@ TEST(GenericTangentDistribution, MarginalizeFullSet) {
       beluga_estimation::Vector3d(1.0, 2.0, 3.0), beluga_estimation::Matrix3d::Identity());
   const GenericTangentDistribution_<double> dist(manifold, normal);
 
-  beluga_estimation::contiguous_slice dims[]{beluga_estimation::contiguous_slice::Span(0, 3)};
+  const std::array<beluga_estimation::contiguous_slice, 1> dims{beluga_estimation::contiguous_slice::Span(0, 3)};
   auto result = dist.Marginalize(dims);
   ASSERT_NE(result, nullptr);
   EXPECT_EQ(result->GetEmbeddedDistribution()->DomainSize(), 3U);
@@ -176,7 +176,7 @@ TEST(GenericTangentDistribution, MarginalizeSingleDimension) {
       beluga_estimation::Vector3d(1.0, 2.0, 3.0), beluga_estimation::Matrix3d::Identity());
   const GenericTangentDistribution_<double> dist(manifold, normal);
 
-  beluga_estimation::contiguous_slice dims[]{beluga_estimation::contiguous_slice::Span(1, 1)};
+  const std::array<beluga_estimation::contiguous_slice, 1> dims{beluga_estimation::contiguous_slice::Span(1, 1)};
   auto result = dist.Marginalize(dims);
   ASSERT_NE(result, nullptr);
   EXPECT_EQ(result->GetEmbeddedDistribution()->DomainSize(), 1U);
@@ -196,7 +196,7 @@ TEST(GenericTangentDistribution, MarginalizeMultipleSlices) {
   const GenericTangentDistribution_<double> dist(manifold, normal);
 
   // Retain dimensions 0 and 2 (skip dim 1).
-  beluga_estimation::contiguous_slice dims[]{
+  const std::array<beluga_estimation::contiguous_slice, 2> dims{
       beluga_estimation::contiguous_slice::Span(0, 1), beluga_estimation::contiguous_slice::Span(2, 1)};
   auto result = dist.Marginalize(dims);
   ASSERT_NE(result, nullptr);
@@ -225,7 +225,7 @@ TEST(GenericTangentDistribution, MarginalizeContiguousBlock) {
   const GenericTangentDistribution_<double> dist(manifold, normal);
 
   // Retain both dimensions.
-  beluga_estimation::contiguous_slice dims[]{beluga_estimation::contiguous_slice::Span(0, 2)};
+  const std::array<beluga_estimation::contiguous_slice, 1> dims{beluga_estimation::contiguous_slice::Span(0, 2)};
   auto result = dist.Marginalize(dims);
   ASSERT_NE(result, nullptr);
   EXPECT_EQ(result->GetEmbeddedDistribution()->DomainSize(), 2U);
@@ -243,7 +243,8 @@ TEST(GenericTangentDistribution, MarginalizeOutOfRangeReturnsNull) {
       beluga_estimation::Vector2d(0.0, 0.0), beluga_estimation::Matrix2d::Identity());
   const GenericTangentDistribution_<double> dist(manifold, normal);
 
-  beluga_estimation::contiguous_slice dims[]{beluga_estimation::contiguous_slice::Span(5, 1)};  // out of range
+  const std::array<beluga_estimation::contiguous_slice, 1> dims{
+      beluga_estimation::contiguous_slice::Span(5, 1)};  // out of range
   auto result = dist.Marginalize(dims);
   EXPECT_EQ(result, nullptr);
 }
@@ -265,7 +266,7 @@ TEST(GenericTangentDistribution, MarginalizeOverlappingSlicesReturnsNull) {
   const GenericTangentDistribution_<double> dist(manifold, normal);
 
   // Overlap at dimension 1.
-  beluga_estimation::contiguous_slice dims[]{
+  const std::array<beluga_estimation::contiguous_slice, 2> dims{
       beluga_estimation::contiguous_slice::Span(0, 2), beluga_estimation::contiguous_slice::Span(1, 1)};
   auto result = dist.Marginalize(dims);
   EXPECT_EQ(result, nullptr);

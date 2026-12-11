@@ -185,7 +185,7 @@ TEST_F(SE2NormalDistributionTest, MarginalizeReturnsNullptr) {
   auto result = dist.Marginalize(beluga_estimation::contiguous_slice::Span(0, 2));
   EXPECT_EQ(result, nullptr);
 
-  beluga_estimation::contiguous_slice dims[]{beluga_estimation::contiguous_slice::Span(0, 2)};
+  const std::array<beluga_estimation::contiguous_slice, 1> dims{beluga_estimation::contiguous_slice::Span(0, 2)};
   auto result_span = dist.Marginalize(dims);
   EXPECT_EQ(result_span, nullptr);
 }

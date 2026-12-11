@@ -323,7 +323,7 @@ TEST_F(NormalDistributionTest, MarginalizeMultipleSlices) {
   const beluga_estimation::NormalDistribution_<double, 3> dist(mean3, cov3);
 
   // Retain dimensions 0 and 2 (skip dim 1)
-  beluga_estimation::contiguous_slice dims[]{
+  const std::array<beluga_estimation::contiguous_slice, 2> dims{
       beluga_estimation::contiguous_slice::Span(0, 1), beluga_estimation::contiguous_slice::Span(2, 1)};
   auto marginalized = dist.Marginalize(dims);
   ASSERT_NE(marginalized, nullptr);

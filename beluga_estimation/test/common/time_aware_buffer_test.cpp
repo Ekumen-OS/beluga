@@ -20,6 +20,7 @@
 #include <beluga_estimation/common/time_aware_buffer.hpp>
 #include <beluga_estimation/common/types.hpp>
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace std::chrono_literals;
 
 namespace {

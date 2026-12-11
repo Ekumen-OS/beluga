@@ -35,6 +35,7 @@
 
 namespace {
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
 using ::testing::_;
 using ::testing::Return;

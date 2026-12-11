@@ -26,6 +26,7 @@
 
 namespace {
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
 
 template <typename T>
@@ -46,7 +47,7 @@ TYPED_TEST(SE2PoseKinematicConstraintTest, Variables) {
   EXPECT_EQ(constraint.ConditioningVariables()[0].name, "pose_i");
 }
 
-TYPED_TEST(SE2PoseKinematicConstraintTest, LogLikelihood_PeakAtExpected) {
+TYPED_TEST(SE2PoseKinematicConstraintTest, LogLikelihoodPeakAtExpected) {
   SE2PoseKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i"}, Identifier{"pose_j"}, Matrix3<TypeParam>::Identity());
 
@@ -62,7 +63,7 @@ TYPED_TEST(SE2PoseKinematicConstraintTest, LogLikelihood_PeakAtExpected) {
   EXPECT_GT(ll_expected, ll_offset);
 }
 
-TYPED_TEST(SE2PoseKinematicConstraintTest, TakeSamples_NearExpected) {
+TYPED_TEST(SE2PoseKinematicConstraintTest, TakeSamplesNearExpected) {
   SE2PoseKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i"}, Identifier{"pose_j"}, Matrix3<TypeParam>::Identity() * TypeParam{0.01});
 
@@ -77,7 +78,7 @@ TYPED_TEST(SE2PoseKinematicConstraintTest, TakeSamples_NearExpected) {
   EXPECT_NEAR(static_cast<double>(error.norm()), 0.0, 0.5);
 }
 
-TYPED_TEST(SE2PoseKinematicConstraintTest, CalcMean_CorrectPoseAndIdentityJacobian) {
+TYPED_TEST(SE2PoseKinematicConstraintTest, CalcMeanCorrectPoseAndIdentityJacobian) {
   SE2PoseKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i"}, Identifier{"pose_j"}, Matrix3<TypeParam>::Identity());
 
@@ -95,7 +96,7 @@ TYPED_TEST(SE2PoseKinematicConstraintTest, CalcMean_CorrectPoseAndIdentityJacobi
   EXPECT_TRUE(jac_out.isApprox(Matrix3<TypeParam>::Identity(), TypeParam{1e-5}));
 }
 
-TYPED_TEST(SE2PoseKinematicConstraintTest, CalcResidual_JacobianMatchesBCH) {
+TYPED_TEST(SE2PoseKinematicConstraintTest, CalcResidualJacobianMatchesBCH) {
   SE2PoseKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i"}, Identifier{"pose_j"}, Matrix3<TypeParam>::Identity());
 
@@ -124,7 +125,7 @@ TYPED_TEST(SE2PoseKinematicConstraintTest, CalcResidual_JacobianMatchesBCH) {
   EXPECT_TRUE(jac_out.isApprox(expected_jac, TypeParam{1e-5}));
 }
 
-TYPED_TEST(SE2PoseKinematicConstraintTest, CalcResidual_ZeroWhenAtExpected) {
+TYPED_TEST(SE2PoseKinematicConstraintTest, CalcResidualZeroWhenAtExpected) {
   SE2PoseKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i"}, Identifier{"pose_j"}, Matrix3<TypeParam>::Identity());
 
@@ -143,7 +144,7 @@ TYPED_TEST(SE2PoseKinematicConstraintTest, CalcResidual_ZeroWhenAtExpected) {
   EXPECT_NEAR(static_cast<double>(residual.norm()), 0.0, 1e-5);
 }
 
-TYPED_TEST(SE2PoseKinematicConstraintTest, WithDelta_ResidualZeroWhenAtExpected) {
+TYPED_TEST(SE2PoseKinematicConstraintTest, WithDeltaResidualZeroWhenAtExpected) {
   const SE2<TypeParam> delta(SO2<TypeParam>{TypeParam{M_PI / 4}}, Vector2<TypeParam>{TypeParam{1}, TypeParam{0}});
 
   SE2PoseKinematicConstraint_<TypeParam> constraint(
@@ -161,7 +162,7 @@ TYPED_TEST(SE2PoseKinematicConstraintTest, WithDelta_ResidualZeroWhenAtExpected)
   EXPECT_NEAR(static_cast<double>(residual.norm()), 0.0, 1e-5);
 }
 
-TYPED_TEST(SE2PoseKinematicConstraintTest, WithDelta_CalcMeanEqualsExpected) {
+TYPED_TEST(SE2PoseKinematicConstraintTest, WithDeltaCalcMeanEqualsExpected) {
   const SE2<TypeParam> delta(SO2<TypeParam>{TypeParam{M_PI / 2}}, Vector2<TypeParam>{TypeParam{3}, TypeParam{1}});
 
   SE2PoseKinematicConstraint_<TypeParam> constraint(
