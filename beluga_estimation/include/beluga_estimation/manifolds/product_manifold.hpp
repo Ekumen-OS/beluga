@@ -913,18 +913,17 @@ class ProductManifold_ : public Manifold_<T> {
 
   /// @brief Converts the parent tangent range of a block slice to the owning
   /// block manifold's tangent range.
+  // NOLINTBEGIN(bugprone-unchecked-optional-access)
   [[nodiscard]] contiguous_slice ToLocalTangentSlice(const BlockSlice& slice) const {
     const auto it = std::partition_point(blocks_.begin(), blocks_.end(), [&](const Block& block) {
-      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
       return block.tangent_offset + block.tangent_size <= slice.tangent_slice.start.value();
     });
     BELUGA_ESTIMATION_ASSERT(it != blocks_.end(), "slice start is out of bounds");
-    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
     const std::size_t within_start =
         (slice.tangent_slice.start.value() - it->tangent_offset) % it->manifold->TangentSize();
-    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
     return contiguous_slice::Span(within_start, slice.tangent_slice.end.value() - slice.tangent_slice.start.value());
   }
+  // NOLINTEND(bugprone-unchecked-optional-access)
 
   /// The compacted blocks forming this product manifold.
   std::vector<Block> blocks_;
