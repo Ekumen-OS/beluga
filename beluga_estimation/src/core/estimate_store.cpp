@@ -12,15 +12,17 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <algorithm>
 #include <cstddef>
-#include <map>
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <tuple>
 #include <unordered_map>
 #include <utility>
 
+#include <immer/flex_vector.hpp>
 #include <range/v3/view/map.hpp>
 
 #include <beluga_estimation/common/assert.hpp>
@@ -49,6 +51,30 @@ struct NameAwareIdentifierCompare {
   bool operator()(std::string_view a, const Identifier& b) const { return a < b.name; }
 };
 
+namespace {
+
+// Returns the first entry of `store` that is not before `key`.
+//
+// `store` is a list of (identifier, estimate) entries sorted by
+// NameAwareIdentifierCompare. `key` is an Identifier, or a name to find the
+// first entry with that name.
+template <typename Store, typename Key>
+auto LowerBound(const Store& store, const Key& key) {
+  return std::lower_bound(store.begin(), store.end(), key, [](const auto& entry, const auto& value) {
+    return NameAwareIdentifierCompare{}(entry.first, value);
+  });
+}
+
+// Returns the first entry of `store` that is after `key`. See LowerBound.
+template <typename Store, typename Key>
+auto UpperBound(const Store& store, const Key& key) {
+  return std::upper_bound(store.begin(), store.end(), key, [](const auto& value, const auto& entry) {
+    return NameAwareIdentifierCompare{}(value, entry.first);
+  });
+}
+
+}  // namespace
+
 // -----------------------------------------------------------------------------
 // PIMPL state
 // -----------------------------------------------------------------------------
@@ -63,11 +89,12 @@ class EstimateStore_<T>::Implementation {
 
   // The underlying storage for estimates, keyed by their identifiers.
   //
-  // The map is ordered by Identifier, which allows for efficient retrieval of
-  // the latest estimate for a given name by iterating in reverse order. Estimates
-  // are clustered by name, then timestamps, which makes for faster estimate based
-  // I/O at the expense of slower variable based lookups.
-  std::map<Identifier, std::shared_ptr<const Estimate_<T>>, NameAwareIdentifierCompare> store_;
+  // The list is sorted by NameAwareIdentifierCompare, which allows for efficient
+  // retrieval of the latest estimate for a given name by iterating in reverse
+  // order. Estimates are clustered by name, then timestamps, which makes for
+  // faster estimate based I/O at the expense of slower variable based lookups.
+  // immer has no ordered map, so the list is a sorted flex_vector.
+  immer::flex_vector<std::pair<Identifier, std::shared_ptr<const Estimate_<T>>>> store_;
 
   // Per-estimate kind stats, indexed by estimate name.
   std::unordered_map<std::string, EstimateStats> stats_;
@@ -92,10 +119,11 @@ bool EstimateStore_<T>::Add(Identifier id, std::shared_ptr<const Estimate_<T>> e
   bool removed_others = false;
 
   if (scope == MatchScope::kSemantic) {
-    auto it = store.find(id.name);
     // Leverage name-based identifier clustering in store
-    while (it != store.end() && it->first.name == id.name) {
-      it = store.erase(it);
+    const auto first = static_cast<std::size_t>(LowerBound(store, id.name) - store.begin());
+    const auto last = static_cast<std::size_t>(UpperBound(store, id.name) - store.begin());
+    if (last > first) {
+      store = store.erase(first, last);
       removed_others = true;
     }
     // All entries with this name have been removed; reset the stats.
@@ -103,7 +131,14 @@ bool EstimateStore_<T>::Add(Identifier id, std::shared_ptr<const Estimate_<T>> e
   }
 
   std::string name = id.name;  // Copy before move
-  auto [_, inserted_new] = store.insert_or_assign(std::move(id), std::move(estimate));
+  const auto it = LowerBound(store, id);
+  const bool inserted_new = it == store.end() || it->first != id;
+  const auto position = static_cast<std::size_t>(it - store.begin());
+  if (inserted_new) {
+    store = store.insert(position, std::make_pair(std::move(id), std::move(estimate)));
+  } else {
+    store = store.set(position, std::make_pair(std::move(id), std::move(estimate)));
+  }
 
   if (inserted_new) {
     ++impl_->stats_[name].count;
@@ -115,8 +150,8 @@ bool EstimateStore_<T>::Add(Identifier id, std::shared_ptr<const Estimate_<T>> e
 template <typename T>
 std::shared_ptr<const Estimate_<T>> EstimateStore_<T>::Get(const Identifier& id) const {
   const auto& store = impl_->store_;
-  auto it = store.find(id);
-  return (it != store.end()) ? it->second : nullptr;
+  auto it = LowerBound(store, id);
+  return (it != store.end() && it->first == id) ? it->second : nullptr;
 }
 
 template <typename T>
@@ -163,12 +198,12 @@ std::size_t EstimateStore_<T>::Remove(const Identifier& id, MatchScope scope) {
   auto& store = impl_->store_;
 
   if (scope == MatchScope::kExact) {
-    auto it = store.find(id);
-    if (it == store.end()) {
+    auto it = LowerBound(store, id);
+    if (it == store.end() || it->first != id) {
       return 0;
     }
     auto name = it->first.name;  // Copy before erase
-    store.erase(it);
+    store = store.erase(static_cast<std::size_t>(it - store.begin()));
     auto& stats = impl_->stats_[name];
     if (--stats.count == 0) {
       impl_->stats_.erase(name);
@@ -177,15 +212,12 @@ std::size_t EstimateStore_<T>::Remove(const Identifier& id, MatchScope scope) {
   }
 
   // Semantic: remove all entries with the same name (any timestamp).
-  auto it = store.find(id.name);
+  const auto first = static_cast<std::size_t>(LowerBound(store, id.name) - store.begin());
+  const auto last = static_cast<std::size_t>(UpperBound(store, id.name) - store.begin());
 
-  std::size_t removed_count = 0;
-  while (it != store.end() && it->first.name == id.name) {
-    it = store.erase(it);
-    ++removed_count;
-  }
-
+  const std::size_t removed_count = last - first;
   if (removed_count > 0) {
+    store = store.erase(first, last);
     impl_->stats_.erase(id.name);
   }
 
@@ -194,7 +226,7 @@ std::size_t EstimateStore_<T>::Remove(const Identifier& id, MatchScope scope) {
 
 template <typename T>
 void EstimateStore_<T>::Clear() noexcept {
-  impl_->store_.clear();
+  impl_->store_ = {};
   impl_->stats_.clear();
 }
 
