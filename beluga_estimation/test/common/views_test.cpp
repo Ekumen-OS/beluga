@@ -251,6 +251,7 @@ TEST(DirectConversion, MatrixBlocks) {
   mat << 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0;
 
   {
+    // NOLINTNEXTLINE(misc-const-correctness)
     beluga_estimation::Ref<beluga_estimation::MatrixXd> block = mat.topLeftCorner(2, 2);
     const beluga_estimation::std_future::mdspan<double, 2> view = beluga_estimation::to_view(block);
 
@@ -264,6 +265,7 @@ TEST(DirectConversion, MatrixBlocks) {
   }
 
   {
+    // NOLINTNEXTLINE(misc-const-correctness)
     beluga_estimation::Ref<beluga_estimation::MatrixXd> block = mat.bottomRightCorner(2, 2);
     const beluga_estimation::std_future::mdspan<double, 2> view = beluga_estimation::to_view(block);
 

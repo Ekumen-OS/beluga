@@ -25,14 +25,14 @@ namespace std {
 /// @brief Print operator for contiguous_slice, needed by GMock's argument printer.
 inline std::ostream& operator<<(std::ostream& os, const beluga_estimation::contiguous_slice& s) {
   os << "contiguous_slice{";
-  if (s.start) {
-    os << "start=" << *s.start;
+  if (s.start.has_value()) {
+    os << "start=" << s.start.value();
   } else {
     os << "start=nullopt";
   }
   os << ", ";
-  if (s.end) {
-    os << "end=" << *s.end;
+  if (s.end.has_value()) {
+    os << "end=" << s.end.value();
   } else {
     os << "end=nullopt";
   }

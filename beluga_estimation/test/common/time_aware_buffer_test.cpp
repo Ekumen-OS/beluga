@@ -222,7 +222,7 @@ TEST(TimeAwareBufferTest, LookupFunctionalInterpolatesBetweenEntries) {
   const auto result = buffer.Lookup(t0 + 1s, first_order_hold);
 
   ASSERT_TRUE(result.has_value());
-  EXPECT_NEAR(*result, 1.0, 1e-9);
+  EXPECT_NEAR(result.value(), 1.0, 1e-9);
 }
 
 TEST(TimeAwareBufferTest, LookupFunctionalExactMatchPassesSameEntry) {
@@ -244,7 +244,7 @@ TEST(TimeAwareBufferTest, LookupFunctionalExactMatchPassesSameEntry) {
   for (const auto& [time, expected] : {std::pair{t0, 1}, std::pair{t0 + 1s, 2}}) {
     const auto result = buffer.Lookup(time, same_entry_only);
     ASSERT_TRUE(result.has_value());
-    EXPECT_EQ(*result, expected);
+    EXPECT_EQ(result.value(), expected);
   }
 }
 
@@ -271,7 +271,7 @@ TEST(TimeAwareBufferTest, LookupFunctionalMayExtrapolateWhenTooEarly) {
   const auto result = buffer.Lookup(t0 - 1s, zero_order_hold_with_extrapolation);
 
   ASSERT_TRUE(result.has_value());
-  EXPECT_EQ(*result, 7);
+  EXPECT_EQ(result.value(), 7);
 }
 
 TEST(TimeAwareBufferTest, LookupFunctionalOnEmptyMayStillReturn) {

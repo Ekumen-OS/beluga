@@ -436,13 +436,13 @@ class ProductManifold_ : public Manifold_<T> {
         row_slices.has_value() && col_slices.has_value(), "sub-manifold indices must not be empty");
     std::size_t sub_row = 0;
     std::size_t sub_col = 0;
-    for (const auto& row_slice : *row_slices) {
-      const std::size_t row_start = *row_slice.tangent_slice.start;
-      const std::size_t row_size = *row_slice.tangent_slice.end - *row_slice.tangent_slice.start;
+    for (const auto& row_slice : row_slices.value()) {
+      const std::size_t row_start = row_slice.tangent_slice.start.value();
+      const std::size_t row_size = row_slice.tangent_slice.end.value() - row_slice.tangent_slice.start.value();
       sub_col = 0;
-      for (const auto& col_slice : *col_slices) {
-        const std::size_t col_start = *col_slice.tangent_slice.start;
-        const std::size_t col_size = *col_slice.tangent_slice.end - *col_slice.tangent_slice.start;
+      for (const auto& col_slice : col_slices.value()) {
+        const std::size_t col_start = col_slice.tangent_slice.start.value();
+        const std::size_t col_size = col_slice.tangent_slice.end.value() - col_slice.tangent_slice.start.value();
         BELUGA_ESTIMATION_ASSERT(sub_matrix.extent(0) >= sub_row + row_size);
         BELUGA_ESTIMATION_ASSERT(sub_matrix.extent(1) >= sub_col + col_size);
         auto dst = std_future::submdspan(
@@ -911,11 +911,12 @@ class ProductManifold_ : public Manifold_<T> {
   /// block manifold's tangent range.
   [[nodiscard]] contiguous_slice ToLocalTangentSlice(const BlockSlice& slice) const {
     const auto it = std::partition_point(blocks_.begin(), blocks_.end(), [&](const Block& block) {
-      return block.tangent_offset + block.tangent_size <= *slice.tangent_slice.start;
+      return block.tangent_offset + block.tangent_size <= slice.tangent_slice.start.value();
     });
     BELUGA_ESTIMATION_ASSERT(it != blocks_.end(), "slice start is out of bounds");
-    const std::size_t within_start = (*slice.tangent_slice.start - it->tangent_offset) % it->manifold->TangentSize();
-    return contiguous_slice::Span(within_start, *slice.tangent_slice.end - *slice.tangent_slice.start);
+    const std::size_t within_start =
+        (slice.tangent_slice.start.value() - it->tangent_offset) % it->manifold->TangentSize();
+    return contiguous_slice::Span(within_start, slice.tangent_slice.end.value() - slice.tangent_slice.start.value());
   }
 
   /// The compacted blocks forming this product manifold.

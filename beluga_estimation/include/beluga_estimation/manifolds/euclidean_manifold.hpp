@@ -182,6 +182,7 @@ class EuclideanManifold_ : public Manifold_<T> {
    const * @return A shared pointer to a statically-allocated instance.
    */
   [[nodiscard]] static std::shared_ptr<const EuclideanManifold_<T, N>> Instance() {
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const static std::shared_ptr<EuclideanManifold_<T, N>> instance{new EuclideanManifold_<T, N>()};
     return instance;
   }

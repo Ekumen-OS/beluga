@@ -136,6 +136,7 @@ class StaticRegistrySource : public RegistrySource<Base, Args...> {
 
   /// @brief Returns the singleton instance of this static registry source.
   static const std::shared_ptr<StaticRegistrySource>& Instance() {
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const static std::shared_ptr<StaticRegistrySource> instance{new StaticRegistrySource()};
     return instance;
   }
@@ -219,6 +220,7 @@ class Registry {
 
   /// @brief Returns the singleton instance of this registry.
   static const std::shared_ptr<Registry>& Instance() {
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const static std::shared_ptr<Registry> instance{new Registry()};
     return instance;
   }
