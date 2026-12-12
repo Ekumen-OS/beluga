@@ -13,6 +13,7 @@
 // limitations under the License.
 
 #include <algorithm>
+#include <cstddef>
 #include <memory>
 #include <set>
 #include <stdexcept>
@@ -21,6 +22,7 @@
 #include <typeinfo>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include <fmt/format.h>
@@ -31,8 +33,8 @@
 #include <range/v3/view/empty.hpp>
 #include <range/v3/view/filter.hpp>
 #include <range/v3/view/for_each.hpp>
+#include <range/v3/view/iota.hpp>
 #include <range/v3/view/map.hpp>
-#include <range/v3/view/subrange.hpp>
 #include <range/v3/view/transform.hpp>
 
 #include <beluga_estimation/common/assert.hpp>
@@ -63,24 +65,80 @@ struct TimeAwareIdentifierCompare {
   bool operator()(const TimePoint& a, const Identifier& b) const { return a < b.timestamp; }
 };
 
+// Inserts `id` at its position in `ids`, which is sorted by
+// TimeAwareIdentifierCompare. Does nothing if `id` is already there.
+//
+// immer has no ordered container, so the DBN indices are sorted flex_vectors.
+// Most ids arrive in time order and go at the end; a late id is inserted at
+// its position.
+immer::flex_vector<Identifier> WithSortedId(immer::flex_vector<Identifier> ids, const Identifier& id) {
+  const TimeAwareIdentifierCompare compare;
+  if (ids.empty() || compare(ids.back(), id)) {
+    return std::move(ids).push_back(id);
+  }
+  const auto it = std::lower_bound(ids.begin(), ids.end(), id, compare);
+  if (it != ids.end() && *it == id) {
+    return ids;
+  }
+  const auto position = static_cast<std::size_t>(it - ids.begin());
+  return std::move(ids).insert(position, id);
+}
+
+// Removes `id` from `ids`, which is sorted by TimeAwareIdentifierCompare.
+// Does nothing if `id` is not there.
+immer::flex_vector<Identifier> WithoutSortedId(immer::flex_vector<Identifier> ids, const Identifier& id) {
+  const auto it = std::lower_bound(ids.begin(), ids.end(), id, TimeAwareIdentifierCompare{});
+  if (it == ids.end() || *it != id) {
+    return ids;
+  }
+  const auto position = static_cast<std::size_t>(it - ids.begin());
+  return std::move(ids).erase(position);
+}
+
 // @brief Computes the index range covered by a time interval.
 //
-// @tparam Index A time-aware index over identifiers (e.g.,
-//   `std::set<Identifier, TimeAwareIdentifierCompare>`).
+// @tparam Index A time-aware index over identifiers, sorted by
+//   TimeAwareIdentifierCompare, with random access iterators (e.g.,
+//   `immer::flex_vector<Identifier>`).
 // @param index The index to query.
 // @param interval The time interval to map.
 // @return The half-open iterator range `[first, last)` covered by @p interval.
 template <typename Index>
 auto make_index_range(const Index& index, const TimeInterval& interval) {
-  auto first = interval.lower_bound.has_value()
-                   ? (interval.lower_bound->closed ? index.lower_bound(interval.lower_bound->value)
-                                                   : index.upper_bound(interval.lower_bound->value))
-                   : index.begin();
-  auto last = interval.upper_bound.has_value()
-                  ? (interval.upper_bound->closed ? index.upper_bound(interval.upper_bound->value)
-                                                  : index.lower_bound(interval.upper_bound->value))
-                  : index.end();
-  return std::make_pair(first, last);
+  const TimeAwareIdentifierCompare compare;
+  const auto lower = [&](const TimePoint& time) { return std::lower_bound(index.begin(), index.end(), time, compare); };
+  const auto upper = [&](const TimePoint& time) { return std::upper_bound(index.begin(), index.end(), time, compare); };
+  auto first = interval.lower_bound.has_value() ? (interval.lower_bound->closed ? lower(interval.lower_bound->value)
+                                                                                : upper(interval.lower_bound->value))
+                                                : index.begin();
+  auto last = interval.upper_bound.has_value() ? (interval.upper_bound->closed ? upper(interval.upper_bound->value)
+                                                                               : lower(interval.upper_bound->value))
+                                               : index.end();
+  // An empty interval, e.g. (t, t), puts `last` before `first`.
+  return std::make_pair(first, std::max(first, last));
+}
+
+// Returns the ids of `ids` in the iterator range `[first, last)`. The result
+// shares structure with `ids`, so it is cheap to make.
+immer::flex_vector<Identifier> Slice(
+    const immer::flex_vector<Identifier>& ids,
+    immer::flex_vector<Identifier>::const_iterator first,
+    immer::flex_vector<Identifier>::const_iterator last) {
+  const auto first_position = static_cast<std::size_t>(first - ids.begin());
+  const auto count = static_cast<std::size_t>(last - first);
+  return ids.drop(first_position).take(count);
+}
+
+// @brief Resolves the identifiers of an index into the elements they refer to.
+//
+// The view keeps its own copies of @p ids and @p elements. Both copies are O(1),
+// and later writes to the network do not invalidate the view.
+template <typename Elements>
+auto ResolveIndex(immer::flex_vector<Identifier> ids, Elements elements) {
+  const auto size = ids.size();
+  return ranges::views::iota(std::size_t{0}, size) |
+         ranges::views::transform(
+             [ids = std::move(ids), elements = std::move(elements)](std::size_t i) { return elements.at(ids[i]); });
 }
 
 // Removes every occurrence of `id`, keeping the order of the remaining ids.
@@ -107,9 +165,9 @@ class DynamicBayesianNetwork_<T>::Implementation {
   immer::map<Identifier, std::shared_ptr<const Constraint_<T>>> constraints_;
   immer::map<Identifier, std::shared_ptr<const AbstractValue>> values_;
 
-  std::unordered_map<std::string, std::set<Identifier, TimeAwareIdentifierCompare>> variable_indices_;
-  std::unordered_map<std::string, std::set<Identifier, TimeAwareIdentifierCompare>> constraint_indices_;
-  std::unordered_map<std::string, std::set<Identifier, TimeAwareIdentifierCompare>> value_indices_;
+  immer::map<std::string, immer::flex_vector<Identifier>> variable_indices_;
+  immer::map<std::string, immer::flex_vector<Identifier>> constraint_indices_;
+  immer::map<std::string, immer::flex_vector<Identifier>> value_indices_;
 };
 
 template <typename T>
@@ -129,11 +187,11 @@ std::shared_ptr<const Variable_<T>> DynamicBayesianNetwork_<T>::GetVariable(cons
 
 template <typename T>
 std::shared_ptr<const Variable_<T>> DynamicBayesianNetwork_<T>::GetLatestVariable(std::string_view name) const {
-  auto index_it = impl_->variable_indices_.find(std::string{name});
-  if (index_it == impl_->variable_indices_.end() || index_it->second.empty()) {
+  const auto* index = impl_->variable_indices_.find(std::string{name});
+  if (index == nullptr || index->empty()) {
     return nullptr;
   }
-  auto var_it = impl_->variables_.find(*index_it->second.rbegin());
+  auto var_it = impl_->variables_.find(index->back());
   return var_it != nullptr ? *var_it : nullptr;
 }
 
@@ -145,13 +203,12 @@ std::shared_ptr<const Variable_<T>> DynamicBayesianNetwork_<T>::GetLatestVariabl
 template <typename T>
 std::shared_ptr<const Variable_<T>> DynamicBayesianNetwork_<T>::GetLatestVariable(std::string_view name, TimePoint time)
     const {
-  auto index_it = impl_->variable_indices_.find(std::string{name});
-  if (index_it == impl_->variable_indices_.end()) {
+  const auto* index = impl_->variable_indices_.find(std::string{name});
+  if (index == nullptr) {
     return nullptr;
   }
-  const auto& index = index_it->second;
-  auto it = index.upper_bound(time);
-  if (it == index.begin()) {
+  auto it = std::upper_bound(index->begin(), index->end(), time, TimeAwareIdentifierCompare{});
+  if (it == index->begin()) {
     return nullptr;
   }
   auto var_it = impl_->variables_.find(*std::prev(it));
@@ -160,11 +217,11 @@ std::shared_ptr<const Variable_<T>> DynamicBayesianNetwork_<T>::GetLatestVariabl
 
 template <typename T>
 std::shared_ptr<const Variable_<T>> DynamicBayesianNetwork_<T>::GetEarliestVariable(std::string_view name) const {
-  auto index_it = impl_->variable_indices_.find(std::string{name});
-  if (index_it == impl_->variable_indices_.end() || index_it->second.empty()) {
+  const auto* index = impl_->variable_indices_.find(std::string{name});
+  if (index == nullptr || index->empty()) {
     return nullptr;
   }
-  auto var_it = impl_->variables_.find(*index_it->second.begin());
+  auto var_it = impl_->variables_.find(index->front());
   return var_it != nullptr ? *var_it : nullptr;
 }
 
@@ -176,12 +233,11 @@ single_pass_view<std::shared_ptr<const Variable_<T>>> DynamicBayesianNetwork_<T>
 template <typename T>
 single_pass_view<std::shared_ptr<const Variable_<T>>> DynamicBayesianNetwork_<T>::GetVariables(
     std::string_view name) const {
-  auto index_it = impl_->variable_indices_.find(std::string{name});
-  if (index_it == impl_->variable_indices_.end()) {
+  const auto* index = impl_->variable_indices_.find(std::string{name});
+  if (index == nullptr) {
     return {};
   }
-  const auto& index = index_it->second;
-  return index | ranges::views::transform([this](const Identifier& id) { return impl_->variables_.at(id); });
+  return ResolveIndex(*index, impl_->variables_);
 }
 
 template <typename T>
@@ -194,14 +250,12 @@ template <typename T>
 single_pass_view<std::shared_ptr<const Variable_<T>>> DynamicBayesianNetwork_<T>::GetVariables(
     std::string_view name,
     const TimeInterval& interval) const {
-  auto index_it = impl_->variable_indices_.find(std::string{name});
-  if (index_it == impl_->variable_indices_.end()) {
+  const auto* index = impl_->variable_indices_.find(std::string{name});
+  if (index == nullptr) {
     return {};
   }
-  const auto& index = index_it->second;
-  auto [first, last] = make_index_range(index, interval);
-  return ranges::make_subrange(first, last) |
-         ranges::views::transform([this](const Identifier& id) { return impl_->variables_.at(id); });
+  const auto [first, last] = make_index_range(*index, interval);
+  return ResolveIndex(Slice(*index, first, last), impl_->variables_);
 }
 
 // Constraint implementations
@@ -213,12 +267,11 @@ std::shared_ptr<const Constraint_<T>> DynamicBayesianNetwork_<T>::GetConstraint(
 
 template <typename T>
 std::shared_ptr<const Constraint_<T>> DynamicBayesianNetwork_<T>::GetLatestConstraint(std::string_view name) const {
-  auto index_it = impl_->constraint_indices_.find(std::string{name});
-  if (index_it == impl_->constraint_indices_.end() || index_it->second.empty()) {
+  const auto* index = impl_->constraint_indices_.find(std::string{name});
+  if (index == nullptr || index->empty()) {
     return nullptr;
   }
-  const auto& index = index_it->second;
-  auto constraint_it = impl_->constraints_.find(*index.rbegin());
+  auto constraint_it = impl_->constraints_.find(index->back());
   return constraint_it != nullptr ? *constraint_it : nullptr;
 }
 
@@ -231,13 +284,12 @@ template <typename T>
 std::shared_ptr<const Constraint_<T>> DynamicBayesianNetwork_<T>::GetLatestConstraint(
     std::string_view name,
     TimePoint time) const {
-  auto index_it = impl_->constraint_indices_.find(std::string{name});
-  if (index_it == impl_->constraint_indices_.end()) {
+  const auto* index = impl_->constraint_indices_.find(std::string{name});
+  if (index == nullptr) {
     return nullptr;
   }
-  const auto& index = index_it->second;
-  auto it = index.upper_bound(time);
-  if (it == index.begin()) {
+  auto it = std::upper_bound(index->begin(), index->end(), time, TimeAwareIdentifierCompare{});
+  if (it == index->begin()) {
     return nullptr;
   }
   auto constraint_it = impl_->constraints_.find(*std::prev(it));
@@ -252,12 +304,11 @@ single_pass_view<std::shared_ptr<const Constraint_<T>>> DynamicBayesianNetwork_<
 template <typename T>
 single_pass_view<std::shared_ptr<const Constraint_<T>>> DynamicBayesianNetwork_<T>::GetConstraints(
     std::string_view name) const {
-  auto index_it = impl_->constraint_indices_.find(std::string{name});
-  if (index_it == impl_->constraint_indices_.end()) {
+  const auto* index = impl_->constraint_indices_.find(std::string{name});
+  if (index == nullptr) {
     return {};
   }
-  return index_it->second |
-         ranges::views::transform([this](const Identifier& id) { return impl_->constraints_.at(id); });
+  return ResolveIndex(*index, impl_->constraints_);
 }
 
 template <typename T>
@@ -270,14 +321,12 @@ template <typename T>
 single_pass_view<std::shared_ptr<const Constraint_<T>>> DynamicBayesianNetwork_<T>::GetConstraints(
     std::string_view name,
     const TimeInterval& interval) const {
-  auto index_it = impl_->constraint_indices_.find(std::string{name});
-  if (index_it == impl_->constraint_indices_.end()) {
+  const auto* index = impl_->constraint_indices_.find(std::string{name});
+  if (index == nullptr) {
     return {};
   }
-  const auto& index = index_it->second;
-  auto [first, last] = make_index_range(index, interval);
-  return ranges::make_subrange(first, last) |
-         ranges::views::transform([this](const Identifier& id) { return impl_->constraints_.at(id); });
+  const auto [first, last] = make_index_range(*index, interval);
+  return ResolveIndex(Slice(*index, first, last), impl_->constraints_);
 }
 
 template <typename T>
@@ -343,11 +392,11 @@ std::shared_ptr<const AbstractValue> DynamicBayesianNetwork_<T>::GetValue(const 
 
 template <typename T>
 std::shared_ptr<const AbstractValue> DynamicBayesianNetwork_<T>::GetLatestValue(std::string_view name) const {
-  auto index_it = impl_->value_indices_.find(std::string{name});
-  if (index_it == impl_->value_indices_.end() || index_it->second.empty()) {
+  const auto* index = impl_->value_indices_.find(std::string{name});
+  if (index == nullptr || index->empty()) {
     return nullptr;
   }
-  auto value_it = impl_->values_.find(*index_it->second.rbegin());
+  auto value_it = impl_->values_.find(index->back());
   return value_it != nullptr ? *value_it : nullptr;
 }
 
@@ -359,13 +408,12 @@ std::shared_ptr<const AbstractValue> DynamicBayesianNetwork_<T>::GetLatestValue(
 template <typename T>
 std::shared_ptr<const AbstractValue> DynamicBayesianNetwork_<T>::GetLatestValue(std::string_view name, TimePoint time)
     const {
-  auto index_it = impl_->value_indices_.find(std::string{name});
-  if (index_it == impl_->value_indices_.end()) {
+  const auto* index = impl_->value_indices_.find(std::string{name});
+  if (index == nullptr) {
     return nullptr;
   }
-  const auto& index = index_it->second;
-  auto it = index.upper_bound(time);
-  if (it == index.begin()) {
+  auto it = std::upper_bound(index->begin(), index->end(), time, TimeAwareIdentifierCompare{});
+  if (it == index->begin()) {
     return nullptr;
   }
   auto value_it = impl_->values_.find(*std::prev(it));
@@ -380,11 +428,11 @@ single_pass_view<std::shared_ptr<const AbstractValue>> DynamicBayesianNetwork_<T
 template <typename T>
 single_pass_view<std::shared_ptr<const AbstractValue>> DynamicBayesianNetwork_<T>::GetValues(
     std::string_view name) const {
-  auto index_it = impl_->value_indices_.find(std::string{name});
-  if (index_it == impl_->value_indices_.end()) {
+  const auto* index = impl_->value_indices_.find(std::string{name});
+  if (index == nullptr) {
     return {};
   }
-  return index_it->second | ranges::views::transform([this](const Identifier& id) { return impl_->values_.at(id); });
+  return ResolveIndex(*index, impl_->values_);
 }
 
 template <typename T>
@@ -397,14 +445,12 @@ template <typename T>
 single_pass_view<std::shared_ptr<const AbstractValue>> DynamicBayesianNetwork_<T>::GetValues(
     std::string_view name,
     const TimeInterval& interval) const {
-  auto index_it = impl_->value_indices_.find(std::string{name});
-  if (index_it == impl_->value_indices_.end()) {
+  const auto* index = impl_->value_indices_.find(std::string{name});
+  if (index == nullptr) {
     return {};
   }
-  const auto& index = index_it->second;
-  auto [first, last] = make_index_range(index, interval);
-  return ranges::make_subrange(first, last) |
-         ranges::views::transform([this](const Identifier& id) { return impl_->values_.at(id); });
+  const auto [first, last] = make_index_range(*index, interval);
+  return ResolveIndex(Slice(*index, first, last), impl_->values_);
 }
 
 template <typename T>
@@ -415,8 +461,11 @@ Result DynamicBayesianNetwork_<T>::Add(std::shared_ptr<const Variable_<T>> varia
   }
   impl_->incoming_adjacency_list_ = impl_->incoming_adjacency_list_.set(id, {});
   impl_->outgoing_adjacency_list_ = impl_->outgoing_adjacency_list_.set(id, {});
-  impl_->variable_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].insert(id);
-  impl_->variable_indices_[id.name].insert(id);
+  impl_->variable_indices_ = impl_->variable_indices_.update(
+      std::string{DynamicBayesianNetwork_<T>::kDefaultName},
+      [&id](auto ids) { return WithSortedId(std::move(ids), id); });
+  impl_->variable_indices_ =
+      impl_->variable_indices_.update(id.name, [&id](auto ids) { return WithSortedId(std::move(ids), id); });
   impl_->variables_ = impl_->variables_.set(id, variable);
   return Ok();
 }
@@ -451,8 +500,11 @@ Result DynamicBayesianNetwork_<T>::Add(std::shared_ptr<const Constraint_<T>> con
           impl_->incoming_adjacency_list_.update(variable_id, [&id](auto ids) { return std::move(ids).push_back(id); });
     }
   }
-  impl_->constraint_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].insert(id);
-  impl_->constraint_indices_[id.name].insert(id);
+  impl_->constraint_indices_ = impl_->constraint_indices_.update(
+      std::string{DynamicBayesianNetwork_<T>::kDefaultName},
+      [&id](auto ids) { return WithSortedId(std::move(ids), id); });
+  impl_->constraint_indices_ =
+      impl_->constraint_indices_.update(id.name, [&id](auto ids) { return WithSortedId(std::move(ids), id); });
   impl_->constraints_ = impl_->constraints_.set(id, constraint);
   return Ok();
 }
@@ -463,8 +515,11 @@ Result DynamicBayesianNetwork_<T>::Add(std::shared_ptr<const AbstractValue> valu
   if (impl_->values_.count(id) > 0) {
     return Err(Error::kFailure, fmt::format("value '{}' already exists in the network", id.name));
   }
-  impl_->value_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].insert(id);
-  impl_->value_indices_[id.name].insert(id);
+  impl_->value_indices_ = impl_->value_indices_.update(
+      std::string{DynamicBayesianNetwork_<T>::kDefaultName},
+      [&id](auto ids) { return WithSortedId(std::move(ids), id); });
+  impl_->value_indices_ =
+      impl_->value_indices_.update(id.name, [&id](auto ids) { return WithSortedId(std::move(ids), id); });
   impl_->values_ = impl_->values_.set(id, value);
   return Ok();
 }
@@ -484,8 +539,11 @@ Result_<std::shared_ptr<const Variable_<T>>> DynamicBayesianNetwork_<T>::MaybeAd
   }
   impl_->incoming_adjacency_list_ = impl_->incoming_adjacency_list_.set(id, {});
   impl_->outgoing_adjacency_list_ = impl_->outgoing_adjacency_list_.set(id, {});
-  impl_->variable_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].insert(id);
-  impl_->variable_indices_[id.name].insert(id);
+  impl_->variable_indices_ = impl_->variable_indices_.update(
+      std::string{DynamicBayesianNetwork_<T>::kDefaultName},
+      [&id](auto ids) { return WithSortedId(std::move(ids), id); });
+  impl_->variable_indices_ =
+      impl_->variable_indices_.update(id.name, [&id](auto ids) { return WithSortedId(std::move(ids), id); });
   impl_->variables_ = impl_->variables_.set(id, variable);
   return variable;
 }
@@ -529,8 +587,11 @@ Result_<std::shared_ptr<const Constraint_<T>>> DynamicBayesianNetwork_<T>::Maybe
           impl_->incoming_adjacency_list_.update(variable_id, [&id](auto ids) { return std::move(ids).push_back(id); });
     }
   }
-  impl_->constraint_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].insert(id);
-  impl_->constraint_indices_[id.name].insert(id);
+  impl_->constraint_indices_ = impl_->constraint_indices_.update(
+      std::string{DynamicBayesianNetwork_<T>::kDefaultName},
+      [&id](auto ids) { return WithSortedId(std::move(ids), id); });
+  impl_->constraint_indices_ =
+      impl_->constraint_indices_.update(id.name, [&id](auto ids) { return WithSortedId(std::move(ids), id); });
   impl_->constraints_ = impl_->constraints_.set(id, constraint);
   return constraint;
 }
@@ -547,8 +608,11 @@ Result_<std::shared_ptr<const AbstractValue>> DynamicBayesianNetwork_<T>::MaybeA
     }
     return *it;
   }
-  impl_->value_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].insert(id);
-  impl_->value_indices_[id.name].insert(id);
+  impl_->value_indices_ = impl_->value_indices_.update(
+      std::string{DynamicBayesianNetwork_<T>::kDefaultName},
+      [&id](auto ids) { return WithSortedId(std::move(ids), id); });
+  impl_->value_indices_ =
+      impl_->value_indices_.update(id.name, [&id](auto ids) { return WithSortedId(std::move(ids), id); });
   impl_->values_ = impl_->values_.set(id, value);
   return value;
 }
@@ -598,8 +662,11 @@ Result DynamicBayesianNetwork_<T>::Remove(std::shared_ptr<const Variable_<T>> va
   BELUGA_ESTIMATION_DEMAND(impl_->outgoing_adjacency_list_.at(id).empty(), "variable has outgoing constraints");
   impl_->incoming_adjacency_list_ = impl_->incoming_adjacency_list_.erase(id);
   impl_->outgoing_adjacency_list_ = impl_->outgoing_adjacency_list_.erase(id);
-  impl_->variable_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].erase(id);
-  impl_->variable_indices_[id.name].erase(id);
+  impl_->variable_indices_ = impl_->variable_indices_.update(
+      std::string{DynamicBayesianNetwork_<T>::kDefaultName},
+      [&id](auto ids) { return WithoutSortedId(std::move(ids), id); });
+  impl_->variable_indices_ =
+      impl_->variable_indices_.update(id.name, [&id](auto ids) { return WithoutSortedId(std::move(ids), id); });
   impl_->variables_ = impl_->variables_.erase(id);
   return Ok();
 }
@@ -627,8 +694,11 @@ Result DynamicBayesianNetwork_<T>::Remove(std::shared_ptr<const Constraint_<T>> 
           variable_id, [&id](auto ids) { return WithoutId(std::move(ids), id); });
     }
   }
-  impl_->constraint_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].erase(id);
-  impl_->constraint_indices_[id.name].erase(id);
+  impl_->constraint_indices_ = impl_->constraint_indices_.update(
+      std::string{DynamicBayesianNetwork_<T>::kDefaultName},
+      [&id](auto ids) { return WithoutSortedId(std::move(ids), id); });
+  impl_->constraint_indices_ =
+      impl_->constraint_indices_.update(id.name, [&id](auto ids) { return WithoutSortedId(std::move(ids), id); });
   impl_->constraints_ = impl_->constraints_.erase(id);
   return Ok();
 }
@@ -639,8 +709,11 @@ Result DynamicBayesianNetwork_<T>::Remove(std::shared_ptr<const AbstractValue> v
   if (impl_->values_.count(id) == 0) {
     return Err(Error::kFailure, fmt::format("value '{}' does not exist in the network", id.name));
   }
-  impl_->value_indices_[std::string{DynamicBayesianNetwork_<T>::kDefaultName}].erase(id);
-  impl_->value_indices_[id.name].erase(id);
+  impl_->value_indices_ = impl_->value_indices_.update(
+      std::string{DynamicBayesianNetwork_<T>::kDefaultName},
+      [&id](auto ids) { return WithoutSortedId(std::move(ids), id); });
+  impl_->value_indices_ =
+      impl_->value_indices_.update(id.name, [&id](auto ids) { return WithoutSortedId(std::move(ids), id); });
   impl_->values_ = impl_->values_.erase(id);
   return Ok();
 }
@@ -649,9 +722,9 @@ template <typename T>
 void DynamicBayesianNetwork_<T>::Clear() {
   impl_->incoming_adjacency_list_ = {};
   impl_->outgoing_adjacency_list_ = {};
-  impl_->variable_indices_.clear();
-  impl_->constraint_indices_.clear();
-  impl_->value_indices_.clear();
+  impl_->variable_indices_ = {};
+  impl_->constraint_indices_ = {};
+  impl_->value_indices_ = {};
   impl_->variables_ = {};
   impl_->constraints_ = {};
   impl_->values_ = {};
