@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_RANGES_HPP
+#define BELUGA_ESTIMATION_COMMON_RANGES_HPP
 
 /**
  * @file
@@ -74,6 +75,7 @@ namespace beluga_estimation {
  * @endcode
  */
 template <typename Rng>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class transpose_view : public ranges::view_interface<transpose_view<Rng>> {
   using InnerRng = ranges::range_value_t<Rng>;
 
@@ -250,6 +252,7 @@ class transpose_view : public ranges::view_interface<transpose_view<Rng>> {
  * @endcode
  */
 template <typename Rng>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class materialized_transpose_view : public ranges::view_interface<materialized_transpose_view<Rng>> {
   using InnerRng = ranges::range_value_t<Rng>;
   using Row = std::vector<ranges::range_value_t<InnerRng>>;
@@ -382,3 +385,5 @@ inline constexpr ranges::views::view_closure<detail::materialized_transpose_fn> 
 }  // namespace views
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMMON_RANGES_HPP

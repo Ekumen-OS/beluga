@@ -27,29 +27,29 @@
 
 namespace {
 
-TEST(ImuConstraint2_Test, ComputeLogLikelihood) {
+TEST(ImuConstraint2Test, ComputeLogLikelihood) {
   beluga_estimation::RawImuMeasurement2D<double> meas;
   meas.linear_acceleration = Eigen::Vector2d(1.0, 0.0);
   meas.angular_velocity = M_PI / 4.0;
   meas.linear_acceleration_covariance = Eigen::Matrix2d::Identity() * 0.1;
   meas.angular_velocity_variance = 0.1;
 
-  beluga_estimation::TimePoint t0{};
-  beluga_estimation::TimePoint t1 = t0 + std::chrono::seconds(1);
+  const beluga_estimation::TimePoint t0{};
+  const beluga_estimation::TimePoint t1 = t0 + std::chrono::seconds(1);
   beluga_estimation::ImuConstraint2_<double>::Variables vars{
       beluga_estimation::Identifier{"pose_k", t0}, beluga_estimation::Identifier{"vel_k", t0},
       beluga_estimation::Identifier{"pose_kp1", t1}, beluga_estimation::Identifier{"vel_kp1", t1},
       beluga_estimation::Identifier{"bias_k", t0}};
 
-  beluga_estimation::ImuConstraint2_<double> constraint(
+  const beluga_estimation::ImuConstraint2_<double> constraint(
       beluga_estimation::Identifier{"imu_step_factor"}, std::move(vars), meas);
 
   // conditioning (k): pose, vel, bias
   beluga_estimation::VectorXd pose_k_vec = beluga_estimation::VectorXd::Zero(4);
   beluga_estimation::Map<beluga_estimation::SE2<double>>(pose_k_vec.data()) =
       beluga_estimation::SE2<double>(beluga_estimation::SO2<double>(0.0), Eigen::Vector2d(0.0, 0.0));
-  beluga_estimation::VectorXd vel_k_vec = beluga_estimation::Vector2d(1.0, 0.0);
-  beluga_estimation::VectorXd bias_k_vec = beluga_estimation::Vector3d::Zero();
+  const beluga_estimation::VectorXd vel_k_vec = beluga_estimation::Vector2d(1.0, 0.0);
+  const beluga_estimation::VectorXd bias_k_vec = beluga_estimation::Vector3d::Zero();
 
   const std::vector<beluga_estimation::VectorXd> cond_values = {pose_k_vec, vel_k_vec, bias_k_vec};
 
@@ -57,45 +57,45 @@ TEST(ImuConstraint2_Test, ComputeLogLikelihood) {
   beluga_estimation::VectorXd pose_kp1_vec = beluga_estimation::VectorXd::Zero(4);
   beluga_estimation::Map<beluga_estimation::SE2<double>>(pose_kp1_vec.data()) =
       beluga_estimation::SE2<double>(beluga_estimation::SO2<double>(M_PI / 4.0), Eigen::Vector2d(1.5, 0.0));
-  beluga_estimation::VectorXd vel_kp1_vec = beluga_estimation::Vector2d(2.0, 0.0);
+  const beluga_estimation::VectorXd vel_kp1_vec = beluga_estimation::Vector2d(2.0, 0.0);
 
   const std::vector<beluga_estimation::VectorXd> dep_values = {pose_kp1_vec, vel_kp1_vec};
 
-  double perfect_ll =
+  const double perfect_ll =
       constraint.ComputeLogLikelihood(beluga_estimation::to_view(dep_values), beluga_estimation::to_view(cond_values));
 
   // dependent (k+1): imperfect match in velocity
-  beluga_estimation::VectorXd vel_kp1_err_vec = beluga_estimation::Vector2d(2.5, 0.0);
+  const beluga_estimation::VectorXd vel_kp1_err_vec = beluga_estimation::Vector2d(2.5, 0.0);
   const std::vector<beluga_estimation::VectorXd> dep_err_values = {pose_kp1_vec, vel_kp1_err_vec};
 
-  double error_ll = constraint.ComputeLogLikelihood(
+  const double error_ll = constraint.ComputeLogLikelihood(
       beluga_estimation::to_view(dep_err_values), beluga_estimation::to_view(cond_values));
 
   EXPECT_GT(perfect_ll, error_ll);
 }
 
-TEST(ImuConstraint2_Test, CalcMean) {
+TEST(ImuConstraint2Test, CalcMean) {
   beluga_estimation::RawImuMeasurement2D<double> meas;
   meas.linear_acceleration = Eigen::Vector2d(1.0, 0.0);
   meas.angular_velocity = M_PI / 4.0;
   meas.linear_acceleration_covariance = Eigen::Matrix2d::Identity() * 0.1;
   meas.angular_velocity_variance = 0.1;
 
-  beluga_estimation::TimePoint t0{};
-  beluga_estimation::TimePoint t1 = t0 + std::chrono::seconds(1);
+  const beluga_estimation::TimePoint t0{};
+  const beluga_estimation::TimePoint t1 = t0 + std::chrono::seconds(1);
   beluga_estimation::ImuConstraint2_<double>::Variables vars{
       beluga_estimation::Identifier{"pose_k", t0}, beluga_estimation::Identifier{"vel_k", t0},
       beluga_estimation::Identifier{"pose_kp1", t1}, beluga_estimation::Identifier{"vel_kp1", t1},
       beluga_estimation::Identifier{"bias_k", t0}};
 
-  beluga_estimation::ImuConstraint2_<double> constraint(
+  const beluga_estimation::ImuConstraint2_<double> constraint(
       beluga_estimation::Identifier{"imu_step_factor"}, std::move(vars), meas);
 
   beluga_estimation::VectorXd pose_k_vec = beluga_estimation::VectorXd::Zero(4);
   beluga_estimation::Map<beluga_estimation::SE2<double>>(pose_k_vec.data()) =
       beluga_estimation::SE2<double>(beluga_estimation::SO2<double>(0.0), Eigen::Vector2d(0.0, 0.0));
-  beluga_estimation::VectorXd vel_k_vec = beluga_estimation::Vector2d(1.0, 0.0);
-  beluga_estimation::VectorXd bias_k_vec = beluga_estimation::Vector3d::Zero();
+  const beluga_estimation::VectorXd vel_k_vec = beluga_estimation::Vector2d(1.0, 0.0);
+  const beluga_estimation::VectorXd bias_k_vec = beluga_estimation::Vector3d::Zero();
 
   const std::vector<beluga_estimation::VectorXd> cond_values = {pose_k_vec, vel_k_vec, bias_k_vec};
 
@@ -112,21 +112,21 @@ TEST(ImuConstraint2_Test, CalcMean) {
   EXPECT_NEAR(vel_pred.y(), 0.0, 1e-6);
 }
 
-TEST(ImuConstraint2_Test, CalcCovariance) {
+TEST(ImuConstraint2Test, CalcCovariance) {
   beluga_estimation::RawImuMeasurement2D<double> meas;
   meas.linear_acceleration = Eigen::Vector2d(1.0, 0.0);
   meas.angular_velocity = M_PI / 4.0;
   meas.linear_acceleration_covariance = Eigen::Matrix2d::Identity() * 0.1;
   meas.angular_velocity_variance = 0.1;
 
-  beluga_estimation::TimePoint t0{};
-  beluga_estimation::TimePoint t1 = t0 + std::chrono::seconds(1);
+  const beluga_estimation::TimePoint t0{};
+  const beluga_estimation::TimePoint t1 = t0 + std::chrono::seconds(1);
   beluga_estimation::ImuConstraint2_<double>::Variables vars{
       beluga_estimation::Identifier{"pose_k", t0}, beluga_estimation::Identifier{"vel_k", t0},
       beluga_estimation::Identifier{"pose_kp1", t1}, beluga_estimation::Identifier{"vel_kp1", t1},
       beluga_estimation::Identifier{"bias_k", t0}};
 
-  beluga_estimation::ImuConstraint2_<double> constraint(
+  const beluga_estimation::ImuConstraint2_<double> constraint(
       beluga_estimation::Identifier{"imu_step_factor"}, std::move(vars), meas);
 
   const std::vector<beluga_estimation::VectorXd> dummy_conditioning;
@@ -141,35 +141,35 @@ TEST(ImuConstraint2_Test, CalcCovariance) {
   }
 }
 
-TEST(ImuConstraint2_Test, CalcResidual) {
+TEST(ImuConstraint2Test, CalcResidual) {
   beluga_estimation::RawImuMeasurement2D<double> meas;
   meas.linear_acceleration = Eigen::Vector2d(1.0, 0.0);
   meas.angular_velocity = M_PI / 4.0;
   meas.linear_acceleration_covariance = Eigen::Matrix2d::Identity() * 0.1;
   meas.angular_velocity_variance = 0.1;
 
-  beluga_estimation::TimePoint t0{};
-  beluga_estimation::TimePoint t1 = t0 + std::chrono::seconds(1);
+  const beluga_estimation::TimePoint t0{};
+  const beluga_estimation::TimePoint t1 = t0 + std::chrono::seconds(1);
   beluga_estimation::ImuConstraint2_<double>::Variables vars{
       beluga_estimation::Identifier{"pose_k", t0}, beluga_estimation::Identifier{"vel_k", t0},
       beluga_estimation::Identifier{"pose_kp1", t1}, beluga_estimation::Identifier{"vel_kp1", t1},
       beluga_estimation::Identifier{"bias_k", t0}};
 
-  beluga_estimation::ImuConstraint2_<double> constraint(
+  const beluga_estimation::ImuConstraint2_<double> constraint(
       beluga_estimation::Identifier{"imu_step_factor"}, std::move(vars), meas);
 
   beluga_estimation::VectorXd pose_k_vec = beluga_estimation::VectorXd::Zero(4);
   beluga_estimation::Map<beluga_estimation::SE2<double>>(pose_k_vec.data()) =
       beluga_estimation::SE2<double>(beluga_estimation::SO2<double>(0.0), Eigen::Vector2d(0.0, 0.0));
-  beluga_estimation::VectorXd vel_k_vec = beluga_estimation::Vector2d(1.0, 0.0);
-  beluga_estimation::VectorXd bias_k_vec = beluga_estimation::Vector3d::Zero();
+  const beluga_estimation::VectorXd vel_k_vec = beluga_estimation::Vector2d(1.0, 0.0);
+  const beluga_estimation::VectorXd bias_k_vec = beluga_estimation::Vector3d::Zero();
 
   const std::vector<beluga_estimation::VectorXd> cond_values = {pose_k_vec, vel_k_vec, bias_k_vec};
 
   beluga_estimation::VectorXd pose_kp1_vec = beluga_estimation::VectorXd::Zero(4);
   beluga_estimation::Map<beluga_estimation::SE2<double>>(pose_kp1_vec.data()) =
       beluga_estimation::SE2<double>(beluga_estimation::SO2<double>(M_PI / 4.0), Eigen::Vector2d(1.5, 0.0));
-  beluga_estimation::VectorXd vel_kp1_vec = beluga_estimation::Vector2d(2.0, 0.0);
+  const beluga_estimation::VectorXd vel_kp1_vec = beluga_estimation::Vector2d(2.0, 0.0);
 
   const std::vector<beluga_estimation::VectorXd> dep_values = {pose_kp1_vec, vel_kp1_vec};
 
@@ -188,7 +188,7 @@ TEST(ImuConstraint2_Test, CalcResidual) {
   }
 
   // Introduce an error in velocity
-  beluga_estimation::VectorXd vel_kp1_err_vec = beluga_estimation::Vector2d(2.5, 0.0);
+  const beluga_estimation::VectorXd vel_kp1_err_vec = beluga_estimation::Vector2d(2.5, 0.0);
   const std::vector<beluga_estimation::VectorXd> dep_err_values = {pose_kp1_vec, vel_kp1_err_vec};
 
   constraint.CalcResidual(
@@ -199,27 +199,27 @@ TEST(ImuConstraint2_Test, CalcResidual) {
   EXPECT_NEAR(actual_residual[3], 0.5, 1e-6);
 }
 
-TEST(ImuConstraint2_Test, OptionalBias) {
+TEST(ImuConstraint2Test, OptionalBias) {
   beluga_estimation::RawImuMeasurement2D<double> meas;
   meas.linear_acceleration = Eigen::Vector2d(1.0, 0.0);
   meas.angular_velocity = M_PI / 4.0;
   meas.linear_acceleration_covariance = Eigen::Matrix2d::Identity() * 0.1;
   meas.angular_velocity_variance = 0.1;
 
-  beluga_estimation::TimePoint t0{};
-  beluga_estimation::TimePoint t1 = t0 + std::chrono::seconds(1);
+  const beluga_estimation::TimePoint t0{};
+  const beluga_estimation::TimePoint t1 = t0 + std::chrono::seconds(1);
   // Setup constraint specifically with only 2 conditioning variables (no bias tracking)
   beluga_estimation::ImuConstraint2_<double>::Variables vars{
       beluga_estimation::Identifier{"pose_k", t0}, beluga_estimation::Identifier{"vel_k", t0},
       beluga_estimation::Identifier{"pose_kp1", t1}, beluga_estimation::Identifier{"vel_kp1", t1}};
 
-  beluga_estimation::ImuConstraint2_<double> constraint(
+  const beluga_estimation::ImuConstraint2_<double> constraint(
       beluga_estimation::Identifier{"imu_step_factor"}, std::move(vars), meas);
 
   beluga_estimation::VectorXd pose_k_vec = beluga_estimation::VectorXd::Zero(4);
   beluga_estimation::Map<beluga_estimation::SE2<double>>(pose_k_vec.data()) =
       beluga_estimation::SE2<double>(beluga_estimation::SO2<double>(0.0), Eigen::Vector2d(0.0, 0.0));
-  beluga_estimation::VectorXd vel_k_vec = beluga_estimation::Vector2d(1.0, 0.0);
+  const beluga_estimation::VectorXd vel_k_vec = beluga_estimation::Vector2d(1.0, 0.0);
 
   const std::vector<beluga_estimation::VectorXd> cond_values = {pose_k_vec, vel_k_vec};
 
@@ -237,25 +237,25 @@ TEST(ImuConstraint2_Test, OptionalBias) {
   EXPECT_NEAR(vel_pred.y(), 0.0, 1e-6);
 }
 
-TEST(ImuConstraint2_Test, CalcMeanJacobian) {
+TEST(ImuConstraint2Test, CalcMeanJacobian) {
   beluga_estimation::RawImuMeasurement2D<double> meas;
   meas.linear_acceleration = Eigen::Vector2d(1.0, 0.0);
   meas.angular_velocity = M_PI / 4.0;
   meas.linear_acceleration_covariance = Eigen::Matrix2d::Identity() * 0.1;
   meas.angular_velocity_variance = 0.1;
 
-  beluga_estimation::TimePoint t0{};
-  beluga_estimation::TimePoint t1 = t0 + std::chrono::seconds(1);
+  const beluga_estimation::TimePoint t0{};
+  const beluga_estimation::TimePoint t1 = t0 + std::chrono::seconds(1);
   beluga_estimation::ImuConstraint2_<double>::Variables vars{
       beluga_estimation::Identifier{"pose_k", t0}, beluga_estimation::Identifier{"vel_k", t0},
       beluga_estimation::Identifier{"pose_kp1", t1}, beluga_estimation::Identifier{"vel_kp1", t1},
       beluga_estimation::Identifier{"bias_k", t0}};
 
-  beluga_estimation::ImuConstraint2_<double> constraint(
+  const beluga_estimation::ImuConstraint2_<double> constraint(
       beluga_estimation::Identifier{"imu_step_factor"}, std::move(vars), meas);
 
-  beluga_estimation::SE2<double> pose_k(beluga_estimation::SO2<double>(0.0), Eigen::Vector2d(0.0, 0.0));
-  Eigen::Vector2d vel_k(1.0, 0.0);
+  const beluga_estimation::SE2<double> pose_k(beluga_estimation::SO2<double>(0.0), Eigen::Vector2d(0.0, 0.0));
+  const Eigen::Vector2d vel_k(1.0, 0.0);
   Eigen::Vector3d bias_k(0.0, 0.0, 0.0);
 
   beluga_estimation::SE2<double> pose_pred;
@@ -272,29 +272,29 @@ TEST(ImuConstraint2_Test, CalcMeanJacobian) {
   EXPECT_DOUBLE_EQ(jacobian(2, 5), -1.0);
 }
 
-TEST(ImuConstraint2_Test, CalcResidualJacobian) {
+TEST(ImuConstraint2Test, CalcResidualJacobian) {
   beluga_estimation::RawImuMeasurement2D<double> meas;
   meas.linear_acceleration = Eigen::Vector2d(1.0, 0.0);
   meas.angular_velocity = M_PI / 4.0;
   meas.linear_acceleration_covariance = Eigen::Matrix2d::Identity() * 0.1;
   meas.angular_velocity_variance = 0.1;
 
-  beluga_estimation::TimePoint t0{};
-  beluga_estimation::TimePoint t1 = t0 + std::chrono::seconds(1);
+  const beluga_estimation::TimePoint t0{};
+  const beluga_estimation::TimePoint t1 = t0 + std::chrono::seconds(1);
   beluga_estimation::ImuConstraint2_<double>::Variables vars{
       beluga_estimation::Identifier{"pose_k", t0}, beluga_estimation::Identifier{"vel_k", t0},
       beluga_estimation::Identifier{"pose_kp1", t1}, beluga_estimation::Identifier{"vel_kp1", t1},
       beluga_estimation::Identifier{"bias_k", t0}};
 
-  beluga_estimation::ImuConstraint2_<double> constraint(
+  const beluga_estimation::ImuConstraint2_<double> constraint(
       beluga_estimation::Identifier{"imu_step_factor"}, std::move(vars), meas);
 
-  beluga_estimation::SE2<double> pose_k(beluga_estimation::SO2<double>(0.0), Eigen::Vector2d(0.0, 0.0));
-  Eigen::Vector2d vel_k(1.0, 0.0);
+  const beluga_estimation::SE2<double> pose_k(beluga_estimation::SO2<double>(0.0), Eigen::Vector2d(0.0, 0.0));
+  const Eigen::Vector2d vel_k(1.0, 0.0);
   Eigen::Vector3d bias_k(0.0, 0.0, 0.0);
 
-  beluga_estimation::SE2<double> pose_kp1(beluga_estimation::SO2<double>(M_PI / 4.0), Eigen::Vector2d(1.5, 0.0));
-  Eigen::Vector2d vel_kp1(2.0, 0.0);
+  const beluga_estimation::SE2<double> pose_kp1(beluga_estimation::SO2<double>(M_PI / 4.0), Eigen::Vector2d(1.5, 0.0));
+  const Eigen::Vector2d vel_kp1(2.0, 0.0);
 
   beluga_estimation::Vector5d residual;
   beluga_estimation::Matrix5d jacobian;
@@ -312,21 +312,21 @@ TEST(ImuConstraint2_Test, CalcResidualJacobian) {
   EXPECT_DOUBLE_EQ(jacobian(4, 4), 1.0);
 }
 
-TEST(ImuConstraint2_Test, RejectsMismatchedVariableDimensions) {
+TEST(ImuConstraint2Test, RejectsMismatchedVariableDimensions) {
   beluga_estimation::RawImuMeasurement2D<double> meas;
   meas.linear_acceleration = Eigen::Vector2d(1.0, 0.0);
   meas.angular_velocity = M_PI / 4.0;
   meas.linear_acceleration_covariance = Eigen::Matrix2d::Identity() * 0.1;
   meas.angular_velocity_variance = 0.1;
 
-  beluga_estimation::TimePoint t0{};
-  beluga_estimation::TimePoint t1 = t0 + std::chrono::seconds(1);
+  const beluga_estimation::TimePoint t0{};
+  const beluga_estimation::TimePoint t1 = t0 + std::chrono::seconds(1);
   beluga_estimation::ImuConstraint2_<double>::Variables vars{
       beluga_estimation::Identifier{"pose_k", t0}, beluga_estimation::Identifier{"vel_k", t0},
       beluga_estimation::Identifier{"pose_kp1", t1}, beluga_estimation::Identifier{"vel_kp1", t1},
       beluga_estimation::Identifier{"bias_k", t0}};
 
-  beluga_estimation::ImuConstraint2_<double> constraint(
+  const beluga_estimation::ImuConstraint2_<double> constraint(
       beluga_estimation::Identifier{"imu_step_factor"}, std::move(vars), meas);
 
   beluga_estimation::VectorXd pose = beluga_estimation::VectorXd::Zero(4);

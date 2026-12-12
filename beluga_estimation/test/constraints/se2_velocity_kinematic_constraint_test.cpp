@@ -29,6 +29,7 @@
 
 namespace {
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
 
 template <typename T>
@@ -40,7 +41,7 @@ TYPED_TEST_SUITE(SE2VelocityKinematicConstraintTest, TestTypes);
 TYPED_TEST(SE2VelocityKinematicConstraintTest, Variables) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
-  SE2VelocityKinematicConstraint_<TypeParam> constraint(
+  const SE2VelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Matrix3<TypeParam>::Identity());
 
@@ -53,21 +54,21 @@ TYPED_TEST(SE2VelocityKinematicConstraintTest, Variables) {
   EXPECT_EQ(constraint.ConditioningVariables()[1].name, "vel_i");
 }
 
-TYPED_TEST(SE2VelocityKinematicConstraintTest, LogLikelihood_PeakAtExpected) {
+TYPED_TEST(SE2VelocityKinematicConstraintTest, LogLikelihoodPeakAtExpected) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
-  SE2VelocityKinematicConstraint_<TypeParam> constraint(
+  const SE2VelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Matrix3<TypeParam>::Identity());
 
   // pose_i at origin, velocity = 1 m/s forward
-  SE2<TypeParam> pose_i;
-  Vector3<TypeParam> vel{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
+  const SE2<TypeParam> pose_i;
+  const Vector3<TypeParam> vel{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
 
   // pose_j_expected = SE2::exp(vel * dt) = translation of 1 along x
-  SE2<TypeParam> pose_j_expected(SO2<TypeParam>{}, Vector2<TypeParam>{TypeParam{1}, TypeParam{0}});
+  const SE2<TypeParam> pose_j_expected(SO2<TypeParam>{}, Vector2<TypeParam>{TypeParam{1}, TypeParam{0}});
   // pose_j_offset = translation of 2 along x (Mahalanobis distance = 1)
-  SE2<TypeParam> pose_j_offset(SO2<TypeParam>{}, Vector2<TypeParam>{TypeParam{2}, TypeParam{0}});
+  const SE2<TypeParam> pose_j_offset(SO2<TypeParam>{}, Vector2<TypeParam>{TypeParam{2}, TypeParam{0}});
 
   const TypeParam ll_expected = constraint.ComputeLogLikelihood(pose_j_expected, pose_i, vel);
   const TypeParam ll_offset = constraint.ComputeLogLikelihood(pose_j_offset, pose_i, vel);
@@ -77,31 +78,31 @@ TYPED_TEST(SE2VelocityKinematicConstraintTest, LogLikelihood_PeakAtExpected) {
   EXPECT_NEAR(static_cast<double>(ll_expected - ll_offset), 0.5, 1e-4);
 }
 
-TYPED_TEST(SE2VelocityKinematicConstraintTest, TakeSamples_NearExpected) {
+TYPED_TEST(SE2VelocityKinematicConstraintTest, TakeSamplesNearExpected) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
-  SE2VelocityKinematicConstraint_<TypeParam> constraint(
+  const SE2VelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Matrix3<TypeParam>::Identity() * TypeParam{0.01});
 
-  SE2<TypeParam> pose_i;
-  Vector3<TypeParam> vel{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
+  const SE2<TypeParam> pose_i;
+  const Vector3<TypeParam> vel{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
   SE2<TypeParam> pose_j_sample;
 
   RandomNumberGenerator rng(42);
   constraint.TakeSamples(
       pose_i, vel, ranges::views::single(beluga_estimation::Map<SE2<TypeParam>>(pose_j_sample.data())), rng);
 
-  SE2<TypeParam> expected(SO2<TypeParam>{}, Vector2<TypeParam>{TypeParam{1}, TypeParam{0}});
+  const SE2<TypeParam> expected(SO2<TypeParam>{}, Vector2<TypeParam>{TypeParam{1}, TypeParam{0}});
   const auto error = (expected.inverse() * pose_j_sample).log();
   EXPECT_NEAR(static_cast<double>(error.norm()), 0.0, 0.5);
 }
 
-TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcMean_CorrectPoseAndJacobian) {
+TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcMeanCorrectPoseAndJacobian) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
-  const TypeParam dt = TypeParam{1.0};
-  SE2VelocityKinematicConstraint_<TypeParam> constraint(
+  const auto dt = TypeParam{1.0};
+  const SE2VelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Matrix3<TypeParam>::Identity());
 
@@ -128,6 +129,7 @@ TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcMean_CorrectPoseAndJacobian) 
   EXPECT_TRUE((jac_out.template block<3, 3>(0, 0).isApprox(delta.inverse().Adj(), TypeParam{1e-5})));
   // d(pose_j) / d(vel_i) = dt * Jr(vel_i * dt), BCH: Jr(ξ) ≈ I - ad(ξ)/2.
   const Vector3<TypeParam> w = vel * dt;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix3<TypeParam> expected_Jr = Matrix3<TypeParam>::Identity();
   expected_Jr(0, 1) = w(2) / TypeParam{2};
   expected_Jr(1, 0) = -w(2) / TypeParam{2};
@@ -136,18 +138,18 @@ TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcMean_CorrectPoseAndJacobian) 
   EXPECT_TRUE((jac_out.template block<3, 3>(0, 3).isApprox(dt * expected_Jr, TypeParam{1e-5})));
 }
 
-TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcResidual_ZeroWhenAtExpected) {
+TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcResidualZeroWhenAtExpected) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
-  const TypeParam dt = TypeParam{1.0};
-  SE2VelocityKinematicConstraint_<TypeParam> constraint(
+  const auto dt = TypeParam{1.0};
+  const SE2VelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Matrix3<TypeParam>::Identity());
 
   SE2<TypeParam> pose_i;
   Vector3<TypeParam> vel{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
   const SE2<TypeParam> delta = SE2<TypeParam>::exp(vel * dt);
-  SE2<TypeParam> pose_j_expected = pose_i * delta;
+  const SE2<TypeParam> pose_j_expected = pose_i * delta;
 
   std::vector<std_future::span<const TypeParam>> conditioning = {to_view(pose_i), to_view(vel)};
   std::vector<SE2<TypeParam>> dependent = {pose_j_expected};
@@ -162,16 +164,16 @@ TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcResidual_ZeroWhenAtExpected) 
   EXPECT_NEAR(static_cast<double>(residual.norm()), 0.0, 1e-5);
 }
 
-TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcResidual_JacobianMatchesBCH) {
+TYPED_TEST(SE2VelocityKinematicConstraintTest, CalcResidualJacobianMatchesBCH) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
-  SE2VelocityKinematicConstraint_<TypeParam> constraint(
+  const SE2VelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Matrix3<TypeParam>::Identity());
 
   SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{0.1}}, Vector2<TypeParam>{TypeParam{1}, TypeParam{2}});
   Vector3<TypeParam> vel{{TypeParam{0.5}, TypeParam{0.3}, TypeParam{0.1}}};
-  SE2<TypeParam> pose_j(SO2<TypeParam>{TypeParam{0.3}}, Vector2<TypeParam>{TypeParam{2}, TypeParam{1}});
+  const SE2<TypeParam> pose_j(SO2<TypeParam>{TypeParam{0.3}}, Vector2<TypeParam>{TypeParam{2}, TypeParam{1}});
 
   std::vector<std_future::span<const TypeParam>> conditioning = {to_view(pose_i), to_view(vel)};
   std::vector<SE2<TypeParam>> dependent = {pose_j};

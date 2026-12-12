@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_EXPERIMENTAL_PLANAR_SCAN_MATCHER_HPP
+#define BELUGA_ESTIMATION_EXPERIMENTAL_PLANAR_SCAN_MATCHER_HPP
 
 /**
  * @file
@@ -20,6 +21,7 @@
  */
 
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 
 #include <beluga_estimation/common/algebra.hpp>
@@ -39,7 +41,7 @@ template <typename T>
 using PlanarScanView = std_future::span<const Vector2<T>>;
 
 /// @brief Outcome of a planar scan-matching attempt.
-enum class PlanarScanMatchOutcome {
+enum class PlanarScanMatchOutcome : std::uint8_t {
   kConverged,
   kRejected,
   kDegenerate,
@@ -50,6 +52,7 @@ enum class PlanarScanMatchOutcome {
 
 /** @brief Algorithm-specific diagnostics for a scan-matching attempt. */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 struct PlanarScanMatchDiagnostics_ {
   /// Score defined by the matcher; scores from different matchers are not comparable.
   std::optional<T> score;
@@ -61,6 +64,7 @@ struct PlanarScanMatchDiagnostics_ {
 
 /** @brief Result of matching a target scan to a reference scan. */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 struct PlanarScanMatchResult_ {
   /// A converged result must contain an estimate.
   PlanarScanMatchOutcome outcome{PlanarScanMatchOutcome::kInvalidInput};
@@ -80,6 +84,7 @@ struct PlanarScanMatchResult_ {
  * numerical-failure results must not contain an estimate.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class PlanarScanMatcher_ {
  public:
   virtual ~PlanarScanMatcher_() = default;
@@ -91,7 +96,7 @@ class PlanarScanMatcher_ {
    * @param reference_T_target Initial transform mapping target into reference.
    * @return The matching outcome, optional estimate, and diagnostics.
    */
-  virtual PlanarScanMatchResult_<T>
+  [[nodiscard]] virtual PlanarScanMatchResult_<T>
   Match(PlanarScanView<T> reference, PlanarScanView<T> target, const SE2<T>& reference_T_target) const = 0;
 };
 
@@ -100,3 +105,5 @@ using PlanarScanMatchResult = PlanarScanMatchResult_<DefaultScalar>;
 using PlanarScanMatcher = PlanarScanMatcher_<DefaultScalar>;
 
 }  // namespace beluga_estimation::experimental
+
+#endif  // BELUGA_ESTIMATION_EXPERIMENTAL_PLANAR_SCAN_MATCHER_HPP

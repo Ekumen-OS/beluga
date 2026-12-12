@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MIDDLEWARE_PARAMETERS_INTERFACE_HPP
+#define BELUGA_ESTIMATION_MIDDLEWARE_PARAMETERS_INTERFACE_HPP
 
 /**
  * @file
@@ -66,7 +67,7 @@ class ParametersInterface {
    * @return The value of the parameter.
    */
   template <typename T>
-  T GetParameter(std::string_view name) const {
+  [[nodiscard]] T GetParameter(std::string_view name) const {
     return GetParameter(name).template As<T>();
   }
 
@@ -91,10 +92,12 @@ class ParametersInterface {
    * @param name The name of the parameter.
    * @return The value of the parameter.
    */
-  virtual ParameterValue GetParameter(std::string_view name) const = 0;
+  [[nodiscard]] virtual ParameterValue GetParameter(std::string_view name) const = 0;
 
   /// Checks if a parameter is declared.
-  virtual bool HasParameter(std::string_view name) const = 0;
+  [[nodiscard]] virtual bool HasParameter(std::string_view name) const = 0;
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_MIDDLEWARE_PARAMETERS_INTERFACE_HPP

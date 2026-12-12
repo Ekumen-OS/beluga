@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_TEST_MOCKS_MOCK_RATE_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#define BELUGA_ESTIMATION_TEST_MOCKS_MOCK_RATE_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
 
 /**
  * @file
@@ -55,13 +56,13 @@ class MockRate : public RateInterface {
   void Reset() override { reset_count_++; }
 
   /// Returns the configured frequency.
-  double GetFrequency() const { return frequency_; }
+  [[nodiscard]] double GetFrequency() const { return frequency_; }
 
   /// Returns the number of times Sleep() was called.
-  int SleepCount() const { return sleep_count_; }
+  [[nodiscard]] int SleepCount() const { return sleep_count_; }
 
   /// Returns the number of times Reset() was called.
-  int ResetCount() const { return reset_count_; }
+  [[nodiscard]] int ResetCount() const { return reset_count_; }
 
  private:
   double frequency_;
@@ -71,3 +72,5 @@ class MockRate : public RateInterface {
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_TEST_MOCKS_MOCK_RATE_HPP

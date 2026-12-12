@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_DISTRIBUTIONS_NORMAL_DISTRIBUTION_HPP
+#define BELUGA_ESTIMATION_DISTRIBUTIONS_NORMAL_DISTRIBUTION_HPP
 
 #include <cassert>
 #include <cmath>
@@ -50,6 +51,7 @@ namespace beluga_estimation {
  * @tparam N The dimensionality of the distribution (or @p Eigen::Dynamic).
  */
 template <typename T, int N = Eigen::Dynamic>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class NormalDistribution_ : public EuclideanDistribution_<T> {
  public:
   // Bring base class span-based convenience methods into overload set
@@ -111,11 +113,14 @@ class NormalDistribution_ : public EuclideanDistribution_<T> {
    */
   T LogProbability(beluga_estimation::Ref<const VectorX<T>> value) const override {
     ComputeCholeskyIfNecessary();
+    if (!covariance_llt_.has_value() || !log_det_sigma_.has_value()) {
+      throw std::runtime_error("NormalDistribution: Cholesky decomposition failed.");
+    }
     const Vector<T, N> error = value - mean_;
-    const Vector<T, N> l_inv_error = covariance_llt_->matrixL().solve(error);
+    const Vector<T, N> l_inv_error = covariance_llt_.value().matrixL().solve(error);
     const T mahalanobis_sq = l_inv_error.squaredNorm();
     static const T kLog2Pi = static_cast<T>(std::log(2 * M_PI));
-    return static_cast<T>(-0.5) * (mean_.size() * kLog2Pi + *log_det_sigma_ + mahalanobis_sq);
+    return static_cast<T>(-0.5) * (mean_.size() * kLog2Pi + log_det_sigma_.value() + mahalanobis_sq);
   }
 
   /**
@@ -124,13 +129,16 @@ class NormalDistribution_ : public EuclideanDistribution_<T> {
   void Sample(beluga_estimation::view<beluga_estimation::Ref<VectorX<T>>> values, RandomNumberGenerator& gen)
       const override {
     ComputeCholeskyIfNecessary();
+    if (!covariance_llt_.has_value()) {
+      throw std::runtime_error("NormalDistribution: Cholesky decomposition failed.");
+    }
     Vector<T, N> z(mean_.size());
     std::normal_distribution<T> standard_normal;
     for (auto ref : values) {
       for (Eigen::Index i = 0; i < z.size(); ++i) {
         z[i] = standard_normal(gen);
       }
-      ref.noalias() = mean_ + covariance_llt_->matrixL() * z;
+      ref.noalias() = mean_ + covariance_llt_.value().matrixL() * z;
     }
   }
 
@@ -272,3 +280,5 @@ template <int N>
 using NormalNDistribution = NormalDistribution_<DefaultScalar, N>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_DISTRIBUTIONS_NORMAL_DISTRIBUTION_HPP

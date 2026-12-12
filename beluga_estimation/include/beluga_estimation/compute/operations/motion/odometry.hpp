@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_OPERATIONS_MOTION_ODOMETRY_HPP
+#define BELUGA_ESTIMATION_COMPUTE_OPERATIONS_MOTION_ODOMETRY_HPP
 
 /**
  * @file
@@ -61,6 +62,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (float or double).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class SE2OdometryConnector_ : public BayesianOperation_<T> {
  public:
   /// @brief Time-stamped odometry snapshot stored in the buffer.
@@ -138,7 +140,7 @@ class SE2OdometryConnector_ : public BayesianOperation_<T> {
   Result Initialize(const ComputeBudget& /*budget*/) override {
     auto subscription = middleware_->CreateSubscriber<beluga_estimation::msg::Odometry>(
         config_.topic_name, [this](std::shared_ptr<const beluga_estimation::msg::Odometry> msg) {
-          std::lock_guard<std::mutex> lock(queue_mutex_);
+          const std::lock_guard<std::mutex> lock(queue_mutex_);
           incoming_queue_.push(std::move(msg));
         });
     if (!subscription) {
@@ -156,7 +158,7 @@ class SE2OdometryConnector_ : public BayesianOperation_<T> {
   Result Finalize(const ComputeBudget& /*budget*/) override {
     subscription_.reset();
     {
-      std::lock_guard<std::mutex> lock(queue_mutex_);
+      const std::lock_guard<std::mutex> lock(queue_mutex_);
       incoming_queue_ = {};
     }
     buffer_.clear();
@@ -239,7 +241,7 @@ class SE2OdometryConnector_ : public BayesianOperation_<T> {
    * @param t Target timestamp.
    * @return Interpolated entry, or `std::nullopt` if `t` is outside the buffered range.
    */
-  std::optional<CachedEntry> LookupAt(const TimePoint& t) const {
+  [[nodiscard]] std::optional<CachedEntry> LookupAt(const TimePoint& t) const {
     if (buffer_.empty()) {
       return std::nullopt;
     }
@@ -289,7 +291,7 @@ class SE2OdometryConnector_ : public BayesianOperation_<T> {
   void DrainQueueToBuffer() {
     std::queue<std::shared_ptr<const beluga_estimation::msg::Odometry>> local;
     {
-      std::lock_guard<std::mutex> lock(queue_mutex_);
+      const std::lock_guard<std::mutex> lock(queue_mutex_);
       std::swap(local, incoming_queue_);
     }
     while (!local.empty()) {
@@ -348,6 +350,7 @@ class SE2OdometryConnector_ : public BayesianOperation_<T> {
     // power spectral densities [units²/s]; approximation if driver reports discrete variances.
     // Ref: SLAM Handbook (Barfoot et al.), Chapter 12, Eq. (12.34).
     const T dt = DurationToScalar(t_j - t_i);
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const beluga_estimation::Matrix3<T> Q =
         (entry_i->velocity_covariance + entry_j->velocity_covariance) * (T(0.5) * dt);
 
@@ -386,3 +389,5 @@ using SE2OdometryConnector = SE2OdometryConnector_<DefaultScalar>;
 }  // namespace beluga_estimation
 
 BELUGA_ESTIMATION_REGISTER_TYPE(beluga_estimation::SE2OdometryConnector, beluga_estimation::BayesianOperation);
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_OPERATIONS_MOTION_ODOMETRY_HPP

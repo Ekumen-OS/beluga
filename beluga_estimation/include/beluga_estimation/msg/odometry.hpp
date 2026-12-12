@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MSG_ODOMETRY_HPP
+#define BELUGA_ESTIMATION_MSG_ODOMETRY_HPP
 
 /**
  * @file
@@ -60,37 +61,37 @@ class Odometry : public Message {
    * @brief Returns the unique identifier for the message type.
    * @return The `MessageId` associated with this message's type.
    */
-  MessageId GetId() const final { return GetStaticId(); }
+  [[nodiscard]] MessageId GetId() const final { return GetStaticId(); }
 
   /**
    * @brief Returns the timestamp associated with the message.
    * @return The `TimePoint` when the message was created or captured.
    */
-  virtual beluga_estimation::TimePoint GetTimestamp() const = 0;
+  [[nodiscard]] virtual beluga_estimation::TimePoint GetTimestamp() const = 0;
 
   /**
    * @brief Returns the identifier of the frame the pose is expressed in.
    * @return A `std::string_view` of the reference frame ID.
    */
-  virtual std::string_view GetFrameId() const = 0;
+  [[nodiscard]] virtual std::string_view GetFrameId() const = 0;
 
   /**
    * @brief Returns the identifier of the body whose pose and twist this message describes.
    * @return A `std::string_view` of the body frame ID.
    */
-  virtual std::string_view GetBodyFrameId() const = 0;
+  [[nodiscard]] virtual std::string_view GetBodyFrameId() const = 0;
 
   /**
    * @brief Returns the estimated pose of the body frame in the reference frame.
    * @return A view of the pose as an SE(3) element.
    */
-  virtual SE3View GetPose() const = 0;
+  [[nodiscard]] virtual SE3View GetPose() const = 0;
 
   /**
    * @brief Returns the estimated body-frame spatial velocity (twist).
    * @return A view of the twist as a 6D vector `[vx, vy, vz, ωx, ωy, ωz]`.
    */
-  virtual Vector6View GetTwist() const = 0;
+  [[nodiscard]] virtual Vector6View GetTwist() const = 0;
 
   /**
    * @brief Returns the 6×6 pose covariance in the SE(3) tangent space.
@@ -99,7 +100,7 @@ class Odometry : public Message {
    * `[x, y, z, ωx, ωy, ωz]`, including cross-covariances between translation
    * and rotation.
    */
-  virtual Matrix6View GetPoseCovariance() const = 0;
+  [[nodiscard]] virtual Matrix6View GetPoseCovariance() const = 0;
 
   /**
    * @brief Returns the 6×6 twist covariance in the SE(3) tangent space.
@@ -108,7 +109,7 @@ class Odometry : public Message {
    * `[vx, vy, vz, ωx, ωy, ωz]`, including cross-covariances between linear
    * and angular velocity.
    */
-  virtual Matrix6View GetTwistCovariance() const = 0;
+  [[nodiscard]] virtual Matrix6View GetTwistCovariance() const = 0;
 };
 
 /**
@@ -121,7 +122,9 @@ class MutableOdometry : public Odometry {
   /// @brief Indicates if this class is a view. False for mutable interfaces.
   static constexpr bool kIsReadOnly = false;
 
-  // TODO: Complete mutable interface.
+  // TODO(beluga): Complete mutable interface.
 };
 
 }  // namespace beluga_estimation::msg
+
+#endif  // BELUGA_ESTIMATION_MSG_ODOMETRY_HPP

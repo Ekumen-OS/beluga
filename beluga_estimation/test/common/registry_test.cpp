@@ -24,7 +24,7 @@
 class Data {
  public:
   virtual ~Data() = default;
-  virtual std::string Type() const = 0;
+  [[nodiscard]] virtual std::string Type() const = 0;
 };
 
 BELUGA_ESTIMATION_EXPORT_TYPE(Data, (std::string));
@@ -32,7 +32,7 @@ BELUGA_ESTIMATION_EXPORT_TYPE(Data, (std::string));
 class Audio : public Data {
  public:
   explicit Audio(std::string prefix) : prefix_(std::move(prefix)) {}
-  std::string Type() const override { return prefix_ + "::audio"; }
+  [[nodiscard]] std::string Type() const override { return prefix_ + "::audio"; }
 
   static beluga_estimation::Result_<std::unique_ptr<Audio>> Make(std::string prefix) {
     return std::make_unique<Audio>(std::move(prefix));
@@ -47,7 +47,7 @@ BELUGA_ESTIMATION_REGISTER_TYPE(Audio, Data);
 class Video : public Data {
  public:
   explicit Video(std::string prefix) : prefix_(std::move(prefix)) {}
-  std::string Type() const override { return prefix_ + "::video"; }
+  [[nodiscard]] std::string Type() const override { return prefix_ + "::video"; }
 
   static beluga_estimation::Result_<std::unique_ptr<Video>> Make(std::string prefix) {
     return std::make_unique<Video>(std::move(prefix));
@@ -62,7 +62,7 @@ BELUGA_ESTIMATION_REGISTER_TYPE("A/V", Video, Data);
 class DataMoveOnly {
  public:
   virtual ~DataMoveOnly() = default;
-  virtual std::string Type() const = 0;
+  [[nodiscard]] virtual std::string Type() const = 0;
 };
 
 BELUGA_ESTIMATION_EXPORT_TYPE(DataMoveOnly, (std::unique_ptr<std::string>));
@@ -70,7 +70,7 @@ BELUGA_ESTIMATION_EXPORT_TYPE(DataMoveOnly, (std::unique_ptr<std::string>));
 class ImageMoveOnly : public DataMoveOnly {
  public:
   explicit ImageMoveOnly(std::unique_ptr<std::string> prefix) : prefix_(std::move(prefix)) {}
-  std::string Type() const override { return *prefix_ + "::image_move_only"; }
+  [[nodiscard]] std::string Type() const override { return *prefix_ + "::image_move_only"; }
 
   static beluga_estimation::Result_<std::unique_ptr<ImageMoveOnly>> Make(std::unique_ptr<std::string> prefix) {
     return std::make_unique<ImageMoveOnly>(std::move(prefix));
@@ -84,7 +84,7 @@ BELUGA_ESTIMATION_REGISTER_TYPE(ImageMoveOnly, DataMoveOnly);
 
 class FailingData : public Data {
  public:
-  std::string Type() const override { return "failing"; }
+  [[nodiscard]] std::string Type() const override { return "failing"; }
 
   static beluga_estimation::Result_<std::unique_ptr<FailingData>> Make(std::string /*prefix*/) {
     return beluga_estimation::Err(beluga_estimation::Error::kFailure, "original failure detail");
@@ -132,7 +132,7 @@ TEST(RegistryTest, MakeInstanceTakesRvalueArguments) {
 
 TEST(RegistryTest, MakeInstanceTakesLvalueArguments) {
   auto registry = beluga_estimation::Registry<Data>::Instance();
-  std::string prefix = "canary";
+  const std::string prefix = "canary";
   auto data = registry->MakeInstance("Audio", prefix);
   ASSERT_TRUE(data);
   ASSERT_NE(*data, nullptr);
@@ -150,8 +150,8 @@ TEST(RegistryTest, MakeInstanceTakesConstLvalueArguments) {
 
 TEST(RegistryTest, MakeInstanceTakesRefLvalueArguments) {
   auto registry = beluga_estimation::Registry<Data>::Instance();
-  std::string prefix = "canary";
-  std::string& prefix_ref = prefix;
+  const std::string prefix = "canary";
+  const std::string& prefix_ref = prefix;
   auto data = registry->MakeInstance("Audio", prefix_ref);
   ASSERT_TRUE(data);
   ASSERT_NE(*data, nullptr);

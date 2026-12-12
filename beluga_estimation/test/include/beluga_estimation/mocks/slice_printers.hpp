@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_TEST_MOCKS_SLICE_PRINTERS_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#define BELUGA_ESTIMATION_TEST_MOCKS_SLICE_PRINTERS_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
 
 #include <ostream>
 
@@ -41,3 +42,5 @@ inline std::ostream& operator<<(std::ostream& os, const beluga_estimation::conti
 
 }  // namespace std
 /// @endcond
+
+#endif  // BELUGA_ESTIMATION_TEST_MOCKS_SLICE_PRINTERS_HPP

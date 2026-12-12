@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CONSTRAINTS_SE2_NORMAL_POSE_CONSTRAINT_HPP
+#define BELUGA_ESTIMATION_CONSTRAINTS_SE2_NORMAL_POSE_CONSTRAINT_HPP
 
 #include <cassert>
 #include <optional>
@@ -39,8 +40,12 @@ namespace beluga_estimation {
  * where noise ~ N(0, covariance).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class SE2NormalPoseConstraint_ : public LocallyNormalConstraint_<T> {
  public:
+  using LocallyNormalConstraint_<T>::CalcMean;
+  using LocallyNormalConstraint_<T>::CalcResidual;
+
   SE2NormalPoseConstraint_(
       Identifier id,
       Identifier source_id,
@@ -51,16 +56,16 @@ class SE2NormalPoseConstraint_ : public LocallyNormalConstraint_<T> {
         target_id_{std::move(target_id)},
         measurement_{measurement} {}
 
-  bool HasDependentVariables() const override { return true; }
-  bool HasConditioningVariables() const override { return true; }
+  [[nodiscard]] bool HasDependentVariables() const override { return true; }
+  [[nodiscard]] bool HasConditioningVariables() const override { return true; }
 
-  std_future::span<const Identifier> DependentVariables() const override { return {&target_id_, 1}; }
+  [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override { return {&target_id_, 1}; }
 
-  std_future::span<const Identifier> ConditioningVariables() const override { return {&source_id_, 1}; }
+  [[nodiscard]] std_future::span<const Identifier> ConditioningVariables() const override { return {&source_id_, 1}; }
 
   [[nodiscard]] std::size_t ResidualSize() const override { return beluga_estimation::SE2<T>::DoF; }
 
-  T ComputeLogLikelihood(
+  [[nodiscard]] T ComputeLogLikelihood(
       view<std_future::span<const T>> dependent_values,
       view<std_future::span<const T>> conditioning_values) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_values.size() == 1);
@@ -70,7 +75,7 @@ class SE2NormalPoseConstraint_ : public LocallyNormalConstraint_<T> {
 
     // The mean of the dependent variable x_j is (x_i * measurement)
     const auto mean = xi * measurement_.Mean();
-    SE2NormalDistribution_<T> dist(mean, measurement_.Covariance());
+    const SE2NormalDistribution_<T> dist(mean, measurement_.Covariance());
 
     // We pass the raw data of x_j (size 4) to the distribution
     return dist.LogProbability(dependent_values[0]);
@@ -87,7 +92,7 @@ class SE2NormalPoseConstraint_ : public LocallyNormalConstraint_<T> {
 
     // The mean of the dependent variable x_j is (x_i * measurement)
     const auto mean = xi * measurement_.Mean();
-    SE2NormalDistribution_<T> dist(mean, measurement_.Covariance());
+    const SE2NormalDistribution_<T> dist(mean, measurement_.Covariance());
 
     // Sample directly into the output span
     dist.Sample(sampled_dependent_values[0], generator);
@@ -114,6 +119,7 @@ class SE2NormalPoseConstraint_ : public LocallyNormalConstraint_<T> {
     if (jacobian) {
       // State transition Jacobian J = Ad(measurement^-1) for Kalman prediction.
       // Based on Eq. (65) and (99), using the identity in Eq. (33) from \cite sola2018micro.
+      // NOLINTNEXTLINE(readability-identifier-naming)
       auto& J = *jacobian;
       J = measurement_.Mean().inverse().Adj();
     }
@@ -126,8 +132,8 @@ class SE2NormalPoseConstraint_ : public LocallyNormalConstraint_<T> {
   void CalcMean(
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> mean,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_ASSERT(conditioning_variables.size() == 1);
 
     std::optional<beluga_estimation::Ref<beluga_estimation::Matrix3<T>>> jacobian_opt;
@@ -190,6 +196,7 @@ class SE2NormalPoseConstraint_ : public LocallyNormalConstraint_<T> {
       // Jacobian of the residual r = Log(expected_xj^-1 * xj) w.r.t. xj.
       // This implements the first-order BCH approximation of the inverse right-Jacobian Jr^-1(r).
       // Ref: \cite sola2018micro, Eq. (70) (BCH), Eq. (79) (Log map), and App. C (SE2 specifics).
+      // NOLINTNEXTLINE(readability-identifier-naming)
       auto& J = *jacobian;
       J.setIdentity();
       const T half_theta = residual(2) / static_cast<T>(2.0);
@@ -208,8 +215,8 @@ class SE2NormalPoseConstraint_ : public LocallyNormalConstraint_<T> {
       view<std_future::span<const T>> dependent_variables,
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> residual,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_variables.size() == 1);
     BELUGA_ESTIMATION_ASSERT(conditioning_variables.size() == 1);
 
@@ -238,3 +245,5 @@ class SE2NormalPoseConstraint_ : public LocallyNormalConstraint_<T> {
 using SE2NormalPoseConstraint = SE2NormalPoseConstraint_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CONSTRAINTS_SE2_NORMAL_POSE_CONSTRAINT_HPP

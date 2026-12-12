@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_DISTRIBUTIONS_SE2_TANGENT_DISTRIBUTION_HPP
+#define BELUGA_ESTIMATION_DISTRIBUTIONS_SE2_TANGENT_DISTRIBUTION_HPP
 
 #include <cassert>
 #include <cmath>
@@ -50,6 +51,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (e.g., double, float).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class SE2TangentDistribution_ : public TangentDistribution_<T> {
  public:
   /**
@@ -103,7 +105,7 @@ class SE2TangentDistribution_ : public TangentDistribution_<T> {
   void ComputeCovariance(Ref<Matrix3<T>> covariance) const { this->ComputeCovariance(to_view(covariance)); }
 
   /// @brief Log-probability for SE(2) values.
-  T LogProbability(Ref<SE2<T>> value) const { return this->LogProbability(to_view(value)); }
+  [[nodiscard]] T LogProbability(Ref<SE2<T>> value) const { return this->LogProbability(to_view(value)); }
 
   /// @brief Sample into a view of SE(2) references.
   void Sample(view<Ref<SE2<T>>> values, RandomNumberGenerator& gen) const { Sample(to_view(values), gen); }
@@ -164,3 +166,5 @@ class SE2TangentDistribution_ : public TangentDistribution_<T> {
 using SE2TangentDistribution = SE2TangentDistribution_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_DISTRIBUTIONS_SE2_TANGENT_DISTRIBUTION_HPP

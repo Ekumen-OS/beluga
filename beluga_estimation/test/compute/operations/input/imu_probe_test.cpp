@@ -32,11 +32,12 @@
 #include <beluga_estimation/mocks/mock_subscriber.hpp>
 #include <beluga_estimation/msg/imu.hpp>
 
+namespace {
+
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
 using ::testing::_;
 using ::testing::Return;
-
-namespace {
 
 // -----------------------------------------------------------------------------
 // Test-only IMU message and header implementations.
@@ -63,33 +64,37 @@ class TestImu : public beluga_estimation::msg::Imu {
       beluga_estimation::Vector3d linear_acceleration,
       beluga_estimation::Matrix3d linear_acceleration_covariance)
       : timestamp_(stamp),
-        angular_velocity_(angular_velocity),
-        linear_acceleration_(linear_acceleration),
-        angular_velocity_covariance_(angular_velocity_covariance),
-        linear_acceleration_covariance_(linear_acceleration_covariance),
+        angular_velocity_(std::move(angular_velocity)),
+        linear_acceleration_(std::move(linear_acceleration)),
+        angular_velocity_covariance_(std::move(angular_velocity_covariance)),
+        linear_acceleration_covariance_(std::move(linear_acceleration_covariance)),
         orientation_covariance_(beluga_estimation::Matrix3d::Identity()) {
     orientation_.coeffs() << 1.0, 0.0, 0.0, 0.0;
   }
 
-  beluga_estimation::TimePoint GetTimestamp() const final { return timestamp_; }
+  [[nodiscard]] beluga_estimation::TimePoint GetTimestamp() const final { return timestamp_; }
 
-  std::string_view GetFrameId() const final { return frame_id_; }
+  [[nodiscard]] std::string_view GetFrameId() const final { return frame_id_; }
 
-  QuaternionView GetOrientation() const final { return QuaternionView(orientation_.coeffs().data()); }
+  [[nodiscard]] QuaternionView GetOrientation() const final { return QuaternionView(orientation_.coeffs().data()); }
 
-  Vector3View GetAngularVelocity() const final { return Vector3View(angular_velocity_.data()); }
+  [[nodiscard]] Vector3View GetAngularVelocity() const final { return Vector3View(angular_velocity_.data()); }
 
-  Vector3View GetLinearAcceleration() const final { return Vector3View(linear_acceleration_.data()); }
+  [[nodiscard]] Vector3View GetLinearAcceleration() const final { return Vector3View(linear_acceleration_.data()); }
 
-  Matrix3View GetOrientationCovariance() const final { return Matrix3View(orientation_covariance_.data()); }
+  [[nodiscard]] Matrix3View GetOrientationCovariance() const final {
+    return Matrix3View(orientation_covariance_.data());
+  }
 
-  Matrix3View GetAngularVelocityCovariance() const final { return Matrix3View(angular_velocity_covariance_.data()); }
+  [[nodiscard]] Matrix3View GetAngularVelocityCovariance() const final {
+    return Matrix3View(angular_velocity_covariance_.data());
+  }
 
-  Matrix3View GetLinearAccelerationCovariance() const final {
+  [[nodiscard]] Matrix3View GetLinearAccelerationCovariance() const final {
     return Matrix3View(linear_acceleration_covariance_.data());
   }
 
-  const void* GetNativeHandle() const final { return &dummy_; }
+  [[nodiscard]] const void* GetNativeHandle() const final { return &dummy_; }
 
  private:
   beluga_estimation::TimePoint timestamp_;
@@ -216,7 +221,7 @@ TEST_F(IMUProbeTest, CanInstantiateConfigurationStruct) {
 
 TEST_F(IMUProbeTest, ConfigurationDefaults) {
   // Default-constructed configurations must match the LoadFromParams defaults.
-  IMUProbe::Configuration config;
+  const IMUProbe::Configuration config;
   EXPECT_FALSE(config.use_2d_mode);
   EXPECT_EQ(config.angular_velocity_mask, std::vector<bool>({true, true, true}));
   EXPECT_EQ(config.linear_acceleration_mask, std::vector<bool>({false, false, false}));
@@ -224,12 +229,12 @@ TEST_F(IMUProbeTest, ConfigurationDefaults) {
 }
 
 TEST_F(IMUProbeTest, ConstructionWithExplicitConfig) {
-  EXPECT_NO_THROW({ IMUProbe probe(middleware_, MakeConfig()); });
+  EXPECT_NO_THROW({ const IMUProbe probe(middleware_, MakeConfig()); });
 }
 
 TEST_F(IMUProbeTest, ConstructionFromParams) {
   ExpectDefaultParams(0.0);
-  EXPECT_NO_THROW({ IMUProbe probe(middleware_, "test."); });
+  EXPECT_NO_THROW({ const IMUProbe probe(middleware_, "test."); });
 }
 
 // =============================================================================
@@ -283,17 +288,17 @@ TEST_F(IMUProbeTest, ProcessAngularVelocityMessage) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // In 3D mode the gyro constrains the angular slice of the 6D velocity variable.
-  Identifier variable_id{std::string(IMUProbe::kVelocityName), timestamp};
-  Identifier constraint_id{"imu/velocity/measurement", timestamp};
+  const Identifier variable_id{std::string(IMUProbe::kVelocityName), timestamp};
+  const Identifier constraint_id{"imu/velocity/measurement", timestamp};
   auto variable = ctx.dbn.GetVariable<EuclideanVariable_<double>>(variable_id);
   ASSERT_TRUE(variable);
   auto variable_ptr = Unwrap(variable);
   ASSERT_NE(variable_ptr, nullptr);
-  EXPECT_EQ(variable_ptr->Size(), 6u);
+  EXPECT_EQ(variable_ptr->Size(), 6U);
   auto constraint = ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint);
   ASSERT_NE(Unwrap(constraint), nullptr);
-  EXPECT_EQ(Unwrap(constraint)->ResidualSize(), 3u);
+  EXPECT_EQ(Unwrap(constraint)->ResidualSize(), 3U);
 }
 
 TEST_F(IMUProbeTest, ProcessAngularVelocityMessage2DMode) {
@@ -314,17 +319,17 @@ TEST_F(IMUProbeTest, ProcessAngularVelocityMessage2DMode) {
   EXPECT_TRUE(probe.Execute(ctx, budget_));
 
   // In 2D mode the gyro constrains the angular slice of the 3D velocity variable.
-  Identifier variable_id{std::string(IMUProbe::kVelocityName), timestamp};
-  Identifier constraint_id{"imu/velocity/measurement", timestamp};
+  const Identifier variable_id{std::string(IMUProbe::kVelocityName), timestamp};
+  const Identifier constraint_id{"imu/velocity/measurement", timestamp};
   auto variable = ctx.dbn.GetVariable<EuclideanVariable_<double>>(variable_id);
   ASSERT_TRUE(variable);
   auto variable_ptr = Unwrap(variable);
   ASSERT_NE(variable_ptr, nullptr);
-  EXPECT_EQ(variable_ptr->Size(), 3u);
+  EXPECT_EQ(variable_ptr->Size(), 3U);
   auto constraint = ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint);
   ASSERT_NE(Unwrap(constraint), nullptr);
-  EXPECT_EQ(Unwrap(constraint)->ResidualSize(), 1u);
+  EXPECT_EQ(Unwrap(constraint)->ResidualSize(), 1U);
 }
 
 TEST_F(IMUProbeTest, ProcessAngularVelocityAndAcceleration) {
@@ -343,22 +348,22 @@ TEST_F(IMUProbeTest, ProcessAngularVelocityAndAcceleration) {
 
   // Verify both variables were added to the DBN. In 3D mode acceleration
   // mirrors the 6D velocity variable.
-  Identifier vel_id{std::string(IMUProbe::kVelocityName), timestamp};
+  const Identifier vel_id{std::string(IMUProbe::kVelocityName), timestamp};
   {
     auto velocity_result = ctx.dbn.GetVariable<EuclideanVariable_<double>>(vel_id);
     ASSERT_TRUE(velocity_result);
     auto velocity = Unwrap(velocity_result);
     ASSERT_NE(velocity, nullptr);
-    EXPECT_EQ(velocity->Size(), 6u);
+    EXPECT_EQ(velocity->Size(), 6U);
   }
 
-  Identifier acc_id{std::string(IMUProbe::kAccelerationName), timestamp};
+  const Identifier acc_id{std::string(IMUProbe::kAccelerationName), timestamp};
   {
     auto acceleration_result = ctx.dbn.GetVariable<EuclideanVariable_<double>>(acc_id);
     ASSERT_TRUE(acceleration_result);
     auto acceleration = Unwrap(acceleration_result);
     ASSERT_NE(acceleration, nullptr);
-    EXPECT_EQ(acceleration->Size(), 6u);
+    EXPECT_EQ(acceleration->Size(), 6U);
   }
 }
 
@@ -376,10 +381,10 @@ TEST_F(IMUProbeTest, VelocityMaskSelectsAngularCoordinates) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier constraint_id{"imu/velocity/measurement", timestamp};
+  const Identifier constraint_id{"imu/velocity/measurement", timestamp};
   auto constraint = Unwrap(ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id));
   ASSERT_NE(constraint, nullptr);
-  EXPECT_EQ(constraint->ResidualSize(), 1u);
+  EXPECT_EQ(constraint->ResidualSize(), 1U);
 
   // Only wy, coordinate 4 of the 6D velocity variable, is observed.
   std::vector<Vector1d> empty;
@@ -405,10 +410,10 @@ TEST_F(IMUProbeTest, AccelerationMaskSelectsLinearCoordinates) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier constraint_id{"imu/acceleration/measurement", timestamp};
+  const Identifier constraint_id{"imu/acceleration/measurement", timestamp};
   auto constraint = Unwrap(ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id));
   ASSERT_NE(constraint, nullptr);
-  EXPECT_EQ(constraint->ResidualSize(), 2u);
+  EXPECT_EQ(constraint->ResidualSize(), 2U);
 
   // ax and az are observed; ay is skipped even though it lies between them.
   std::vector<Vector1d> empty;
@@ -436,19 +441,19 @@ TEST_F(IMUProbeTest, AccelerationMask2DUsesPlanarLinearCoordinates) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier variable_id{std::string(IMUProbe::kAccelerationName), timestamp};
+  const Identifier variable_id{std::string(IMUProbe::kAccelerationName), timestamp};
   {
     auto acceleration_result = ctx.dbn.GetVariable<EuclideanVariable_<double>>(variable_id);
     ASSERT_TRUE(acceleration_result);
     auto acceleration = Unwrap(acceleration_result);
     ASSERT_NE(acceleration, nullptr);
-    EXPECT_EQ(acceleration->Size(), 3u);
+    EXPECT_EQ(acceleration->Size(), 3U);
   }
 
-  Identifier constraint_id{"imu/acceleration/measurement", timestamp};
+  const Identifier constraint_id{"imu/acceleration/measurement", timestamp};
   auto constraint = Unwrap(ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id));
   ASSERT_NE(constraint, nullptr);
-  EXPECT_EQ(constraint->ResidualSize(), 1u);
+  EXPECT_EQ(constraint->ResidualSize(), 1U);
 
   // Only ax, coordinate 0 of the 3D acceleration variable, is observed.
   std::vector<Vector1d> empty;
@@ -479,7 +484,7 @@ TEST_F(IMUProbeTest, UsesConfiguredVariableNames) {
     ASSERT_TRUE(rate_result);
     auto rate = Unwrap(rate_result);
     ASSERT_NE(rate, nullptr);
-    EXPECT_EQ(rate->Size(), 6u);
+    EXPECT_EQ(rate->Size(), 6U);
   }
   {
     auto body_acceleration_result =
@@ -487,7 +492,7 @@ TEST_F(IMUProbeTest, UsesConfiguredVariableNames) {
     ASSERT_TRUE(body_acceleration_result);
     auto body_acceleration = Unwrap(body_acceleration_result);
     ASSERT_NE(body_acceleration, nullptr);
-    EXPECT_EQ(body_acceleration->Size(), 6u);
+    EXPECT_EQ(body_acceleration->Size(), 6U);
   }
   ASSERT_EQ(ctx.dbn.GetVariable(Identifier{std::string(IMUProbe::kVelocityName), timestamp}), nullptr);
 
@@ -515,9 +520,9 @@ TEST_F(IMUProbeTest, ProcessesMultipleMessagesInOneExecute) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
   EXPECT_EQ(probe.Execute(ctx, budget_).error(), Error::kBusy);
 
-  Identifier ang_vel_id_1{std::string(IMUProbe::kVelocityName), t1};
+  const Identifier ang_vel_id_1{std::string(IMUProbe::kVelocityName), t1};
   EXPECT_NE(ctx.dbn.GetVariable(ang_vel_id_1), nullptr);
-  Identifier ang_vel_id_2{std::string(IMUProbe::kVelocityName), t2};
+  const Identifier ang_vel_id_2{std::string(IMUProbe::kVelocityName), t2};
   EXPECT_NE(ctx.dbn.GetVariable(ang_vel_id_2), nullptr);
 }
 
@@ -566,9 +571,9 @@ TEST_F(IMUProbeTest, SingleTransformLookupPerMessage) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // Both variables should exist.
-  Identifier ang_vel_id{std::string(IMUProbe::kVelocityName), timestamp};
+  const Identifier ang_vel_id{std::string(IMUProbe::kVelocityName), timestamp};
   EXPECT_NE(ctx.dbn.GetVariable(ang_vel_id), nullptr);
-  Identifier lin_acc_id{std::string(IMUProbe::kAccelerationName), timestamp};
+  const Identifier lin_acc_id{std::string(IMUProbe::kAccelerationName), timestamp};
   EXPECT_NE(ctx.dbn.GetVariable(lin_acc_id), nullptr);
 }
 
@@ -614,9 +619,9 @@ TEST_F(IMUProbeTest, NoTransformLookupWhenReferenceFrameEmpty) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // Both variables should exist despite no transform being applied.
-  Identifier ang_vel_id{std::string(IMUProbe::kVelocityName), timestamp};
+  const Identifier ang_vel_id{std::string(IMUProbe::kVelocityName), timestamp};
   EXPECT_NE(ctx.dbn.GetVariable(ang_vel_id), nullptr);
-  Identifier lin_acc_id{std::string(IMUProbe::kAccelerationName), timestamp};
+  const Identifier lin_acc_id{std::string(IMUProbe::kAccelerationName), timestamp};
   EXPECT_NE(ctx.dbn.GetVariable(lin_acc_id), nullptr);
 }
 
@@ -646,18 +651,20 @@ TEST_F(IMUProbeTest, LinearAccelerationLeverArmTransform3D) {
   // must be zero: a_origin = a - w x (w x r) = 0.
   const beluga_estimation::Vector3d r = transform.rotationMatrix().transpose() * transform.translation();
   const beluga_estimation::Vector3d a = w.cross(w.cross(r));
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Ew = beluga_estimation::Matrix3d::Identity() * 0.01;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Ea = beluga_estimation::Matrix3d::Identity() * 0.02;
   InjectMessage(timestamp, w, Ew, a, Ea);
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier constraint_id{"imu/acceleration/measurement", timestamp};
+  const Identifier constraint_id{"imu/acceleration/measurement", timestamp};
   auto constraint_result = ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint_result);
   auto constraint = Unwrap(constraint_result);
   ASSERT_NE(constraint, nullptr);
-  EXPECT_EQ(constraint->ResidualSize(), 3u);
+  EXPECT_EQ(constraint->ResidualSize(), 3U);
 
   // The transformed mean must be zero (the centripetal term is subtracted).
   // The typed API takes the full acceleration variable.
@@ -669,6 +676,7 @@ TEST_F(IMUProbeTest, LinearAccelerationLeverArmTransform3D) {
   // Expected covariance: R * (Ea + Jw * Ew * Jw^T) * R^T, with Jw = [r]x[w]x - 2[w]x[r]x.
   const beluga_estimation::Matrix3d wx = ToCrossProductMatrix(w);
   const beluga_estimation::Matrix3d rx = ToCrossProductMatrix(r);
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Jw = rx * wx - 2 * wx * rx;
   const beluga_estimation::Matrix3d expected_cov =
       transform.rotationMatrix() * (Ea + Jw * Ew * Jw.transpose()) * transform.rotationMatrix().transpose();
@@ -699,7 +707,9 @@ TEST_F(IMUProbeTest, LinearAccelerationLeverArmTransform2D) {
   // Purely centripetal acceleration (see the 3D test for the rationale).
   const beluga_estimation::Vector3d r = transform.rotationMatrix().transpose() * transform.translation();
   const beluga_estimation::Vector3d a = w.cross(w.cross(r));
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Ew = beluga_estimation::Matrix3d::Identity() * 0.01;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Ea = beluga_estimation::Matrix3d::Identity() * 0.02;
   InjectMessage(timestamp, w, Ew, a, Ea);
 
@@ -707,21 +717,21 @@ TEST_F(IMUProbeTest, LinearAccelerationLeverArmTransform2D) {
 
   // In 2D mode acceleration mirrors the 3D velocity variable, and the
   // accelerometer observes its linear slice.
-  Identifier variable_id{std::string(IMUProbe::kAccelerationName), timestamp};
+  const Identifier variable_id{std::string(IMUProbe::kAccelerationName), timestamp};
   {
     auto acceleration_result = ctx.dbn.GetVariable<EuclideanVariable_<double>>(variable_id);
     ASSERT_TRUE(acceleration_result);
     auto acceleration = Unwrap(acceleration_result);
     ASSERT_NE(acceleration, nullptr);
-    EXPECT_EQ(acceleration->Size(), 3u);
+    EXPECT_EQ(acceleration->Size(), 3U);
   }
 
-  Identifier constraint_id{"imu/acceleration/measurement", timestamp};
+  const Identifier constraint_id{"imu/acceleration/measurement", timestamp};
   auto constraint_result = ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint_result);
   auto constraint = Unwrap(constraint_result);
   ASSERT_NE(constraint, nullptr);
-  EXPECT_EQ(constraint->ResidualSize(), 2u);
+  EXPECT_EQ(constraint->ResidualSize(), 2U);
 
   // The 2D mean (head<2> of the transformed 3D mean) must be zero.
   // The typed API takes the full acceleration variable.
@@ -733,6 +743,7 @@ TEST_F(IMUProbeTest, LinearAccelerationLeverArmTransform2D) {
   // Expected 2D covariance: top-left 2x2 block of the transformed 3D covariance.
   const beluga_estimation::Matrix3d wx = ToCrossProductMatrix(w);
   const beluga_estimation::Matrix3d rx = ToCrossProductMatrix(r);
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Jw = rx * wx - 2 * wx * rx;
   const beluga_estimation::Matrix3d expected_cov_3d =
       transform.rotationMatrix() * (Ea + Jw * Ew * Jw.transpose()) * transform.rotationMatrix().transpose();

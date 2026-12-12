@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_ON_MANIFOLD_ESTIMATE_HPP
+#define BELUGA_ESTIMATION_CORE_ON_MANIFOLD_ESTIMATE_HPP
 
 #include <cstddef>
 #include <memory>
@@ -49,6 +50,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (e.g. `float` or `double`).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class OnManifoldEstimate_ : public Estimate_<T> {
  public:
   /**
@@ -156,3 +158,5 @@ class OnManifoldEstimate_ : public Estimate_<T> {
 using OnManifoldEstimate = OnManifoldEstimate_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_ON_MANIFOLD_ESTIMATE_HPP

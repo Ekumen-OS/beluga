@@ -12,14 +12,16 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MIDDLEWARE_LOGGER_INTERFACE_HPP
+#define BELUGA_ESTIMATION_MIDDLEWARE_LOGGER_INTERFACE_HPP
 
+#include <cstdint>
 #include <string_view>
 
 namespace beluga_estimation {
 
 /// Severity levels for logging.
-enum class LogLevel { kDebug, kInfo, kWarn, kError, kFatal };
+enum class LogLevel : std::uint8_t { kDebug, kInfo, kWarn, kError, kFatal };
 
 /// Abstract interface for logging operations.
 class LoggerInterface {
@@ -46,7 +48,9 @@ class LoggerInterface {
    * @param level The severity level to query.
    * @return `true` if messages at @p level would be emitted, `false` otherwise.
    */
-  virtual bool IsEnabled(LogLevel /*level*/) const { return true; }
+  [[nodiscard]] virtual bool IsEnabled(LogLevel /*level*/) const { return true; }
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_MIDDLEWARE_LOGGER_INTERFACE_HPP

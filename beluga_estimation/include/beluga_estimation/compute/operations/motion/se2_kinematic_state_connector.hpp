@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_OPERATIONS_MOTION_SE2_KINEMATIC_STATE_CONNECTOR_HPP
+#define BELUGA_ESTIMATION_COMPUTE_OPERATIONS_MOTION_SE2_KINEMATIC_STATE_CONNECTOR_HPP
 
 #include <algorithm>
 #include <memory>
@@ -75,6 +76,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type used by the filter (e.g., float or double).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
  public:
   /**
@@ -456,3 +458,5 @@ using SE2KinematicStateConnector = SE2KinematicStateConnector_<DefaultScalar>;
 }  // namespace beluga_estimation
 
 BELUGA_ESTIMATION_REGISTER_TYPE(beluga_estimation::SE2KinematicStateConnector, beluga_estimation::BayesianOperation);
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_OPERATIONS_MOTION_SE2_KINEMATIC_STATE_CONNECTOR_HPP

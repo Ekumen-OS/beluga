@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CONSTRAINTS_SE2_NORMAL_POSE_LIKELIHOOD_CONSTRAINT_HPP
+#define BELUGA_ESTIMATION_CONSTRAINTS_SE2_NORMAL_POSE_LIKELIHOOD_CONSTRAINT_HPP
 
 #include <cassert>
 #include <optional>
@@ -42,8 +43,12 @@ namespace beluga_estimation {
  * and the measurement uncertainty is expressed in the covariance.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class SE2NormalPoseLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
  public:
+  using LocallyNormalConstraint_<T>::CalcMean;
+  using LocallyNormalConstraint_<T>::CalcResidual;
+
   SE2NormalPoseLikelihoodConstraint_(
       Identifier id,
       const SE2NormalDistribution_<T>& measurement,
@@ -52,16 +57,18 @@ class SE2NormalPoseLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
         conditioning_id_{std::move(conditioning_id)},
         measurement_{measurement} {}
 
-  bool HasDependentVariables() const override { return false; }
-  bool HasConditioningVariables() const override { return true; }
+  [[nodiscard]] bool HasDependentVariables() const override { return false; }
+  [[nodiscard]] bool HasConditioningVariables() const override { return true; }
 
-  std_future::span<const Identifier> DependentVariables() const override { return {}; }
+  [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override { return {}; }
 
-  std_future::span<const Identifier> ConditioningVariables() const override { return {&conditioning_id_, 1}; }
+  [[nodiscard]] std_future::span<const Identifier> ConditioningVariables() const override {
+    return {&conditioning_id_, 1};
+  }
 
   [[nodiscard]] std::size_t ResidualSize() const override { return beluga_estimation::SE2<T>::DoF; }
 
-  T ComputeLogLikelihood(
+  [[nodiscard]] T ComputeLogLikelihood(
       view<std_future::span<const T>> dependent_values,
       view<std_future::span<const T>> conditioning_values) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_values.size() == 0);
@@ -85,10 +92,10 @@ class SE2NormalPoseLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
    * @throws std::runtime_error always.
    */
   void CalcMean(
-      view<std_future::span<const T>> conditioning_variables,
-      std_future::span<T> mean,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const override {
+      [[maybe_unused]] view<std_future::span<const T>> conditioning_variables,
+      [[maybe_unused]] std_future::span<T> mean,
+      [[maybe_unused]] std::optional<std_future::mdspan<T, 2>> jacobian,
+      [[maybe_unused]] std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_DEMAND(false, "mean calculation is not supported for likelihood constraints");
   }
 
@@ -143,6 +150,7 @@ class SE2NormalPoseLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
       // With r = log(x^-1 * z_obs) = -log(z_obs^-1 * x), this equals the
       // inverse right-Jacobian Jr^{-1}(-r) evaluated at r.
       // Ref: \cite sola2018micro, Eq. (70) (BCH), Eq. (79) (Log map), and App. C (SE2 specifics).
+      // NOLINTNEXTLINE(readability-identifier-naming)
       auto& J = *jacobian;
       J.setIdentity();
       const T half_theta = residual(2) / static_cast<T>(2.0);
@@ -161,8 +169,8 @@ class SE2NormalPoseLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
       view<std_future::span<const T>> dependent_variables,
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> residual,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_variables.size() == 0);
     BELUGA_ESTIMATION_ASSERT(conditioning_variables.size() == 1);
     BELUGA_ESTIMATION_ASSERT(conditioning_variables[0].size() == 4);  // SE(2) ambient size.
@@ -190,3 +198,5 @@ class SE2NormalPoseLikelihoodConstraint_ : public LocallyNormalConstraint_<T> {
 using SE2NormalPoseLikelihoodConstraint = SE2NormalPoseLikelihoodConstraint_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CONSTRAINTS_SE2_NORMAL_POSE_LIKELIHOOD_CONSTRAINT_HPP

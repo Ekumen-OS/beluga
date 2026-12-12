@@ -45,14 +45,14 @@ void ExpectTranspose(View& view, std::vector<std::vector<int>> expected_rows) {
 }
 
 TEST(TransposeView, TransposesColumnsIntoRows) {
-  std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
+  const std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
 
   auto view = views::transpose(columns);
   ExpectTranspose(view, {{1, 10}, {2, 20}, {3, 30}});
 }
 
 TEST(TransposeView, TruncatesToShortestColumn) {
-  std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20}};  // second is shorter
+  const std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20}};  // second is shorter
 
   auto view = views::transpose(columns);
   ExpectTranspose(view, {{1, 10}, {2, 20}});
@@ -64,8 +64,9 @@ TEST(TransposeView, SinglePassColumns) {
   // its columns by value, and the views are moved into the vector below.
   std::vector<std::vector<int>> sources{{1, 2, 3}, {10, 20, 30}};
   std::vector<single_pass_view<int>> columns;
+  columns.reserve(sources.size());
   for (auto& source : sources) {
-    columns.push_back(single_pass_view<int>{source});
+    columns.emplace_back(source);
   }
 
   auto view = views::transpose(columns);
@@ -80,7 +81,7 @@ TEST(TransposeView, PipeSyntax) {
 }
 
 TEST(TransposeView, ModelsInputRange) {
-  std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
+  const std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
   auto view = views::transpose(columns);
 
   static_assert(ranges::input_range<decltype(view)>);
@@ -92,19 +93,19 @@ TEST(TransposeView, ModelsInputRange) {
 TEST(TransposeView, ReversedEqualityComparison) {
   // Regression test: comparing the end sentinel against begin (in either
   // operand order) must not dereference the end iterator's null parent.
-  std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
+  const std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
   auto view = views::transpose(columns);
   EXPECT_NE(view.begin(), view.end());
   EXPECT_NE(view.end(), view.begin());
 
-  std::vector<std::vector<int>> empty;
+  const std::vector<std::vector<int>> empty;
   auto empty_view = views::transpose(empty);
   EXPECT_EQ(empty_view.begin(), empty_view.end());
   EXPECT_EQ(empty_view.end(), empty_view.begin());
 }
 
 TEST(TransposeView, PostIncrementAndLiveIteratorEquality) {
-  std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
+  const std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
   auto view = views::transpose(columns);
 
   // Two live iterators into the same view compare equal (single-pass
@@ -135,14 +136,14 @@ TEST(TransposeView, TransformedSinglePassColumns) {
 }
 
 TEST(TransposeView, EmptyColumns) {
-  std::vector<std::vector<int>> columns;
+  const std::vector<std::vector<int>> columns;
 
   auto view = views::transpose(columns);
   EXPECT_EQ(view.begin(), view.end());
 }
 
 TEST(TransposeView, EmptyFirstColumn) {
-  std::vector<std::vector<int>> columns{{}, {1, 2}};
+  const std::vector<std::vector<int>> columns{{}, {1, 2}};
 
   auto view = views::transpose(columns);
   EXPECT_EQ(view.begin(), view.end());
@@ -163,14 +164,14 @@ void ExpectMaterializedTranspose(View& view, std::vector<std::vector<int>> expec
 }
 
 TEST(MaterializedTransposeView, MaterializesColumnsIntoRows) {
-  std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
+  const std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
 
   auto view = views::materialized_transpose(columns);
   ExpectMaterializedTranspose(view, {{1, 10}, {2, 20}, {3, 30}});
 }
 
 TEST(MaterializedTransposeView, TruncatesToShortestColumn) {
-  std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20}};  // second is shorter
+  const std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20}};  // second is shorter
 
   auto view = views::materialized_transpose(columns);
   ExpectMaterializedTranspose(view, {{1, 10}, {2, 20}});
@@ -179,8 +180,9 @@ TEST(MaterializedTransposeView, TruncatesToShortestColumn) {
 TEST(MaterializedTransposeView, SinglePassColumns) {
   std::vector<std::vector<int>> sources{{1, 2, 3}, {10, 20, 30}};
   std::vector<single_pass_view<int>> columns;
+  columns.reserve(sources.size());
   for (auto& source : sources) {
-    columns.push_back(single_pass_view<int>{source});
+    columns.emplace_back(source);
   }
 
   auto view = views::materialized_transpose(columns);
@@ -195,7 +197,7 @@ TEST(MaterializedTransposeView, PipeSyntax) {
 }
 
 TEST(MaterializedTransposeView, ModelsInputRange) {
-  std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
+  const std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
   auto view = views::materialized_transpose(columns);
 
   static_assert(ranges::input_range<decltype(view)>);
@@ -207,7 +209,7 @@ TEST(MaterializedTransposeView, ModelsInputRange) {
 TEST(MaterializedTransposeView, RowsAreStableWithinLoopBody) {
   // The EKF pattern: the row is used throughout the loop body and must
   // remain valid until the next increment.
-  std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
+  const std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
   auto view = views::materialized_transpose(columns);
 
   std::vector<int> first_elements;
@@ -227,8 +229,9 @@ TEST(MaterializedTransposeView, RowsAreForwardRanges) {
   // distance(); the materialized row is an owned copy and is not.
   std::vector<std::vector<int>> sources{{1, 2, 3}, {10, 20, 30}};
   std::vector<single_pass_view<int>> columns;
+  columns.reserve(sources.size());
   for (auto& source : sources) {
-    columns.push_back(single_pass_view<int>{source});
+    columns.emplace_back(source);
   }
   auto view = views::materialized_transpose(columns);
 
@@ -242,7 +245,7 @@ TEST(MaterializedTransposeView, RowsAreForwardRanges) {
 TEST(MaterializedTransposeView, ReusesRowBuffer) {
   // The view materializes each row into a single shared buffer (cache1
   // style): the row address is the same across iterations.
-  std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
+  const std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
   auto view = views::materialized_transpose(columns);
 
   const std::vector<int>* first_address = nullptr;
@@ -254,11 +257,11 @@ TEST(MaterializedTransposeView, ReusesRowBuffer) {
     EXPECT_EQ(&row, first_address);
     ++count;
   }
-  EXPECT_EQ(count, 3u);
+  EXPECT_EQ(count, 3U);
 }
 
 TEST(MaterializedTransposeView, PostIncrementYieldsFollowingRow) {
-  std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
+  const std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
   auto view = views::materialized_transpose(columns);
 
   auto it = view.begin();
@@ -275,12 +278,12 @@ TEST(MaterializedTransposeView, PostIncrementYieldsFollowingRow) {
 TEST(MaterializedTransposeView, ReversedEqualityComparison) {
   // Regression test: comparing the end sentinel against begin (in either
   // operand order) must not dereference the end iterator's null parent.
-  std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
+  const std::vector<std::vector<int>> columns{{1, 2, 3}, {10, 20, 30}};
   auto view = views::materialized_transpose(columns);
   EXPECT_NE(view.begin(), view.end());
   EXPECT_NE(view.end(), view.begin());
 
-  std::vector<std::vector<int>> empty;
+  const std::vector<std::vector<int>> empty;
   auto empty_view = views::materialized_transpose(empty);
   EXPECT_EQ(empty_view.begin(), empty_view.end());
   EXPECT_EQ(empty_view.end(), empty_view.begin());
@@ -297,14 +300,14 @@ TEST(MaterializedTransposeView, TransformedSinglePassColumns) {
 }
 
 TEST(MaterializedTransposeView, EmptyColumns) {
-  std::vector<std::vector<int>> columns;
+  const std::vector<std::vector<int>> columns;
 
   auto view = views::materialized_transpose(columns);
   EXPECT_EQ(view.begin(), view.end());
 }
 
 TEST(MaterializedTransposeView, EmptyFirstColumn) {
-  std::vector<std::vector<int>> columns{{}, {1, 2}};
+  const std::vector<std::vector<int>> columns{{}, {1, 2}};
 
   auto view = views::materialized_transpose(columns);
   EXPECT_EQ(view.begin(), view.end());

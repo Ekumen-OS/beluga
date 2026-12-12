@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_TEST_MOCKS_MOCK_MESSAGE_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#define BELUGA_ESTIMATION_TEST_MOCKS_MOCK_MESSAGE_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
 
 /**
  * @file
@@ -27,9 +28,11 @@ class MockMessage : public Message {
  public:
   static MessageId GetStaticId() { return HashStringView("beluga_estimation::MockMessage"); }
 
-  MessageId GetId() const final { return GetStaticId(); }
+  [[nodiscard]] MessageId GetId() const final { return GetStaticId(); }
 
-  const void* GetNativeHandle() const final { return nullptr; }
+  [[nodiscard]] const void* GetNativeHandle() const final { return nullptr; }
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_TEST_MOCKS_MOCK_MESSAGE_HPP

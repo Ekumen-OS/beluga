@@ -81,10 +81,10 @@ TEST(OnManifoldEstimate, ConstructionAndAccess) {
   auto distribution = std::make_shared<GenericTangentDistribution_<double>>(manifold, normal, std::move(origin_data));
 
   // 5. Construct the estimate.
-  OnManifoldEstimate_<double> estimate(std::move(variables), distribution);
+  const OnManifoldEstimate_<double> estimate(std::move(variables), distribution);
 
   auto vars = estimate.GetVariables();
-  EXPECT_EQ(ranges::size(vars), 2u);
+  EXPECT_EQ(ranges::size(vars), 2U);
   auto it = ranges::begin(vars);
   EXPECT_EQ((*it)->Id().name, "pose");
   ++it;
@@ -92,8 +92,8 @@ TEST(OnManifoldEstimate, ConstructionAndAccess) {
 
   // Manifold accessible through the tangent distribution.
   auto est_manifold = estimate.GetDistribution()->GetManifold();
-  EXPECT_EQ(est_manifold->AmbientSize(), 6u);
-  EXPECT_EQ(est_manifold->TangentSize(), 5u);
+  EXPECT_EQ(est_manifold->AmbientSize(), 6U);
+  EXPECT_EQ(est_manifold->TangentSize(), 5U);
 
   EXPECT_NE(estimate.GetDistribution(), nullptr);
 }
@@ -123,7 +123,7 @@ TEST(OnManifoldEstimate, MarginalizeToSingleVariable) {
   auto distribution = std::make_shared<GenericTangentDistribution_<double>>(manifold, normal, std::move(origin_data));
 
   // 5. Construct the estimate.
-  OnManifoldEstimate_<double> estimate(std::move(variables), distribution);
+  const OnManifoldEstimate_<double> estimate(std::move(variables), distribution);
 
   // Marginalize to first variable (a) only.
   const Identifier first_only{.name = "a", .timestamp = TimePoint{}};
@@ -131,15 +131,15 @@ TEST(OnManifoldEstimate, MarginalizeToSingleVariable) {
   ASSERT_NE(result, nullptr);
 
   auto result_vars = result->GetVariables();
-  ASSERT_EQ(ranges::size(result_vars), 1u);
+  ASSERT_EQ(ranges::size(result_vars), 1U);
   EXPECT_EQ((*ranges::begin(result_vars))->Id().name, "a");
 
   // Access manifold through the result's tangent distribution.
   auto result_on_manifold = std::dynamic_pointer_cast<const OnManifoldEstimate_<double>>(result);
   ASSERT_NE(result_on_manifold, nullptr);
   auto result_manifold = result_on_manifold->GetDistribution()->GetManifold();
-  EXPECT_EQ(result_manifold->AmbientSize(), 3u);  // Euclidean3
-  EXPECT_EQ(result_manifold->TangentSize(), 3u);
+  EXPECT_EQ(result_manifold->AmbientSize(), 3U);  // Euclidean3
+  EXPECT_EQ(result_manifold->TangentSize(), 3U);
 }
 
 TEST(OnManifoldEstimate, MarginalizeToMultiVariableSubset) {
@@ -171,7 +171,7 @@ TEST(OnManifoldEstimate, MarginalizeToMultiVariableSubset) {
   auto distribution = std::make_shared<GenericTangentDistribution_<double>>(manifold, normal, std::move(origin_data));
 
   // 5. Construct the estimate.
-  OnManifoldEstimate_<double> estimate(std::move(variables), distribution);
+  const OnManifoldEstimate_<double> estimate(std::move(variables), distribution);
 
   // Marginalize to {a, c} (skip b).
   std::vector<Identifier> subset = {
@@ -180,7 +180,7 @@ TEST(OnManifoldEstimate, MarginalizeToMultiVariableSubset) {
   ASSERT_NE(result, nullptr);
 
   auto result_vars = result->GetVariables();
-  ASSERT_EQ(ranges::size(result_vars), 2u);
+  ASSERT_EQ(ranges::size(result_vars), 2U);
   auto it = ranges::begin(result_vars);
   EXPECT_EQ((*it)->Id().name, "a");
   ++it;
@@ -190,8 +190,8 @@ TEST(OnManifoldEstimate, MarginalizeToMultiVariableSubset) {
   auto result_on_manifold = std::dynamic_pointer_cast<const OnManifoldEstimate_<double>>(result);
   ASSERT_NE(result_on_manifold, nullptr);
   auto result_manifold = result_on_manifold->GetDistribution()->GetManifold();
-  EXPECT_EQ(result_manifold->AmbientSize(), 3u);  // e2(2) + e1(1)
-  EXPECT_EQ(result_manifold->TangentSize(), 3u);  // e2(2) + e1(1)
+  EXPECT_EQ(result_manifold->AmbientSize(), 3U);  // e2(2) + e1(1)
+  EXPECT_EQ(result_manifold->TangentSize(), 3U);  // e2(2) + e1(1)
 }
 
 TEST(OnManifoldEstimate, MarginalizeUnknownVariableReturnsNull) {
@@ -214,7 +214,7 @@ TEST(OnManifoldEstimate, MarginalizeUnknownVariableReturnsNull) {
   auto distribution = std::make_shared<GenericTangentDistribution_<double>>(manifold, normal, Eigen::VectorXd::Zero(2));
 
   // 5. Construct the estimate.
-  OnManifoldEstimate_<double> estimate(std::move(variables), distribution);
+  const OnManifoldEstimate_<double> estimate(std::move(variables), distribution);
 
   std::vector<Identifier> unknown = {Identifier{.name = "unknown", .timestamp = TimePoint{}}};
   EXPECT_EQ(estimate.Marginalize(unknown), nullptr);
@@ -240,7 +240,7 @@ TEST(OnManifoldEstimate, MarginalizeEmptyReturnsNull) {
   auto distribution = std::make_shared<GenericTangentDistribution_<double>>(manifold, normal, Eigen::VectorXd::Zero(2));
 
   // 5. Construct the estimate.
-  OnManifoldEstimate_<double> estimate(std::move(variables), distribution);
+  const OnManifoldEstimate_<double> estimate(std::move(variables), distribution);
 
   EXPECT_EQ(estimate.Marginalize(std_future::span<const beluga_estimation::Identifier>{}), nullptr);
 }
@@ -265,7 +265,7 @@ TEST(OnManifoldEstimate, MarginalizeSameVariableSucceeds) {
   auto distribution = std::make_shared<GenericTangentDistribution_<double>>(manifold, normal, Eigen::VectorXd::Zero(2));
 
   // 5. Construct the estimate.
-  OnManifoldEstimate_<double> estimate(std::move(variables), distribution);
+  const OnManifoldEstimate_<double> estimate(std::move(variables), distribution);
 
   // Marginalize to same variable (which is the only one — full set).
   const Identifier same{.name = "x", .timestamp = TimePoint{}};

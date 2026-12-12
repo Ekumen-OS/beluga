@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_ESTIMATE_HPP
+#define BELUGA_ESTIMATION_CORE_ESTIMATE_HPP
 
 #include <memory>
 
@@ -72,7 +73,7 @@ class Estimate_ {
   /// @return A shared pointer to the marginalized estimate, or nullptr if
   ///   marginalization is not supported, the subset is invalid, or any
   ///   variable is not found in this estimate's variable set.
-  std::shared_ptr<Estimate_<T>> Marginalize(std_future::span<const Identifier> variable_ids) const {
+  [[nodiscard]] std::shared_ptr<Estimate_<T>> Marginalize(std_future::span<const Identifier> variable_ids) const {
     return DoMarginalize(variable_ids);
   };
 
@@ -85,7 +86,7 @@ class Estimate_ {
   /// @return A shared pointer to the marginalized estimate, or nullptr if
   ///   marginalization is not supported, the identifier is not found, or the
   ///   subset is invalid.
-  std::shared_ptr<Estimate_<T>> Marginalize(const Identifier& variable_id) const {
+  [[nodiscard]] std::shared_ptr<Estimate_<T>> Marginalize(const Identifier& variable_id) const {
     return Marginalize(std_future::span<const Identifier>{&variable_id, 1});
   }
 
@@ -103,3 +104,5 @@ class Estimate_ {
 using Estimate = Estimate_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_ESTIMATE_HPP

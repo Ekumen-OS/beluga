@@ -52,36 +52,36 @@ std::shared_ptr<ProductManifold_<double>> MakeProduct(
 TEST(ProductManifold, SingleEuclidean) {
   auto manifold = MakeProduct({{kE2, 1}});
 
-  EXPECT_EQ(manifold->NumSubManifolds(), 1u);
-  EXPECT_EQ(manifold->AmbientSize(), 2u);
-  EXPECT_EQ(manifold->TangentSize(), 2u);
-  EXPECT_EQ(manifold->GetSubManifold(0)->AmbientSize(), 2u);
-  EXPECT_EQ(manifold->GetSubManifold(0)->TangentSize(), 2u);
+  EXPECT_EQ(manifold->NumSubManifolds(), 1U);
+  EXPECT_EQ(manifold->AmbientSize(), 2U);
+  EXPECT_EQ(manifold->TangentSize(), 2U);
+  EXPECT_EQ(manifold->GetSubManifold(0)->AmbientSize(), 2U);
+  EXPECT_EQ(manifold->GetSubManifold(0)->TangentSize(), 2U);
 }
 
 TEST(ProductManifold, MultipleEuclidean) {
   auto manifold = MakeProduct({{kE2, 1}, {kE3, 1}});
 
-  EXPECT_EQ(manifold->NumSubManifolds(), 2u);
-  EXPECT_EQ(manifold->AmbientSize(), 5u);
-  EXPECT_EQ(manifold->TangentSize(), 5u);
-  EXPECT_EQ(manifold->GetSubManifold(0)->AmbientSize(), 2u);
-  EXPECT_EQ(manifold->GetSubManifold(0)->TangentSize(), 2u);
-  EXPECT_EQ(manifold->GetSubManifold(1)->AmbientSize(), 3u);
-  EXPECT_EQ(manifold->GetSubManifold(1)->TangentSize(), 3u);
+  EXPECT_EQ(manifold->NumSubManifolds(), 2U);
+  EXPECT_EQ(manifold->AmbientSize(), 5U);
+  EXPECT_EQ(manifold->TangentSize(), 5U);
+  EXPECT_EQ(manifold->GetSubManifold(0)->AmbientSize(), 2U);
+  EXPECT_EQ(manifold->GetSubManifold(0)->TangentSize(), 2U);
+  EXPECT_EQ(manifold->GetSubManifold(1)->AmbientSize(), 3U);
+  EXPECT_EQ(manifold->GetSubManifold(1)->TangentSize(), 3U);
 }
 
 TEST(ProductManifold, MixedManifoldTypes) {
   auto manifold = MakeProduct({{kSE2, 1}, {kE2, 1}});
 
-  EXPECT_EQ(manifold->NumSubManifolds(), 2u);
-  EXPECT_EQ(manifold->AmbientSize(), 6u);  // SE2=4 + E2=2
-  EXPECT_EQ(manifold->TangentSize(), 5u);  // SE2=3 + E2=2
+  EXPECT_EQ(manifold->NumSubManifolds(), 2U);
+  EXPECT_EQ(manifold->AmbientSize(), 6U);  // SE2=4 + E2=2
+  EXPECT_EQ(manifold->TangentSize(), 5U);  // SE2=3 + E2=2
 
-  EXPECT_EQ(manifold->GetSubManifold(0)->AmbientSize(), 4u);
-  EXPECT_EQ(manifold->GetSubManifold(0)->TangentSize(), 3u);
-  EXPECT_EQ(manifold->GetSubManifold(1)->AmbientSize(), 2u);
-  EXPECT_EQ(manifold->GetSubManifold(1)->TangentSize(), 2u);
+  EXPECT_EQ(manifold->GetSubManifold(0)->AmbientSize(), 4U);
+  EXPECT_EQ(manifold->GetSubManifold(0)->TangentSize(), 3U);
+  EXPECT_EQ(manifold->GetSubManifold(1)->AmbientSize(), 2U);
+  EXPECT_EQ(manifold->GetSubManifold(1)->TangentSize(), 2U);
 }
 
 // --- Builder tests ---
@@ -89,9 +89,9 @@ TEST(ProductManifold, MixedManifoldTypes) {
 TEST(ProductManifold, BuilderCompaction) {
   auto manifold = MakeProduct({{kE2, 1}, {kE2, 1}, {kE2, 3}});
 
-  EXPECT_EQ(manifold->NumSubManifolds(), 5u);
-  EXPECT_EQ(manifold->AmbientSize(), 10u);
-  EXPECT_EQ(manifold->TangentSize(), 10u);
+  EXPECT_EQ(manifold->NumSubManifolds(), 5U);
+  EXPECT_EQ(manifold->AmbientSize(), 10U);
+  EXPECT_EQ(manifold->TangentSize(), 10U);
   for (std::size_t i = 0; i < 5; ++i) {
     EXPECT_EQ(manifold->GetSubManifold(i).get(), kE2.get());
   }
@@ -102,13 +102,13 @@ TEST(ProductManifold, BuilderCountsRepeatedAddsOfSameInstance) {
   // though the builder compacts them into a single block.
   auto manifold = MakeProduct({{kE2, 1}, {kE2, 1}});
 
-  EXPECT_EQ(manifold->NumSubManifolds(), 2u);
+  EXPECT_EQ(manifold->NumSubManifolds(), 2U);
 }
 
 TEST(ProductManifold, BuilderNonConsecutiveDuplicates) {
   auto manifold = MakeProduct({{kE2, 1}, {kE3, 1}, {kE2, 1}});
 
-  EXPECT_EQ(manifold->NumSubManifolds(), 3u);
+  EXPECT_EQ(manifold->NumSubManifolds(), 3U);
 }
 
 TEST(ProductManifold, BuilderEmptyThrows) {
@@ -120,7 +120,7 @@ TEST(ProductManifold, BuildConsumesState) {
   ProductManifoldBuilder_<double> builder;
   builder.Add(kE2);
   auto manifold = builder.Build();
-  EXPECT_EQ(manifold->NumSubManifolds(), 1u);
+  EXPECT_EQ(manifold->NumSubManifolds(), 1U);
 
   EXPECT_THROW(builder.Build(), std::runtime_error);
 }
@@ -128,9 +128,9 @@ TEST(ProductManifold, BuildConsumesState) {
 TEST(ProductManifold, AddWithCount) {
   auto manifold = MakeProduct({{kE2, 3}});
 
-  EXPECT_EQ(manifold->NumSubManifolds(), 3u);
+  EXPECT_EQ(manifold->NumSubManifolds(), 3U);
   for (std::size_t i = 0; i < 3; ++i) {
-    EXPECT_EQ(manifold->GetSubManifold(i)->AmbientSize(), 2u);
+    EXPECT_EQ(manifold->GetSubManifold(i)->AmbientSize(), 2U);
   }
 }
 
@@ -249,8 +249,8 @@ TEST(ProductManifold, GetSubManifoldFullSelection) {
   auto sub = manifold->GetSubManifold(contiguous_slice::Span(0, 5));
 
   ASSERT_NE(sub, nullptr);
-  EXPECT_EQ(sub->AmbientSize(), 5u);
-  EXPECT_EQ(sub->TangentSize(), 5u);
+  EXPECT_EQ(sub->AmbientSize(), 5U);
+  EXPECT_EQ(sub->TangentSize(), 5U);
 }
 
 TEST(ProductManifold, GetSubManifoldPartialSelection) {
@@ -259,8 +259,8 @@ TEST(ProductManifold, GetSubManifoldPartialSelection) {
   auto sub = manifold->GetSubManifold(contiguous_slice::Span(0, 2));
 
   ASSERT_NE(sub, nullptr);
-  EXPECT_EQ(sub->AmbientSize(), 2u);
-  EXPECT_EQ(sub->TangentSize(), 2u);
+  EXPECT_EQ(sub->AmbientSize(), 2U);
+  EXPECT_EQ(sub->TangentSize(), 2U);
 }
 
 TEST(ProductManifold, GetSubManifoldAcrossBlocks) {
@@ -271,8 +271,8 @@ TEST(ProductManifold, GetSubManifoldAcrossBlocks) {
   auto sub = manifold->GetSubManifold(slices);
 
   ASSERT_NE(sub, nullptr);
-  EXPECT_EQ(sub->TangentSize(), 3u);
-  EXPECT_EQ(sub->AmbientSize(), 3u);
+  EXPECT_EQ(sub->TangentSize(), 3U);
+  EXPECT_EQ(sub->AmbientSize(), 3U);
 }
 
 TEST(ProductManifold, GetSubManifoldWithRepeatedBlocks) {
@@ -283,8 +283,8 @@ TEST(ProductManifold, GetSubManifoldWithRepeatedBlocks) {
   ASSERT_NE(result, nullptr);
   auto sub_product = std::dynamic_pointer_cast<const ProductManifold_<double>>(result);
   ASSERT_NE(sub_product, nullptr);
-  EXPECT_EQ(sub_product->NumSubManifolds(), 1u);
-  EXPECT_EQ(sub_product->GetSubManifold(0)->AmbientSize(), 2u);
+  EXPECT_EQ(sub_product->NumSubManifolds(), 1U);
+  EXPECT_EQ(sub_product->GetSubManifold(0)->AmbientSize(), 2U);
 }
 
 TEST(ProductManifold, GetSubManifoldInvalidSlice) {
@@ -401,9 +401,9 @@ TEST(ProductManifold, BuilderCompactionWithCount) {
   // Add(e2, 2) then Add(e2) should merge into a single compacted block of 3.
   auto manifold = MakeProduct({{kE2, 2}, {kE2, 1}});
 
-  EXPECT_EQ(manifold->NumSubManifolds(), 3u);
-  EXPECT_EQ(manifold->AmbientSize(), 6u);
-  EXPECT_EQ(manifold->TangentSize(), 6u);
+  EXPECT_EQ(manifold->NumSubManifolds(), 3U);
+  EXPECT_EQ(manifold->AmbientSize(), 6U);
+  EXPECT_EQ(manifold->TangentSize(), 6U);
   for (std::size_t i = 0; i < 3; ++i) {
     EXPECT_EQ(manifold->GetSubManifold(i).get(), kE2.get());
   }
@@ -413,9 +413,9 @@ TEST(ProductManifold, BuilderCompactionAfterNonConsecutive) {
   // Add(e2), Add(e3), Add(e2) — only consecutive identical pointers merge.
   auto manifold = MakeProduct({{kE2, 1}, {kE3, 1}, {kE2, 1}});
 
-  EXPECT_EQ(manifold->NumSubManifolds(), 3u);
-  EXPECT_EQ(manifold->AmbientSize(), 7u);  // 2 + 3 + 2
-  EXPECT_EQ(manifold->TangentSize(), 7u);
+  EXPECT_EQ(manifold->NumSubManifolds(), 3U);
+  EXPECT_EQ(manifold->AmbientSize(), 7U);  // 2 + 3 + 2
+  EXPECT_EQ(manifold->TangentSize(), 7U);
 }
 
 // --- Repeated block slice tests ---
@@ -431,8 +431,8 @@ TEST(ProductManifold, RepeatedBlockSliceAcrossRepetitions) {
 
   ASSERT_NE(sub, nullptr) << "Should produce a valid sub-manifold";
   // Three sub-blocks: e2 with tangent dims [1,2)=1, [0,2)=2, [0,1)=1 → total = 4
-  EXPECT_EQ(sub->TangentSize(), 4u);
-  EXPECT_EQ(sub->AmbientSize(), 4u);
+  EXPECT_EQ(sub->TangentSize(), 4U);
+  EXPECT_EQ(sub->AmbientSize(), 4U);
 
   // Verify embed-ambient works correctly across repetition boundaries.
   // The sub-product's ambient layout is:
@@ -468,8 +468,8 @@ TEST(ProductManifold, AmbientSizeOfSubManifoldBySlices) {
   auto manifold = MakeProduct({{kSE2, 1}, {kE2, 1}});
 
   // SE(2) block: tangent [0,3) -> ambient 4. E2 block: tangent [3,5) -> ambient 2.
-  EXPECT_EQ(manifold->AmbientSize(contiguous_slice::Span(0, 3)), 4u);
-  EXPECT_EQ(manifold->AmbientSize(contiguous_slice::Span(3, 2)), 2u);
+  EXPECT_EQ(manifold->AmbientSize(contiguous_slice::Span(0, 3)), 4U);
+  EXPECT_EQ(manifold->AmbientSize(contiguous_slice::Span(3, 2)), 2U);
   // Partial SE(2) selection is unsupported.
   EXPECT_THROW(manifold->AmbientSize(contiguous_slice::Span(0, 2)), std::runtime_error);
 }
@@ -479,14 +479,14 @@ TEST(ProductManifold, SizeOfSubManifoldByIndices) {
 
   // SE(2) block: tangent 3, ambient 4. E2 block: tangent 2, ambient 2.
   std::vector<std::size_t> both = {0, 1};
-  EXPECT_EQ(manifold->TangentSize(both), 5u);
-  EXPECT_EQ(manifold->AmbientSize(both), 6u);
+  EXPECT_EQ(manifold->TangentSize(both), 5U);
+  EXPECT_EQ(manifold->AmbientSize(both), 6U);
   std::vector<std::size_t> first = {0};
-  EXPECT_EQ(manifold->TangentSize(first), 3u);
-  EXPECT_EQ(manifold->AmbientSize(first), 4u);
+  EXPECT_EQ(manifold->TangentSize(first), 3U);
+  EXPECT_EQ(manifold->AmbientSize(first), 4U);
   std::vector<std::size_t> second = {1};
-  EXPECT_EQ(manifold->TangentSize(second), 2u);
-  EXPECT_EQ(manifold->AmbientSize(second), 2u);
+  EXPECT_EQ(manifold->TangentSize(second), 2U);
+  EXPECT_EQ(manifold->AmbientSize(second), 2U);
   EXPECT_THROW((void)manifold->TangentSize(std::vector<std::size_t>{}), std::runtime_error);
   EXPECT_THROW((void)manifold->AmbientSize(std::vector<std::size_t>{}), std::runtime_error);
   std::vector<std::size_t> bad = {0, 7};
@@ -1114,13 +1114,13 @@ TEST(ProductManifold, EmbedAmbientViewOfSpans) {
   std::vector<std::size_t> indices = {0, 1};
   auto views = manifold->EmbedAmbient(beluga_estimation::to_view(full), indices);
 
-  ASSERT_EQ(views.size(), 2u);
-  EXPECT_EQ(views[0].size(), 4u);  // SE(2) block
+  ASSERT_EQ(views.size(), 2U);
+  EXPECT_EQ(views[0].size(), 4U);  // SE(2) block
   EXPECT_DOUBLE_EQ(views[0][0], 1.0);
   EXPECT_DOUBLE_EQ(views[0][1], 0.0);
   EXPECT_DOUBLE_EQ(views[0][2], 10.0);
   EXPECT_DOUBLE_EQ(views[0][3], 20.0);
-  EXPECT_EQ(views[1].size(), 2u);  // E2 block
+  EXPECT_EQ(views[1].size(), 2U);  // E2 block
   EXPECT_DOUBLE_EQ(views[1][0], 100.0);
   EXPECT_DOUBLE_EQ(views[1][1], 200.0);
 
@@ -1128,8 +1128,8 @@ TEST(ProductManifold, EmbedAmbientViewOfSpans) {
   std::vector<std::size_t> single = {1};
   auto single_view = manifold->EmbedAmbient(beluga_estimation::to_view(full), single);
 
-  ASSERT_EQ(single_view.size(), 1u);
-  EXPECT_EQ(single_view[0].size(), 2u);
+  ASSERT_EQ(single_view.size(), 1U);
+  EXPECT_EQ(single_view[0].size(), 2U);
   EXPECT_DOUBLE_EQ(single_view[0][0], 100.0);
   EXPECT_DOUBLE_EQ(single_view[0][1], 200.0);
 }

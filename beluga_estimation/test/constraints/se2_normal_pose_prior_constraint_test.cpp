@@ -27,14 +27,14 @@
 namespace {
 
 TEST(SE2NormalPosePriorConstraintTest, DependentAndConditioningVariables) {
-  beluga_estimation::Identifier id{"test_prior_constraint"};
-  beluga_estimation::Identifier target_id{"pose_a"};
+  const beluga_estimation::Identifier id{"test_prior_constraint"};
+  const beluga_estimation::Identifier target_id{"pose_a"};
 
-  beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(M_PI / 4.0), beluga_estimation::Vector2d(1.0, 2.0));
-  beluga_estimation::Matrix3d covariance = beluga_estimation::Matrix3d::Identity();
-  beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
+  const beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(M_PI / 4.0), beluga_estimation::Vector2d(1.0, 2.0));
+  const beluga_estimation::Matrix3d covariance = beluga_estimation::Matrix3d::Identity();
+  const beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
 
-  beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
+  const beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
 
   EXPECT_TRUE(constraint.HasDependentVariables());
   EXPECT_FALSE(constraint.HasConditioningVariables());
@@ -44,14 +44,14 @@ TEST(SE2NormalPosePriorConstraintTest, DependentAndConditioningVariables) {
 }
 
 TEST(SE2NormalPosePriorConstraintTest, ComputeLogLikelihood) {
-  beluga_estimation::Identifier id{"test_prior_constraint"};
-  beluga_estimation::Identifier target_id{"pose_a"};
+  const beluga_estimation::Identifier id{"test_prior_constraint"};
+  const beluga_estimation::Identifier target_id{"pose_a"};
 
-  beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(0.0), beluga_estimation::Vector2d(1.0, 1.0));
-  beluga_estimation::Matrix3d covariance = beluga_estimation::Matrix3d::Identity();
-  beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
+  const beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(0.0), beluga_estimation::Vector2d(1.0, 1.0));
+  const beluga_estimation::Matrix3d covariance = beluga_estimation::Matrix3d::Identity();
+  const beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
 
-  beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
+  const beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
 
   beluga_estimation::SE2d target_pose_perfect(beluga_estimation::SO2d(0.0), beluga_estimation::Vector2d(1.0, 1.0));
   beluga_estimation::SE2d target_pose_offset(beluga_estimation::SO2d(0.0), beluga_estimation::Vector2d(2.0, 1.0));
@@ -60,12 +60,14 @@ TEST(SE2NormalPosePriorConstraintTest, ComputeLogLikelihood) {
   std::vector<beluga_estimation::std_future::span<double>> offset_dependent_values = {{target_pose_offset.data(), 4}};
   std::vector<beluga_estimation::std_future::span<double>> empty_conditioning_values;
 
-  double log_likelihood_perfect = constraint.ComputeLogLikelihood(perfect_dependent_values, empty_conditioning_values);
-  double log_likelihood_offset = constraint.ComputeLogLikelihood(offset_dependent_values, empty_conditioning_values);
+  const double log_likelihood_perfect =
+      constraint.ComputeLogLikelihood(perfect_dependent_values, empty_conditioning_values);
+  const double log_likelihood_offset =
+      constraint.ComputeLogLikelihood(offset_dependent_values, empty_conditioning_values);
 
   // Normalized log likelihood for 3D Gaussian with identity covariance
   // Normalization constant: -0.5 * 3 * log(2π) ≈ -2.7568
-  constexpr double kLog2Pi = std::log(2.0 * M_PI);
+  constexpr double kLog2Pi = 1.83787706640934548356;
   constexpr double kNormalizationConstant = -0.5 * 3.0 * kLog2Pi;
 
   // Perfect match: Mahalanobis distance = 0
@@ -77,14 +79,14 @@ TEST(SE2NormalPosePriorConstraintTest, ComputeLogLikelihood) {
 }
 
 TEST(SE2NormalPosePriorConstraintTest, TakeSamples) {
-  beluga_estimation::Identifier id{"test_prior_constraint"};
-  beluga_estimation::Identifier target_id{"pose_a"};
+  const beluga_estimation::Identifier id{"test_prior_constraint"};
+  const beluga_estimation::Identifier target_id{"pose_a"};
 
-  beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(M_PI / 2.0), beluga_estimation::Vector2d(3.0, -1.0));
-  beluga_estimation::Matrix3d covariance = beluga_estimation::Matrix3d::Identity() * 0.01;
-  beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
+  const beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(M_PI / 2.0), beluga_estimation::Vector2d(3.0, -1.0));
+  const beluga_estimation::Matrix3d covariance = beluga_estimation::Matrix3d::Identity() * 0.01;
+  const beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
 
-  beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
+  const beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
 
   // P=0 conditioning variables (empty), N=1 samples of M=1 dependent variables
   std::vector<beluga_estimation::SE2d> empty_conditioning;
@@ -101,19 +103,19 @@ TEST(SE2NormalPosePriorConstraintTest, TakeSamples) {
 }
 
 TEST(SE2NormalPosePriorConstraintTest, CalcMean) {
-  beluga_estimation::Identifier id{"test_prior_constraint"};
-  beluga_estimation::Identifier target_id{"pose_a"};
+  const beluga_estimation::Identifier id{"test_prior_constraint"};
+  const beluga_estimation::Identifier target_id{"pose_a"};
 
   beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(M_PI / 4.0), beluga_estimation::Vector2d(1.0, -1.0));
-  beluga_estimation::Matrix3d covariance = beluga_estimation::Matrix3d::Identity();
-  beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
+  const beluga_estimation::Matrix3d covariance = beluga_estimation::Matrix3d::Identity();
+  const beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
 
-  beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
+  const beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
 
   std::vector<beluga_estimation::std_future::span<double>> empty_conditioning_values;
 
   beluga_estimation::SE2d actual_mean;
-  beluga_estimation::std_future::span<double> mean_span(actual_mean.data(), 4);
+  const beluga_estimation::std_future::span<double> mean_span(actual_mean.data(), 4);
 
   constraint.CalcMean(empty_conditioning_values, mean_span);
 
@@ -128,18 +130,18 @@ TEST(SE2NormalPosePriorConstraintTest, CalcMean) {
 }
 
 TEST(SE2NormalPosePriorConstraintTest, CalcCovariance) {
-  beluga_estimation::Identifier id{"test_prior_constraint"};
-  beluga_estimation::Identifier target_id{"pose_a"};
+  const beluga_estimation::Identifier id{"test_prior_constraint"};
+  const beluga_estimation::Identifier target_id{"pose_a"};
 
-  beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(0.0), beluga_estimation::Vector2d(0.0, 0.0));
+  const beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(0.0), beluga_estimation::Vector2d(0.0, 0.0));
   beluga_estimation::Matrix3d covariance;
   covariance << 1.0, 0.1, 0.2, 0.1, 2.0, 0.3, 0.2, 0.3, 3.0;
-  beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
+  const beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
 
-  beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
+  const beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
 
   beluga_estimation::Matrix3d actual_covariance;
-  beluga_estimation::std_future::mdspan<double, 2> cov_mdspan(actual_covariance.data(), 3, 3);
+  const beluga_estimation::std_future::mdspan<double, 2> cov_mdspan(actual_covariance.data(), 3, 3);
 
   std::vector<beluga_estimation::std_future::span<double>> empty_conditioning_values;
   constraint.CalcCovariance(empty_conditioning_values, cov_mdspan);
@@ -148,14 +150,14 @@ TEST(SE2NormalPosePriorConstraintTest, CalcCovariance) {
 }
 
 TEST(SE2NormalPosePriorConstraintTest, CalcResidual) {
-  beluga_estimation::Identifier id{"test_prior_constraint"};
-  beluga_estimation::Identifier target_id{"pose_a"};
+  const beluga_estimation::Identifier id{"test_prior_constraint"};
+  const beluga_estimation::Identifier target_id{"pose_a"};
 
-  beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(M_PI / 8.0), beluga_estimation::Vector2d(1.0, 0.5));
-  beluga_estimation::Matrix3d covariance = beluga_estimation::Matrix3d::Identity();
-  beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
+  const beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(M_PI / 8.0), beluga_estimation::Vector2d(1.0, 0.5));
+  const beluga_estimation::Matrix3d covariance = beluga_estimation::Matrix3d::Identity();
+  const beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
 
-  beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
+  const beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
 
   beluga_estimation::SE2d target_pose(beluga_estimation::SO2d(0.2), beluga_estimation::Vector2d(2.0, 1.5));
 
@@ -163,7 +165,7 @@ TEST(SE2NormalPosePriorConstraintTest, CalcResidual) {
   std::vector<beluga_estimation::std_future::span<double>> dependent_values = {{target_pose.data(), 4}};
 
   beluga_estimation::Vector3d actual_residual;
-  beluga_estimation::std_future::span<double> residual_span(actual_residual.data(), constraint.ResidualSize());
+  const beluga_estimation::std_future::span<double> residual_span(actual_residual.data(), constraint.ResidualSize());
 
   beluga_estimation::Matrix3d actual_jacobian;
   beluga_estimation::std_future::mdspan<double, 2> jacobian(actual_jacobian.data(), 3, 3);
@@ -197,19 +199,19 @@ TEST(SE2NormalPosePriorConstraintTest, CalcResidual) {
 // ======================================================
 
 TEST(SE2NormalPosePriorConstraintTest, CalcMeanTypedVsSpan) {
-  beluga_estimation::Identifier id{"test_prior_constraint"};
-  beluga_estimation::Identifier target_id{"pose_a"};
+  const beluga_estimation::Identifier id{"test_prior_constraint"};
+  const beluga_estimation::Identifier target_id{"pose_a"};
 
-  beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(M_PI / 4.0), beluga_estimation::Vector2d(1.0, -1.0));
-  beluga_estimation::Matrix3d covariance = beluga_estimation::Matrix3d::Identity();
-  beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
+  const beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(M_PI / 4.0), beluga_estimation::Vector2d(1.0, -1.0));
+  const beluga_estimation::Matrix3d covariance = beluga_estimation::Matrix3d::Identity();
+  const beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
 
-  beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
+  const beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
 
   // Call span-based interface
   std::vector<beluga_estimation::std_future::span<double>> empty_conditioning_values;
   beluga_estimation::SE2d mean_span;
-  beluga_estimation::std_future::span<double> mean_span_view(mean_span.data(), 4);
+  const beluga_estimation::std_future::span<double> mean_span_view(mean_span.data(), 4);
 
   constraint.CalcMean(empty_conditioning_values, mean_span_view);
 
@@ -224,20 +226,20 @@ TEST(SE2NormalPosePriorConstraintTest, CalcMeanTypedVsSpan) {
 }
 
 TEST(SE2NormalPosePriorConstraintTest, CalcCovarianceTypedVsSpan) {
-  beluga_estimation::Identifier id{"test_prior_constraint"};
-  beluga_estimation::Identifier target_id{"pose_a"};
+  const beluga_estimation::Identifier id{"test_prior_constraint"};
+  const beluga_estimation::Identifier target_id{"pose_a"};
 
-  beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(0.0), beluga_estimation::Vector2d(0.0, 0.0));
+  const beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(0.0), beluga_estimation::Vector2d(0.0, 0.0));
   beluga_estimation::Matrix3d covariance;
   covariance << 1.0, 0.1, 0.2, 0.1, 2.0, 0.3, 0.2, 0.3, 3.0;
-  beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
+  const beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
 
-  beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
+  const beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
 
   // Call span-based interface
   std::vector<beluga_estimation::std_future::span<double>> empty_conditioning_values;
   beluga_estimation::Matrix3d covariance_span;
-  beluga_estimation::std_future::mdspan<double, 2> cov_mdspan_span(covariance_span.data(), 3, 3);
+  const beluga_estimation::std_future::mdspan<double, 2> cov_mdspan_span(covariance_span.data(), 3, 3);
   constraint.CalcCovariance(empty_conditioning_values, cov_mdspan_span);
 
   // Call typed interface
@@ -249,14 +251,14 @@ TEST(SE2NormalPosePriorConstraintTest, CalcCovarianceTypedVsSpan) {
 }
 
 TEST(SE2NormalPosePriorConstraintTest, CalcResidualTypedVsSpan) {
-  beluga_estimation::Identifier id{"test_prior_constraint"};
-  beluga_estimation::Identifier target_id{"pose_a"};
+  const beluga_estimation::Identifier id{"test_prior_constraint"};
+  const beluga_estimation::Identifier target_id{"pose_a"};
 
-  beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(M_PI / 8.0), beluga_estimation::Vector2d(1.0, 0.5));
-  beluga_estimation::Matrix3d covariance = beluga_estimation::Matrix3d::Identity();
-  beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
+  const beluga_estimation::SE2d prior_mean(beluga_estimation::SO2d(M_PI / 8.0), beluga_estimation::Vector2d(1.0, 0.5));
+  const beluga_estimation::Matrix3d covariance = beluga_estimation::Matrix3d::Identity();
+  const beluga_estimation::SE2NormalDistribution_<double> prior(prior_mean, covariance);
 
-  beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
+  const beluga_estimation::SE2NormalPosePriorConstraint_<double> constraint(id, target_id, prior);
 
   beluga_estimation::SE2d target_pose(beluga_estimation::SO2d(0.2), beluga_estimation::Vector2d(2.0, 1.5));
 
@@ -264,7 +266,7 @@ TEST(SE2NormalPosePriorConstraintTest, CalcResidualTypedVsSpan) {
   std::vector<beluga_estimation::std_future::span<double>> empty_conditioning_values;
   std::vector<beluga_estimation::std_future::span<double>> dependent_values_span = {{target_pose.data(), 4}};
   beluga_estimation::Vector3d residual_span;
-  beluga_estimation::std_future::span<double> residual_span_view(residual_span.data(), constraint.ResidualSize());
+  const beluga_estimation::std_future::span<double> residual_span_view(residual_span.data(), constraint.ResidualSize());
   beluga_estimation::Matrix3d jacobian_span;
   beluga_estimation::std_future::mdspan<double, 2> jacobian_mdspan_span(jacobian_span.data(), 3, 3);
 

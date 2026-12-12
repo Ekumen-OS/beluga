@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MIDDLEWARE_PARAMETER_VALUE_HPP
+#define BELUGA_ESTIMATION_MIDDLEWARE_PARAMETER_VALUE_HPP
 
 /**
  * @file
@@ -31,7 +32,7 @@
 namespace beluga_estimation {
 
 /// Enumeration of supported parameter types.
-enum class ParameterType : std::size_t {
+enum class ParameterType : std::uint8_t {
   kNotSet,
   kBool,
   kInteger,
@@ -144,10 +145,10 @@ class ParameterValue {
   explicit ParameterValue(std::vector<std::string> value) : data_(std::move(value)) {}
 
   /// Gets the type of the stored parameter value.
-  ParameterType GetType() const;
+  [[nodiscard]] ParameterType GetType() const;
 
   /// Gets the name of the type of the stored parameter value.
-  std::string_view GetTypeName() const;
+  [[nodiscard]] std::string_view GetTypeName() const;
 
   /**
    * @brief Accesses the stored value as a specific C++ type.
@@ -156,7 +157,7 @@ class ParameterValue {
    * @throws ParameterTypeException if the stored type does not match T.
    */
   template <typename T>
-  const auto& As() const {
+  [[nodiscard]] const auto& As() const {
     return As<GetParameterType<T>()>();
   }
 
@@ -167,7 +168,7 @@ class ParameterValue {
    * @throws ParameterTypeException if the stored type does not match I.
    */
   template <ParameterType I>
-  const auto& As() const {
+  [[nodiscard]] const auto& As() const {
     try {
       return std::get<std_future::to_underlying(I)>(data_);
     } catch (const std::bad_variant_access&) {
@@ -176,28 +177,28 @@ class ParameterValue {
   }
 
   /// Accesses the value as a boolean.
-  bool AsBool() const { return As<bool>(); }
+  [[nodiscard]] bool AsBool() const { return As<bool>(); }
 
   /// Accesses the value as a 64-bit integer.
-  std::int64_t AsInt() const { return As<std::int64_t>(); }
+  [[nodiscard]] std::int64_t AsInt() const { return As<std::int64_t>(); }
 
   /// Accesses the value as a double.
-  double AsDouble() const { return As<double>(); }
+  [[nodiscard]] double AsDouble() const { return As<double>(); }
 
   /// Accesses the value as a string.
-  const std::string& AsString() const { return As<std::string>(); }
+  [[nodiscard]] const std::string& AsString() const { return As<std::string>(); }
 
   /// Accesses the value as a boolean array.
-  const std::vector<bool>& AsBoolArray() const { return As<std::vector<bool>>(); }
+  [[nodiscard]] const std::vector<bool>& AsBoolArray() const { return As<std::vector<bool>>(); }
 
   /// Accesses the value as an integer array.
-  const std::vector<std::int64_t>& AsIntArray() const { return As<std::vector<std::int64_t>>(); }
+  [[nodiscard]] const std::vector<std::int64_t>& AsIntArray() const { return As<std::vector<std::int64_t>>(); }
 
   /// Accesses the value as a double array.
-  const std::vector<double>& AsDoubleArray() const { return As<std::vector<double>>(); }
+  [[nodiscard]] const std::vector<double>& AsDoubleArray() const { return As<std::vector<double>>(); }
 
   /// Accesses the value as a string array.
-  const std::vector<std::string>& AsStringArray() const { return As<std::vector<std::string>>(); }
+  [[nodiscard]] const std::vector<std::string>& AsStringArray() const { return As<std::vector<std::string>>(); }
 
   friend bool operator==(const ParameterValue& lhs, const ParameterValue& rhs) { return lhs.data_ == rhs.data_; }
 
@@ -208,3 +209,5 @@ class ParameterValue {
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_MIDDLEWARE_PARAMETER_VALUE_HPP

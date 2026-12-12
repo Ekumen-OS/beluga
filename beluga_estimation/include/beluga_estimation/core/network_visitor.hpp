@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_NETWORK_VISITOR_HPP
+#define BELUGA_ESTIMATION_CORE_NETWORK_VISITOR_HPP
 
 #include <beluga_estimation/common/types.hpp>
 
@@ -40,3 +41,5 @@ class DynamicBayesianNetworkVisitor_ {
 using DynamicBayesianNetworkVisitor = DynamicBayesianNetworkVisitor_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_NETWORK_VISITOR_HPP

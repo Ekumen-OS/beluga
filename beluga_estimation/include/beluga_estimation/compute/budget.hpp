@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_BUDGET_HPP
+#define BELUGA_ESTIMATION_COMPUTE_BUDGET_HPP
 
 /**
  * @file
@@ -49,20 +50,20 @@ class ComputeBudget {
 
   /// @brief Constructs a compute budget with the given deadline and allowance.
   ///
-  /// @param deadline Optional wall-clock deadline. If set, calls to @ref Check() after this point
+  [[nodiscard]]  /// @param deadline Optional wall-clock deadline. If set, calls to @ref Check() after this point
   ///                 return an error with `Error::kTimeout`.
   /// @param allowance Stop token that can be used to interrupt the operation externally. When the
   ///                  associated @ref std_future::stop_source issues a stop request, calls to
-  ///                  @ref Check() return an error with `Error::kInterrupted`. A default-constructed
+  [[nodiscard]]  ///                  @ref Check() return an error with `Error::kInterrupted`. A default-constructed
   ///                  token (no associated stop state) never triggers.
   ComputeBudget(std::optional<TimePoint> deadline, std_future::stop_token allowance)
       : deadline_(deadline), allowance_(std::move(allowance)) {}
 
   /// @brief Returns the optional deadline for this budget.
-  const std::optional<TimePoint>& GetDeadline() const noexcept { return deadline_; }
+  [[nodiscard]] const std::optional<TimePoint>& GetDeadline() const noexcept { return deadline_; }
 
   /// @brief Returns the execution allowance for this budget.
-  const std_future::stop_token& GetAllowance() const noexcept { return allowance_; }
+  [[nodiscard]] const std_future::stop_token& GetAllowance() const noexcept { return allowance_; }
 
   /// @brief Evaluates whether the budget is still valid at a given point in time.
   ///
@@ -73,7 +74,7 @@ class ComputeBudget {
   ///
   /// @param time The current time to evaluate against the deadline.
   /// @return The resulting `Result`.
-  Result Check(TimePoint time) const noexcept {
+  [[nodiscard]] Result Check(TimePoint time) const noexcept {
     if (allowance_.stop_requested()) {
       return Err(Error::kInterrupted);
     }
@@ -89,3 +90,5 @@ class ComputeBudget {
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_BUDGET_HPP

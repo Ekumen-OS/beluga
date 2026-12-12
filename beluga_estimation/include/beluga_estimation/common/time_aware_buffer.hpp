@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_TIME_AWARE_BUFFER_HPP
+#define BELUGA_ESTIMATION_COMMON_TIME_AWARE_BUFFER_HPP
 
 /**
  * @file
@@ -129,7 +130,7 @@ class TimeAwareBuffer {
    * timestamp falls before all buffered range.
    */
   [[nodiscard]] std::optional<Entry> Lookup(TimePoint timestamp) const {
-    return Lookup(timestamp, [](const Entry* before, const Entry* after, TimePoint) -> std::optional<Entry> {
+    return Lookup(timestamp, [](const Entry* before, const Entry* /*after*/, TimePoint) -> std::optional<Entry> {
       if (before == nullptr) {
         return std::nullopt;  // Lookup too early.
       }
@@ -176,3 +177,5 @@ class TimeAwareBuffer {
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMMON_TIME_AWARE_BUFFER_HPP

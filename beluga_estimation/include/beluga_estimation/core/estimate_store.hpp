@@ -12,9 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_ESTIMATE_STORE_HPP
+#define BELUGA_ESTIMATION_CORE_ESTIMATE_STORE_HPP
 
 #include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -33,7 +35,7 @@ namespace beluga_estimation {
 ///
 /// Controls whether identifier comparison is exact (including timestamp)
 /// or semantic (by name only, ignoring timestamp).
-enum class MatchScope {
+enum class MatchScope : std::uint8_t {
   /// Match by name + timestamp.
   kExact,
 
@@ -61,6 +63,7 @@ enum class MatchScope {
 ///
 /// @tparam T Scalar type (e.g. `float` or `double`).
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class EstimateStore_ final {
  public:
   /// @brief Default constructor. Creates an empty store.
@@ -86,7 +89,7 @@ class EstimateStore_ final {
   /// @brief Retrieves an estimate by its identifier.
   /// @param id The identifier to look up.
   /// @return A shared pointer to the estimate, or nullptr if not found.
-  std::shared_ptr<const Estimate_<T>> Get(const Identifier& id) const;
+  [[nodiscard]] std::shared_ptr<const Estimate_<T>> Get(const Identifier& id) const;
 
   /// @brief Retrieves the most recent estimate with the given name.
   ///
@@ -94,7 +97,7 @@ class EstimateStore_ final {
   /// timestamp is returned.
   /// @param name The name to look up.
   /// @return A shared pointer to the estimate, or nullptr if not found.
-  std::shared_ptr<const Estimate_<T>> GetLatest(std::string_view name) const;
+  [[nodiscard]] std::shared_ptr<const Estimate_<T>> GetLatest(std::string_view name) const;
 
   /// @brief Typed retrieval: downcasts the result of @ref Get(const Identifier&).
   ///
@@ -104,7 +107,7 @@ class EstimateStore_ final {
   ///         success, or an error with `Error::kFailure` if the stored estimate
   ///         has a different type.
   template <typename E>
-  Result_<std::shared_ptr<const E>> Get(const Identifier& id) const {
+  [[nodiscard]] Result_<std::shared_ptr<const E>> Get(const Identifier& id) const {
     return safe_dynamic_pointer_cast<const E>(Get(id), "estimate", id.name);
   }
 
@@ -116,7 +119,7 @@ class EstimateStore_ final {
   ///         success, or an error with `Error::kFailure` if the stored estimate
   ///         has a different type.
   template <typename E>
-  Result_<std::shared_ptr<const E>> GetLatest(std::string_view name) const {
+  [[nodiscard]] Result_<std::shared_ptr<const E>> GetLatest(std::string_view name) const {
     return safe_dynamic_pointer_cast<const E>(GetLatest(name), "estimate", name);
   }
 
@@ -127,11 +130,11 @@ class EstimateStore_ final {
   /// determine the result unambiguously and will return nullptr.
   ///
   /// @return The number of unique estimate names.
-  std::size_t GetNumEstimateNames() const noexcept;
+  [[nodiscard]] std::size_t GetNumEstimateNames() const noexcept;
 
   /// @brief Returns a single-pass view over the estimate names in the store.
   /// @return A forward-only view over the unique estimate names.
-  single_pass_view<std::string> GetEstimateNames() const;
+  [[nodiscard]] single_pass_view<std::string> GetEstimateNames() const;
 
   /// @brief Retrieves the most recent estimate that contains a variable
   ///        matching the given identifier.
@@ -148,7 +151,7 @@ class EstimateStore_ final {
   /// @param id The full variable identifier (name + timestamp) to search for.
   /// @return A shared pointer to the matching estimate, or nullptr if not found
   ///   or ambiguous.
-  std::shared_ptr<const Estimate_<T>> GetLatestForVariable(const Identifier& id) const;
+  [[nodiscard]] std::shared_ptr<const Estimate_<T>> GetLatestForVariable(const Identifier& id) const;
 
   /// @brief Typed retrieval for @ref GetLatestForVariable(const Identifier&).
   /// @tparam E The concrete estimate type to downcast to.
@@ -157,7 +160,7 @@ class EstimateStore_ final {
   ///         `Ok(estimate)` on success, or an error with `Error::kFailure` if
   ///         the stored estimate has a different type.
   template <typename E>
-  Result_<std::shared_ptr<const E>> GetLatestForVariable(const Identifier& id) const {
+  [[nodiscard]] Result_<std::shared_ptr<const E>> GetLatestForVariable(const Identifier& id) const {
     return safe_dynamic_pointer_cast<const E>(GetLatestForVariable(id), "estimate", id.name);
   }
 
@@ -176,7 +179,7 @@ class EstimateStore_ final {
   void Clear() noexcept;
 
   /// @brief Returns the number of estimates currently in the store.
-  std::size_t Size() const noexcept;
+  [[nodiscard]] std::size_t Size() const noexcept;
 
  private:
   class Implementation;
@@ -186,3 +189,5 @@ class EstimateStore_ final {
 using EstimateStore = EstimateStore_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_ESTIMATE_STORE_HPP

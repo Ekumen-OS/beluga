@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MSG_HEADER_HPP
+#define BELUGA_ESTIMATION_MSG_HEADER_HPP
 
 /**
  * @file
@@ -49,19 +50,19 @@ class Header : public Message {
    * @brief Returns the unique identifier for the message type.
    * @return The `MessageId` associated with this message's type.
    */
-  MessageId GetId() const final { return GetStaticId(); }
+  [[nodiscard]] MessageId GetId() const final { return GetStaticId(); }
 
   /**
    * @brief Returns the timestamp associated with the message.
    * @return The `TimePoint` when the message was created or captured.
    */
-  virtual beluga_estimation::TimePoint GetStamp() const = 0;
+  [[nodiscard]] virtual beluga_estimation::TimePoint GetStamp() const = 0;
 
   /**
    * @brief Returns the coordinate frame identifier.
    * @return A `std::string_view` of the frame ID.
    */
-  virtual std::string_view GetFrameId() const = 0;
+  [[nodiscard]] virtual std::string_view GetFrameId() const = 0;
 };
 
 /**
@@ -89,3 +90,5 @@ class MutableHeader : public Header {
 };
 
 }  // namespace beluga_estimation::msg
+
+#endif  // BELUGA_ESTIMATION_MSG_HEADER_HPP

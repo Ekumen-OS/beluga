@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_VALUE_HPP
+#define BELUGA_ESTIMATION_CORE_VALUE_HPP
 
 #include <utility>
 
@@ -44,10 +45,12 @@ class Value : public AbstractValue {
 
   /// @brief Returns a constant reference to the stored data.
   /// @return A constant reference to the data.
-  const T& GetData() const { return data_; }
+  [[nodiscard]] const T& GetData() const { return data_; }
 
  private:
   T data_;
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_VALUE_HPP

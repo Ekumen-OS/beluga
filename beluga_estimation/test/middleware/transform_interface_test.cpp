@@ -26,51 +26,51 @@ using testing::Return;
 constexpr double kTolerance = 1e-6;
 
 TEST(TransformInterfaceTest, LookupTransformSE2) {
-  beluga_estimation::MockTransform transform_interface;
-  beluga_estimation::TimePoint time;
-  beluga_estimation::SE3d expected_se3{
+  const beluga_estimation::MockTransform transform_interface;
+  const beluga_estimation::TimePoint time;
+  const beluga_estimation::SE3d expected_se3{
       Eigen::Quaterniond{Eigen::AngleAxisd{M_PI / 3, Eigen::Vector3d::UnitZ()}}, Eigen::Vector3d{1.0, 2.0, 3.0}};
 
   EXPECT_CALL(transform_interface, LookupTransform("map", "odom", time, _)).WillOnce(Return(expected_se3));
 
   const auto result = transform_interface.LookupTransformSE2("map", "odom", time);
   ASSERT_TRUE(result.has_value());
-  EXPECT_NEAR(result->translation().x(), 1.0, kTolerance);
-  EXPECT_NEAR(result->translation().y(), 2.0, kTolerance);
-  EXPECT_NEAR(result->so2().log(), M_PI / 3, kTolerance);
+  EXPECT_NEAR(result.value().translation().x(), 1.0, kTolerance);
+  EXPECT_NEAR(result.value().translation().y(), 2.0, kTolerance);
+  EXPECT_NEAR(result.value().so2().log(), M_PI / 3, kTolerance);
 }
 
 TEST(TransformInterfaceTest, LookupTransformSO3) {
-  beluga_estimation::MockTransform transform_interface;
-  beluga_estimation::TimePoint time;
-  beluga_estimation::SE3d expected_se3{
+  const beluga_estimation::MockTransform transform_interface;
+  const beluga_estimation::TimePoint time;
+  const beluga_estimation::SE3d expected_se3{
       Eigen::Quaterniond{Eigen::AngleAxisd{M_PI / 4, Eigen::Vector3d::UnitX()}}, Eigen::Vector3d{1.0, 2.0, 3.0}};
 
   EXPECT_CALL(transform_interface, LookupTransform("map", "odom", time, _)).WillOnce(Return(expected_se3));
 
   const auto result = transform_interface.LookupTransformSO3("map", "odom", time);
   ASSERT_TRUE(result.has_value());
-  EXPECT_NEAR(result->log().x(), M_PI / 4, kTolerance);
-  EXPECT_NEAR(result->log().y(), 0.0, kTolerance);
-  EXPECT_NEAR(result->log().z(), 0.0, kTolerance);
+  EXPECT_NEAR(result.value().log().x(), M_PI / 4, kTolerance);
+  EXPECT_NEAR(result.value().log().y(), 0.0, kTolerance);
+  EXPECT_NEAR(result.value().log().z(), 0.0, kTolerance);
 }
 
 TEST(TransformInterfaceTest, LookupTransformSO2) {
-  beluga_estimation::MockTransform transform_interface;
-  beluga_estimation::TimePoint time;
-  beluga_estimation::SE3d expected_se3{
+  const beluga_estimation::MockTransform transform_interface;
+  const beluga_estimation::TimePoint time;
+  const beluga_estimation::SE3d expected_se3{
       Eigen::Quaterniond{Eigen::AngleAxisd{-M_PI / 6, Eigen::Vector3d::UnitZ()}}, Eigen::Vector3d{1.0, 2.0, 3.0}};
 
   EXPECT_CALL(transform_interface, LookupTransform("map", "odom", time, _)).WillOnce(Return(expected_se3));
 
   const auto result = transform_interface.LookupTransformSO2("map", "odom", time);
   ASSERT_TRUE(result.has_value());
-  EXPECT_NEAR(result->log(), -M_PI / 6, kTolerance);
+  EXPECT_NEAR(result.value().log(), -M_PI / 6, kTolerance);
 }
 
 TEST(TransformInterfaceTest, LookupTransformNullopt) {
-  beluga_estimation::MockTransform transform_interface;
-  beluga_estimation::TimePoint time;
+  const beluga_estimation::MockTransform transform_interface;
+  const beluga_estimation::TimePoint time;
 
   EXPECT_CALL(transform_interface, LookupTransform("map", "odom", time, _)).WillRepeatedly(Return(std::nullopt));
 
@@ -81,8 +81,8 @@ TEST(TransformInterfaceTest, LookupTransformNullopt) {
 
 TEST(TransformInterfaceTest, BroadcastTransformSE2) {
   beluga_estimation::MockTransform transform_interface;
-  beluga_estimation::TimePoint time;
-  beluga_estimation::SE2d se2_transform{M_PI / 4, Eigen::Vector2d{3.0, 4.0}};
+  const beluga_estimation::TimePoint time;
+  const beluga_estimation::SE2d se2_transform{M_PI / 4, Eigen::Vector2d{3.0, 4.0}};
 
   EXPECT_CALL(transform_interface, BroadcastTransform("map", "odom", time, _))
       .WillOnce(
@@ -100,8 +100,9 @@ TEST(TransformInterfaceTest, BroadcastTransformSE2) {
 
 TEST(TransformInterfaceTest, BroadcastTransformSO3) {
   beluga_estimation::MockTransform transform_interface;
-  beluga_estimation::TimePoint time;
-  beluga_estimation::SO3d so3_transform{Eigen::Quaterniond{Eigen::AngleAxisd{M_PI / 2, Eigen::Vector3d::UnitY()}}};
+  const beluga_estimation::TimePoint time;
+  const beluga_estimation::SO3d so3_transform{
+      Eigen::Quaterniond{Eigen::AngleAxisd{M_PI / 2, Eigen::Vector3d::UnitY()}}};
 
   EXPECT_CALL(transform_interface, BroadcastTransform("map", "odom", time, _))
       .WillOnce(

@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_DISTRIBUTION_HPP
+#define BELUGA_ESTIMATION_CORE_DISTRIBUTION_HPP
 
 #include <memory>
 #include <random>
@@ -33,6 +34,7 @@ namespace beluga_estimation {
  * for inference and optimization.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class Distribution_ {
  public:
   virtual ~Distribution_() = default;
@@ -68,7 +70,7 @@ class Distribution_ {
    * @param value A span containing the state to evaluate.
    * @return The log-probability density evaluated at the given state.
    */
-  virtual T LogProbability(std_future::span<const T> value) const = 0;
+  [[nodiscard]] virtual T LogProbability(std_future::span<const T> value) const = 0;
 
   /**
    * @brief Generates random samples from this distribution.
@@ -107,7 +109,8 @@ class Distribution_ {
   }
 
  protected:
-  virtual std::shared_ptr<Distribution_<T>> DoMarginalize(beluga_estimation::view<const contiguous_slice> dims) const {
+  [[nodiscard]] virtual std::shared_ptr<Distribution_<T>> DoMarginalize(
+      beluga_estimation::view<const contiguous_slice> /*dims*/) const {
     return nullptr;
   }
 };
@@ -115,3 +118,5 @@ class Distribution_ {
 using Distribution = Distribution_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_DISTRIBUTION_HPP

@@ -20,6 +20,7 @@
 #include <beluga_estimation/common/time_aware_buffer.hpp>
 #include <beluga_estimation/common/types.hpp>
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace std::chrono_literals;
 
 namespace {
@@ -39,28 +40,28 @@ TEST(TimeAwareBufferTest, PushMonotonicAppendsInOrder) {
   EXPECT_TRUE(buffer.Push(t0 + 1s, 1));
   EXPECT_TRUE(buffer.Push(t0 + 2s, 2));
 
-  EXPECT_EQ(buffer.Size(), 3u);
+  EXPECT_EQ(buffer.Size(), 3U);
   EXPECT_FALSE(buffer.Empty());
 
   {
     const auto entry = buffer.Lookup(t0 + 500ms);
     ASSERT_TRUE(entry.has_value());
-    EXPECT_EQ(entry->timestamp, t0);
-    EXPECT_EQ(entry->value, 0);
+    EXPECT_EQ(entry.value().timestamp, t0);
+    EXPECT_EQ(entry.value().value, 0);
   }
 
   {
     const auto entry = buffer.Lookup(t0 + 1s + 500ms);
     ASSERT_TRUE(entry.has_value());
-    EXPECT_EQ(entry->timestamp, t0 + 1s);
-    EXPECT_EQ(entry->value, 1);
+    EXPECT_EQ(entry.value().timestamp, t0 + 1s);
+    EXPECT_EQ(entry.value().value, 1);
   }
 
   {
     const auto entry = buffer.Lookup(t0 + 2s + 500ms);
     ASSERT_TRUE(entry.has_value());
-    EXPECT_EQ(entry->timestamp, t0 + 2s);
-    EXPECT_EQ(entry->value, 2);
+    EXPECT_EQ(entry.value().timestamp, t0 + 2s);
+    EXPECT_EQ(entry.value().value, 2);
   }
 }
 
@@ -71,10 +72,10 @@ TEST(TimeAwareBufferTest, PushDuplicateTimestampReplacesBack) {
   EXPECT_TRUE(buffer.Push(t0, 1));
   EXPECT_TRUE(buffer.Push(t0, 2));
 
-  EXPECT_EQ(buffer.Size(), 1u);
+  EXPECT_EQ(buffer.Size(), 1U);
   const auto entry = buffer.Lookup(t0);
   ASSERT_TRUE(entry.has_value());
-  EXPECT_EQ(entry->value, 2);
+  EXPECT_EQ(entry.value().value, 2);
 }
 
 TEST(TimeAwareBufferTest, PushOutOfOrderIsRejected) {
@@ -85,10 +86,10 @@ TEST(TimeAwareBufferTest, PushOutOfOrderIsRejected) {
   EXPECT_TRUE(buffer.Push(t0 + 1s, 1));
   EXPECT_FALSE(buffer.Push(t0, 42));  // Older than the most recent entry.
 
-  EXPECT_EQ(buffer.Size(), 2u);
+  EXPECT_EQ(buffer.Size(), 2U);
   const auto entry = buffer.Lookup(t0);
   ASSERT_TRUE(entry.has_value());
-  EXPECT_EQ(entry->value, 0);  // Unchanged.
+  EXPECT_EQ(entry.value().value, 0);  // Unchanged.
 }
 
 // =============================================================================
@@ -104,10 +105,10 @@ TEST(TimeAwareBufferTest, EvictRemovesEntriesOlderThanCutoff) {
   EXPECT_TRUE(buffer.Push(now - 1s, 2));
   buffer.Evict(now, 4s);  // Cutoff at `now - 4s`.
 
-  EXPECT_EQ(buffer.Size(), 1u);
+  EXPECT_EQ(buffer.Size(), 1U);
   const auto entry = buffer.Lookup(now - 1s);
   ASSERT_TRUE(entry.has_value());
-  EXPECT_EQ(entry->value, 2);
+  EXPECT_EQ(entry.value().value, 2);
 }
 
 TEST(TimeAwareBufferTest, EvictRetainsEntryExactlyAtCutoff) {
@@ -119,10 +120,10 @@ TEST(TimeAwareBufferTest, EvictRetainsEntryExactlyAtCutoff) {
   EXPECT_TRUE(buffer.Push(cutoff, 1));
   buffer.Evict(now, 4s);
 
-  EXPECT_EQ(buffer.Size(), 1u);
+  EXPECT_EQ(buffer.Size(), 1U);
   const auto entry = buffer.Lookup(cutoff);
   ASSERT_TRUE(entry.has_value());
-  EXPECT_EQ(entry->value, 1);
+  EXPECT_EQ(entry.value().value, 1);
 }
 
 TEST(TimeAwareBufferTest, EvictOnEmptyBufferIsNoOp) {
@@ -141,7 +142,7 @@ TEST(TimeAwareBufferTest, EvictRemovesAllEntriesWhenCutoffIsNewest) {
   buffer.Evict(now, 0s);  // Cutoff at `now`: evicts everything older.
 
   EXPECT_TRUE(buffer.Empty());
-  EXPECT_EQ(buffer.Size(), 0u);
+  EXPECT_EQ(buffer.Size(), 0U);
 }
 
 TEST(TimeAwareBufferTest, PushAfterEvictWorks) {
@@ -151,13 +152,13 @@ TEST(TimeAwareBufferTest, PushAfterEvictWorks) {
   EXPECT_TRUE(buffer.Push(now - 2s, 1));
   buffer.Evict(now, 4s);  // Removes the entry older than the cutoff.
 
-  EXPECT_EQ(buffer.Size(), 1u);
+  EXPECT_EQ(buffer.Size(), 1U);
   EXPECT_TRUE(buffer.Push(now, 2));  // Ordered insert after eviction.
-  EXPECT_EQ(buffer.Size(), 2u);
+  EXPECT_EQ(buffer.Size(), 2U);
 
   const auto entry = buffer.Lookup(now);
   ASSERT_TRUE(entry.has_value());
-  EXPECT_EQ(entry->value, 2);
+  EXPECT_EQ(entry.value().value, 2);
 }
 
 // =============================================================================
@@ -165,7 +166,7 @@ TEST(TimeAwareBufferTest, PushAfterEvictWorks) {
 // =============================================================================
 
 TEST(TimeAwareBufferTest, LookupEmptyBufferReturnsNullopt) {
-  TimeAwareBuffer<int> buffer;
+  const TimeAwareBuffer<int> buffer;
   EXPECT_FALSE(buffer.Lookup(TimePoint{}).has_value());
 }
 
@@ -177,7 +178,7 @@ TEST(TimeAwareBufferTest, LookupExactMatchReturnsEntry) {
 
   const auto entry = buffer.Lookup(t0 + 1s);
   ASSERT_TRUE(entry.has_value());
-  EXPECT_EQ(entry->value, 2);
+  EXPECT_EQ(entry.value().value, 2);
 }
 
 TEST(TimeAwareBufferTest, LookupBetweenEntriesHoldsLatestValue) {
@@ -188,7 +189,7 @@ TEST(TimeAwareBufferTest, LookupBetweenEntriesHoldsLatestValue) {
 
   const auto entry = buffer.Lookup(t0 + 1s);
   ASSERT_TRUE(entry.has_value());
-  EXPECT_EQ(entry->value, 1);  // Zero-order hold.
+  EXPECT_EQ(entry.value().value, 1);  // Zero-order hold.
 }
 
 TEST(TimeAwareBufferTest, LookupTooEarlyReturnsNullopt) {
@@ -274,9 +275,9 @@ TEST(TimeAwareBufferTest, LookupFunctionalMayExtrapolateWhenTooEarly) {
 }
 
 TEST(TimeAwareBufferTest, LookupFunctionalOnEmptyMayStillReturn) {
-  TimeAwareBuffer<int> buffer;
+  const TimeAwareBuffer<int> buffer;
   auto zero_order_hold_with_fallback = [](const TimeAwareBuffer<int>::Entry* before,
-                                          const TimeAwareBuffer<int>::Entry* after, TimePoint) -> int {
+                                          const TimeAwareBuffer<int>::Entry* /*after*/, TimePoint) -> int {
     if (before == nullptr) {
       return 0;  // No entries at all.
     }
@@ -299,7 +300,7 @@ TEST(TimeAwareBufferTest, ClearRemovesAllEntries) {
   buffer.Clear();
 
   EXPECT_TRUE(buffer.Empty());
-  EXPECT_EQ(buffer.Size(), 0u);
+  EXPECT_EQ(buffer.Size(), 0U);
   EXPECT_FALSE(buffer.Lookup(t0).has_value());
 }
 

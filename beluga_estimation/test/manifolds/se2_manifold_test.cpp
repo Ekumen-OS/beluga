@@ -239,7 +239,7 @@ TEST_F(SE2ManifoldTest, EmbedAmbientPartialSelectionThrows) {
 
 TEST_F(SE2ManifoldTest, AmbientSizeOfSubManifold) {
   // Only the full selection is supported; its ambient size is 4.
-  EXPECT_EQ(manifold_->AmbientSize(beluga_estimation::contiguous_slice::Span(0, 3)), 4u);
+  EXPECT_EQ(manifold_->AmbientSize(beluga_estimation::contiguous_slice::Span(0, 3)), 4U);
   EXPECT_THROW(manifold_->AmbientSize(beluga_estimation::contiguous_slice::Span(0, 2)), std::runtime_error);
 }
 
@@ -250,8 +250,8 @@ TEST_F(SE2ManifoldTest, GetSubManifoldFullSelection) {
   auto sub = manifold_->GetSubManifold(beluga_estimation::contiguous_slice::Span(0, 3));
   ASSERT_NE(sub, nullptr);
   EXPECT_EQ(sub.get(), manifold_.get());
-  EXPECT_EQ(sub->AmbientSize(), 4u);
-  EXPECT_EQ(sub->TangentSize(), 3u);
+  EXPECT_EQ(sub->AmbientSize(), 4U);
+  EXPECT_EQ(sub->TangentSize(), 3U);
 }
 
 TEST_F(SE2ManifoldTest, GetSubManifoldFullSelectionOpenEnded) {

@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_PROGRAMS_RECURSIVE_FILTER_HPP
+#define BELUGA_ESTIMATION_COMPUTE_PROGRAMS_RECURSIVE_FILTER_HPP
 
 #include <memory>
 #include <utility>
@@ -61,6 +62,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type used by the filter (e.g., `float` or `double`).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class RecursiveFilter_ : public BayesianProgram_<T> {
  public:
   /**
@@ -236,7 +238,7 @@ class RecursiveFilter_ : public BayesianProgram_<T> {
         config_.solver_stage ? 1U : 0U, config_.output_stages.size());
 
     std::size_t num_initialized = 0;
-    for (auto&& [index, stage] : ranges::views::zip(ranges::views::iota(1u), all_stages)) {
+    for (auto&& [index, stage] : ranges::views::zip(ranges::views::iota(1U), all_stages)) {
       middleware_->Debug("RecursiveFilter: initializing stage {}/{}", index, num_stages);
       outcome = stage->Initialize(budget);
       if (!outcome) {
@@ -258,7 +260,7 @@ class RecursiveFilter_ : public BayesianProgram_<T> {
     std::vector<Error> side_effects;
     auto initialized_stages = ranges::views::take(all_stages, num_initialized);
     for (auto&& [index, stage] : ranges::views::reverse(
-             ranges::views::zip(ranges::views::iota(1u, num_initialized + 1u), initialized_stages))) {
+             ranges::views::zip(ranges::views::iota(1U, num_initialized + 1U), initialized_stages))) {
       middleware_->Debug("RecursiveFilter: finalizing stage {}/{}", index, num_initialized);
       // Cleanup failures are recorded as side effects of the run outcome rather
       // than replacing it, so the caller still sees the original failure code.
@@ -313,7 +315,7 @@ class RecursiveFilter_ : public BayesianProgram_<T> {
   Result DoRun(const ComputeBudget& budget) {
     const size_t num_init_stages = config_.init_stages.size();
     middleware_->Debug("RecursiveFilter: executing {} init stage(s)", num_init_stages);
-    for (auto&& [index, stage] : ranges::views::zip(ranges::views::iota(1u), config_.init_stages)) {
+    for (auto&& [index, stage] : ranges::views::zip(ranges::views::iota(1U), config_.init_stages)) {
       middleware_->Debug("RecursiveFilter: executing init stage {}/{}", index, num_init_stages);
       Result stage_outcome = stage->Execute(*context_, budget);
       if (!stage_outcome) {
@@ -335,7 +337,7 @@ class RecursiveFilter_ : public BayesianProgram_<T> {
       // Input stages are guaranteed to exist (see ValidateConfiguration), so
       // assume they are busy until at least one of them succeeds.
       bool skip_preprocess = true;
-      for (auto&& [index, stage] : ranges::views::zip(ranges::views::iota(1u), config_.input_stages)) {
+      for (auto&& [index, stage] : ranges::views::zip(ranges::views::iota(1U), config_.input_stages)) {
         middleware_->Debug("RecursiveFilter: executing input stage {}/{}", index, num_input_stages);
         Result stage_outcome = stage->Execute(*context_, budget);
         if (!stage_outcome) {
@@ -353,7 +355,7 @@ class RecursiveFilter_ : public BayesianProgram_<T> {
       bool skip_solver = skip_preprocess;
       if (!skip_preprocess) {
         const size_t num_preprocess_stages = config_.preprocess_stages.size();
-        for (auto&& [index, stage] : ranges::views::zip(ranges::views::iota(1u), config_.preprocess_stages)) {
+        for (auto&& [index, stage] : ranges::views::zip(ranges::views::iota(1U), config_.preprocess_stages)) {
           middleware_->Debug("RecursiveFilter: executing preprocess stage {}/{}", index, num_preprocess_stages);
           Result stage_outcome = stage->Execute(*context_, budget);
           if (!stage_outcome) {
@@ -391,7 +393,7 @@ class RecursiveFilter_ : public BayesianProgram_<T> {
       }
       // Output stages keep their pace regardless of the loop status.
       const size_t num_output_stages = config_.output_stages.size();
-      for (auto&& [index, stage] : ranges::views::zip(ranges::views::iota(1u), config_.output_stages)) {
+      for (auto&& [index, stage] : ranges::views::zip(ranges::views::iota(1U), config_.output_stages)) {
         middleware_->Debug("RecursiveFilter: executing output stage {}/{}", index, num_output_stages);
         Result stage_outcome = stage->Execute(*context_, budget);
         if (!stage_outcome) {
@@ -423,3 +425,5 @@ using RecursiveFilter = RecursiveFilter_<DefaultScalar>;
 }  // namespace beluga_estimation
 
 BELUGA_ESTIMATION_REGISTER_TYPE(beluga_estimation::RecursiveFilter, beluga_estimation::BayesianProgram);
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_PROGRAMS_RECURSIVE_FILTER_HPP

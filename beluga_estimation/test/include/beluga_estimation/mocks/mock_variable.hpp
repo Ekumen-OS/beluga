@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_TEST_MOCKS_MOCK_VARIABLE_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#define BELUGA_ESTIMATION_TEST_MOCKS_MOCK_VARIABLE_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
 
 #include <gmock/gmock.h>
 
@@ -21,6 +22,7 @@
 namespace beluga_estimation {
 
 template <class T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class MockVariable_ : public Variable_<T> {
  public:
   using Base = Variable_<T>;
@@ -32,3 +34,5 @@ class MockVariable_ : public Variable_<T> {
 using MockVariable = MockVariable_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_TEST_MOCKS_MOCK_VARIABLE_HPP

@@ -46,8 +46,8 @@
 
 namespace {
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
-using ::testing::_;
 using ::testing::Return;
 
 constexpr double kTolerance = 5e-4;
@@ -193,19 +193,19 @@ TEST_F(ExtendedKalmanFilterTest, CanInstantiateConfigurationStruct) {
   config.tracked_variable_names = {"pose", "velocity"};
   config.estimate_name = "ekf_estimate";
 
-  EXPECT_EQ(config.tracked_variable_names.size(), 2u);
+  EXPECT_EQ(config.tracked_variable_names.size(), 2U);
   EXPECT_EQ(config.tracked_variable_names[0], "pose");
   EXPECT_EQ(config.tracked_variable_names[1], "velocity");
   EXPECT_EQ(config.estimate_name, "ekf_estimate");
 }
 
 TEST_F(ExtendedKalmanFilterTest, DefaultEstimateNameIsMain) {
-  ExtendedKalmanFilter::Configuration config;
+  const ExtendedKalmanFilter::Configuration config;
   EXPECT_EQ(config.estimate_name, "main");
 }
 
 TEST_F(ExtendedKalmanFilterTest, DefaultTrackedVariableNamesIsEmpty) {
-  ExtendedKalmanFilter::Configuration config;
+  const ExtendedKalmanFilter::Configuration config;
   EXPECT_TRUE(config.tracked_variable_names.empty());
 }
 
@@ -221,7 +221,7 @@ TEST_F(ExtendedKalmanFilterTest, ConstructionFromParams) {
   EXPECT_CALL(*middleware->parameters, DeclareParameter("test.estimate.name", testing::An<const ParameterValue&>()))
       .WillOnce(Return(ParameterValue{std::string{"main"}}));
 
-  EXPECT_NO_THROW({ ExtendedKalmanFilter ekf(middleware, "test."); });
+  EXPECT_NO_THROW({ const ExtendedKalmanFilter ekf(middleware, "test."); });
 }
 
 TEST_F(ExtendedKalmanFilterTest, BootstrapFromSinglePrior) {
@@ -237,14 +237,14 @@ TEST_F(ExtendedKalmanFilterTest, BootstrapFromSinglePrior) {
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 1u);
+  ASSERT_EQ(ranges::size(vars), 1U);
   EXPECT_EQ(vars[0]->Id(), variable->Id());
 
   auto distribution = estimate->GetDistribution();
   ASSERT_NE(distribution, nullptr);
   auto embedded = distribution->GetEmbeddedDistribution();
   ASSERT_NE(embedded, nullptr);
-  EXPECT_EQ(embedded->DomainSize(), 2u);
+  EXPECT_EQ(embedded->DomainSize(), 2U);
 
   Vector2d estimate_mean;
   distribution->ComputeMean(to_view(estimate_mean));
@@ -277,14 +277,14 @@ TEST_F(ExtendedKalmanFilterTest, BootstrapFromMultiplePriors) {
   ASSERT_NE(estimate, nullptr);
 
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id(), var_x->Id());
   EXPECT_EQ(vars[1]->Id(), var_y->Id());
 
   auto distribution = estimate->GetDistribution();
   auto embedded = distribution->GetEmbeddedDistribution();
   ASSERT_NE(embedded, nullptr);
-  EXPECT_EQ(embedded->DomainSize(), 5u);
+  EXPECT_EQ(embedded->DomainSize(), 5U);
 
   VectorXd joint_mean(5);
   distribution->ComputeMean(to_view(joint_mean));
@@ -389,7 +389,7 @@ TEST_F(ExtendedKalmanFilterTest, PredictThenUpdate) {
   ASSERT_NE(estimate, nullptr);
 
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 1u);
+  ASSERT_EQ(ranges::size(vars), 1U);
   EXPECT_EQ(vars[0]->Id(), x1->Id());
 
   const Matrix2d prediction_covariance = prior_covariance + process_covariance;
@@ -442,7 +442,7 @@ TEST_F(ExtendedKalmanFilterTest, PredictThenUpdateWithSlicedMeasurement) {
   auto ekf = MakeFilter({"x"});
   ASSERT_TRUE(ekf->Execute(context_, ComputeBudget::Unlimited()));
 
-  const Vector3d predicted_mean = prior_mean;
+  const Vector3d& predicted_mean = prior_mean;
   const Matrix3d predicted_covariance = prior_covariance + process_covariance;
   const Vector3d h{0.0, 0.0, 1.0};
   const double innovation = observed - h.dot(predicted_mean);
@@ -505,7 +505,7 @@ TEST_F(ExtendedKalmanFilterTest, PredictThenPartialUpdate) {
   ASSERT_NE(estimate, nullptr);
 
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id().timestamp, t1);
   EXPECT_EQ(vars[1]->Id().timestamp, t1);
 
@@ -517,7 +517,7 @@ TEST_F(ExtendedKalmanFilterTest, PredictThenPartialUpdate) {
   const Vector2d expected_x_mean = prior_x_mean + process_mean;
   const Vector2d expected_y_mean = prior_y_mean + process_mean + y_kalman_gain * (measurement_y_mean - prior_y_mean);
 
-  const Matrix2d expected_x_covariance = x_prediction_covariance;
+  const Matrix2d& expected_x_covariance = x_prediction_covariance;
   const Matrix2d expected_y_covariance = (Matrix2d::Identity() - y_kalman_gain) * y_prediction_covariance;
 
   auto distribution = estimate->GetDistribution();
@@ -572,7 +572,7 @@ TEST_F(ExtendedKalmanFilterTest, PredictThenUpdateRepeatedly) {
   ASSERT_NE(estimate, nullptr);
 
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 1u);
+  ASSERT_EQ(ranges::size(vars), 1U);
   EXPECT_EQ(vars[0]->Id(), x2->Id());
 
   const Matrix1d prediction_1_covariance = prior_covariance + process_covariance;
@@ -636,7 +636,7 @@ TEST_F(ExtendedKalmanFilterTest, PredictThenUpdateGreedily) {
   ASSERT_NE(estimate, nullptr);
 
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id(), x1->Id());
   EXPECT_EQ(vars[1]->Id(), y1->Id());
 
@@ -711,7 +711,7 @@ TEST_F(ExtendedKalmanFilterTest, TruncatesToShortestSequence) {
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id().timestamp, t0);
   EXPECT_EQ(vars[1]->Id().timestamp, t0);
 }
@@ -737,7 +737,7 @@ TEST_F(ExtendedKalmanFilterTest, ProcessesNewChunksAddedAfterFirstCall) {
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 1u);
+  ASSERT_EQ(ranges::size(vars), 1U);
   EXPECT_EQ(vars[0]->Id().timestamp, t1);
 
   auto distribution = estimate->GetDistribution();
@@ -750,8 +750,8 @@ TEST_F(ExtendedKalmanFilterTest, ProcessesNewChunksAddedAfterFirstCall) {
 }
 
 TEST_F(ExtendedKalmanFilterTest, FailsWhenConstraintReferencesUntrackedVariable) {
-  TimePoint t0{};
-  TimePoint t1{std::chrono::seconds(1)};
+  const TimePoint t0{};
+  const TimePoint t1{std::chrono::seconds(1)};
 
   auto x0 = AddEuclideanVariable<1>(context_, "x", t0);
   auto x1 = AddEuclideanVariable<1>(context_, "x", t1);
@@ -787,7 +787,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldBootstrapFromSinglePriors) {
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id(), pose0->Id());
   EXPECT_EQ(vars[1]->Id(), vel0->Id());
 
@@ -838,7 +838,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldBootstrapFromMultiplePriors) {
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 3u);
+  ASSERT_EQ(ranges::size(vars), 3U);
   EXPECT_EQ(vars[0]->Id(), pose0->Id());
   EXPECT_EQ(vars[1]->Id(), vel0->Id());
   EXPECT_EQ(vars[2]->Id(), bias0->Id());
@@ -903,39 +903,45 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenUpdate) {
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id(), pose1->Id());
   EXPECT_EQ(vars[1]->Id(), vel1->Id());
 
   // Predict step expectations.
   const SE2d delta = SE2d::exp(prior_vel);
   const SE2d predicted_pose = prior_pose * delta;
-  const Vector3d predicted_vel = prior_vel;
+  const Vector3d& predicted_vel = prior_vel;
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix<DefaultScalar, 6, 6> P_prior = Matrix<DefaultScalar, 6, 6>::Zero();
   P_prior.template block<3, 3>(0, 0) = prior_pose_covariance;
   P_prior.template block<3, 3>(3, 3) = prior_vel_covariance;
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix3d Jr = Matrix3d::Identity();
-  const Vector3d w = prior_vel;
+  const Vector3d& w = prior_vel;
   Jr(0, 1) = w(2) / 2.0;
   Jr(1, 0) = -w(2) / 2.0;
   Jr(0, 2) = -w(1) / 2.0;
   Jr(1, 2) = w(0) / 2.0;
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix<DefaultScalar, 6, 6> F = Matrix<DefaultScalar, 6, 6>::Zero();
   F.template block<3, 3>(0, 0) = delta.inverse().Adj();
   F.template block<3, 3>(0, 3) = Jr;
   F.template block<3, 3>(3, 3) = Matrix3d::Identity();
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix<DefaultScalar, 6, 6> Q = Matrix<DefaultScalar, 6, 6>::Zero();
   Q.template block<3, 3>(0, 0) = process_covariance;
   Q.template block<3, 3>(3, 3) = process_covariance;
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 6, 6> P_pred = F * P_prior * F.transpose() + Q;
 
   // Update step expectations.
   const Vector3d residual = (predicted_pose.inverse() * measurement_pose).log();
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix3d H_pose = Matrix3d::Identity();
   const double half_theta = residual(2) / 2.0;
   H_pose(0, 1) = half_theta;
@@ -943,16 +949,20 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenUpdate) {
   H_pose(0, 2) = -residual(1) / 2.0;
   H_pose(1, 2) = residual(0) / 2.0;
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix<DefaultScalar, 3, 6> H = Matrix<DefaultScalar, 3, 6>::Zero();
   H.template block<3, 3>(0, 0) = H_pose;
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix3d S = H * P_pred * H.transpose() + measurement_pose_covariance;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 6, 3> K = P_pred * H.transpose() * S.inverse();
   const Vector6d correction = K * residual;
 
   const SE2d expected_pose = predicted_pose * SE2d::exp(correction.template head<3>());
   const Vector3d expected_vel = predicted_vel + correction.template tail<3>();
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 6, 6> I = Matrix<DefaultScalar, 6, 6>::Identity();
   const Matrix<DefaultScalar, 6, 6> expected_covariance =
       (I - K * H) * P_pred * (I - K * H).transpose() + K * measurement_pose_covariance * K.transpose();
@@ -1017,38 +1027,44 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenPartialUpdate) {
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id(), pose1->Id());
   EXPECT_EQ(vars[1]->Id(), vel1->Id());
 
   // Predict step expectations.
   const SE2d delta = SE2d::exp(prior_vel);
   const SE2d predicted_pose = prior_pose * delta;
-  const Vector3d predicted_vel = prior_vel;
+  const Vector3d& predicted_vel = prior_vel;
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix<DefaultScalar, 6, 6> P_prior = Matrix<DefaultScalar, 6, 6>::Zero();
   P_prior.template block<3, 3>(0, 0) = prior_pose_covariance;
   P_prior.template block<3, 3>(3, 3) = prior_vel_covariance;
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix3d Jr = Matrix3d::Identity();
-  const Vector3d w = prior_vel;
+  const Vector3d& w = prior_vel;
   Jr(0, 1) = w(2) / 2.0;
   Jr(1, 0) = -w(2) / 2.0;
   Jr(0, 2) = -w(1) / 2.0;
   Jr(1, 2) = w(0) / 2.0;
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix<DefaultScalar, 6, 6> F = Matrix<DefaultScalar, 6, 6>::Zero();
   F.template block<3, 3>(0, 0) = delta.inverse().Adj();
   F.template block<3, 3>(0, 3) = Jr;
   F.template block<3, 3>(3, 3) = Matrix3d::Identity();
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix<DefaultScalar, 6, 6> Q = Matrix<DefaultScalar, 6, 6>::Zero();
   Q.template block<3, 3>(0, 0) = process_covariance;
   Q.template block<3, 3>(3, 3) = process_covariance;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 6, 6> P_pred = F * P_prior * F.transpose() + Q;
 
   // Partial update with pose measurement only.
   const Vector3d residual = (predicted_pose.inverse() * measurement_pose).log();
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix3d H_pose = Matrix3d::Identity();
   const double half_theta = residual(2) / 2.0;
   H_pose(0, 1) = half_theta;
@@ -1056,13 +1072,17 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenPartialUpdate) {
   H_pose(0, 2) = -residual(1) / 2.0;
   H_pose(1, 2) = residual(0) / 2.0;
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix<DefaultScalar, 3, 6> H = Matrix<DefaultScalar, 3, 6>::Zero();
   H.template block<3, 3>(0, 0) = H_pose;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix3d S = H * P_pred * H.transpose() + measurement_pose_covariance;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 6, 3> K = P_pred * H.transpose() * S.inverse();
   const Vector6d correction = K * residual;
   const SE2d expected_pose = predicted_pose * SE2d::exp(correction.template head<3>());
   const Vector3d expected_vel = predicted_vel + correction.template tail<3>();
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 6, 6> I = Matrix<DefaultScalar, 6, 6>::Identity();
   const Matrix<DefaultScalar, 6, 6> expected_covariance =
       (I - K * H) * P_pred * (I - K * H).transpose() + K * measurement_pose_covariance * K.transpose();
@@ -1134,19 +1154,21 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenUpdateRepeatedly) {
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id(), pose2->Id());
   EXPECT_EQ(vars[1]->Id(), vel2->Id());
 
   auto process_jacobian = [](const Vector3d& velocity) {
     const SE2d delta = SE2d::exp(velocity);
+    // NOLINTNEXTLINE(readability-identifier-naming)
     Matrix3d Jr = Matrix3d::Identity();
-    const Vector3d w = velocity;
+    const Vector3d& w = velocity;
     Jr(0, 1) = w(2) / 2.0;
     Jr(1, 0) = -w(2) / 2.0;
     Jr(0, 2) = -w(1) / 2.0;
     Jr(1, 2) = w(0) / 2.0;
 
+    // NOLINTNEXTLINE(readability-identifier-naming)
     Matrix<DefaultScalar, 6, 6> F = Matrix<DefaultScalar, 6, 6>::Zero();
     F.template block<3, 3>(0, 0) = delta.inverse().Adj();
     F.template block<3, 3>(0, 3) = Jr;
@@ -1155,6 +1177,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenUpdateRepeatedly) {
   };
 
   auto update_jacobian = [](const Vector3d& residual) {
+    // NOLINTNEXTLINE(readability-identifier-naming)
     Matrix3d H_pose = Matrix3d::Identity();
     const double half_theta = residual(2) / 2.0;
     H_pose(0, 1) = half_theta;
@@ -1162,49 +1185,64 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenUpdateRepeatedly) {
     H_pose(0, 2) = -residual(1) / 2.0;
     H_pose(1, 2) = residual(0) / 2.0;
 
+    // NOLINTNEXTLINE(readability-identifier-naming)
     Matrix<DefaultScalar, 3, 6> H = Matrix<DefaultScalar, 3, 6>::Zero();
     H.template block<3, 3>(0, 0) = H_pose;
     return H;
   };
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix<DefaultScalar, 6, 6> Q = Matrix<DefaultScalar, 6, 6>::Zero();
   Q.template block<3, 3>(0, 0) = process_covariance;
   Q.template block<3, 3>(3, 3) = process_covariance;
 
   // Step 1
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix<DefaultScalar, 6, 6> P0 = Matrix<DefaultScalar, 6, 6>::Zero();
   P0.template block<3, 3>(0, 0) = prior_pose_covariance;
   P0.template block<3, 3>(3, 3) = prior_vel_covariance;
 
   const SE2d delta1 = SE2d::exp(prior_vel);
   const SE2d predicted_pose_1 = prior_pose * delta1;
-  const Vector3d predicted_vel_1 = prior_vel;
+  const Vector3d& predicted_vel_1 = prior_vel;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 6, 6> F1 = process_jacobian(prior_vel);
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 6, 6> P_pred_1 = F1 * P0 * F1.transpose() + Q;
 
   const Vector3d residual_1 = (predicted_pose_1.inverse() * measurement_pose_1).log();
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 3, 6> H1 = update_jacobian(residual_1);
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix3d S1 = H1 * P_pred_1 * H1.transpose() + measurement_covariance;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 6, 3> K1 = P_pred_1 * H1.transpose() * S1.inverse();
   const Vector6d correction_1 = K1 * residual_1;
 
   const SE2d expected_pose_1 = predicted_pose_1 * SE2d::exp(correction_1.template head<3>());
   const Vector3d expected_vel_1 = predicted_vel_1 + correction_1.template tail<3>();
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 6, 6> I = Matrix<DefaultScalar, 6, 6>::Identity();
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 6, 6> P1 =
       (I - K1 * H1) * P_pred_1 * (I - K1 * H1).transpose() + K1 * measurement_covariance * K1.transpose();
 
   // Step 2
   const SE2d delta2 = SE2d::exp(expected_vel_1);
   const SE2d predicted_pose_2 = expected_pose_1 * delta2;
-  const Vector3d predicted_vel_2 = expected_vel_1;
+  const Vector3d& predicted_vel_2 = expected_vel_1;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 6, 6> F2 = process_jacobian(expected_vel_1);
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 6, 6> P_pred_2 = F2 * P1 * F2.transpose() + Q;
 
   const Vector3d residual_2 = (predicted_pose_2.inverse() * measurement_pose_2).log();
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 3, 6> H2 = update_jacobian(residual_2);
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix3d S2 = H2 * P_pred_2 * H2.transpose() + measurement_covariance;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix<DefaultScalar, 6, 3> K2 = P_pred_2 * H2.transpose() * S2.inverse();
   const Vector6d correction_2 = K2 * residual_2;
 

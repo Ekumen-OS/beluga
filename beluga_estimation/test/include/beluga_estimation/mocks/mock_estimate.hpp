@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_TEST_MOCKS_MOCK_ESTIMATE_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#define BELUGA_ESTIMATION_TEST_MOCKS_MOCK_ESTIMATE_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
 
 #include <memory>
 #include <vector>
@@ -30,13 +31,16 @@
 namespace beluga_estimation {
 
 template <class T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class MockEstimate_ : public Estimate_<T> {
  public:
+  // NOLINTNEXTLINE(bugprone-exception-escape)
   MOCK_METHOD(
       (beluga_estimation::view<std::shared_ptr<const Variable_<T>>>),
       GetVariables,
       (),
       (const, noexcept, override));
+  // NOLINTNEXTLINE(bugprone-exception-escape)
   MOCK_METHOD(std::shared_ptr<const Distribution_<T>>, DoGetDistribution, (), (const, noexcept, override));
   MOCK_METHOD(
       std::shared_ptr<Estimate_<T>>,
@@ -48,3 +52,5 @@ class MockEstimate_ : public Estimate_<T> {
 using MockEstimate = MockEstimate_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_TEST_MOCKS_MOCK_ESTIMATE_HPP

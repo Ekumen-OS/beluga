@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_TEST_MOCKS_MOCK_PARAMETERS_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#define BELUGA_ESTIMATION_TEST_MOCKS_MOCK_PARAMETERS_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
 
 /**
  * @file
@@ -40,3 +41,5 @@ class MockParameters : public ParametersInterface {
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_TEST_MOCKS_MOCK_PARAMETERS_HPP

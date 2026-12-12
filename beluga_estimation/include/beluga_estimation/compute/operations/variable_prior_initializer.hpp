@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_OPERATIONS_VARIABLE_PRIOR_INITIALIZER_HPP
+#define BELUGA_ESTIMATION_COMPUTE_OPERATIONS_VARIABLE_PRIOR_INITIALIZER_HPP
 
 /**
  * @file
@@ -76,6 +77,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (e.g. `float` or `double`).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class VariablePriorInitializer_ : public BayesianOperation_<T> {
  public:
   /// @brief Configuration for the prior initializer.
@@ -210,7 +212,7 @@ class VariablePriorInitializer_ : public BayesianOperation_<T> {
   using VariableSpec = typename Configuration::VariableSpec;
 
   /// @brief Validates every configured variable specification.
-  Result ValidateConfiguration() const {
+  [[nodiscard]] Result ValidateConfiguration() const {
     // A configuration with no variable specifications is a configuration error.
     if (config_.specs.empty()) {
       middleware_->Error("VariablePriorInitializer: no variable specifications were configured.");
@@ -352,3 +354,5 @@ using VariablePriorInitializer = VariablePriorInitializer_<DefaultScalar>;
 }  // namespace beluga_estimation
 
 BELUGA_ESTIMATION_REGISTER_TYPE(beluga_estimation::VariablePriorInitializer, beluga_estimation::BayesianOperation);
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_OPERATIONS_VARIABLE_PRIOR_INITIALIZER_HPP

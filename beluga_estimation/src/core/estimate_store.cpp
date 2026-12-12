@@ -102,7 +102,7 @@ bool EstimateStore_<T>::Add(Identifier id, std::shared_ptr<const Estimate_<T>> e
     impl_->stats_.erase(id.name);
   }
 
-  std::string name = id.name;  // Copy before move
+  const std::string name = id.name;  // Copy before move
   auto [_, inserted_new] = store.insert_or_assign(std::move(id), std::move(estimate));
 
   if (inserted_new) {

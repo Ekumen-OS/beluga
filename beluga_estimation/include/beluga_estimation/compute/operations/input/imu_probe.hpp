@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_OPERATIONS_INPUT_IMU_PROBE_HPP
+#define BELUGA_ESTIMATION_COMPUTE_OPERATIONS_INPUT_IMU_PROBE_HPP
 
 /**
  * @file
@@ -129,6 +130,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (float or double)
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
  public:
   /**
@@ -283,6 +285,7 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
       // Single TF lookup per dequeued message (shared across processors).
       // X_BS is the pose of the sensor frame S in the body frame B; it
       // maps quantities expressed in S to B.
+      // NOLINTNEXTLINE(readability-identifier-naming)
       std::optional<beluga_estimation::SE3d> X_BS = std::nullopt;
       if (!config_.body_frame.empty() && (use_angular_velocity_ || use_linear_acceleration_)) {
         const auto sensor_frame_id = message->GetFrameId();
@@ -349,21 +352,20 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
         return error;
       }
       return variable;
-    } else {
-      auto candidate = context.dbn.template MaybeAdd<EuclideanVariable_<T>>(variable_id, NDim<6>{});
-      if (!candidate) {
-        return Err(CollectError(candidate));
-      }
-      auto variable = Unwrap(candidate);
-      BELUGA_ESTIMATION_ASSERT(variable != nullptr);
-      if (variable->Size() != 6) {
-        auto error = Err(fmt::format(
-            "variable '{}' has dimension {} but the IMU probe requires 6", variable_id.name, variable->Size()));
-        middleware_->Error("IMUProbe: {}.", error.value());
-        return error;
-      }
-      return variable;
     }
+    auto candidate = context.dbn.template MaybeAdd<EuclideanVariable_<T>>(variable_id, NDim<6>{});
+    if (!candidate) {
+      return Err(CollectError(candidate));
+    }
+    auto variable = Unwrap(candidate);
+    BELUGA_ESTIMATION_ASSERT(variable != nullptr);
+    if (variable->Size() != 6) {
+      auto error = Err(fmt::format(
+          "variable '{}' has dimension {} but the IMU probe requires 6", variable_id.name, variable->Size()));
+      middleware_->Error("IMUProbe: {}.", error.value());
+      return error;
+    }
+    return variable;
   }
 
   /// @brief Process angular velocity measurement from IMU message.
@@ -381,12 +383,17 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
     // Gyroscope measurement: angular velocity of the sensor frame S in
     // the (fixed, distant) inertial reference frame I, expressed in the
     // sensor frame S.
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Mw_IS_S = message->GetAngularVelocity();
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Sww_IS_S = message->GetAngularVelocityCovariance();
 
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Vector3d Mw_IB_B;
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Matrix3d Sww_IB_B;
     if (X_BS) {
+      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto R_BS = X_BS->rotationMatrix();
       Mw_IB_B = R_BS * Mw_IS_S;
       Sww_IB_B = R_BS * Sww_IS_S * R_BS.transpose();
@@ -445,10 +452,14 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
     // Accelerometer measurement: linear acceleration of the sensor frame S in
     // a (local free-falling) inertial reference frame I, expressed in the
     // sensor frame S.
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Ma_IS_S = message->GetLinearAcceleration();
+    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Saa_IS_S = message->GetLinearAccelerationCovariance();
 
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Vector3d Ma_IB_B;
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Matrix3d Saa_IB_B;
     if (X_BS) {
       // First order approximation of linear acceleration transformation,
@@ -461,14 +472,21 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
       // velocity (also expressed in the sensor frame S). The covariance is
       // propagated through the Jacobian of the centripetal acceleration term
       // with respect to angular velocity.
+      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto R_BS = X_BS->rotationMatrix();
+      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto p_BS = X_BS->translation();
+      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto Mw_IS_S = message->GetAngularVelocity();
+      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto Sww_IS_S = message->GetAngularVelocityCovariance();
+      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto p_SB = -R_BS.transpose() * p_BS;
       const auto w_cross = ToCrossProductMatrix(Mw_IS_S);
       const auto r_cross = ToCrossProductMatrix(p_SB);
+      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto Mca_IS_S = Mw_IS_S.cross(Mw_IS_S.cross(p_SB));
+      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto Jw_ca_IS_S = r_cross * w_cross - 2 * w_cross * r_cross;
       Ma_IB_B = R_BS * (Ma_IS_S + Mca_IS_S);
       Saa_IB_B = R_BS * (Saa_IS_S + Jw_ca_IS_S * Sww_IS_S * Jw_ca_IS_S.transpose()) * R_BS.transpose();
@@ -528,3 +546,5 @@ using IMUProbe = IMUProbe_<DefaultScalar>;
 }  // namespace beluga_estimation
 
 BELUGA_ESTIMATION_REGISTER_TYPE(beluga_estimation::IMUProbe, beluga_estimation::BayesianOperation);
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_OPERATIONS_INPUT_IMU_PROBE_HPP

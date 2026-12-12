@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_GRAPHVIZ_DUMPER_HPP
+#define BELUGA_ESTIMATION_CORE_GRAPHVIZ_DUMPER_HPP
 
 #include <ostream>
 #include <sstream>
@@ -53,13 +54,14 @@ std::string GetNodeLabel(const T& node) {
 /// @brief A utility that exports a Dynamic Bayesian Network to a Graphviz .dot format.
 /// @tparam T The underlying data type for the network variables and constraints.
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class GraphvizDumper_ {
  public:
   /// @brief Dumps the Dynamic Bayesian Network to the given output stream in Graphviz format.
   /// @param os The output stream to write the Graphviz code to.
   /// @param dbn The network to dump.
   /// @return A reference to the output stream.
-  std::ostream& Dump(std::ostream& os, const DynamicBayesianNetwork_<T>& dbn) const {
+  [[nodiscard]] std::ostream& Dump(std::ostream& os, const DynamicBayesianNetwork_<T>& dbn) const {
     os << "digraph DBN {\n";
     os << "  node [shape=ellipse];\n";
     Visitor visitor{os};
@@ -71,7 +73,7 @@ class GraphvizDumper_ {
   /// @brief Dumps the Dynamic Bayesian Network to a string in Graphviz format.
   /// @param dbn The network to dump.
   /// @return A string containing the Graphviz code.
-  std::string Dump(const DynamicBayesianNetwork_<T>& dbn) const {
+  [[nodiscard]] std::string Dump(const DynamicBayesianNetwork_<T>& dbn) const {
     std::stringstream ss;
     Dump(ss, dbn);
     return ss.str();
@@ -116,3 +118,5 @@ class GraphvizDumper_ {
 using GraphvizDumper = GraphvizDumper_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_GRAPHVIZ_DUMPER_HPP

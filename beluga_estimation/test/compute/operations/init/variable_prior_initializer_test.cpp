@@ -37,6 +37,7 @@
 
 namespace {
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
 using ::testing::_;
 using ::testing::AnyNumber;
@@ -78,7 +79,7 @@ class VariablePriorInitializerTest : public ::testing::Test {
 // =============================================================================
 
 TEST_F(VariablePriorInitializerTest, ConstructionWithExplicitConfig) {
-  EXPECT_NO_THROW({ VariablePriorInitializer initializer(middleware_, MakeMixedConfig()); });
+  EXPECT_NO_THROW({ const VariablePriorInitializer initializer(middleware_, MakeMixedConfig()); });
 }
 
 TEST_F(VariablePriorInitializerTest, ConstructionFromParams) {
@@ -99,7 +100,7 @@ TEST_F(VariablePriorInitializerTest, ConstructionFromParams) {
   EXPECT_CALL(*middleware_->parameters, DeclareParameter("test.bias.covariance", ParameterType::kDoubleArray))
       .WillOnce(Return(ParameterValue{std::vector<double>{0.4, 0.1, 0.1, 0.6}}));
 
-  EXPECT_NO_THROW({ VariablePriorInitializer initializer(middleware_, "test."); });
+  EXPECT_NO_THROW({ const VariablePriorInitializer initializer(middleware_, "test."); });
 }
 
 // =============================================================================

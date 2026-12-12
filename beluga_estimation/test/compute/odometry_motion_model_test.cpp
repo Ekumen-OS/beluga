@@ -35,6 +35,9 @@
 #include <beluga_estimation/mocks/mock_subscriber.hpp>
 #include <beluga_estimation/variables/se2_variable.hpp>
 
+namespace {
+
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
 using ::testing::_;
 using ::testing::AnyNumber;
@@ -45,7 +48,7 @@ using ::testing::Return;
 // ToSE2Covariance
 // =============================================================================
 
-TEST(OdometryUtilTest, ToSE2Covariance_Diagonal) {
+TEST(OdometryUtilTest, ToSE2CovarianceDiagonal) {
   beluga_estimation::Matrix6d cov = beluga_estimation::Matrix6d::Zero();
   cov(0, 0) = 1.0;  // vx
   cov(1, 1) = 2.0;  // vy
@@ -62,7 +65,7 @@ TEST(OdometryUtilTest, ToSE2Covariance_Diagonal) {
   EXPECT_DOUBLE_EQ(result(2, 1), 0.0);
 }
 
-TEST(OdometryUtilTest, ToSE2Covariance_CrossTermsXY) {
+TEST(OdometryUtilTest, ToSE2CovarianceCrossTermsXY) {
   beluga_estimation::Matrix6d cov = beluga_estimation::Matrix6d::Zero();
   cov(0, 1) = 0.5;
   cov(1, 0) = 0.5;
@@ -77,7 +80,7 @@ TEST(OdometryUtilTest, ToSE2Covariance_CrossTermsXY) {
   EXPECT_DOUBLE_EQ(result(2, 1), 0.0);
 }
 
-TEST(OdometryUtilTest, ToSE2Covariance_CrossTermsTranslationYaw) {
+TEST(OdometryUtilTest, ToSE2CovarianceCrossTermsTranslationYaw) {
   beluga_estimation::Matrix6d cov = beluga_estimation::Matrix6d::Zero();
   cov(0, 5) = 0.25;  // x-yaw
   cov(1, 5) = 0.5;   // y-yaw
@@ -140,7 +143,7 @@ class OdometryPluginTest : public ::testing::Test {
     odometry_callback_(msg);
   }
 
-  std::shared_ptr<SE2Variable_<double>> MakePoseVariable(TimePoint t) {
+  static std::shared_ptr<SE2Variable_<double>> MakePoseVariable(TimePoint t) {
     return std::make_shared<SE2Variable_<double>>(Identifier{"pose", t});
   }
 
@@ -166,13 +169,13 @@ class OdometryPluginTest : public ::testing::Test {
 // Initialize / Finalize
 // =============================================================================
 
-TEST_F(OdometryPluginTest, Initialize_CapturesSubscriberCallback) {
+TEST_F(OdometryPluginTest, InitializeCapturesSubscriberCallback) {
   EXPECT_FALSE(odometry_callback_);
   ASSERT_TRUE(plugin_->Initialize(budget_));
   EXPECT_TRUE(odometry_callback_);
 }
 
-TEST_F(OdometryPluginTest, Finalize_ClearsBuffer) {
+TEST_F(OdometryPluginTest, FinalizeClearsBuffer) {
   Initialize();
   InjectOdometry(Secs(1), beluga_estimation::SE2d{});
   InjectOdometry(Secs(2), beluga_estimation::SE2d{});
@@ -191,36 +194,36 @@ TEST_F(OdometryPluginTest, Finalize_ClearsBuffer) {
 // LookupAt
 // =============================================================================
 
-TEST_F(OdometryPluginTest, LookupAt_EmptyBufferReturnsNullopt) {
+TEST_F(OdometryPluginTest, LookupAtEmptyBufferReturnsNullopt) {
   Initialize();
   EXPECT_FALSE(plugin_->LookupAt(Secs(0)).has_value());
 }
 
-TEST_F(OdometryPluginTest, LookupAt_ExactTimestampMatch) {
+TEST_F(OdometryPluginTest, LookupAtExactTimestampMatch) {
   Initialize();
   const beluga_estimation::SE2d pose(beluga_estimation::SO2d{0.5}, beluga_estimation::Vector2d{3.0, 4.0});
   PopulateBuffer({{Secs(1), pose}});
 
   const auto entry = plugin_->LookupAt(Secs(1));
   ASSERT_TRUE(entry.has_value());
-  EXPECT_NEAR(entry->pose.translation().x(), 3.0, kTol);
-  EXPECT_NEAR(entry->pose.translation().y(), 4.0, kTol);
-  EXPECT_NEAR(entry->pose.so2().log(), 0.5, kTol);
+  EXPECT_NEAR(entry.value().pose.translation().x(), 3.0, kTol);
+  EXPECT_NEAR(entry.value().pose.translation().y(), 4.0, kTol);
+  EXPECT_NEAR(entry.value().pose.so2().log(), 0.5, kTol);
 }
 
-TEST_F(OdometryPluginTest, LookupAt_BeforeFirstEntryReturnsNullopt) {
+TEST_F(OdometryPluginTest, LookupAtBeforeFirstEntryReturnsNullopt) {
   Initialize();
   PopulateBuffer({{Secs(2), beluga_estimation::SE2d{}}});
   EXPECT_FALSE(plugin_->LookupAt(Secs(1)).has_value());
 }
 
-TEST_F(OdometryPluginTest, LookupAt_AfterLastEntryReturnsNullopt) {
+TEST_F(OdometryPluginTest, LookupAtAfterLastEntryReturnsNullopt) {
   Initialize();
   PopulateBuffer({{Secs(1), beluga_estimation::SE2d{}}});
   EXPECT_FALSE(plugin_->LookupAt(Secs(2)).has_value());
 }
 
-TEST_F(OdometryPluginTest, LookupAt_InterpolatesAtMidpoint) {
+TEST_F(OdometryPluginTest, LookupAtInterpolatesAtMidpoint) {
   Initialize();
   const beluga_estimation::SE2d pose_a(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{0.0, 0.0});
   const beluga_estimation::SE2d pose_b(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{4.0, 0.0});
@@ -228,11 +231,11 @@ TEST_F(OdometryPluginTest, LookupAt_InterpolatesAtMidpoint) {
 
   const auto entry = plugin_->LookupAt(Secs(1));
   ASSERT_TRUE(entry.has_value());
-  EXPECT_NEAR(entry->pose.translation().x(), 2.0, kTol);
-  EXPECT_NEAR(entry->pose.translation().y(), 0.0, kTol);
+  EXPECT_NEAR(entry.value().pose.translation().x(), 2.0, kTol);
+  EXPECT_NEAR(entry.value().pose.translation().y(), 0.0, kTol);
 }
 
-TEST_F(OdometryPluginTest, LookupAt_InterpolationPreservesVelocityCovariance) {
+TEST_F(OdometryPluginTest, LookupAtInterpolationPreservesVelocityCovariance) {
   Initialize();
   // Both lin and ang covariances set to scalar * I so ToSE2Covariance
   // produces a strictly positive definite diag(s, s, s) — required for Log-Euclidean logm.
@@ -250,27 +253,27 @@ TEST_F(OdometryPluginTest, LookupAt_InterpolationPreservesVelocityCovariance) {
   ASSERT_TRUE(entry.has_value());
   // Log-Euclidean interpolation at alpha=0.5: geometric mean sqrt(1.0 * 4.0) = 2.0.
   // Linear interpolation would give (1.0 + 4.0) / 2 = 2.5, inflating uncertainty.
-  EXPECT_NEAR(entry->velocity_covariance(0, 0), 2.0, kTol);
+  EXPECT_NEAR(entry.value().velocity_covariance(0, 0), 2.0, kTol);
 }
 
 // =============================================================================
 // Execute — buffer and DBN interactions
 // =============================================================================
 
-TEST_F(OdometryPluginTest, Execute_NoMessagesReturnsBusy) {
+TEST_F(OdometryPluginTest, ExecuteNoMessagesReturnsBusy) {
   Initialize();
   Context ctx;
   EXPECT_EQ(plugin_->Execute(ctx, budget_).error(), Error::kBusy);
 }
 
-TEST_F(OdometryPluginTest, Execute_NoDBNVariablesReturnsBusy) {
+TEST_F(OdometryPluginTest, ExecuteNoDBNVariablesReturnsBusy) {
   Initialize();
   InjectOdometry(Secs(1), beluga_estimation::SE2d{});
   Context ctx;
   EXPECT_EQ(plugin_->Execute(ctx, budget_).error(), Error::kBusy);
 }
 
-TEST_F(OdometryPluginTest, Execute_SingleVariableNoPairReturnsBusy) {
+TEST_F(OdometryPluginTest, ExecuteSingleVariableNoPairReturnsBusy) {
   Initialize();
   InjectOdometry(Secs(1), beluga_estimation::SE2d{});
   Context ctx;
@@ -278,7 +281,7 @@ TEST_F(OdometryPluginTest, Execute_SingleVariableNoPairReturnsBusy) {
   EXPECT_EQ(plugin_->Execute(ctx, budget_).error(), Error::kBusy);
 }
 
-TEST_F(OdometryPluginTest, Execute_MissingBufferDataReturnsBusy) {
+TEST_F(OdometryPluginTest, ExecuteMissingBufferDataReturnsBusy) {
   Initialize();
   // Only has data for t=5; variables are at t=1, t=2 — outside buffer range
   InjectOdometry(Secs(5), beluga_estimation::SE2d{});
@@ -288,7 +291,7 @@ TEST_F(OdometryPluginTest, Execute_MissingBufferDataReturnsBusy) {
   EXPECT_EQ(plugin_->Execute(ctx, budget_).error(), Error::kBusy);
 }
 
-TEST_F(OdometryPluginTest, Execute_TwoPosesAddsConstraintAndReturnsOk) {
+TEST_F(OdometryPluginTest, ExecuteTwoPosesAddsConstraintAndReturnsOk) {
   Initialize();
   const beluga_estimation::SE2d pose_a(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{0.0, 0.0});
   const beluga_estimation::SE2d pose_b(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{1.0, 0.0});
@@ -304,7 +307,7 @@ TEST_F(OdometryPluginTest, Execute_TwoPosesAddsConstraintAndReturnsOk) {
   EXPECT_EQ(ranges::distance(ctx.dbn.GetConstraints(TimeInterval{})), 1);
 }
 
-TEST_F(OdometryPluginTest, Execute_ThreeVariablesAddsTwoConstraints) {
+TEST_F(OdometryPluginTest, ExecuteThreeVariablesAddsTwoConstraints) {
   Initialize();
   InjectOdometry(Secs(1), beluga_estimation::SE2d(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{0.0, 0.0}));
   InjectOdometry(Secs(2), beluga_estimation::SE2d(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{1.0, 0.0}));
@@ -320,7 +323,7 @@ TEST_F(OdometryPluginTest, Execute_ThreeVariablesAddsTwoConstraints) {
   EXPECT_EQ(ranges::distance(ctx.dbn.GetConstraints(TimeInterval{})), 2);
 }
 
-TEST_F(OdometryPluginTest, Execute_EmitsDebugSummaryForConnectedPairs) {
+TEST_F(OdometryPluginTest, ExecuteEmitsDebugSummaryForConnectedPairs) {
   Initialize();
   InjectOdometry(Secs(1), beluga_estimation::SE2d(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{0.0, 0.0}));
   InjectOdometry(Secs(2), beluga_estimation::SE2d(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{1.0, 0.0}));
@@ -338,7 +341,7 @@ TEST_F(OdometryPluginTest, Execute_EmitsDebugSummaryForConnectedPairs) {
   EXPECT_THAT(debug_messages, ::testing::Contains("SE2OdometryConnector: connected 1 pose pair(s) from device 'odom'"));
 }
 
-TEST_F(OdometryPluginTest, Execute_AdvancesLastConnectedTimestamp) {
+TEST_F(OdometryPluginTest, ExecuteAdvancesLastConnectedTimestamp) {
   Initialize();
   InjectOdometry(Secs(1), beluga_estimation::SE2d(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{0.0, 0.0}));
   InjectOdometry(Secs(2), beluga_estimation::SE2d(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{1.0, 0.0}));
@@ -358,7 +361,7 @@ TEST_F(OdometryPluginTest, Execute_AdvancesLastConnectedTimestamp) {
   EXPECT_EQ(ranges::distance(ctx.dbn.GetConstraints(TimeInterval{})), 2);
 }
 
-TEST_F(OdometryPluginTest, Execute_DeltaEncodesRelativeTransform) {
+TEST_F(OdometryPluginTest, ExecuteDeltaEncodesRelativeTransform) {
   Initialize();
   const beluga_estimation::SE2d pose_a(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{1.0, 0.0});
   const beluga_estimation::SE2d pose_b(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{3.0, 0.0});
@@ -383,7 +386,7 @@ TEST_F(OdometryPluginTest, Execute_DeltaEncodesRelativeTransform) {
   }
 }
 
-TEST_F(OdometryPluginTest, Execute_ConstraintsRetrievableByName) {
+TEST_F(OdometryPluginTest, ExecuteConstraintsRetrievableByName) {
   Initialize();
   InjectOdometry(Secs(1), beluga_estimation::SE2d{});
   InjectOdometry(Secs(2), beluga_estimation::SE2d{});
@@ -436,7 +439,7 @@ TEST_F(OdometryPluginTest, MultiAgentConnectorsDoNotCollide) {
 // DrainQueue
 // =============================================================================
 
-TEST_F(OdometryPluginTest, DrainQueue_DuplicateTimestampKeepsLatest) {
+TEST_F(OdometryPluginTest, DrainQueueDuplicateTimestampKeepsLatest) {
   Initialize();
   const beluga_estimation::SE2d first(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{1.0, 0.0});
   const beluga_estimation::SE2d second(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{99.0, 0.0});
@@ -449,14 +452,14 @@ TEST_F(OdometryPluginTest, DrainQueue_DuplicateTimestampKeepsLatest) {
 
   const auto entry = plugin_->LookupAt(Secs(1));
   ASSERT_TRUE(entry.has_value());
-  EXPECT_NEAR(entry->pose.translation().x(), 99.0, kTol);
+  EXPECT_NEAR(entry.value().pose.translation().x(), 99.0, kTol);
 }
 
 // =============================================================================
 // EvictBuffer
 // =============================================================================
 
-TEST_F(OdometryPluginTest, Eviction_NoAnchorRemovesEntriesOlderThanMaxAge) {
+TEST_F(OdometryPluginTest, EvictionNoAnchorRemovesEntriesOlderThanMaxAge) {
   Initialize();
   // Inject entries at t=0, t=1, t=2 (all within 5s age initially)
   InjectOdometry(Secs(0), beluga_estimation::SE2d(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{0.0, 0.0}));
@@ -474,7 +477,7 @@ TEST_F(OdometryPluginTest, Eviction_NoAnchorRemovesEntriesOlderThanMaxAge) {
   EXPECT_FALSE(plugin_->LookupAt(Secs(2)).has_value());
 }
 
-TEST_F(OdometryPluginTest, Eviction_NoAnchorKeepsRecentEntries) {
+TEST_F(OdometryPluginTest, EvictionNoAnchorKeepsRecentEntries) {
   Initialize();
   InjectOdometry(Secs(0), beluga_estimation::SE2d(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{0.0, 0.0}));
   InjectOdometry(Secs(6), beluga_estimation::SE2d(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{6.0, 0.0}));
@@ -489,7 +492,7 @@ TEST_F(OdometryPluginTest, Eviction_NoAnchorKeepsRecentEntries) {
   EXPECT_TRUE(plugin_->LookupAt(Secs(6)).has_value());
 }
 
-TEST_F(OdometryPluginTest, Eviction_WithAnchorPreservesEntryBeforeAnchor) {
+TEST_F(OdometryPluginTest, EvictionWithAnchorPreservesEntryBeforeAnchor) {
   Initialize();
   // Inject at t=1, t=2, t=3 and connect pair (t=2, t=3) → anchor = t=3
   InjectOdometry(Secs(1), beluga_estimation::SE2d(beluga_estimation::SO2d{0.0}, beluga_estimation::Vector2d{1.0, 0.0}));
@@ -510,3 +513,5 @@ TEST_F(OdometryPluginTest, Eviction_WithAnchorPreservesEntryBeforeAnchor) {
   EXPECT_TRUE(plugin_->LookupAt(Secs(2)).has_value());
   EXPECT_TRUE(plugin_->LookupAt(Secs(3)).has_value());
 }
+
+}  // namespace

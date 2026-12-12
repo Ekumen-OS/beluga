@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_TEST_MOCKS_MOCK_OPERATION_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#define BELUGA_ESTIMATION_TEST_MOCKS_MOCK_OPERATION_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
 
 /**
  * @file
@@ -37,6 +38,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type used by the Bayesian network.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class MockBayesianOperation_ : public BayesianOperation_<T> {
  public:
   /**
@@ -61,16 +63,16 @@ class MockBayesianOperation_ : public BayesianOperation_<T> {
   }
 
   /// Returns true if Initialize() was called.
-  bool InitCalled() const { return init_called_; }
+  [[nodiscard]] bool InitCalled() const { return init_called_; }
 
   /// Returns true if Finalize() was called.
-  bool FinalizeCalled() const { return finalize_called_; }
+  [[nodiscard]] bool FinalizeCalled() const { return finalize_called_; }
 
   /// Returns the number of times Execute() was called.
-  int ExecCount() const { return exec_count_; }
+  [[nodiscard]] int ExecCount() const { return exec_count_; }
 
   /// Returns the operation name.
-  const std::string& Name() const { return name_; }
+  [[nodiscard]] const std::string& Name() const { return name_; }
 
   /// Sets the result to be returned by Initialize().
   void SetInitResult(Result result) { init_result_ = std::move(result); }
@@ -94,3 +96,5 @@ class MockBayesianOperation_ : public BayesianOperation_<T> {
 using MockBayesianOperation = MockBayesianOperation_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_TEST_MOCKS_MOCK_OPERATION_HPP

@@ -19,8 +19,7 @@
 
 #include <beluga_estimation/middleware/message_pipe.hpp>
 
-namespace beluga_estimation {
-namespace detail {
+namespace beluga_estimation::detail {
 
 namespace {
 
@@ -31,7 +30,7 @@ namespace {
  */
 class ConcurrentMessagePipeImpl final : public MessagePipeImpl {
  public:
-  bool Empty() const override { return queue_.size_approx() == 0; }
+  [[nodiscard]] bool Empty() const override { return queue_.size_approx() == 0; }
 
   void Enqueue(std::shared_ptr<void> message) override { queue_.enqueue(std::move(message)); }
 
@@ -57,5 +56,4 @@ std::shared_ptr<MessagePipeImpl> CreateMessagePipeImpl() {
   return std::make_shared<ConcurrentMessagePipeImpl>();
 }
 
-}  // namespace detail
-}  // namespace beluga_estimation
+}  // namespace beluga_estimation::detail

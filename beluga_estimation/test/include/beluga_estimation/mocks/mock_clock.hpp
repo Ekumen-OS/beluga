@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_TEST_MOCKS_MOCK_CLOCK_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#define BELUGA_ESTIMATION_TEST_MOCKS_MOCK_CLOCK_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
 
 /**
  * @file
@@ -36,7 +37,7 @@ class MockClock : public ClockInterface {
   /// Constructs a mock clock starting at time zero.
   MockClock() : current_time_(std::chrono::seconds(0)) {}
 
-  TimePoint Now() const override { return current_time_; }
+  [[nodiscard]] TimePoint Now() const override { return current_time_; }
 
   /// Sets the clock to a specific time point.
   void SetTime(TimePoint time) { current_time_ = time; }
@@ -49,3 +50,5 @@ class MockClock : public ClockInterface {
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_TEST_MOCKS_MOCK_CLOCK_HPP
