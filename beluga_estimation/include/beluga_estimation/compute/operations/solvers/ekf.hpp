@@ -677,7 +677,7 @@ class ExtendedKalmanFilter_ : public BayesianOperation_<T> {
 
       const auto prior_state_ambient_size =
           static_cast<Eigen::Index>(structure.manifold->AmbientSize(workspace.dependent_variable_indices));
-      const beluga_estimation::Ref<beluga_estimation::VectorX<T>> prior_mean_block =
+      beluga_estimation::Ref<beluga_estimation::VectorX<T>> prior_mean_block =
           workspace.prior_mean.head(prior_state_ambient_size);
       prior_constraint->CalcMean({}, to_view(prior_mean_block));
       structure.manifold->LiftAmbient(
@@ -685,7 +685,7 @@ class ExtendedKalmanFilter_ : public BayesianOperation_<T> {
 
       const auto prior_state_tangent_size =
           static_cast<Eigen::Index>(structure.manifold->TangentSize(workspace.dependent_variable_indices));
-      const beluga_estimation::Ref<beluga_estimation::MatrixX<T>> prior_covariance_block =
+      beluga_estimation::Ref<beluga_estimation::MatrixX<T>> prior_covariance_block =
           workspace.prior_covariance.topLeftCorner(prior_state_tangent_size, prior_state_tangent_size);
       prior_constraint->CalcCovariance({}, to_view(prior_covariance_block));
 
@@ -847,18 +847,18 @@ class ExtendedKalmanFilter_ : public BayesianOperation_<T> {
       // to be lifted to joint state and assembled before the single prediction step can be carried out.
       const auto dependent_state_ambient_size =
           static_cast<Eigen::Index>(state.structure.manifold->AmbientSize(state.workspace.dependent_variable_indices));
-      const beluga_estimation::Ref<beluga_estimation::VectorX<T>> subprocess_mean_block =
+      beluga_estimation::Ref<beluga_estimation::VectorX<T>> subprocess_mean_block =
           state.workspace.subprocess_mean.head(dependent_state_ambient_size);
 
       const auto dependent_state_tangent_size =
           static_cast<Eigen::Index>(state.structure.manifold->TangentSize(state.workspace.dependent_variable_indices));
-      const beluga_estimation::Ref<beluga_estimation::MatrixX<T>> subprocess_covariance_block =
+      beluga_estimation::Ref<beluga_estimation::MatrixX<T>> subprocess_covariance_block =
           state.workspace.subprocess_covariance.topLeftCorner(
               dependent_state_tangent_size, dependent_state_tangent_size);
 
       const auto conditioning_state_tangent_size = static_cast<Eigen::Index>(
           state.structure.manifold->TangentSize(state.workspace.conditioning_variable_indices));
-      const beluga_estimation::Ref<beluga_estimation::MatrixX<T>> subprocess_jacobian_block =
+      beluga_estimation::Ref<beluga_estimation::MatrixX<T>> subprocess_jacobian_block =
           state.workspace.subprocess_jacobian.topLeftCorner(
               dependent_state_tangent_size, conditioning_state_tangent_size);
 
@@ -949,14 +949,14 @@ class ExtendedKalmanFilter_ : public BayesianOperation_<T> {
       if (state.workspace.measurement_residual.size() < residual_size) {
         state.workspace.measurement_residual.resize(residual_size);
       }
-      const beluga_estimation::Ref<beluga_estimation::VectorX<T>> measurement_residual_block =
+      beluga_estimation::Ref<beluga_estimation::VectorX<T>> measurement_residual_block =
           state.workspace.measurement_residual.head(residual_size);
 
       if (state.workspace.measurement_covariance.rows() < residual_size ||
           state.workspace.measurement_covariance.cols() < residual_size) {
         state.workspace.measurement_covariance.resize(residual_size, residual_size);
       }
-      const beluga_estimation::Ref<beluga_estimation::MatrixX<T>> measurement_covariance_block =
+      beluga_estimation::Ref<beluga_estimation::MatrixX<T>> measurement_covariance_block =
           state.workspace.measurement_covariance.topLeftCorner(residual_size, residual_size);
 
       const auto conditioning_state_tangent_size = static_cast<Eigen::Index>(
@@ -965,7 +965,7 @@ class ExtendedKalmanFilter_ : public BayesianOperation_<T> {
           state.workspace.measurement_jacobian.cols() < conditioning_state_tangent_size) {
         state.workspace.measurement_jacobian.resize(residual_size, conditioning_state_tangent_size);
       }
-      const beluga_estimation::Ref<beluga_estimation::MatrixX<T>> measurement_jacobian_block =
+      beluga_estimation::Ref<beluga_estimation::MatrixX<T>> measurement_jacobian_block =
           state.workspace.measurement_jacobian.topLeftCorner(residual_size, conditioning_state_tangent_size);
 
       normal_measurement_constraint->CalcResidual(
