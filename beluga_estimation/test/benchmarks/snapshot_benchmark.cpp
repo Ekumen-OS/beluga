@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstddef>
+#include <map>
 #include <memory>
 #include <ostream>
 #include <random>
@@ -35,7 +36,8 @@
 #include <beluga_estimation/core/identifier.hpp>
 #include <beluga_estimation/core/network.hpp>
 
-// Snapshot, write and lookup costs of the DBN containers, std vs immer.
+// Snapshot, write and lookup costs of the DBN and estimate store containers,
+// std vs immer.
 
 namespace {
 
@@ -59,11 +61,16 @@ struct TickIds {
   Identifier previous_variable;
 };
 
+// Variable added to the DBN in one tick.
+Identifier MakeVariableId(int tick) {
+  return Identifier{"pose", TimePoint(std::chrono::seconds(tick))};
+}
+
 TickIds MakeTickIds(int tick) {
   const auto at = [](int seconds) { return TimePoint(std::chrono::seconds(seconds)); };
   return {
-      Identifier{"pose", at(tick)}, Identifier{"measurement", at(tick)}, Identifier{"kinematic", at(tick)},
-      Identifier{"pose", at(tick - 1)}};
+      MakeVariableId(tick), Identifier{"measurement", at(tick)}, Identifier{"kinematic", at(tick)},
+      MakeVariableId(tick - 1)};
 }
 
 PayloadPtr MakePayload(int tick) {
@@ -79,6 +86,14 @@ constexpr std::string_view kDefaultName = DynamicBayesianNetwork::kDefaultName;
 struct TimeAwareIdentifierCompare {
   bool operator()(const Identifier& a, const Identifier& b) const {
     return std::tie(a.timestamp, a.name) < std::tie(b.timestamp, b.name);
+  }
+};
+
+// Order of the estimate store: name first, then timestamp.
+// Same order as NameAwareIdentifierCompare in estimate_store.cpp.
+struct NameAwareIdentifierCompare {
+  bool operator()(const Identifier& a, const Identifier& b) const {
+    return std::tie(a.name, a.timestamp) < std::tie(b.name, b.timestamp);
   }
 };
 
@@ -280,6 +295,77 @@ struct ImmerContainers {
   const PayloadPtr* FindVariable(const Identifier& id) const { return variables.find(id); }
 };
 
+// Estimate store container before the port, written with one estimate per
+// tick. The estimate of a tick has the id of the tick's variable. stats_ is
+// left out: it holds one entry per estimate name, so it does not grow with N.
+struct StdEstimateStore {
+  std::map<Identifier, PayloadPtr, NameAwareIdentifierCompare> store;
+
+  // Same write as EstimateStore Add() with kExact.
+  void InsertTick(int tick) { store.insert_or_assign(MakeVariableId(tick), MakePayload(tick)); }
+
+  void InsertTicks(int first, int count) {
+    for (int tick = first; tick < first + count; ++tick) {
+      InsertTick(tick);
+    }
+  }
+
+  // Undoes InsertTick for the latest tick.
+  void RemoveTick(int tick) { store.erase(MakeVariableId(tick)); }
+
+  // Finds the estimate of variable `id`.
+  const PayloadPtr* FindVariable(const Identifier& id) const {
+    const auto it = store.find(id);
+    return it != store.end() ? &it->second : nullptr;
+  }
+};
+
+// Estimate store container after the port.
+struct ImmerEstimateStore {
+  using Entry = std::pair<Identifier, PayloadPtr>;
+  immer::flex_vector<Entry> store;
+
+  // Same as LowerBound in estimate_store.cpp.
+  auto LowerBound(const Identifier& id) const {
+    return std::lower_bound(store.begin(), store.end(), id, [](const Entry& entry, const Identifier& value) {
+      return NameAwareIdentifierCompare{}(entry.first, value);
+    });
+  }
+
+  // Same write as EstimateStore Add() with kExact.
+  void InsertTick(int tick) {
+    auto id = MakeVariableId(tick);
+    const auto it = LowerBound(id);
+    const auto position = static_cast<std::size_t>(it - store.begin());
+    if (it == store.end() || it->first != id) {
+      store = store.insert(position, Entry{std::move(id), MakePayload(tick)});
+    } else {
+      store = store.set(position, Entry{std::move(id), MakePayload(tick)});
+    }
+  }
+
+  void InsertTicks(int first, int count) {
+    for (int tick = first; tick < first + count; ++tick) {
+      InsertTick(tick);
+    }
+  }
+
+  // Undoes InsertTick for the latest tick.
+  void RemoveTick(int tick) {
+    const auto id = MakeVariableId(tick);
+    const auto it = LowerBound(id);
+    if (it != store.end() && it->first == id) {
+      store = store.erase(static_cast<std::size_t>(it - store.begin()));
+    }
+  }
+
+  // Finds the estimate of variable `id`.
+  const PayloadPtr* FindVariable(const Identifier& id) const {
+    const auto it = LowerBound(id);
+    return it != store.end() && it->first == id ? &it->second : nullptr;
+  }
+};
+
 template <typename Containers>
 Containers MakeContainers(int size) {
   Containers containers;
@@ -352,3 +438,13 @@ BENCHMARK_TEMPLATE(TickInsert, ImmerContainers, &ImmerContainers::InsertTicksTra
     ->Apply(RegisterSizes);
 BENCHMARK_TEMPLATE(Lookup, StdContainers)->Name("BM_Lookup_Std")->Apply(RegisterSizes);
 BENCHMARK_TEMPLATE(Lookup, ImmerContainers)->Name("BM_Lookup_Immer")->Apply(RegisterSizes);
+BENCHMARK_TEMPLATE(Snapshot, StdEstimateStore)->Name("BM_Snapshot_EstimateStore_Std")->Apply(RegisterSizes);
+BENCHMARK_TEMPLATE(Snapshot, ImmerEstimateStore)->Name("BM_Snapshot_EstimateStore_Immer")->Apply(RegisterSizes);
+BENCHMARK_TEMPLATE(TickInsert, StdEstimateStore, &StdEstimateStore::InsertTicks)
+    ->Name("BM_TickInsert_EstimateStore_Std")
+    ->Apply(RegisterSizes);
+BENCHMARK_TEMPLATE(TickInsert, ImmerEstimateStore, &ImmerEstimateStore::InsertTicks)
+    ->Name("BM_TickInsert_EstimateStore_Immer")
+    ->Apply(RegisterSizes);
+BENCHMARK_TEMPLATE(Lookup, StdEstimateStore)->Name("BM_Lookup_EstimateStore_Std")->Apply(RegisterSizes);
+BENCHMARK_TEMPLATE(Lookup, ImmerEstimateStore)->Name("BM_Lookup_EstimateStore_Immer")->Apply(RegisterSizes);
