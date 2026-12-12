@@ -46,21 +46,27 @@ TEST(TimeAwareBufferTest, PushMonotonicAppendsInOrder) {
   {
     const auto entry = buffer.Lookup(t0 + 500ms);
     ASSERT_TRUE(entry.has_value());
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
     EXPECT_EQ(entry.value().timestamp, t0);
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
     EXPECT_EQ(entry.value().value, 0);
   }
 
   {
     const auto entry = buffer.Lookup(t0 + 1s + 500ms);
     ASSERT_TRUE(entry.has_value());
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
     EXPECT_EQ(entry.value().timestamp, t0 + 1s);
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
     EXPECT_EQ(entry.value().value, 1);
   }
 
   {
     const auto entry = buffer.Lookup(t0 + 2s + 500ms);
     ASSERT_TRUE(entry.has_value());
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
     EXPECT_EQ(entry.value().timestamp, t0 + 2s);
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
     EXPECT_EQ(entry.value().value, 2);
   }
 }
@@ -75,6 +81,7 @@ TEST(TimeAwareBufferTest, PushDuplicateTimestampReplacesBack) {
   EXPECT_EQ(buffer.Size(), 1U);
   const auto entry = buffer.Lookup(t0);
   ASSERT_TRUE(entry.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_EQ(entry.value().value, 2);
 }
 
@@ -89,6 +96,7 @@ TEST(TimeAwareBufferTest, PushOutOfOrderIsRejected) {
   EXPECT_EQ(buffer.Size(), 2U);
   const auto entry = buffer.Lookup(t0);
   ASSERT_TRUE(entry.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_EQ(entry.value().value, 0);  // Unchanged.
 }
 
@@ -108,6 +116,7 @@ TEST(TimeAwareBufferTest, EvictRemovesEntriesOlderThanCutoff) {
   EXPECT_EQ(buffer.Size(), 1U);
   const auto entry = buffer.Lookup(now - 1s);
   ASSERT_TRUE(entry.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_EQ(entry.value().value, 2);
 }
 
@@ -123,6 +132,7 @@ TEST(TimeAwareBufferTest, EvictRetainsEntryExactlyAtCutoff) {
   EXPECT_EQ(buffer.Size(), 1U);
   const auto entry = buffer.Lookup(cutoff);
   ASSERT_TRUE(entry.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_EQ(entry.value().value, 1);
 }
 
@@ -158,6 +168,7 @@ TEST(TimeAwareBufferTest, PushAfterEvictWorks) {
 
   const auto entry = buffer.Lookup(now);
   ASSERT_TRUE(entry.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_EQ(entry.value().value, 2);
 }
 
@@ -178,6 +189,7 @@ TEST(TimeAwareBufferTest, LookupExactMatchReturnsEntry) {
 
   const auto entry = buffer.Lookup(t0 + 1s);
   ASSERT_TRUE(entry.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_EQ(entry.value().value, 2);
 }
 
@@ -189,6 +201,7 @@ TEST(TimeAwareBufferTest, LookupBetweenEntriesHoldsLatestValue) {
 
   const auto entry = buffer.Lookup(t0 + 1s);
   ASSERT_TRUE(entry.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_EQ(entry.value().value, 1);  // Zero-order hold.
 }
 
@@ -222,6 +235,7 @@ TEST(TimeAwareBufferTest, LookupFunctionalInterpolatesBetweenEntries) {
   const auto result = buffer.Lookup(t0 + 1s, first_order_hold);
 
   ASSERT_TRUE(result.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_NEAR(result.value(), 1.0, 1e-9);
 }
 
@@ -244,6 +258,7 @@ TEST(TimeAwareBufferTest, LookupFunctionalExactMatchPassesSameEntry) {
   for (const auto& [time, expected] : {std::pair{t0, 1}, std::pair{t0 + 1s, 2}}) {
     const auto result = buffer.Lookup(time, same_entry_only);
     ASSERT_TRUE(result.has_value());
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
     EXPECT_EQ(result.value(), expected);
   }
 }
@@ -271,6 +286,7 @@ TEST(TimeAwareBufferTest, LookupFunctionalMayExtrapolateWhenTooEarly) {
   const auto result = buffer.Lookup(t0 - 1s, zero_order_hold_with_extrapolation);
 
   ASSERT_TRUE(result.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_EQ(result.value(), 7);
 }
 

@@ -29,7 +29,9 @@ TEST(ContiguousSlice, SpanCreatesBoundedSlice) {
   auto slice = contiguous_slice::Span(5, 3);
   ASSERT_TRUE(slice.start);
   ASSERT_TRUE(slice.end);
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_EQ(slice.start.value(), 5);
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_EQ(slice.end.value(), 8);
 }
 
@@ -37,6 +39,7 @@ TEST(ContiguousSlice, FromCreatesOpenEndedSlice) {
   auto slice = contiguous_slice::From(5);
   ASSERT_TRUE(slice.start);
   ASSERT_FALSE(slice.end.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_EQ(slice.start.value(), 5);
 }
 
@@ -44,6 +47,7 @@ TEST(ContiguousSlice, UntilCreatesOpenEndedSlice) {
   auto slice = contiguous_slice::Until(5);
   ASSERT_FALSE(slice.start.has_value());
   ASSERT_TRUE(slice.end);
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_EQ(slice.end.value(), 5);
 }
 
@@ -51,7 +55,9 @@ TEST(ContiguousSlice, AggregateConstruction) {
   auto slice = contiguous_slice{5, 8};
   ASSERT_TRUE(slice.start);
   ASSERT_TRUE(slice.end);
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_EQ(slice.start.value(), 5);
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_EQ(slice.end.value(), 8);
 }
 

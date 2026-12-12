@@ -274,6 +274,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetTypedValue) {
   ASSERT_TRUE(data);
   auto data_data = Unwrap(data);
   ASSERT_TRUE(data_data.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   ASSERT_EQ(data_data.value(), 0);
 }
 
@@ -299,6 +300,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetTypedLatestValueReturnsData) {
   ASSERT_TRUE(data);
   auto typed = Unwrap(data);
   ASSERT_TRUE(typed.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_EQ(typed.value(), 3);
 }
 
@@ -366,6 +368,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, UpdateValue) {
   ASSERT_TRUE(typed_value);
   auto typed_value_data = Unwrap(typed_value);
   ASSERT_TRUE(typed_value_data.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   ASSERT_EQ(typed_value_data.value(), 42);
 }
 
@@ -397,6 +400,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, AddWithConstructor) {
   ASSERT_TRUE(typed_value);
   auto typed_value_data = Unwrap(typed_value);
   ASSERT_TRUE(typed_value_data.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   ASSERT_EQ(typed_value_data.value(), "hello");
 }
 
@@ -621,6 +625,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, MaybeAddValueWithConstructor) {
   ASSERT_TRUE(typed_value);
   auto typed_value_data = Unwrap(typed_value);
   ASSERT_TRUE(typed_value_data.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   ASSERT_EQ(typed_value_data.value(), "hello");
 
   auto value2 = this->network_.template MaybeAdd<Value<std::string>>(value_id, "world");
@@ -629,6 +634,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, MaybeAddValueWithConstructor) {
   ASSERT_TRUE(typed_value2);
   auto typed_value2_data = Unwrap(typed_value2);
   ASSERT_TRUE(typed_value2_data.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   ASSERT_EQ(typed_value2_data.value(), "hello");  // Should still be "hello", not "world"
 }
 

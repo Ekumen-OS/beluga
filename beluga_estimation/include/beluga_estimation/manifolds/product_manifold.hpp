@@ -437,11 +437,15 @@ class ProductManifold_ : public Manifold_<T> {
     std::size_t sub_row = 0;
     std::size_t sub_col = 0;
     for (const auto& row_slice : row_slices.value()) {
+      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
       const std::size_t row_start = row_slice.tangent_slice.start.value();
+      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
       const std::size_t row_size = row_slice.tangent_slice.end.value() - row_slice.tangent_slice.start.value();
       sub_col = 0;
       for (const auto& col_slice : col_slices.value()) {
+        // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
         const std::size_t col_start = col_slice.tangent_slice.start.value();
+        // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
         const std::size_t col_size = col_slice.tangent_slice.end.value() - col_slice.tangent_slice.start.value();
         BELUGA_ESTIMATION_ASSERT(sub_matrix.extent(0) >= sub_row + row_size);
         BELUGA_ESTIMATION_ASSERT(sub_matrix.extent(1) >= sub_col + col_size);
@@ -911,11 +915,14 @@ class ProductManifold_ : public Manifold_<T> {
   /// block manifold's tangent range.
   [[nodiscard]] contiguous_slice ToLocalTangentSlice(const BlockSlice& slice) const {
     const auto it = std::partition_point(blocks_.begin(), blocks_.end(), [&](const Block& block) {
+      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
       return block.tangent_offset + block.tangent_size <= slice.tangent_slice.start.value();
     });
     BELUGA_ESTIMATION_ASSERT(it != blocks_.end(), "slice start is out of bounds");
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
     const std::size_t within_start =
         (slice.tangent_slice.start.value() - it->tangent_offset) % it->manifold->TangentSize();
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
     return contiguous_slice::Span(within_start, slice.tangent_slice.end.value() - slice.tangent_slice.start.value());
   }
 
