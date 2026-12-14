@@ -294,6 +294,25 @@ TEST_F(VariablePriorInitializerTest, FinalizeReusesSeedsAndSupportsFreshContext)
   EXPECT_EQ(ranges::distance(fresh_context.dbn.GetConstraints()), 2);
 }
 
+TEST_F(VariablePriorInitializerTest, FinalizeRejectsReusedSeedWithoutItsPrior) {
+  VariablePriorInitializer initializer(middleware_, MakeMixedConfig());
+  Context ctx;
+
+  ASSERT_TRUE(initializer.Initialize(budget_));
+  ASSERT_TRUE(initializer.Execute(ctx, budget_));
+  auto prior = ctx.dbn.GetConstraint({"pose/prior", TimePoint{}});
+  ASSERT_NE(prior, nullptr);
+  ASSERT_TRUE(ctx.dbn.Remove(prior));
+  ASSERT_TRUE(initializer.Finalize(budget_));
+
+  const auto result = initializer.Execute(ctx, budget_);
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error(), Error::kFailure);
+  EXPECT_THAT(result.error().GetDescription(), ::testing::HasSubstr("missing its prior constraint"));
+  EXPECT_EQ(ranges::distance(ctx.dbn.GetVariables()), 2);
+  EXPECT_EQ(ranges::distance(ctx.dbn.GetConstraints()), 1);
+}
+
 TEST_F(VariablePriorInitializerTest, ExecuteFailsWhenVariableAlreadyExists) {
   // A pre-existing variable with the same name and timestamp cannot be added;
   // the call fails as soon as the collision is hit.

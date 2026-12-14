@@ -33,7 +33,9 @@ namespace beluga_estimation {
  * The selected graph must be connected and contain only @ref SE2NormalPoseConstraint_
  * and @ref SE2NormalPosePriorConstraint_ factors. At least one prior provides an
  * uncertain absolute reference. Successful poses provide initial guesses for
- * subsequent solves. The caller must serialize execution with DBN and estimate-store mutations.
+ * subsequent solves. The configured pose namespaces are owned by one graph
+ * frontend and must not receive factors belonging to another estimation pipeline.
+ * The caller must serialize execution with DBN and estimate-store mutations.
  */
 class SE2PoseGraphOptimizer : public BayesianOperation {
  public:

@@ -150,7 +150,13 @@ class RecursiveFilter_ : public BayesianProgram_<T> {
     std::vector<std::shared_ptr<BayesianOperation_<T>>> output_stages;
     /// Loop execution rate in Hz.
     double rate;
-    /// Run output stages only after the solver succeeds in the current iteration.
+    /**
+     * @brief Run output stages only after the solver succeeds in the current iteration.
+     *
+     * The default preserves the historical recursive-filter cadence. Pipelines
+     * whose output can be mistaken for a fresh solve, including SLAM, should
+     * enable this option and track result provenance separately.
+     */
     bool output_only_after_solve = false;
   };
 

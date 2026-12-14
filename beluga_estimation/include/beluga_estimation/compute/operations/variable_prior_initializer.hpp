@@ -55,7 +55,8 @@ namespace beluga_estimation {
  * a variable and its normal prior constraint for each configured variable
  * (either SE(2) or Euclidean), and reports success. Subsequent calls are
  * no-ops until @ref Finalize. On the next run, variables previously seeded
- * by this operation and still present in the DBN are reused.
+ * by this operation are reused only while their matching prior constraints
+ * are still present in the DBN.
  *
  * The parameter schema, under the operation prefix, is:
  * - `<prefix>variables`: list of variable names.
@@ -148,7 +149,8 @@ class VariablePriorInitializer_ : public BayesianOperation_<T> {
   explicit VariablePriorInitializer_(std::shared_ptr<MiddlewareInterface> middleware, Configuration config)
       : middleware_(std::move(middleware)),
         config_(std::move(config)),
-        initialized_variables_(config_.specs.size()) {}
+        initialized_variables_(config_.specs.size()),
+        initialized_priors_(config_.specs.size()) {}
 
   /**
    * @brief Validates the configuration.
@@ -167,12 +169,12 @@ class VariablePriorInitializer_ : public BayesianOperation_<T> {
   /**
    * @brief Seeds configured variables and their priors when needed.
    *
-   * The first call in each run reuses previously seeded variables that are
-   * still in the DBN and adds the remaining variables at the current time.
-   * Subsequent calls in the same run are no-ops. The configuration is assumed
-   * to have been validated by @ref Initialize. The call fails with `Error::kFailure`
-   * if a variable or constraint cannot be added to the network (e.g., a same-named
-   * variable already exists at the current timestamp).
+   * The first call in each run reuses previously seeded variables and priors
+   * that are still present in the DBN and adds the remaining pairs at the
+   * current time. Subsequent calls in the same run are no-ops. The configuration
+   * is assumed to have been validated by @ref Initialize. The call fails with
+   * `Error::kFailure` if a variable or constraint cannot be added to the
+   * network, or if a retained seed is missing its prior.
    *
    * @param context Execution context with DBN and estimate store.
    * @param budget Resource limits for this invocation.
@@ -189,8 +191,17 @@ class VariablePriorInitializer_ : public BayesianOperation_<T> {
 
     std::size_t added = 0;
     for (std::size_t i = 0; i < config_.specs.size(); ++i) {
-      auto& initialized = initialized_variables_[i];
-      if (const auto variable = initialized.lock(); variable && context.dbn.GetVariable(variable->Id()) == variable) {
+      const auto variable = initialized_variables_[i].lock();
+      const auto prior = initialized_priors_[i].lock();
+      if (variable && context.dbn.GetVariable(variable->Id()) == variable) {
+        const bool prior_present = prior && context.dbn.GetConstraint(prior->Id()) == prior;
+        if (!prior_present) {
+          middleware_->Error(
+              "VariablePriorInitializer: seeded variable '{}' is missing its prior constraint.", config_.specs[i].name);
+          return Err(
+              Error::kFailure,
+              fmt::format("seeded variable '{}' is missing its prior constraint", config_.specs[i].name));
+        }
         continue;
       }
       const auto& spec = config_.specs[i];
@@ -198,7 +209,8 @@ class VariablePriorInitializer_ : public BayesianOperation_<T> {
       if (!status) {
         return Err(CollectError(status));
       }
-      initialized = context.dbn.GetVariable(Identifier{spec.name, now});
+      initialized_variables_[i] = context.dbn.GetVariable(Identifier{spec.name, now});
+      initialized_priors_[i] = context.dbn.GetConstraint(Identifier{spec.name + "/prior", now});
       ++added;
     }
 
@@ -357,6 +369,7 @@ class VariablePriorInitializer_ : public BayesianOperation_<T> {
   std::shared_ptr<MiddlewareInterface> middleware_;
   Configuration config_;
   std::vector<std::weak_ptr<const Variable_<T>>> initialized_variables_;
+  std::vector<std::weak_ptr<const Constraint_<T>>> initialized_priors_;
   bool executed_once_{false};
 };
 
