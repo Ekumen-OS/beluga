@@ -122,7 +122,7 @@ class MutableOdometry : public Odometry {
   /// @brief Indicates if this class is a view. False for mutable interfaces.
   static constexpr bool kIsReadOnly = false;
 
-  // TODO(beluga): Complete mutable interface.
+  // TODO(BEL-19 / #625): Complete mutable interface.
 };
 
 }  // namespace beluga_estimation::msg

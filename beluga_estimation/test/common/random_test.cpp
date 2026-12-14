@@ -124,11 +124,15 @@ TEST(RandomNumberGenerator, MoveAssignment) {
   EXPECT_EQ(rng2(), expected);
 }
 
+/// @brief Verifies that a moved-from RandomNumberGenerator instance can be safely copied,
+/// and that invoking the copy throws std::runtime_error because its internal state is moved-from.
 TEST(RandomNumberGenerator, CopyAfterMove) {
   beluga_estimation::RandomNumberGenerator rng1(42);
 
   const beluga_estimation::RandomNumberGenerator rng2(std::move(rng1));
 
+  // The use-after-move here is deliberate: we are explicitly testing that copying a
+  // moved-from generator does not crash, preserves the empty state, and throws on execution.
   // NOLINTNEXTLINE(bugprone-use-after-move)
   beluga_estimation::RandomNumberGenerator rng3(rng1);
 

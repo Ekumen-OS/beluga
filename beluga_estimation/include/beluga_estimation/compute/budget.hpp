@@ -50,11 +50,11 @@ class ComputeBudget {
 
   /// @brief Constructs a compute budget with the given deadline and allowance.
   ///
-  [[nodiscard]]  /// @param deadline Optional wall-clock deadline. If set, calls to @ref Check() after this point
+  /// @param deadline Optional wall-clock deadline. If set, calls to @ref Check() after this point
   ///                 return an error with `Error::kTimeout`.
   /// @param allowance Stop token that can be used to interrupt the operation externally. When the
   ///                  associated @ref std_future::stop_source issues a stop request, calls to
-  [[nodiscard]]  ///                  @ref Check() return an error with `Error::kInterrupted`. A default-constructed
+  ///                  @ref Check() return an error with `Error::kInterrupted`. A default-constructed
   ///                  token (no associated stop state) never triggers.
   ComputeBudget(std::optional<TimePoint> deadline, std_future::stop_token allowance)
       : deadline_(deadline), allowance_(std::move(allowance)) {}

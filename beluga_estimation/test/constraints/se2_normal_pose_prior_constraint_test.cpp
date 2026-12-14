@@ -66,8 +66,7 @@ TEST(SE2NormalPosePriorConstraintTest, ComputeLogLikelihood) {
       constraint.ComputeLogLikelihood(offset_dependent_values, empty_conditioning_values);
 
   // Normalized log likelihood for 3D Gaussian with identity covariance
-  // Normalization constant: -0.5 * 3 * log(2π) ≈ -2.7568
-  constexpr double kLog2Pi = 1.83787706640934548356;
+  constexpr double kLog2Pi = 1.83787706640934548356;  // std::log(2.0 * M_PI)
   constexpr double kNormalizationConstant = -0.5 * 3.0 * kLog2Pi;
 
   // Perfect match: Mahalanobis distance = 0
