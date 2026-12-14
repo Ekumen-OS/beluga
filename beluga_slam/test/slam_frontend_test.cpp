@@ -255,6 +255,15 @@ TEST_F(SlamFrontendTest, InvalidExpiredDuplicateAndOverflowLeaveGraphUnchanged) 
   auto malformed = Scan(room, Pose(0), t0);
   malformed.body_T_sensor.reset();
   EXPECT_EQ(frontend->Submit(std::move(malformed)), Decision::kInvalidFrame);
+  malformed = Scan(room, Pose(0), t0);
+  malformed.body_T_sensor->data()[0] = 0.5;
+  malformed.body_T_sensor->data()[1] = 0.0;
+  EXPECT_EQ(frontend->Submit(std::move(malformed)), Decision::kInvalidFrame);
+  malformed = Scan(room, Pose(0), t0);
+  malformed.prediction = SlamMotionPrediction{t0, t0, Pose(0), "invalid transform"};
+  malformed.prediction->reference_T_target.data()[0] = 0.5;
+  malformed.prediction->reference_T_target.data()[1] = 0.0;
+  EXPECT_EQ(frontend->Submit(std::move(malformed)), Decision::kInvalidScan);
   ASSERT_EQ(frontend->Submit(Scan(room, Pose(0), t0)), Decision::kQueued);
   EXPECT_EQ(frontend->Submit(Scan(room, Pose(0), t0)), Decision::kDuplicateScan);
   EXPECT_EQ(frontend->Submit(Scan(room, Pose(0), t0 - 1ms)), Decision::kOutOfOrderScan);
@@ -370,6 +379,22 @@ TEST_F(SlamFrontendTest, FreshIndependentMotionContradictsAnAliasedMatch) {
   clock.SetTime(alias.stamp);
   ASSERT_EQ(frontend->Submit(std::move(alias)), Decision::kQueued);
   EXPECT_TRUE(frontend->Execute(context, ComputeBudget::Unlimited()));
+}
+
+TEST_F(SlamFrontendTest, RejectedSupportLeavesDatabaseTopologyUnchanged) {
+  auto config = Config();
+  config.min_target_spread_m = 100.0;
+  auto frontend = Make(config);
+  const auto t = TimePoint{};
+  ASSERT_TRUE(Feed(*frontend, Pose(0), t));
+  clock.SetTime(t + 1s);
+  ASSERT_EQ(frontend->Submit(Scan(room, Pose(0.1), t + 1s)), Decision::kQueued);
+  EXPECT_FALSE(frontend->Execute(context, ComputeBudget::Unlimited()));
+  EXPECT_FALSE(context.dbn.GetVariable({"slam_pose", t + 1s}));
+  EXPECT_FALSE(context.dbn.GetConstraint({"slam_pose.relative.0", t + 1s}));
+  const auto event = frontend->TakeDiagnostics().records.back();
+  EXPECT_EQ(event.outcome, Outcome::kConverged);
+  EXPECT_EQ(event.decision, Decision::kPoorSupport);
 }
 
 }  // namespace

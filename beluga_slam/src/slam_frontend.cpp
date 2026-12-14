@@ -112,7 +112,7 @@ struct SlamFrontend::Impl {
 
   Decision ValidateScan(const SlamScan& scan) const {
     if (scan.sensor_frame != config.sensor_frame || scan.body_frame != config.body_frame || !scan.body_T_sensor ||
-        !scan.body_T_sensor->matrix().allFinite()) {
+        !IsValidSE2(*scan.body_T_sensor)) {
       return Decision::kInvalidFrame;
     }
     if (scan.beams.size() < 6 || scan.beams.size() > config.matcher.max_points) {
@@ -120,6 +120,9 @@ struct SlamFrontend::Impl {
     }
     if (!scan.deskewed) {
       return Decision::kUndeskewed;
+    }
+    if (scan.prediction && !IsValidSE2(scan.prediction->reference_T_target)) {
+      return Decision::kInvalidScan;
     }
     return std::all_of(
                scan.beams.begin(), scan.beams.end(),
@@ -209,7 +212,7 @@ struct SlamFrontend::Impl {
     if (prediction && prediction->reference_stamp == reference.scan.stamp &&
         prediction->observed_at >= reference.scan.stamp && prediction->observed_at <= target.scan.stamp &&
         target.scan.stamp - prediction->observed_at <= config.max_scan_age &&
-        prediction->reference_T_target.matrix().allFinite() && !prediction->source.empty()) {
+        IsValidSE2(prediction->reference_T_target) && !prediction->source.empty()) {
       const SE2d difference = prediction->reference_T_target.inverse() * *match.match.reference_T_target;
       event.verification_source = prediction->source;
       event.verification_age_s = Seconds(target.scan.stamp - prediction->observed_at);
