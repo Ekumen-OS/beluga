@@ -37,8 +37,8 @@
 #include <beluga_estimation/middleware/clock_interface.hpp>
 #include <beluga_estimation/variables/se2_variable.hpp>
 
-#include "se2_pose_graph_ceres.hpp"
-#include "se2_pose_graph_math.hpp"
+#include <beluga_estimation/compute/operations/solvers/se2_pose_graph_ceres.hpp>
+#include <beluga_estimation/compute/operations/solvers/se2_pose_graph_math.hpp>
 
 namespace beluga_estimation {
 namespace {
