@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include "se2_pose_graph_ceres.hpp"
+#include <beluga_estimation/compute/operations/solvers/se2_pose_graph_ceres.hpp>
 
 #include <algorithm>
 #include <array>
@@ -28,7 +28,7 @@
 
 #include <beluga_estimation/middleware/clock_interface.hpp>
 
-#include "se2_pose_graph_ceres_manifold.hpp"
+#include <beluga_estimation/compute/operations/solvers/se2_pose_graph_ceres_manifold.hpp>
 
 namespace beluga_estimation::pose_graph_detail {
 namespace {

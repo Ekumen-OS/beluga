@@ -24,8 +24,8 @@
 #include <beluga_estimation/distributions/se2_normal_distribution.hpp>
 #include <beluga_estimation/middleware/clock_interface.hpp>
 
-#include "compute/operations/solvers/se2_pose_graph_ceres.hpp"
-#include "compute/operations/solvers/se2_pose_graph_ceres_manifold.hpp"
+#include <beluga_estimation/compute/operations/solvers/se2_pose_graph_ceres.hpp>
+#include <beluga_estimation/compute/operations/solvers/se2_pose_graph_ceres_manifold.hpp>
 
 namespace {
 using namespace beluga_estimation;

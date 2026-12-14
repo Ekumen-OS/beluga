@@ -20,7 +20,7 @@
 
 #include <ceres/ceres.h>
 
-#include "se2_pose_graph_math.hpp"
+#include <beluga_estimation/compute/operations/solvers/se2_pose_graph_math.hpp>
 
 namespace beluga_estimation::pose_graph_detail {
 

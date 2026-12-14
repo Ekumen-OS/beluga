@@ -20,5 +20,5 @@ add_executable(se2_pose_graph_ceres_test se2_pose_graph_ceres_test.cpp)
 target_link_libraries(se2_pose_graph_ceres_test
                       PRIVATE ${PROJECT_NAME} Ceres::ceres GTest::gmock_main)
 target_include_directories(se2_pose_graph_ceres_test
-                           PRIVATE ${PROJECT_SOURCE_DIR}/src)
+                           PRIVATE ${PROJECT_SOURCE_DIR}/src/private)
 gtest_discover_tests(se2_pose_graph_ceres_test)
