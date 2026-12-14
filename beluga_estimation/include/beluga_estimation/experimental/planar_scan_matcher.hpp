@@ -81,6 +81,10 @@ struct PlanarScanMatchResult_ {
 /**
  * @brief Experimental interface for scan-to-scan planar matching.
  *
+ * This common result summarizes optimizer output, but it is not sufficient
+ * evidence for DBN admission. Algorithm-specific frontends must use matcher
+ * diagnostics appropriate to the selected representation and objective.
+ *
  * Input points are unordered. The initial guess and returned estimate use the
  * same `reference_T_target` convention and angles are in radians. A
  * `kConverged` result must contain an estimate. Rejected, degenerate, or
