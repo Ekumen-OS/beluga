@@ -37,6 +37,8 @@ using AcceptedScanMeasurement = AcceptedScanMeasurement_<DefaultScalar>;
  *
  * Both IDs must identify poses expressed in the frames used by the measurement.
  * The caller owns pairing, timestamps, duplicate prevention and DBN insertion.
+ * The caller also owns the uncertainty model and must reject a match when no
+ * valid model is available; this adapter never invents fallback covariance.
  * Invalid transforms, coincident IDs, and non-finite or non-SPD covariances
  * return an error.
  */
@@ -46,8 +48,8 @@ Result_<std::shared_ptr<SE2NormalPoseConstraint_<T>>> MakeScanMatchConstraint(
     Identifier id,
     Identifier reference_id,
     Identifier target_id) {
-  if (!measurement.reference_T_target.matrix().allFinite() || reference_id == target_id ||
-      !measurement.covariance.allFinite() || !IsCovarianceMatrix(measurement.covariance)) {
+  if (!IsValidSE2(measurement.reference_T_target) || reference_id == target_id || !measurement.covariance.allFinite() ||
+      !IsCovarianceMatrix(measurement.covariance)) {
     return Err(Error::kFailure, "Invalid accepted scan measurement, pose IDs or covariance");
   }
   return std::make_shared<SE2NormalPoseConstraint_<T>>(

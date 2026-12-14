@@ -19,6 +19,8 @@
  * @brief Defines core algebraic types, including Eigen and Sophus aliases.
  */
 
+#include <cmath>
+#include <limits>
 #include <type_traits>
 
 #include <Eigen/Core>
@@ -174,6 +176,16 @@ template <typename T>
 using SE3 = Sophus::SE3<T>;
 using SE3d = SE3<double>;
 using SE3f = SE3<float>;
+
+/// @brief Returns true when an SE(2) value has finite data and a unit rotation.
+template <typename Derived>
+inline bool IsValidSE2(const Sophus::SE2Base<Derived>& transform) {
+  using Scalar = typename Derived::Scalar;
+  const Scalar squared_norm = transform.so2().unit_complex().squaredNorm();
+  constexpr Scalar tolerance = Scalar{32} * std::numeric_limits<Scalar>::epsilon();
+  return transform.matrix().allFinite() && std::isfinite(squared_norm) &&
+         std::abs(squared_norm - Scalar{1}) <= tolerance;
+}
 
 /**
  * @brief Projects an SE(3) pose onto the SE(2) plane.

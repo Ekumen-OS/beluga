@@ -66,7 +66,9 @@ struct PointToLineGeometry_ {
   T eigenvalue_ratio;                  ///< Smallest/largest scaled eigenvalue.
   std::size_t unique_reference_count;  ///< Distinct reference points supporting the final estimate.
   std::optional<std::size_t> weak_translation_reference_count;  ///< Distinct normals supporting weak translation.
-  T target_spread_m;  ///< RMS radius around the centroid of the supported target points.
+  T target_spread_m;                          ///< RMS radius around the centroid of the supported target points.
+  std::optional<T> weak_translation_support;  ///< Sum of squared normal projections in the weak direction.
+  std::optional<T> weak_translation_information_ratio;  ///< Smallest/largest translational eigenvalue.
 };
 
 /// @brief Match result plus point-to-line diagnostics. Missing evidence is left unset.
@@ -93,6 +95,7 @@ struct PointToLineScanMatcherConfiguration_ {
   T huber_scale_m{0.05};                           ///< Residual magnitude above which to downweight.
   T rotation_scale_m{1};                           ///< Fixed characteristic length for the geometry eigenanalysis.
   T min_information_ratio{1e-6};                   ///< Minimum scaled eigenvalue ratio for a solvable update.
+  T min_translation_information_ratio{0.06};       ///< Minimum ratio for distributed weak-direction support.
   std::size_t min_directional_reference_count{3};  ///< Minimum distinct normals supporting weak translation.
   T translation_tolerance{1e-3};                   ///< Right-tangent translation stopping tolerance.
   T rotation_tolerance{5e-4};                      ///< Angular update stopping tolerance.
@@ -129,7 +132,9 @@ class PointToLineScanMatcher_ final : public PlanarScanMatcher_<T> {
             positive(config_.rotation_tolerance) && positive(config_.rotation_scale_m) &&
             positive(T{1} / config_.rotation_scale_m) && positive(config_.max_line_eigenvalue_ratio) &&
             config_.max_line_eigenvalue_ratio < T{1} && positive(config_.min_information_ratio) &&
-            config_.min_information_ratio < T{1} && positive(config_.normal_radius * config_.normal_radius) &&
+            config_.min_information_ratio < T{1} && positive(config_.min_translation_information_ratio) &&
+            config_.min_translation_information_ratio < T{1} &&
+            positive(config_.normal_radius * config_.normal_radius) &&
             positive(config_.max_correspondence_distance * config_.max_correspondence_distance),
         "Invalid point-to-line matcher configuration");
   }
@@ -166,7 +171,7 @@ class PointToLineScanMatcher_ final : public PlanarScanMatcher_<T> {
       result.termination = Termination::kPointLimit;
       return result;
     }
-    if (!guess.matrix().allFinite()) {
+    if (!IsValidSE2(guess)) {
       result.termination = Termination::kInvalidInitialGuess;
       return result;
     }
@@ -261,13 +266,26 @@ class PointToLineScanMatcher_ final : public PlanarScanMatcher_<T> {
         }
         const Vector2<T> weak_direction = pose.so2() * Vector2<T>(directions.eigenvectors().col(0));
         std::size_t support = 0;
+        T support_energy = T{0};
         for (std::size_t index = 0; index < used_reference.size(); ++index) {
-          if (used_reference[index] && std::abs(normals[index].dot(weak_direction)) >= T{0.5}) {
-            ++support;
+          if (used_reference[index]) {
+            const T projection = std::abs(normals[index].dot(weak_direction));
+            support_energy += projection * projection;
+            if (projection >= T{0.5}) {
+              ++support;
+            }
           }
         }
+        const T translation_ratio = directions.eigenvalues()(1) > T{0}
+                                        ? std::max(T{0}, directions.eigenvalues()(0)) / directions.eigenvalues()(1)
+                                        : T{0};
         result.geometry->weak_translation_reference_count = support;
-        if (support < config_.min_directional_reference_count) {
+        result.geometry->weak_translation_support = support_energy;
+        result.geometry->weak_translation_information_ratio = translation_ratio;
+        const bool localized_support = support >= config_.min_directional_reference_count;
+        const bool distributed_support = translation_ratio >= config_.min_translation_information_ratio &&
+                                         support_energy >= T(config_.min_directional_reference_count);
+        if (!localized_support && !distributed_support) {
           return Finish(std::move(result), Termination::kDegenerate, Outcome::kDegenerate);
         }
         if (*diagnostics.score > config_.max_rmse) {
@@ -279,7 +297,7 @@ class PointToLineScanMatcher_ final : public PlanarScanMatcher_<T> {
         return Finish(std::move(result), Termination::kIterationLimit, Outcome::kNoConvergence);
       }
       pose = pose * SE2<T>::exp(update);
-      if (!pose.matrix().allFinite()) {
+      if (!IsValidSE2(pose)) {
         return NumericalFailure(std::move(result));
       }
     }

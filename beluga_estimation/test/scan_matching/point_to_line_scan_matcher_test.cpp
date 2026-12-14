@@ -107,6 +107,27 @@ TEST(PointToLineScanMatcher, RejectsNoisyCorridorWithoutVisibleEnds) {
       << "Noisy corridor match has translation error " << (pose.translation() - truth_translation).norm() << " m";
 }
 
+TEST(PointToLineScanMatcher, AcceptsDistributedSupportFromCleanAngledWalls) {
+  std::vector<Vector2d> walls;
+  constexpr std::size_t points_per_wall = 81;
+  const double angle = 45.0 * M_PI / 180.0;
+  for (std::size_t index = 0; index < points_per_wall; ++index) {
+    const double radius = 0.5 + 4.0 * static_cast<double>(index) / (points_per_wall - 1);
+    walls.emplace_back(radius, 0.0);
+    walls.emplace_back(radius * std::cos(angle), radius * std::sin(angle));
+  }
+
+  const auto candidate = PointToLineScanMatcher{}.MatchWithDiagnostics(walls, walls, SE2d{});
+  ASSERT_TRUE(candidate.geometry);
+  ASSERT_EQ(candidate.match.outcome, Outcome::kConverged);
+  ASSERT_TRUE(candidate.geometry->weak_translation_reference_count);
+  ASSERT_TRUE(candidate.geometry->weak_translation_support);
+  ASSERT_TRUE(candidate.geometry->weak_translation_information_ratio);
+  EXPECT_EQ(*candidate.geometry->weak_translation_reference_count, 0U);
+  EXPECT_GT(*candidate.geometry->weak_translation_support, 3.0);
+  EXPECT_GT(*candidate.geometry->weak_translation_information_ratio, 0.06);
+}
+
 TEST(PointToLineScanMatcher, InvalidInputAndConfiguration) {
   auto room = beluga_estimation::testing::MakeSyntheticScene<double>(SyntheticScene::kDenseRoom);
   EXPECT_EQ(PointToLineScanMatcher{}.Match({}, room, SE2d{}).outcome, Outcome::kInvalidInput);
@@ -116,6 +137,12 @@ TEST(PointToLineScanMatcher, InvalidInputAndConfiguration) {
   SE2d invalid;
   invalid.translation().x() = std::numeric_limits<double>::infinity();
   EXPECT_FALSE(PointToLineScanMatcher{}.Match(room, room, invalid).reference_T_target);
+  invalid.translation().x() = 0.0;
+  invalid.data()[0] = 0.5;
+  invalid.data()[1] = 0.0;
+  const auto malformed_rotation = PointToLineScanMatcher{}.MatchWithDiagnostics(room, room, invalid);
+  EXPECT_EQ(malformed_rotation.match.outcome, Outcome::kInvalidInput);
+  EXPECT_EQ(malformed_rotation.termination, PointToLineTermination::kInvalidInitialGuess);
   room[0].x() = std::numeric_limits<double>::quiet_NaN();
   EXPECT_FALSE(PointToLineScanMatcher{}.Match(room, room, SE2d{}).reference_T_target);
   config.max_iterations = 0;
@@ -293,6 +320,10 @@ TEST(ScanMatchConstraint, RejectsInvalidAcceptedMeasurements) {
   EXPECT_FALSE(MakeScanMatchConstraint(measurement, factor, first, second));
   measurement.covariance.setIdentity();
   measurement.reference_T_target.translation().x() = std::numeric_limits<double>::infinity();
+  EXPECT_FALSE(MakeScanMatchConstraint(measurement, factor, first, second));
+  measurement.reference_T_target = SE2d{};
+  measurement.reference_T_target.data()[0] = 0.5;
+  measurement.reference_T_target.data()[1] = 0.0;
   EXPECT_FALSE(MakeScanMatchConstraint(measurement, factor, first, second));
 }
 
