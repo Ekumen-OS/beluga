@@ -159,6 +159,11 @@ TEST(SE2PoseGraphCeresTest, RejectsInvalidInputAndHonorsCancellation) {
   input.initial_poses = {SE2d{}};
   EXPECT_FALSE(pose_graph_detail::SolveCeres(input, 100, ComputeBudget::Unlimited(), nullptr));
   input.priors.push_back({0, SE2d{}, Matrix3d::Identity()});
+  input.initial_poses.push_back(SE2d{});
+  auto disconnected = pose_graph_detail::SolveCeres(input, 100, ComputeBudget::Unlimited(), nullptr);
+  ASSERT_FALSE(disconnected);
+  EXPECT_EQ(disconnected.error().GetDescription(), "Ceres pose graph is disconnected");
+  input.initial_poses.pop_back();
   input.relative.push_back({0, 1, SE2d{}, Matrix3d::Identity()});
   auto invalid = pose_graph_detail::SolveCeres(input, 100, ComputeBudget::Unlimited(), nullptr);
   ASSERT_FALSE(invalid);

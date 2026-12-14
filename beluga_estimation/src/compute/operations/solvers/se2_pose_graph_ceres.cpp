@@ -14,6 +14,7 @@
 
 #include "se2_pose_graph_ceres.hpp"
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cmath>
@@ -86,6 +87,7 @@ Result_<CeresSolution> SolveCeres(
     }
     parameters.push_back(Parameters(pose));
   }
+  std::vector<std::vector<std::size_t>> adjacency(parameters.size());
   for (const auto& edge : input.relative) {
     check = callback.Check();
     if (!check) {
@@ -95,6 +97,8 @@ Result_<CeresSolution> SolveCeres(
         !edge.measurement.params().allFinite() || !edge.whitening.allFinite()) {
       return Err("Ceres pose graph relative factor is invalid");
     }
+    adjacency[edge.source].push_back(edge.target);
+    adjacency[edge.target].push_back(edge.source);
   }
   for (const auto& prior : input.priors) {
     check = callback.Check();
@@ -104,6 +108,26 @@ Result_<CeresSolution> SolveCeres(
     if (prior.target >= parameters.size() || !prior.measurement.params().allFinite() || !prior.whitening.allFinite()) {
       return Err("Ceres pose graph prior factor is invalid");
     }
+  }
+  std::vector<bool> visited(parameters.size(), false);
+  std::vector<std::size_t> pending{0};
+  visited[0] = true;
+  while (!pending.empty()) {
+    check = callback.Check();
+    if (!check) {
+      return Err(CollectError(check));
+    }
+    const auto current = pending.back();
+    pending.pop_back();
+    for (const auto next : adjacency[current]) {
+      if (!visited[next]) {
+        visited[next] = true;
+        pending.push_back(next);
+      }
+    }
+  }
+  if (std::find(visited.begin(), visited.end(), false) != visited.end()) {
+    return Err("Ceres pose graph is disconnected");
   }
 
   ceres::Problem problem;
