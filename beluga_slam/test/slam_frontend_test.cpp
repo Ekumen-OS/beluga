@@ -628,6 +628,27 @@ TEST_F(SlamFrontendTest, AddsLoopBetweenTheExpectedPoses) {
   EXPECT_EQ((*loop)->DependentVariables().front(), (Identifier{"slam_pose", t + 4s}));
 }
 
+TEST_F(SlamFrontendTest, LoopOutsideNeighborhoodLeavesTopologyUnchanged) {
+  auto config = Config();
+  config.loop_radius_m = 0.01;
+  auto frontend = Make(config);
+  const auto t = TimePoint{};
+  for (auto offset : {0s, 1s, 2s, 3s, 4s}) {
+    ASSERT_TRUE(Feed(*frontend, Pose(0.03 * static_cast<double>(offset.count())), t + offset));
+  }
+
+  EXPECT_FALSE(context.dbn.GetConstraint({"slam_pose.loop.0", t + 4s}));
+  ASSERT_TRUE(
+      context.dbn.GetConstraint({"slam_pose.relative." + std::to_string((t + 3s).time_since_epoch().count()), t + 4s}));
+  const auto trace = frontend->TakeDiagnostics();
+  EXPECT_TRUE(std::any_of(trace.records.begin(), trace.records.end(), [](const auto& event) {
+    return event.role == Role::kLoop && event.decision == Decision::kLoopOutsideNeighborhood;
+  }));
+  EXPECT_TRUE(std::none_of(trace.records.begin(), trace.records.end(), [](const auto& event) {
+    return event.role == Role::kLoop && event.decision == Decision::kAccepted;
+  }));
+}
+
 TEST_F(SlamFrontendTest, PreservesSequentialFactorsWhenLoopCandidatesAreTooRecent) {
   auto config = Config();
   config.loop_min_elapsed = 10s;
