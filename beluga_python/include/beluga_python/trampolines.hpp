@@ -300,7 +300,10 @@ class PyEstimate : public beluga_estimation::Estimate {
 
   /// @brief Dispatches protected NVI distribution retrieval hook to Python.
   /// @return Shared pointer to the joint probability distribution over estimated variables.
-  [[nodiscard]] std::shared_ptr<const beluga_estimation::Distribution> DoGetDistribution() const noexcept override {
+  ///
+  /// This override is intentionally not noexcept because the Python callback
+  /// and its return-value conversion may raise.
+  [[nodiscard]] std::shared_ptr<const beluga_estimation::Distribution> DoGetDistribution() const override {
     py::gil_scoped_acquire gil;
     py::function f = py::get_override(this, "DoGetDistribution");
     if (f) {

@@ -17,6 +17,7 @@ import pytest
 from beluga_python.common import FailureError
 from beluga_python.core import (
     DynamicBayesianNetwork,
+    Estimate,
     EstimateStore,
     GraphvizDumper,
     Identifier,
@@ -86,6 +87,15 @@ def test_dbn_add_reports_cpp_errors():
         dbn.Add(variable)
 
     assert exc_info.value.code.name == "kFailure"
+
+
+def test_python_estimate_errors_propagate_from_distribution_override():
+    class FailingEstimate(Estimate):
+        def DoGetDistribution(self):
+            raise RuntimeError('distribution callback failed')
+
+    with pytest.raises(RuntimeError, match='distribution callback failed'):
+        FailingEstimate().GetDistribution()
 
 
 def test_estimate_store_exact_and_semantic():
