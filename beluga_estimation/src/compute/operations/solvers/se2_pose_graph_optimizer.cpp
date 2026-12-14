@@ -364,8 +364,13 @@ Result SE2PoseGraphOptimizer::Execute(Context& context, const ComputeBudget& bud
     }
     problem.priors.push_back(prior.factor);
   }
-  auto solution = pose_graph_detail::SolveCeres(
-      problem, config_.max_iterations, budget, clock, config_.covariance_algorithm, config_.max_covariance_poses);
+  pose_graph_detail::CeresSolverConfiguration ceres_config;
+  ceres_config.max_iterations = config_.max_iterations;
+  ceres_config.covariance_algorithm = config_.covariance_algorithm == "dense_svd"
+                                          ? pose_graph_detail::CovarianceAlgorithm::kDenseSVD
+                                          : pose_graph_detail::CovarianceAlgorithm::kSparseQR;
+  ceres_config.max_covariance_poses = config_.max_covariance_poses;
+  auto solution = pose_graph_detail::SolveCeres(problem, budget, clock, ceres_config);
   if (!solution) {
     if (solution.error() == Error::kBusy && solution.error().GetDescription() != last_failure_) {
       middleware_->Warn("SE2PoseGraphOptimizer: {}", solution.error().GetDescription());
