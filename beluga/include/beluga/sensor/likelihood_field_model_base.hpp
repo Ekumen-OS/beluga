@@ -25,6 +25,9 @@
 #include <random>
 #include <range/v3/action/transform.hpp>
 #include <range/v3/algorithm.hpp>
+#include <range/v3/view/filter.hpp>
+#include <range/v3/view/iota.hpp>
+#include <range/v3/view/transform.hpp>
 #include <range/v3/view/zip.hpp>
 #include <sophus/se2.hpp>
 #include <vector>
@@ -166,43 +169,18 @@ class LikelihoodFieldModelBase {
 
     const auto profile = make_likelihood_profile(params);
 
-    // Same cells, in the same order, as grid.neighborhood4(index), without a
-    // heap-allocated std::vector per expanded cell.
-    struct Neighborhood4 {
-      std::array<std::size_t, 4> cells;
-      std::size_t count = 0;
-      [[nodiscard]] const std::size_t* begin() const { return cells.data(); }
-      [[nodiscard]] const std::size_t* end() const { return cells.data() + count; }
-    };
+    // Same cells, in the same order, as grid.neighborhood4(index), but without allocating.
     const auto neighborhood = [width = grid.width(), height = grid.height()](std::size_t index) {
-      Neighborhood4 result;
       const std::size_t xi = index % width;
       const std::size_t yi = index / width;
-      if (xi < (width - 1)) {
-        result.cells[result.count++] = index + 1;
-      }
-      if (yi < (height - 1)) {
-        result.cells[result.count++] = index + width;
-      }
-      if (xi > 0) {
-        result.cells[result.count++] = index - 1;
-      }
-      if (yi > 0) {
-        result.cells[result.count++] = index - width;
-      }
-      return result;
+      const auto valid = std::array{xi + 1 < width, yi + 1 < height, xi > 0, yi > 0};
+      const auto neighbors = std::array{index + 1, index + width, index - 1, index - width};
+      return ranges::views::iota(0, 4) |                                   //
+             ranges::views::filter([valid](int i) { return valid[i]; }) |  //
+             ranges::views::transform([neighbors](int i) { return neighbors[i]; });
     };
 
     const auto squared_max_distance = static_cast<float>(params.max_obstacle_distance * params.max_obstacle_distance);
-
-    // Every cell farther than max_obstacle_distance from an obstacle holds
-    // exactly squared_max_distance: evaluate its likelihood once.
-    const double saturated_likelihood = profile(squared_max_distance);
-    const auto to_likelihood = [&profile, saturated_likelihood,
-                                squared_max_distance =
-                                    static_cast<double>(squared_max_distance)](double squared_distance) {
-      return squared_distance == squared_max_distance ? saturated_likelihood : profile(squared_distance);
-    };
 
     // determine distances to obstacles and calculate likelihood values in-place to minimize memory usage when dealing
     // with large maps
@@ -232,6 +210,15 @@ class LikelihoodFieldModelBase {
       distance_map |= beluga::actions::overlay(
           effective_unknown_mask, std::min(squared_max_distance, static_cast<float>(squared_background_distance)));
     }
+
+    // Every cell farther than max_obstacle_distance from an obstacle holds
+    // exactly squared_max_distance: evaluate its likelihood once.
+    const double saturated_likelihood = profile(squared_max_distance);
+    const auto to_likelihood = [&profile, saturated_likelihood,
+                                squared_max_distance =
+                                    static_cast<double>(squared_max_distance)](double squared_distance) {
+      return squared_distance >= squared_max_distance ? saturated_likelihood : profile(squared_distance);
+    };
 
     auto likelihood_values = std::move(distance_map) |  //
                              ranges::actions::transform(to_likelihood);

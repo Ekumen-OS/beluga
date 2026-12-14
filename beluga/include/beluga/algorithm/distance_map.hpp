@@ -15,6 +15,9 @@
 #ifndef BELUGA_ALGORITHM_DISTANCE_MAP_HPP
 #define BELUGA_ALGORITHM_DISTANCE_MAP_HPP
 
+#include <cassert>
+#include <cstdint>
+#include <limits>
 #include <queue>
 #include <vector>
 
@@ -59,11 +62,13 @@ auto nearest_obstacle_distance_map(
     std::invoke_result_t<DistanceFunction, std::size_t, std::size_t> max_distance_value) {
   using DistanceType = std::invoke_result_t<DistanceFunction, std::size_t, std::size_t>;
 
+  // 32-bit indices keep queue entries small: the queue is the peak memory user on large maps.
   struct IndexPair {
-    std::size_t nearest_obstacle_index;
-    std::size_t index;
+    std::uint32_t nearest_obstacle_index;
+    std::uint32_t index;
     DistanceType distance;  // == distance_map[index], which never changes once queued
   };
+  assert(ranges::size(obstacle_mask) <= std::numeric_limits<std::uint32_t>::max());
   auto distance_map = std::vector<DistanceType>(ranges::size(obstacle_mask), max_distance_value);
   auto visited = std::vector<bool>(ranges::size(obstacle_mask), false);
 
@@ -74,7 +79,8 @@ auto nearest_obstacle_distance_map(
     if (is_obstacle) {
       visited[index] = true;
       distance_map[index] = 0;
-      queue.push(IndexPair{index, index, distance_map[index]});  // The nearest obstacle is itself
+      const auto cell = static_cast<std::uint32_t>(index);
+      queue.push(IndexPair{cell, cell, distance_map[index]});  // The nearest obstacle is itself
     }
   }
 
@@ -87,7 +93,7 @@ auto nearest_obstacle_distance_map(
         const auto distance = distance_function(parent.nearest_obstacle_index, index);
         if (distance < max_distance_value) {
           distance_map[index] = distance;
-          queue.push(IndexPair{parent.nearest_obstacle_index, index, distance});
+          queue.push(IndexPair{parent.nearest_obstacle_index, static_cast<std::uint32_t>(index), distance});
         }
       }
     }
