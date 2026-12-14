@@ -118,8 +118,10 @@ class EphemeralProxy {
   py::list token_;
 };
 
-/// @brief Registers core DBN, estimate, distribution, and visitor bindings.
-void init_core_bindings(py::module_& m) {
+namespace {
+
+/// @brief Registers the native C++ ephemeral proxy guard.
+void bind_ephemeral_proxy(py::module_& m) {
   // --------------------------------------------------------------------------
   // Native C++ Ephemeral Proxy Guard
   // --------------------------------------------------------------------------
@@ -140,7 +142,10 @@ void init_core_bindings(py::module_& m) {
       .def("Address", &EphemeralProxy::Address)
       .def("__repr__", &EphemeralProxy::Repr)
       .def("__eq__", &EphemeralProxy::Equal);
+}
 
+/// @brief Registers identifiers and value bindings.
+void bind_identifiers_and_values(py::module_& m) {
   // --------------------------------------------------------------------------
   // Identifier
   // --------------------------------------------------------------------------
@@ -181,7 +186,10 @@ void init_core_bindings(py::module_& m) {
       std::shared_ptr<beluga_estimation::Value<double>>>(m, "ValueDouble")
       .def(py::init<beluga_estimation::Identifier, double>(), py::arg("id"), py::arg("data"))
       .def("GetData", &beluga_estimation::Value<double>::GetData);
+}
 
+/// @brief Registers manifold and distribution bindings.
+void bind_manifolds_and_distributions(py::module_& m) {
   // --------------------------------------------------------------------------
   // Manifold
   // --------------------------------------------------------------------------
@@ -443,7 +451,10 @@ void init_core_bindings(py::module_& m) {
         self.GetOrigin(beluga_estimation::std_future::span<double>(origin.mutable_data(), dim));
         return origin;
       });
+}
 
+/// @brief Registers variable and estimate bindings.
+void bind_variables_and_estimates(py::module_& m) {
   // --------------------------------------------------------------------------
   // Variable
   // --------------------------------------------------------------------------
@@ -520,7 +531,10 @@ void init_core_bindings(py::module_& m) {
         std::vector<std::shared_ptr<const beluga_estimation::Variable>> const_vars(vars.begin(), vars.end());
         return std::make_shared<beluga_estimation::OnManifoldEstimate>(std::move(const_vars), std::move(dist));
       }));
+}
 
+/// @brief Registers estimate-store bindings.
+void bind_estimate_store(py::module_& m) {
   // --------------------------------------------------------------------------
   // EstimateStore
   // --------------------------------------------------------------------------
@@ -561,7 +575,10 @@ void init_core_bindings(py::module_& m) {
           py::arg("id"), py::arg("scope") = beluga_estimation::MatchScope::kExact)
       .def("Clear", &beluga_estimation::EstimateStore::Clear)
       .def("Size", &beluga_estimation::EstimateStore::Size);
+}
 
+/// @brief Registers constraint bindings.
+void bind_constraints(py::module_& m) {
   // --------------------------------------------------------------------------
   // Constraint & LocallyNormalConstraint
   // --------------------------------------------------------------------------
@@ -695,7 +712,10 @@ void init_core_bindings(py::module_& m) {
             return res;
           },
           py::arg("dependent"), py::arg("conditioning"));
+}
 
+/// @brief Registers dynamic Bayesian network and related bindings.
+void bind_network(py::module_& m) {
   // --------------------------------------------------------------------------
   // DynamicBayesianNetwork
   // --------------------------------------------------------------------------
@@ -819,6 +839,19 @@ void init_core_bindings(py::module_& m) {
             return self.Dump(dbn);
           },
           py::arg("dbn"));
+}
+
+}  // namespace
+
+/// @brief Registers all core bindings in dependency order.
+void init_core_bindings(py::module_& m) {
+  bind_ephemeral_proxy(m);
+  bind_identifiers_and_values(m);
+  bind_manifolds_and_distributions(m);
+  bind_variables_and_estimates(m);
+  bind_estimate_store(m);
+  bind_constraints(m);
+  bind_network(m);
 }
 
 }  // namespace beluga_python
