@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_MANIFOLD_HPP
+#define BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_MANIFOLD_HPP
 
 #include <algorithm>
 #include <cmath>
@@ -62,3 +63,5 @@ class RightSE2Manifold final : public ceres::Manifold {
 };
 
 }  // namespace beluga_estimation::pose_graph_detail
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_MANIFOLD_HPP

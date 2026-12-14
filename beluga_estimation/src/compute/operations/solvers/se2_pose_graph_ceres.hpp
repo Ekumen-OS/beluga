@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_HPP
+#define BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_HPP
 
 #include <cstddef>
 #include <string>
@@ -27,6 +28,39 @@ namespace beluga_estimation {
 class ClockInterface;
 
 namespace pose_graph_detail {
+
+/// Algorithm used by Ceres to extract the joint covariance.
+enum class CovarianceAlgorithm {
+  kSparseQR,
+  kDenseSVD,
+};
+
+/// Linear solver used inside Ceres nonlinear least squares.
+enum class LinearSolverType {
+  kSparseNormalCholesky,
+  kDenseNormalCholesky,
+  kDenseQR,
+};
+
+/// Solver and covariance parameters for @ref SolveCeres.
+struct CeresSolverConfiguration {
+  /// Maximum number of Ceres solver iterations.
+  int max_iterations = 100;
+  /// Linear solver used by Ceres at each Gauss-Newton / Levenberg-Marquardt step.
+  LinearSolverType linear_solver = LinearSolverType::kSparseNormalCholesky;
+  /// Relative objective change tolerance for Ceres termination.
+  double function_tolerance = 1e-12;
+  /// Gradient norm tolerance for Ceres termination.
+  double gradient_tolerance = 1e-12;
+  /// Step norm tolerance for Ceres termination.
+  double parameter_tolerance = 1e-12;
+  /// Algorithm used to compute the joint covariance.
+  CovarianceAlgorithm covariance_algorithm = CovarianceAlgorithm::kSparseQR;
+  /// Maximum pose count allowed for the dense joint covariance.
+  std::size_t max_covariance_poses = 300;
+  /// Minimum reciprocal condition number accepted for the joint covariance.
+  double min_covariance_rcond = 1e-14;
+};
 
 /// Relative pose measurement from source to target.
 struct RelativeFactor {
@@ -78,21 +112,19 @@ struct CeresSolution {
  * supplies the graph connectivity and whitening matrices.
  *
  * @param input Initial poses and factors whitened using positive definite covariances.
- * @param max_iterations Maximum number of Ceres solver iterations.
  * @param budget Deadline and stop token. Covariance computation cannot be interrupted internally.
  * @param clock Clock used for deadline checks. Required when the budget has a deadline.
- * @param covariance_algorithm Covariance algorithm (`sparse_qr` or `dense_svd`).
- * @param max_covariance_poses Maximum pose count allowed for the dense joint covariance.
+ * @param config Solver tolerances, linear solver, and covariance guard settings.
  * @return Optimized poses and their joint covariance in right tangent coordinates,
  *   or an error if validation, optimization, covariance computation, or a budget check fails.
  */
 Result_<CeresSolution> SolveCeres(
     const CeresProblem& input,
-    int max_iterations,
     const ComputeBudget& budget,
     ClockInterface* clock,
-    const std::string& covariance_algorithm = "sparse_qr",
-    std::size_t max_covariance_poses = 300);
+    const CeresSolverConfiguration& config = {});
 
 }  // namespace pose_graph_detail
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_HPP

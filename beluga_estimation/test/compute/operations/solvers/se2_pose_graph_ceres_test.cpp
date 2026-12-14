@@ -134,13 +134,21 @@ TEST(SE2PoseGraphCeresTest, SolvesGraphWithoutDBNAndReturnsJointCovariance) {
   input.initial_poses = {prior_pose, prior_pose * MakePose(2, 0, 0)};
   input.priors.push_back({0, prior_pose, Matrix3d::Identity()});
   input.relative.push_back({0, 1, relative_pose, Matrix3d::Identity()});
-  auto result = pose_graph_detail::SolveCeres(input, 100, ComputeBudget::Unlimited(), nullptr);
+  auto result = pose_graph_detail::SolveCeres(input, ComputeBudget::Unlimited(), nullptr);
   ASSERT_TRUE(result) << result.error();
-  auto dense = pose_graph_detail::SolveCeres(input, 100, ComputeBudget::Unlimited(), nullptr, "dense_svd", 2);
+  pose_graph_detail::CeresSolverConfiguration dense_config;
+  dense_config.covariance_algorithm = pose_graph_detail::CovarianceAlgorithm::kDenseSVD;
+  dense_config.max_covariance_poses = 2;
+  dense_config.linear_solver = pose_graph_detail::LinearSolverType::kDenseQR;
+  auto dense = pose_graph_detail::SolveCeres(input, ComputeBudget::Unlimited(), nullptr, dense_config);
   ASSERT_TRUE(dense) << dense.error();
   EXPECT_TRUE(result->covariance.isApprox(dense->covariance, 1e-9));
-  EXPECT_FALSE(pose_graph_detail::SolveCeres(input, 100, ComputeBudget::Unlimited(), nullptr, "sparse_qr", 1));
-  EXPECT_FALSE(pose_graph_detail::SolveCeres(input, 100, ComputeBudget::Unlimited(), nullptr, "invalid", 2));
+  pose_graph_detail::CeresSolverConfiguration small_limit;
+  small_limit.max_covariance_poses = 1;
+  EXPECT_FALSE(pose_graph_detail::SolveCeres(input, ComputeBudget::Unlimited(), nullptr, small_limit));
+  pose_graph_detail::CeresSolverConfiguration bad_tolerance;
+  bad_tolerance.function_tolerance = 0.0;
+  EXPECT_FALSE(pose_graph_detail::SolveCeres(input, ComputeBudget::Unlimited(), nullptr, bad_tolerance));
   ASSERT_EQ(result->poses.size(), 2U);
   EXPECT_TRUE(result->poses[0].params().isApprox(prior_pose.params(), 1e-8));
   EXPECT_TRUE(result->poses[1].params().isApprox((prior_pose * relative_pose).params(), 1e-8));
@@ -157,21 +165,21 @@ TEST(SE2PoseGraphCeresTest, SolvesGraphWithoutDBNAndReturnsJointCovariance) {
 TEST(SE2PoseGraphCeresTest, RejectsInvalidInputAndHonorsCancellation) {
   pose_graph_detail::CeresProblem input;
   input.initial_poses = {SE2d{}};
-  EXPECT_FALSE(pose_graph_detail::SolveCeres(input, 100, ComputeBudget::Unlimited(), nullptr));
+  EXPECT_FALSE(pose_graph_detail::SolveCeres(input, ComputeBudget::Unlimited(), nullptr));
   input.priors.push_back({0, SE2d{}, Matrix3d::Identity()});
   input.initial_poses.push_back(SE2d{});
-  auto disconnected = pose_graph_detail::SolveCeres(input, 100, ComputeBudget::Unlimited(), nullptr);
+  auto disconnected = pose_graph_detail::SolveCeres(input, ComputeBudget::Unlimited(), nullptr);
   ASSERT_FALSE(disconnected);
   EXPECT_EQ(disconnected.error().GetDescription(), "Ceres pose graph is disconnected");
   input.initial_poses.pop_back();
   input.relative.push_back({0, 1, SE2d{}, Matrix3d::Identity()});
-  auto invalid = pose_graph_detail::SolveCeres(input, 100, ComputeBudget::Unlimited(), nullptr);
+  auto invalid = pose_graph_detail::SolveCeres(input, ComputeBudget::Unlimited(), nullptr);
   ASSERT_FALSE(invalid);
   EXPECT_EQ(invalid.error().GetDescription(), "Ceres pose graph relative factor is invalid");
   input.relative.clear();
   std_future::stop_source source;
   source.request_stop();
-  auto interrupted = pose_graph_detail::SolveCeres(input, 100, ComputeBudget::Unlimited(source.get_token()), nullptr);
+  auto interrupted = pose_graph_detail::SolveCeres(input, ComputeBudget::Unlimited(source.get_token()), nullptr);
   ASSERT_FALSE(interrupted);
   EXPECT_EQ(interrupted.error().GetCode(), Error::kInterrupted);
 }
@@ -185,10 +193,10 @@ TEST(SE2PoseGraphCeresTest, RequiresClockAndHonorsDeadline) {
   input.initial_poses = {SE2d{}};
   input.priors.push_back({0, SE2d{}, Matrix3d::Identity()});
   const ComputeBudget budget(TimePoint{} + std::chrono::seconds{1}, {});
-  auto missing_clock = pose_graph_detail::SolveCeres(input, 100, budget, nullptr);
+  auto missing_clock = pose_graph_detail::SolveCeres(input, budget, nullptr);
   ASSERT_FALSE(missing_clock);
   EXPECT_EQ(missing_clock.error().GetDescription(), "Ceres pose graph requires a clock for a deadline");
-  auto expired = pose_graph_detail::SolveCeres(input, 100, budget, &clock);
+  auto expired = pose_graph_detail::SolveCeres(input, budget, &clock);
   ASSERT_FALSE(expired);
   EXPECT_EQ(expired.error().GetCode(), Error::kTimeout);
 }
