@@ -170,9 +170,21 @@ class LikelihoodFieldModelBase {
                             ? squared_distance_transform(grid.obstacle_edge_mask(), grid.width(), grid.height())
                             : squared_distance_transform(grid.obstacle_mask(), grid.width(), grid.height());
     const auto squared_resolution = static_cast<float>(grid.resolution() * grid.resolution());
-    for (auto& d : distance_map) {
-      d = std::min(d * squared_resolution, squared_max_distance);
-    }
+
+    // Every cell farther than max_obstacle_distance from an obstacle has the
+    // same likelihood: evaluate it once.
+    const double saturated_likelihood = profile(squared_max_distance);
+    const auto to_likelihood = [&profile, saturated_likelihood,
+                                squared_max_distance =
+                                    static_cast<double>(squared_max_distance)](double squared_distance) {
+      return squared_distance >= squared_max_distance ? saturated_likelihood : profile(squared_distance);
+    };
+
+    auto likelihood_values =
+        std::move(distance_map) |
+        ranges::actions::transform([&to_likelihood, squared_resolution, squared_max_distance](float distance) {
+          return to_likelihood(std::min(distance * squared_resolution, squared_max_distance));
+        });
 
     if (params.model_unknown_space) {
       const auto inverse_max_distance = 1 / params.max_laser_distance;
@@ -191,21 +203,10 @@ class LikelihoodFieldModelBase {
           ranges::views::zip(grid.obstacle_mask(), grid.obstacle_edge_mask(), grid.unknown_mask()) |  //
           ranges::views::transform(get_effective_unknown_value);
 
-      distance_map |= beluga::actions::overlay(
-          effective_unknown_mask, std::min(squared_max_distance, static_cast<float>(squared_background_distance)));
+      likelihood_values |= beluga::actions::overlay(
+          effective_unknown_mask,
+          to_likelihood(std::min(squared_max_distance, static_cast<float>(squared_background_distance))));
     }
-
-    // Every cell farther than max_obstacle_distance from an obstacle holds
-    // exactly squared_max_distance: evaluate its likelihood once.
-    const double saturated_likelihood = profile(squared_max_distance);
-    const auto to_likelihood = [&profile, saturated_likelihood,
-                                squared_max_distance =
-                                    static_cast<double>(squared_max_distance)](double squared_distance) {
-      return squared_distance >= squared_max_distance ? saturated_likelihood : profile(squared_distance);
-    };
-
-    auto likelihood_values = std::move(distance_map) |  //
-                             ranges::actions::transform(to_likelihood);
 
     return ValueGrid2<float>{std::move(likelihood_values), grid.width(), grid.resolution()};
   }

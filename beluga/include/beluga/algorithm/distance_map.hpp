@@ -18,11 +18,8 @@
 #include <algorithm>
 #include <cstddef>
 #include <limits>
-#include <queue>
 #include <vector>
 
-#include <range/v3/range/access.hpp>
-#include <range/v3/range/primitives.hpp>
 #include <range/v3/view/enumerate.hpp>
 
 /**
@@ -31,74 +28,6 @@
  */
 
 namespace beluga {
-
-/// Returns a map where the value of each cell is the distance to the nearest obstacle.
-/**
- * The algorithm uses O(N) time and memory, where `N=ranges::size(obstacle_map)`.
- *
- * \tparam Range A [sized range](https://en.cppreference.com/w/cpp/ranges/sized_range).
- *  Its value type must be bool.
- * \tparam DistanceFunction A callable type, its prototype must be
- *  (std::size_t, std::size_t) -> DistanceType. DistanceType must be an scalar type.
- * \tparam NeighborsFunction A callabe type, its prototype must be
- *  (std::size_t) -> NeighborsT, where NeighborsT is a
- *    [Range](https://en.cppreference.com/w/cpp/ranges/range)
- *    with value type std::size_t.
- * \param obstacle_mask A mask that represents obstacles in an environment.
- *  If the value of a cell is True, the cell has an obstacle.
- * \param distance_function Given the indexes of two cells in the map i and j,
- *  obstacle_map(i, j) must return the distance between the two cells.
- * \param neighbors_function Given the index i of one cell in the map,
- *  neighbors_function(i) returns the cell indexes of neighbor cells in the
- *  obstacle map.
- * \param max_distance_value The maximum distance anywhere in the map. Values over this will be truncated to this value.
- * \return A map where each cell value is the distance to the nearest object.
- */
-template <class Range, class DistanceFunction, class NeighborsFunction>
-auto nearest_obstacle_distance_map(
-    Range&& obstacle_mask,
-    DistanceFunction&& distance_function,
-    NeighborsFunction&& neighbors_function,
-    std::invoke_result_t<DistanceFunction, std::size_t, std::size_t> max_distance_value) {
-  struct IndexPair {
-    std::size_t nearest_obstacle_index;
-    std::size_t index;
-  };
-
-  using DistanceType = std::invoke_result_t<DistanceFunction, std::size_t, std::size_t>;
-  auto distance_map = std::vector<DistanceType>(ranges::size(obstacle_mask), max_distance_value);
-  auto visited = std::vector<bool>(ranges::size(obstacle_mask), false);
-
-  auto compare = [&distance_map](const IndexPair& first, const IndexPair& second) {
-    return distance_map[first.index] > distance_map[second.index];
-  };
-  auto queue = std::priority_queue<IndexPair, std::vector<IndexPair>, decltype(compare)>{compare};
-
-  for (auto [index, is_obstacle] : ranges::views::enumerate(obstacle_mask)) {
-    if (is_obstacle) {
-      visited[index] = true;
-      distance_map[index] = 0;
-      queue.push(IndexPair{index, index});  // The nearest obstacle is itself
-    }
-  }
-
-  while (!queue.empty()) {
-    auto parent = queue.top();
-    queue.pop();
-    for (const std::size_t index : neighbors_function(parent.index)) {
-      if (!visited[index]) {
-        visited[index] = true;
-        const auto distance = distance_function(parent.nearest_obstacle_index, index);
-        if (distance < max_distance_value) {
-          distance_map[index] = distance;
-          queue.push(IndexPair{parent.nearest_obstacle_index, index});
-        }
-      }
-    }
-  }
-
-  return distance_map;
-}
 
 /// Squared Euclidean distance from each cell to the nearest obstacle, in cell units.
 /**
