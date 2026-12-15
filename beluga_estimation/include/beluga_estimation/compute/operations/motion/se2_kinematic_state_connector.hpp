@@ -64,6 +64,8 @@ namespace beluga_estimation {
  *    constraint (e.g. an odometry process model or an IMU step constraint): a
  *    @c SE2ConstantVelocityKinematicConstraint for both, otherwise a
  *    @c SE2VelocityKinematicConstraint for the Pose or a @c NormalConstraint for the Velocity.
+ *    In that case the other variable has its own process model, and separate constraints cannot
+ *    share noise, so the free variable gets only its block and the pose-velocity cross term is dropped.
  *
  * Their process noise is computed for each pair's time step (see ComputeProcessNoise), so it
  * does not depend on how many variables the timeline holds, up to the small-motion approximation
