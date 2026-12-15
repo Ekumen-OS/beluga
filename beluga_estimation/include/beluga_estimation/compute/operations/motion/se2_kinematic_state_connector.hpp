@@ -89,8 +89,10 @@ class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
    * @brief Configuration for the SE(2) kinematic state connector.
    */
   struct Configuration {
-    /// Default isotropic process noise per second, for both covariances.
-    static constexpr double kDefaultProcessNoiseCovariance = 0.01;
+    /// Default isotropic pose process noise, in [m^2/s, m^2/s, rad^2/s].
+    static constexpr double kDefaultPoseCovariancePerSecond = 0.01;
+    /// Default isotropic velocity process noise, in [m^2/s^3, m^2/s^3, rad^2/s^3].
+    static constexpr double kDefaultVelocityCovariancePerSecond = 0.01;
     /// Default variable name used for SE2 pose states in the DBN.
     static constexpr std::string_view kDefaultPoseVariableName = kPoseVariableName;
     /// Default variable name used for Euclidean 3D velocity states in the DBN.
@@ -111,29 +113,35 @@ class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
       config.velocity_variable_name = middleware->DeclareParameter<std::string>(
           prefix + "velocity_variable_name", std::string(kDefaultVelocityVariableName));
 
-      const auto default_covariance = std::vector<double>{kDefaultProcessNoiseCovariance, 0.0, 0.0, 0.0,
-                                                          kDefaultProcessNoiseCovariance, 0.0, 0.0, 0.0,
-                                                          kDefaultProcessNoiseCovariance};
+      const auto isotropic = [](double value) {
+        return std::vector<double>{value, 0.0, 0.0, 0.0, value, 0.0, 0.0, 0.0, value};
+      };
       const auto load_covariance = [&middleware](const std::string& name, const std::vector<double>& default_value) {
         const auto values = middleware->DeclareParameter<std::vector<double>>(name, default_value);
         BELUGA_ESTIMATION_DEMAND(values.size() == 9, "parameter '{}' must have 9 elements (3x3 row-major)", name);
         return beluga_estimation::Matrix3<T>(
             beluga_estimation::Map<const beluga_estimation::Matrix3<T>>(values.data()));
       };
-      config.pose_covariance = load_covariance(prefix + "pose_covariance", default_covariance);
-      config.velocity_covariance = load_covariance(prefix + "velocity_covariance", default_covariance);
+      config.pose_covariance_per_second =
+          load_covariance(prefix + "pose_covariance_per_second", isotropic(kDefaultPoseCovariancePerSecond));
+      config.velocity_covariance_per_second =
+          load_covariance(prefix + "velocity_covariance_per_second", isotropic(kDefaultVelocityCovariancePerSecond));
       return config;
     }
 
     std::string pose_variable_name{kDefaultPoseVariableName};
     std::string velocity_variable_name{kDefaultVelocityVariableName};
-    /// Pose process noise per second, over the SE(2) tangent [x, y, theta].
-    beluga_estimation::Matrix3<T> pose_covariance{
-        beluga_estimation::Matrix3<T>::Identity() * static_cast<T>(kDefaultProcessNoiseCovariance)};
-    /// Velocity variance added per second by white acceleration noise, over [vx, vy, omega].
-    /// It also enters the pose block of the process noise (see ComputeProcessNoise).
-    beluga_estimation::Matrix3<T> velocity_covariance{
-        beluga_estimation::Matrix3<T>::Identity() * static_cast<T>(kDefaultProcessNoiseCovariance)};
+    /// Continuous-time pose process noise over the SE(2) tangent [x, y, theta], with diagonal units
+    /// [m^2/s, m^2/s, rad^2/s]: the power spectral density of the white noise that drives the pose.
+    /// Over a time step dt, it adds pose_covariance_per_second * dt to the pose covariance.
+    beluga_estimation::Matrix3<T> pose_covariance_per_second{
+        beluga_estimation::Matrix3<T>::Identity() * static_cast<T>(kDefaultPoseCovariancePerSecond)};
+    /// Continuous-time velocity process noise over [vx, vy, omega], with diagonal units
+    /// [m^2/s^3, m^2/s^3, rad^2/s^3]: the power spectral density of the white acceleration noise.
+    /// Over a time step dt, it adds velocity_covariance_per_second * dt to the velocity covariance,
+    /// and it also enters the pose block (see ComputeProcessNoise).
+    beluga_estimation::Matrix3<T> velocity_covariance_per_second{
+        beluga_estimation::Matrix3<T>::Identity() * static_cast<T>(kDefaultVelocityCovariancePerSecond)};
   };
 
   /**
@@ -164,9 +172,11 @@ class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
   SE2KinematicStateConnector_(std::shared_ptr<MiddlewareInterface> middleware, Configuration config)
       : middleware_(std::move(middleware)), config_(std::move(config)) {
     BELUGA_ESTIMATION_DEMAND(
-        IsCovarianceMatrix(config_.pose_covariance), "pose_covariance must be symmetric positive definite");
+        IsCovarianceMatrix(config_.pose_covariance_per_second),
+        "pose_covariance_per_second must be symmetric positive definite");
     BELUGA_ESTIMATION_DEMAND(
-        IsCovarianceMatrix(config_.velocity_covariance), "velocity_covariance must be symmetric positive definite");
+        IsCovarianceMatrix(config_.velocity_covariance_per_second),
+        "velocity_covariance_per_second must be symmetric positive definite");
     // Derive constraint names from the configured variable names so that several
     // connectors can coexist in one DBN without colliding on (name, timestamp).
     kinematic_constraint_name_ = config_.pose_variable_name + "/kinematics";
@@ -398,17 +408,17 @@ class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
   /**
    * @brief Computes the process noise of the constant velocity model over a time step.
    *
-   * White noise drives the pose (@c pose_covariance per second) and the acceleration
-   * (@c velocity_covariance per second). Integrated over dt, over [pose tangent, velocity]:
-   * - pose block: pose_covariance * dt + velocity_covariance * dt^3 / 3
-   * - cross blocks: velocity_covariance * dt^2 / 2
-   * - velocity block: velocity_covariance * dt
+   * Continuous white noise drives the pose (spectral density Qp, @c pose_covariance_per_second)
+   * and the acceleration (spectral density Qv, @c velocity_covariance_per_second). Integrated over
+   * dt, over [pose tangent, velocity]:
+   * - pose block: Qp * dt + Qv * dt^3 / 3
+   * - cross blocks: Qv * dt^2 / 2
+   * - velocity block: Qv * dt
    *
    * The dt^3 and dt^2 terms come from the velocity drift within the step, which F P F^T does not
    * include. At zero velocity this is exact, so two consecutive steps give the same result as one
    * step over both. When moving, the transfer of heading noise into position is neglected (e.g.
-   * vx^2 * pose_covariance(2, 2) * dt^3 / 3 on the y variance), which assumes small motion within
-   * the step.
+   * vx^2 * Qp(2, 2) * dt^3 / 3 on the y variance), which assumes small motion within the step.
    *
    * Ref: Bar-Shalom, Li, Kirubarajan (2001), "Estimation with Applications to Tracking and
    * Navigation", Sec. 6.2.2, continuous white noise acceleration model.
@@ -417,15 +427,15 @@ class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
    * @return Process noise covariance over [pose tangent, velocity].
    */
   [[nodiscard]] beluga_estimation::Matrix6<T> ComputeProcessNoise(T dt) const {
-    const auto& pose_covariance = config_.pose_covariance;
-    const auto& velocity_covariance = config_.velocity_covariance;
+    const auto& pose_noise = config_.pose_covariance_per_second;
+    const auto& velocity_noise = config_.velocity_covariance_per_second;
     const T dt2 = dt * dt;
     const T dt3 = dt2 * dt;
     beluga_estimation::Matrix6<T> process_noise;
-    process_noise.template topLeftCorner<3, 3>() = pose_covariance * dt + velocity_covariance * (dt3 / T{3});
-    process_noise.template topRightCorner<3, 3>() = velocity_covariance * (dt2 / T{2});
-    process_noise.template bottomLeftCorner<3, 3>() = velocity_covariance * (dt2 / T{2});
-    process_noise.template bottomRightCorner<3, 3>() = velocity_covariance * dt;
+    process_noise.template topLeftCorner<3, 3>() = pose_noise * dt + velocity_noise * (dt3 / T{3});
+    process_noise.template topRightCorner<3, 3>() = velocity_noise * (dt2 / T{2});
+    process_noise.template bottomLeftCorner<3, 3>() = velocity_noise * (dt2 / T{2});
+    process_noise.template bottomRightCorner<3, 3>() = velocity_noise * dt;
     return process_noise;
   }
 

@@ -58,11 +58,14 @@ class SE2KinematicStateConnectorTest : public ::testing::Test {
     EXPECT_CALL(
         *(middleware_->parameters), DeclareParameter("velocity_variable_name", testing::An<const ParameterValue&>()))
         .WillOnce(testing::Return(beluga_estimation::ParameterValue{"velocity"}));
-    EXPECT_CALL(*(middleware_->parameters), DeclareParameter("pose_covariance", testing::An<const ParameterValue&>()))
+    EXPECT_CALL(
+        *(middleware_->parameters),
+        DeclareParameter("pose_covariance_per_second", testing::An<const ParameterValue&>()))
         .WillOnce(testing::Return(
             beluga_estimation::ParameterValue{std::vector<double>{0.01, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.01}}));
     EXPECT_CALL(
-        *(middleware_->parameters), DeclareParameter("velocity_covariance", testing::An<const ParameterValue&>()))
+        *(middleware_->parameters),
+        DeclareParameter("velocity_covariance_per_second", testing::An<const ParameterValue&>()))
         .WillOnce(testing::Return(
             beluga_estimation::ParameterValue{std::vector<double>{0.01, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.01}}));
 
@@ -316,8 +319,8 @@ TEST_F(SE2KinematicStateConnectorTest, CustomConfigurationParameters) {
   SE2KinematicStateConnector::Configuration config;
   config.pose_variable_name = "custom_pose";
   config.velocity_variable_name = "custom_vel";
-  config.pose_covariance = Matrix3d::Identity() * 0.05;
-  config.velocity_covariance = Matrix3d::Identity() * 0.05;
+  config.pose_covariance_per_second = Matrix3d::Identity() * 0.05;
+  config.velocity_covariance_per_second = Matrix3d::Identity() * 0.05;
 
   auto custom_connector = std::make_unique<SE2KinematicStateConnector>(middleware_, config);
 
@@ -571,7 +574,7 @@ TEST_F(SE2KinematicStateConnectorTest, ConflictingConstraintIdentifierReturnsErr
 
 TEST_F(SE2KinematicStateConnectorTest, RejectsNonPositiveDefiniteCovariance) {
   SE2KinematicStateConnector::Configuration config;
-  config.pose_covariance = Matrix3d::Identity() * -1.0;
+  config.pose_covariance_per_second = Matrix3d::Identity() * -1.0;
 
   EXPECT_THROW(std::make_unique<SE2KinematicStateConnector>(middleware_, config), std::runtime_error);
 }
@@ -584,11 +587,35 @@ TEST_F(SE2KinematicStateConnectorTest, RejectsMalformedCovarianceParameter) {
       *(middleware->parameters), DeclareParameter("velocity_variable_name", testing::An<const ParameterValue&>()))
       .WillOnce(testing::Return(beluga_estimation::ParameterValue{"velocity"}));
   // A covariance parameter must hold a full 3x3 (9 elements, row-major).
-  EXPECT_CALL(*(middleware->parameters), DeclareParameter("pose_covariance", testing::An<const ParameterValue&>()))
+  EXPECT_CALL(
+      *(middleware->parameters), DeclareParameter("pose_covariance_per_second", testing::An<const ParameterValue&>()))
       .WillOnce(testing::Return(beluga_estimation::ParameterValue{std::vector<double>{1.0, 0.0}}));
 
   EXPECT_THROW(
       beluga_estimation::SE2KinematicStateConnector::Configuration::LoadFromParams(middleware), std::runtime_error);
+}
+
+TEST_F(SE2KinematicStateConnectorTest, LoadFromParamsReadsProcessNoisePerSecond) {
+  auto middleware = std::make_shared<beluga_estimation::MockMiddleware>();
+  EXPECT_CALL(*(middleware->parameters), DeclareParameter("pose_variable_name", testing::An<const ParameterValue&>()))
+      .WillOnce(testing::Return(beluga_estimation::ParameterValue{"pose"}));
+  EXPECT_CALL(
+      *(middleware->parameters), DeclareParameter("velocity_variable_name", testing::An<const ParameterValue&>()))
+      .WillOnce(testing::Return(beluga_estimation::ParameterValue{"velocity"}));
+  // Different values for each parameter, so that a swap is detected.
+  EXPECT_CALL(
+      *(middleware->parameters), DeclareParameter("pose_covariance_per_second", testing::An<const ParameterValue&>()))
+      .WillOnce(testing::Return(
+          beluga_estimation::ParameterValue{std::vector<double>{0.02, 0.0, 0.0, 0.0, 0.02, 0.0, 0.0, 0.0, 0.02}}));
+  EXPECT_CALL(
+      *(middleware->parameters),
+      DeclareParameter("velocity_covariance_per_second", testing::An<const ParameterValue&>()))
+      .WillOnce(testing::Return(
+          beluga_estimation::ParameterValue{std::vector<double>{0.05, 0.0, 0.0, 0.0, 0.05, 0.0, 0.0, 0.0, 0.05}}));
+
+  const auto config = SE2KinematicStateConnector::Configuration::LoadFromParams(middleware);
+  EXPECT_TRUE(config.pose_covariance_per_second.isApprox(Matrix3d::Identity() * 0.02));
+  EXPECT_TRUE(config.velocity_covariance_per_second.isApprox(Matrix3d::Identity() * 0.05));
 }
 
 }  // namespace
