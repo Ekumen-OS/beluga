@@ -114,10 +114,10 @@ auto nearest_obstacle_distance_map(
  */
 template <class Range>
 std::vector<float> squared_distance_transform(Range&& obstacle_mask, std::size_t width, std::size_t height) {
-  const auto far = static_cast<float>(width + height);
+  const auto unreachable = static_cast<float>(width + height);
   auto result = std::vector<float>(width * height);
   for (auto [index, is_obstacle] : ranges::views::enumerate(obstacle_mask)) {
-    result[index] = is_obstacle ? 0.0F : far;
+    result[index] = is_obstacle ? 0.0F : unreachable;
   }
 
   // Distance along each column, sweeping down and then up, one row at a time.

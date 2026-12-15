@@ -104,7 +104,7 @@ std::vector<float> brute_force_squared_distances(const std::vector<bool>& mask, 
 
 TEST(SquaredDistanceTransform, MatchesBruteForce) {
   auto generator = std::mt19937{42};
-  for (const auto [width, height, density] :
+  for (const auto& [width, height, density] :
        {std::tuple{1UL, 1UL, 1.0}, std::tuple{1UL, 17UL, 0.1}, std::tuple{23UL, 1UL, 0.1}, std::tuple{31UL, 19UL, 0.02},
         std::tuple{40UL, 40UL, 0.2}, std::tuple{64UL, 7UL, 0.5}}) {
     auto mask = std::vector<bool>(width * height);
