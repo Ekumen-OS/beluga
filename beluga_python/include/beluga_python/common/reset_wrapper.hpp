@@ -63,7 +63,9 @@ class ResetOnUseWrapper {
   /// @throws std::runtime_error If the wrapper has already been reset or consumed.
   std::shared_ptr<T> Consume() {
     CheckValid();
-    return std::move(data_);
+    auto result = data_;
+    data_.reset();
+    return result;
   }
 
   /// @brief Resets and invalidates the wrapper, releasing ownership of the guarded data.
