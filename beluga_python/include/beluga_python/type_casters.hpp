@@ -21,8 +21,8 @@
  *
  * Arithmetic spans and mdspans are exposed as non-owning NumPy arrays. The
  * returned arrays do not extend the lifetime of the C++ storage. Object views
- * are currently materialized as Python lists; a lazy adapter for those views
- * is deferred to a future design change.
+ * are exposed lazily while a C++ callback lifetime is active and fall back to
+ * Python lists outside that scope.
  */
 
 #include <cstddef>
@@ -34,6 +34,7 @@
 
 #include <beluga_estimation/common/std_future.hpp>
 #include <beluga_estimation/common/views.hpp>
+#include <beluga_python/common/lazy_view.hpp>
 
 namespace pybind11::detail {
 
@@ -127,11 +128,11 @@ struct type_caster<beluga_estimation::std_future::mdspan<T, N>> {
 };
 
 /**
- * @brief Converts sized random-access views to Python lists.
+ * @brief Converts sized random-access views to lazy Python views.
  *
- * This is the current compatibility path for object-valued views. It copies
- * Python handles, not the underlying C++ objects; a lazy lifetime-aware view
- * adapter is deferred to a future PR.
+ * The lazy adapter resolves elements on demand and is invalidated when the
+ * active C++ callback scope ends. Conversion outside such a scope keeps the
+ * list fallback so that the source range cannot outlive an unknown owner.
  */
 template <typename T>
 struct type_caster<ranges::any_view<T, ranges::category::random_access | ranges::category::sized>> {
@@ -142,8 +143,19 @@ struct type_caster<ranges::any_view<T, ranges::category::random_access | ranges:
   /// @brief Rejects Python-to-C++ conversion; this caster is return-only.
   bool load(handle, bool) { return false; }
 
-  /// @brief Materializes the view elements into a Python list.
+  /// @brief Creates a lazy view during callbacks or materializes a safe fallback list.
   static handle cast(const type& source, return_value_policy, handle) {
+    if (auto lifetime = beluga_python::ScopedViewLifetime::Current()) {
+      auto view = source;
+      const auto size = view.size();
+      auto getter = [view = std::move(view)](std::size_t index) mutable -> pybind11::object {
+        auto iterator = view.begin();
+        std::advance(iterator, static_cast<std::ptrdiff_t>(index));
+        return pybind11::cast(*iterator);
+      };
+      return pybind11::cast(beluga_python::LazyObjectView(size, std::move(getter), std::move(lifetime))).release();
+    }
+
     pybind11::list result;
     auto view = source;
     for (const auto& item : view) {

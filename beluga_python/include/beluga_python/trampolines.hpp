@@ -19,9 +19,10 @@
  * @file
  * @brief Pybind11 trampolines for Python implementations of Beluga interfaces.
  *
- * Trampolines pass arithmetic spans and mdspans as non-owning NumPy views.
- * Visitor callbacks use an ephemeral proxy so borrowed objects are invalidated
- * when the callback finishes.
+ * Trampolines pass arithmetic spans and mdspans as non-owning NumPy views and
+ * object-valued views as lifetime-aware lazy Python views. Visitor callbacks
+ * use an ephemeral proxy so borrowed objects are invalidated when the callback
+ * finishes.
  */
 
 #include <algorithm>
@@ -90,6 +91,7 @@ class PyManifold : public beluga_estimation::Manifold {
   /// @return Sub-manifold ambient space dimension.
   [[nodiscard]] std::size_t AmbientSize(
       beluga_estimation::view<const beluga_estimation::contiguous_slice> tangent_dims) const override {
+    ScopedViewLifetime view_lifetime;
     PYBIND11_OVERRIDE_PURE(std::size_t, beluga_estimation::Manifold, AmbientSize, tangent_dims);
   }
 
@@ -139,6 +141,7 @@ class PyManifold : public beluga_estimation::Manifold {
       beluga_estimation::std_future::span<const double> sub_ambient,
       beluga_estimation::view<const beluga_estimation::contiguous_slice> tangent_dims,
       beluga_estimation::std_future::span<double> full_ambient) const override {
+    ScopedViewLifetime view_lifetime;
     PYBIND11_OVERRIDE_PURE(void, beluga_estimation::Manifold, LiftAmbient, sub_ambient, tangent_dims, full_ambient);
   }
 
@@ -150,6 +153,7 @@ class PyManifold : public beluga_estimation::Manifold {
       beluga_estimation::std_future::span<const double> full_ambient,
       beluga_estimation::view<const beluga_estimation::contiguous_slice> tangent_dims,
       beluga_estimation::std_future::span<double> sub_ambient) const override {
+    ScopedViewLifetime view_lifetime;
     PYBIND11_OVERRIDE_PURE(void, beluga_estimation::Manifold, EmbedAmbient, full_ambient, tangent_dims, sub_ambient);
   }
 
@@ -158,6 +162,7 @@ class PyManifold : public beluga_estimation::Manifold {
   /// @return Shared pointer to the constructed sub-manifold.
   [[nodiscard]] std::shared_ptr<const beluga_estimation::Manifold> GetSubManifold(
       beluga_estimation::view<const beluga_estimation::contiguous_slice> tangent_dims) const override {
+    ScopedViewLifetime view_lifetime;
     PYBIND11_OVERRIDE_PURE(
         std::shared_ptr<const beluga_estimation::Manifold>, beluga_estimation::Manifold, GetSubManifold, tangent_dims);
   }
@@ -201,6 +206,7 @@ class PyDistribution : public beluga_estimation::Distribution {
   void Sample(
       beluga_estimation::view<beluga_estimation::std_future::span<double>> values,
       beluga_estimation::RandomNumberGenerator& gen) const override {
+    ScopedViewLifetime view_lifetime;
     PYBIND11_OVERRIDE_PURE(void, beluga_estimation::Distribution, Sample, values, gen);
   }
 
@@ -210,6 +216,7 @@ class PyDistribution : public beluga_estimation::Distribution {
   /// @return Shared pointer to the marginalized distribution.
   [[nodiscard]] std::shared_ptr<beluga_estimation::Distribution> DoMarginalize(
       beluga_estimation::view<const beluga_estimation::contiguous_slice> dims) const override {
+    ScopedViewLifetime view_lifetime;
     PYBIND11_OVERRIDE_PURE(
         std::shared_ptr<beluga_estimation::Distribution>, beluga_estimation::Distribution, DoMarginalize, dims);
   }
@@ -254,6 +261,7 @@ class PyEuclideanDistribution : public beluga_estimation::EuclideanDistribution 
   void Sample(
       beluga_estimation::view<beluga_estimation::Ref<beluga_estimation::VectorX<double>>> values,
       beluga_estimation::RandomNumberGenerator& gen) const override {
+    ScopedViewLifetime view_lifetime;
     PYBIND11_OVERRIDE_PURE(void, beluga_estimation::EuclideanDistribution, Sample, values, gen);
   }
 
@@ -263,6 +271,7 @@ class PyEuclideanDistribution : public beluga_estimation::EuclideanDistribution 
   /// @return Shared pointer to the marginalized distribution.
   [[nodiscard]] std::shared_ptr<beluga_estimation::Distribution> DoMarginalize(
       beluga_estimation::view<const beluga_estimation::contiguous_slice> dims) const override {
+    ScopedViewLifetime view_lifetime;
     PYBIND11_OVERRIDE_PURE(
         std::shared_ptr<beluga_estimation::Distribution>, beluga_estimation::EuclideanDistribution, DoMarginalize,
         dims);
@@ -358,6 +367,7 @@ class PyConstraint : public beluga_estimation::Constraint {
   [[nodiscard]] double ComputeLogLikelihood(
       beluga_estimation::view<beluga_estimation::std_future::span<const double>> dependent_values,
       beluga_estimation::view<beluga_estimation::std_future::span<const double>> conditioning_values) const override {
+    ScopedViewLifetime view_lifetime;
     PYBIND11_OVERRIDE_PURE(
         double, beluga_estimation::Constraint, ComputeLogLikelihood, dependent_values, conditioning_values);
   }
@@ -371,6 +381,7 @@ class PyConstraint : public beluga_estimation::Constraint {
       beluga_estimation::view<beluga_estimation::view<beluga_estimation::std_future::span<double>>>
           sampled_dependent_values,
       beluga_estimation::RandomNumberGenerator& generator) const override {
+    ScopedViewLifetime view_lifetime;
     PYBIND11_OVERRIDE_PURE(
         void, beluga_estimation::Constraint, TakeSamples, conditioning_values, sampled_dependent_values, generator);
   }
@@ -424,6 +435,7 @@ class PyLocallyNormalConstraint : public beluga_estimation::LocallyNormalConstra
   [[nodiscard]] double ComputeLogLikelihood(
       beluga_estimation::view<beluga_estimation::std_future::span<const double>> dependent_values,
       beluga_estimation::view<beluga_estimation::std_future::span<const double>> conditioning_values) const override {
+    ScopedViewLifetime view_lifetime;
     PYBIND11_OVERRIDE_PURE(
         double, beluga_estimation::LocallyNormalConstraint, ComputeLogLikelihood, dependent_values,
         conditioning_values);
@@ -438,6 +450,7 @@ class PyLocallyNormalConstraint : public beluga_estimation::LocallyNormalConstra
       beluga_estimation::view<beluga_estimation::view<beluga_estimation::std_future::span<double>>>
           sampled_dependent_values,
       beluga_estimation::RandomNumberGenerator& generator) const override {
+    ScopedViewLifetime view_lifetime;
     PYBIND11_OVERRIDE_PURE(
         void, beluga_estimation::LocallyNormalConstraint, TakeSamples, conditioning_values, sampled_dependent_values,
         generator);
@@ -453,6 +466,7 @@ class PyLocallyNormalConstraint : public beluga_estimation::LocallyNormalConstra
       beluga_estimation::std_future::span<double> mean,
       std::optional<beluga_estimation::std_future::mdspan<double, 2>> jacobian = std::nullopt,
       std::optional<beluga_estimation::std_future::mdspan<double, 2>> hessian = std::nullopt) const override {
+    ScopedViewLifetime view_lifetime;
     PYBIND11_OVERRIDE_PURE(void, beluga_estimation::LocallyNormalConstraint, CalcMean, conditioning_variables, mean);
   }
 
@@ -462,6 +476,7 @@ class PyLocallyNormalConstraint : public beluga_estimation::LocallyNormalConstra
   void CalcCovariance(
       beluga_estimation::view<beluga_estimation::std_future::span<const double>> conditioning_variables,
       beluga_estimation::std_future::mdspan<double, 2> covariance) const override {
+    ScopedViewLifetime view_lifetime;
     PYBIND11_OVERRIDE_PURE(
         void, beluga_estimation::LocallyNormalConstraint, CalcCovariance, conditioning_variables, covariance);
   }
@@ -478,6 +493,7 @@ class PyLocallyNormalConstraint : public beluga_estimation::LocallyNormalConstra
       beluga_estimation::std_future::span<double> residual,
       std::optional<beluga_estimation::std_future::mdspan<double, 2>> jacobian = std::nullopt,
       std::optional<beluga_estimation::std_future::mdspan<double, 2>> hessian = std::nullopt) const override {
+    ScopedViewLifetime view_lifetime;
     PYBIND11_OVERRIDE_PURE(
         void, beluga_estimation::LocallyNormalConstraint, CalcResidual, dependent_variables, conditioning_variables,
         residual);
