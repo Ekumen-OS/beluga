@@ -51,10 +51,9 @@ class Estimate_ {
   ///
   /// The distribution is defined over the tangent space of the manifold
   /// (for tangent-space estimates) or over ambient space (for specialized cases).
+  /// Implementations may propagate exceptions raised while retrieving it.
   /// @return A shared pointer to the distribution.
-  [[nodiscard]] std::shared_ptr<const Distribution_<T>> GetDistribution() const noexcept {
-    return DoGetDistribution();
-  };
+  [[nodiscard]] std::shared_ptr<const Distribution_<T>> GetDistribution() const { return DoGetDistribution(); };
 
   /// @brief Marginalizes this estimate to a subset of variables.
   ///
@@ -97,7 +96,8 @@ class Estimate_ {
   ///
   /// This is a protected virtual method to allow derived classes to override
   /// the distribution type (e.g., @ref TangentDistribution_).
-  [[nodiscard]] virtual std::shared_ptr<const Distribution_<T>> DoGetDistribution() const noexcept = 0;
+  /// Implementations may propagate exceptions raised while retrieving it.
+  [[nodiscard]] virtual std::shared_ptr<const Distribution_<T>> DoGetDistribution() const = 0;
 };
 
 using Estimate = Estimate_<DefaultScalar>;
