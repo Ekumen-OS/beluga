@@ -38,3 +38,14 @@ add_executable(point_to_line_scan_matcher_benchmark
                point_to_line_scan_matcher_benchmark.cpp)
 target_link_libraries(point_to_line_scan_matcher_benchmark
                       PRIVATE ${PROJECT_NAME} benchmark::benchmark_main)
+
+add_executable(ndt2d_scan_matcher_test ndt2d_scan_matcher_test.cpp)
+target_link_libraries(ndt2d_scan_matcher_test PRIVATE ${PROJECT_NAME}
+                                                      GTest::gtest_main)
+target_include_directories(ndt2d_scan_matcher_test PRIVATE ../include)
+gtest_discover_tests(ndt2d_scan_matcher_test)
+
+add_executable(ndt2d_scan_matcher_benchmark ndt2d_scan_matcher_benchmark.cpp)
+target_link_libraries(ndt2d_scan_matcher_benchmark
+                      PRIVATE ${PROJECT_NAME} benchmark::benchmark_main)
+target_include_directories(ndt2d_scan_matcher_benchmark PRIVATE ../include)
