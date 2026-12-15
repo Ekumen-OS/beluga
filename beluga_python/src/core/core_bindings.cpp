@@ -125,6 +125,14 @@ class EphemeralProxy {
 
 namespace {
 
+/// @brief Registers the lifetime-aware lazy object view adapter.
+void bind_lazy_object_view(py::module_& m) {
+  py::class_<beluga_python::LazyObjectView>(m, "LazyObjectView")
+      .def("__len__", &beluga_python::LazyObjectView::Size)
+      .def("__getitem__", &beluga_python::LazyObjectView::GetItem)
+      .def("__iter__", &beluga_python::LazyObjectView::Iter);
+}
+
 /// @brief Registers the native C++ ephemeral proxy guard.
 void bind_ephemeral_proxy(py::module_& m) {
   // --------------------------------------------------------------------------
@@ -851,6 +859,7 @@ void bind_network(py::module_& m) {
 
 /// @brief Registers all core bindings in dependency order.
 void init_core_bindings(py::module_& m) {
+  bind_lazy_object_view(m);
   bind_ephemeral_proxy(m);
   bind_identifiers_and_values(m);
   bind_manifolds_and_distributions(m);

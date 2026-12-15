@@ -46,7 +46,11 @@ class PythonManifold(Manifold):
 
     def LiftAmbient(self, sub_ambient, dims, full_ambient):
         """Lift a sub-manifold value into the ambient space."""
-        assert isinstance(dims, list)
+        assert type(dims).__name__ == "LazyObjectView"
+        assert len(dims) == 1
+        assert dims[0] == contiguous_slice.Span(1, 1)
+        assert list(dims) == [contiguous_slice.Span(1, 1)]
+        self.saved_dims = dims
         full_ambient[:] = 0.0
         start = dims[0].start
         end = dims[0].end
@@ -85,6 +89,9 @@ def test_python_overrides_receive_view_adapters():
         Manifold.LiftAmbient(manifold, np.array([3.0]), [contiguous_slice.Span(1, 1)]),
         [0.0, 3.0],
     )
+
+    with pytest.raises(RuntimeError, match="invalid view data"):
+        len(manifold.saved_dims)
 
     lift_out = np.zeros(2)
     assert (
