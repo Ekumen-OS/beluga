@@ -54,6 +54,9 @@ namespace beluga_python {
 
 /// @brief Native C++ implementation of EphemeralProxy guard.
 /// @details Forwards member and attribute access to the underlying target while validating the lifetime token.
+/// @note The proxy intentionally remains an `EphemeralProxy` at runtime. It forwards the target's concrete Python
+/// class through `__class__`, preserving `isinstance()` checks and subclass-specific methods without weakening the
+/// lifetime guard. Consequently, `type(proxy)` remains `EphemeralProxy` by design.
 class EphemeralProxy {
  public:
   EphemeralProxy(py::object target, py::list token) : target_(std::move(target)), token_(std::move(token)) {}
@@ -66,6 +69,8 @@ class EphemeralProxy {
 
   [[nodiscard]] bool IsValid() const { return !token_.empty() && token_[0].cast<bool>(); }
 
+  /// @brief Returns the concrete Python class exposed by the borrowed target.
+  /// @note This affects `proxy.__class__`; the proxy's runtime type remains `EphemeralProxy`.
   py::object GetClass() const {
     CheckValid();
     return target_.attr("__class__");
@@ -132,6 +137,7 @@ void bind_ephemeral_proxy(py::module_& m) {
           [](py::object self, const std::string& name) -> py::object {
             auto& proxy = self.cast<EphemeralProxy&>();
             if (name == "__class__") {
+              // Preserve Python-level type checks while keeping the lifetime guard as the runtime object type.
               return proxy.GetClass();
             }
             return py::module_::import("builtins").attr("object").attr("__getattribute__")(self, name);

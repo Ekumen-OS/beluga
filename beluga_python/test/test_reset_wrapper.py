@@ -19,6 +19,7 @@ from beluga_python.core import (
     Constraint,
     DynamicBayesianNetwork,
     DynamicBayesianNetworkVisitor,
+    EphemeralProxy,
     Identifier,
     ValueDouble,
     Variable,
@@ -107,9 +108,12 @@ def test_visitor_forwards_concrete_type(visit, node_type, extra_args):
     class Visitor(DynamicBayesianNetworkVisitor):
         def check_type(self, node):
             """Inspect the forwarded object while the callback is active."""
+            # The proxy reports the target class to Python-level type checks.
             assert node.__class__ is TaggedNode
             assert isinstance(node, TaggedNode)
             self.label = node.label()
+            # The runtime object remains a proxy so it can enforce invalidation.
+            assert type(node) is EphemeralProxy
 
         VisitVariable = VisitConstraint = VisitValue = check_type
 
