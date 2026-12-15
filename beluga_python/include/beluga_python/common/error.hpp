@@ -21,6 +21,8 @@
  *
  * C++ error results are handled at explicit binding boundaries and converted
  * into the typed Python exception hierarchy registered by common_bindings.cpp.
+ * Python exceptions raised by callbacks propagate through non-noexcept C++
+ * paths; C++ virtual functions that invoke Python must not be declared noexcept.
  */
 
 #include <beluga_estimation/common/error.hpp>
