@@ -94,7 +94,9 @@ std::vector<float> brute_force_squared_distances(const std::vector<bool>& mask, 
     for (std::size_t j = 0; j < mask.size(); ++j) {
       if (mask[j]) {
         const auto dx = static_cast<float>(i % width) - static_cast<float>(j % width);
-        const auto dy = static_cast<float>(i / width) - static_cast<float>(j / width);
+        const std::size_t yi = i / width;
+        const std::size_t yj = j / width;
+        const auto dy = static_cast<float>(yi) - static_cast<float>(yj);
         result[i] = std::min(result[i], dx * dx + dy * dy);
       }
     }
