@@ -69,9 +69,8 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
         conditioning_ids_{std::move(pose_i_id), std::move(vel_i_id)},
         dependent_ids_{std::move(pose_j_id), std::move(vel_j_id)},
         dt_(CalculateDt(PoseIId(), PoseJId())),
-        error_distribution_(beluga_estimation::Vector6<T>::Zero(), process_noise) {
+        error_distribution_(beluga_estimation::Vector6<T>::Zero(), ValidateProcessNoise(process_noise)) {
     BELUGA_ESTIMATION_DEMAND(dt_ > T{0}, "dt must be positive");
-    BELUGA_ESTIMATION_DEMAND(IsCovarianceMatrix(process_noise), "process_noise must be symmetric positive definite");
   }
 
   [[nodiscard]] bool HasDependentVariables() const override { return true; }
@@ -302,6 +301,12 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
     using std::chrono::duration;
     using std::chrono::duration_cast;
     return duration_cast<duration<T>>(pose_j_id.timestamp - pose_i_id.timestamp).count();
+  }
+
+  /// Demands a valid process noise before it builds error_distribution_, whose constructor only asserts.
+  static const beluga_estimation::Matrix6<T>& ValidateProcessNoise(const beluga_estimation::Matrix6<T>& process_noise) {
+    BELUGA_ESTIMATION_DEMAND(IsCovarianceMatrix(process_noise), "process_noise must be symmetric positive definite");
+    return process_noise;
   }
 
   std::array<Identifier, 2> conditioning_ids_;  // [pose_i, vel_i]
