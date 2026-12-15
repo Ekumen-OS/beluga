@@ -50,7 +50,7 @@ TEST(SyntheticScanPair, ExactCombinedTransformAndWraparound) {
 }
 
 TEST(SyntheticScanPair, IsDeterministicForFixedSeed) {
-  SyntheticScanCorruption corruption{0.65, 0.1, 2, 2, 7.0};
+  const SyntheticScanCorruption corruption{0.65, 0.1, 2, 2, 7.0};
   beluga_estimation::RandomNumberGenerator first_generator(123);
   beluga_estimation::RandomNumberGenerator second_generator(123);
   const auto first = beluga_estimation::testing::MakeSyntheticScanPair<double>(
@@ -144,7 +144,9 @@ TEST(SyntheticScanPair, MixedReplacementsUseDifferentBeams) {
   ASSERT_EQ(scan_pair.target.size(), scan_pair.reference.size());
   std::size_t changed = 0;
   for (std::size_t index = 0; index < scan_pair.target.size(); ++index) {
-    changed += !scan_pair.target[index].isApprox(scan_pair.reference[index], kTolerance);
+    if (!scan_pair.target[index].isApprox(scan_pair.reference[index], kTolerance)) {
+      ++changed;
+    }
   }
   EXPECT_EQ(changed, 5U);
 }

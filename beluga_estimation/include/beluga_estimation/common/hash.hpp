@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_HASH_HPP
+#define BELUGA_ESTIMATION_COMMON_HASH_HPP
 
 #include <cstddef>
 #include <functional>
@@ -30,8 +31,10 @@ namespace beluga_estimation {
  */
 template <class T>
 inline void HashCombine(std::size_t& seed, const T& v) {
-  std::hash<T> hasher;
+  const std::hash<T> hasher;
   seed ^= hasher(v) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
 }
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMMON_HASH_HPP

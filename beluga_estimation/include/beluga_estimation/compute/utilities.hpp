@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_UTILITIES_HPP
+#define BELUGA_ESTIMATION_COMPUTE_UTILITIES_HPP
 
 #include <memory>
 #include <string>
@@ -44,7 +45,7 @@ Result_<std::unique_ptr<T>> MakeInstanceFromParams(
     std::shared_ptr<MiddlewareInterface> middleware,
     const std::string& prefix) {
   auto registry = Registry<T>::Instance();
-  const std::string type_name = middleware->DeclareParameter<std::string>(prefix + "type");
+  const auto type_name = middleware->DeclareParameter<std::string>(prefix + "type");
   if (!registry->HasType(type_name)) {
     return Err(Error::kFailure, fmt::format("type '{}' is not registered", type_name));
   }
@@ -74,7 +75,7 @@ Result_<std::vector<std::shared_ptr<T>>> MakeInstancesFromParams(
   std::vector<std::shared_ptr<T>> instances;
   for (const auto& name : names) {
     const std::string full_prefix = base_prefix + name + ".";
-    const std::string type_name = middleware->DeclareParameter<std::string>(full_prefix + "type");
+    const auto type_name = middleware->DeclareParameter<std::string>(full_prefix + "type");
     if (!registry->HasType(type_name)) {
       return Err(Error::kFailure, fmt::format("type '{}' is not registered", type_name));
     }
@@ -88,3 +89,5 @@ Result_<std::vector<std::shared_ptr<T>>> MakeInstancesFromParams(
 }
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_UTILITIES_HPP

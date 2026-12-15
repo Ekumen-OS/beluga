@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_MESSAGE_HPP
+#define BELUGA_ESTIMATION_COMMON_MESSAGE_HPP
 
 /**
  * @file
@@ -46,7 +47,7 @@ class Message {
    * @brief Returns the unique identifier for the message type.
    * @return The `MessageId` associated with this message's type.
    */
-  virtual MessageId GetId() const = 0;
+  [[nodiscard]] virtual MessageId GetId() const = 0;
 
   /**
    * @brief Returns a pointer to the underlying native message object.
@@ -54,7 +55,7 @@ class Message {
    * The caller is responsible for casting this pointer to the correct type
    * based on the `MessageId`.
    */
-  virtual const void* GetNativeHandle() const = 0;
+  [[nodiscard]] virtual const void* GetNativeHandle() const = 0;
 };
 
 /**
@@ -65,7 +66,7 @@ class Message {
  */
 constexpr std::uint64_t HashStringView(std::string_view str) {
   std::uint64_t hash = 0xcbf29ce484222325ULL;
-  for (char c : str) {
+  for (const char c : str) {
     hash ^= static_cast<std::uint64_t>(c);
     hash *= 0x100000001b3ULL;
   }
@@ -73,3 +74,5 @@ constexpr std::uint64_t HashStringView(std::string_view str) {
 }
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMMON_MESSAGE_HPP

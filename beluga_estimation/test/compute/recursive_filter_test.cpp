@@ -30,6 +30,7 @@
 
 namespace {
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
 using ::testing::_;
 using ::testing::Return;
@@ -86,7 +87,7 @@ TEST_F(RecursiveFilterTest, BasicConstruction) {
   config.rate = 10.0;
 
   // Construct filter
-  RecursiveFilter filter(middleware_, std::move(config));
+  const RecursiveFilter filter(middleware_, std::move(config));
 
   SUCCEED();  // Just verify it constructs
 }
@@ -112,7 +113,7 @@ TEST_F(RecursiveFilterTest, AllStagesInitialized) {
 
   // Use a very short deadline to terminate quickly after initialization
   auto deadline = clock_->Now() + std::chrono::milliseconds(1);
-  ComputeBudget budget(deadline, {});
+  const ComputeBudget budget(deadline, {});
 
   Result status = filter.Run(budget);
   EXPECT_FALSE(status);
@@ -143,7 +144,7 @@ TEST_F(RecursiveFilterTest, AllStagesFinalized) {
   // Use stop token for immediate termination
   std_future::stop_source stop_source;
   stop_source.request_stop();
-  ComputeBudget budget(std::nullopt, stop_source.get_token());
+  const ComputeBudget budget(std::nullopt, stop_source.get_token());
 
   Result status = filter.Run(budget);
 
@@ -168,7 +169,7 @@ TEST_F(RecursiveFilterTest, FinalizeFailureIsRecordedAsSideEffect) {
 
   std_future::stop_source stop_source;
   stop_source.request_stop();
-  ComputeBudget budget(std::nullopt, stop_source.get_token());
+  const ComputeBudget budget(std::nullopt, stop_source.get_token());
 
   Result status = filter.Run(budget);
 
@@ -197,7 +198,7 @@ TEST_F(RecursiveFilterTest, InitFailurePreventsExecution) {
   RecursiveFilter filter(middleware_, std::move(config));
 
   auto deadline = clock_->Now() + std::chrono::seconds(10);
-  ComputeBudget budget(deadline, {});
+  const ComputeBudget budget(deadline, {});
 
   Result status = filter.Run(budget);
 
@@ -239,7 +240,7 @@ TEST_F(RecursiveFilterTest, SolverExecutes) {
 
   RecursiveFilter filter(middleware_, std::move(config));
 
-  ComputeBudget budget(std::nullopt, stop_source.get_token());
+  const ComputeBudget budget(std::nullopt, stop_source.get_token());
   Result status = filter.Run(budget);
 
   EXPECT_FALSE(status);
@@ -272,7 +273,7 @@ TEST_F(RecursiveFilterTest, EmitsDebugLogsDuringRun) {
   RecursiveFilter filter(middleware_, std::move(config));
 
   auto deadline = clock_->Now() + std::chrono::milliseconds(1);
-  ComputeBudget budget(deadline, {});
+  const ComputeBudget budget(deadline, {});
 
   Result status = filter.Run(budget);
   EXPECT_FALSE(status);
@@ -313,7 +314,7 @@ TEST_F(RecursiveFilterTest, InterruptionViaStopToken) {
   std_future::stop_source stop_source;
   stop_source.request_stop();
 
-  ComputeBudget budget(std::nullopt, stop_source.get_token());
+  const ComputeBudget budget(std::nullopt, stop_source.get_token());
 
   Result status = filter.Run(budget);
   EXPECT_FALSE(status);
@@ -335,7 +336,7 @@ TEST_F(RecursiveFilterTest, InitStagesExecute) {
   RecursiveFilter filter(middleware_, std::move(config));
 
   auto deadline = clock_->Now() + std::chrono::milliseconds(100);
-  ComputeBudget budget(deadline, {});
+  const ComputeBudget budget(deadline, {});
 
   Result status = filter.Run(budget);
 
@@ -363,7 +364,7 @@ TEST_F(RecursiveFilterTest, MultipleOperationsPerStage) {
   RecursiveFilter filter(middleware_, std::move(config));
 
   auto deadline = clock_->Now() + std::chrono::milliseconds(100);
-  ComputeBudget budget(deadline, {});
+  const ComputeBudget budget(deadline, {});
 
   Result status = filter.Run(budget);
 
@@ -390,7 +391,7 @@ TEST_F(RecursiveFilterTest, InputStageBusyHandling) {
   RecursiveFilter filter(middleware_, std::move(config));
 
   auto deadline = clock_->Now() + std::chrono::milliseconds(100);
-  ComputeBudget budget(deadline, {});
+  const ComputeBudget budget(deadline, {});
 
   Result status = filter.Run(budget);
   EXPECT_FALSE(status);
@@ -418,7 +419,7 @@ TEST_F(RecursiveFilterTest, SolverRunsOnceWhenInputsBusyOnFirstIteration) {
 
   // Long enough for several iterations at 10 Hz.
   auto deadline = clock_->Now() + std::chrono::milliseconds(350);
-  ComputeBudget budget(deadline, {});
+  const ComputeBudget budget(deadline, {});
 
   Result status = filter.Run(budget);
   EXPECT_FALSE(status);
@@ -449,7 +450,7 @@ TEST_F(RecursiveFilterTest, PreprocessRunsWhenAnyInputStageSucceeds) {
   RecursiveFilter filter(middleware_, std::move(config));
 
   auto deadline = clock_->Now() + std::chrono::milliseconds(100);
-  ComputeBudget budget(deadline, {});
+  const ComputeBudget budget(deadline, {});
 
   Result status = filter.Run(budget);
   EXPECT_FALSE(status);
@@ -470,7 +471,7 @@ TEST_F(RecursiveFilterTest, RunWithoutInputStagesFails) {
   RecursiveFilter filter(middleware_, std::move(config));
 
   auto deadline = clock_->Now() + std::chrono::milliseconds(10);
-  ComputeBudget budget(deadline, {});
+  const ComputeBudget budget(deadline, {});
 
   Result status = filter.Run(budget);
 
@@ -491,7 +492,7 @@ TEST_F(RecursiveFilterTest, RunWithoutSolverStageFails) {
   RecursiveFilter filter(middleware_, std::move(config));
 
   auto deadline = clock_->Now() + std::chrono::milliseconds(10);
-  ComputeBudget budget(deadline, {});
+  const ComputeBudget budget(deadline, {});
 
   Result status = filter.Run(budget);
 
@@ -517,7 +518,7 @@ TEST_F(RecursiveFilterTest, PreprocessStageBusyHandling) {
   RecursiveFilter filter(middleware_, std::move(config));
 
   auto deadline = clock_->Now() + std::chrono::milliseconds(100);
-  ComputeBudget budget(deadline, {});
+  const ComputeBudget budget(deadline, {});
 
   Result status = filter.Run(budget);
 
@@ -547,7 +548,7 @@ TEST_F(RecursiveFilterTest, RateCreatedWithCorrectFrequency) {
   RecursiveFilter filter(middleware_, std::move(config));
 
   auto deadline = clock_->Now() + std::chrono::milliseconds(50);
-  ComputeBudget budget(deadline, {});
+  const ComputeBudget budget(deadline, {});
 
   Result status = filter.Run(budget);
   EXPECT_FALSE(status);
@@ -583,7 +584,7 @@ class RegisterableOperation : public beluga_estimation::BayesianOperation_<doubl
     return std::make_unique<RegisterableOperation>(std::move(middleware), prefix);
   }
 
-  std::string GetPrefix() const { return prefix_; }
+  [[nodiscard]] std::string GetPrefix() const { return prefix_; }
 
  private:
   std::shared_ptr<beluga_estimation::MiddlewareInterface> middleware_;
@@ -634,7 +635,7 @@ TEST_F(RecursiveFilterTest, LoadFromParamsConstructor) {
 
   // Run briefly to verify it was constructed correctly
   auto deadline = clock_->Now() + std::chrono::milliseconds(1);
-  ComputeBudget budget(deadline, {});
+  const ComputeBudget budget(deadline, {});
   Result status = filter->Run(budget);
 
   // Should run and timeout (not crash)

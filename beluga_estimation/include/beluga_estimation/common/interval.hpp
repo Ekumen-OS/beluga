@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_INTERVAL_HPP
+#define BELUGA_ESTIMATION_COMMON_INTERVAL_HPP
 
 #include <optional>
 #include <utility>
@@ -72,7 +73,8 @@ struct Interval {
   ///   interval is unbounded above (i.e., $[lower, \infty)$).
   static Interval RightOpen(T lower, std::optional<T> upper = std::nullopt) {
     return Interval{
-        Bound{std::move(lower), true}, upper ? std::optional<Bound>{Bound{std::move(*upper), false}} : std::nullopt};
+        Bound{std::move(lower), true},
+        upper.has_value() ? std::optional<Bound>{Bound{std::move(upper.value()), false}} : std::nullopt};
   }
 
   /// @brief Factory method to create a left-open interval.
@@ -83,7 +85,8 @@ struct Interval {
   ///   interval is unbounded below (i.e., $(-\infty, upper]$).
   static Interval LeftOpen(std::optional<T> lower, T upper) {
     return Interval{
-        lower ? std::optional<Bound>{Bound{std::move(*lower), false}} : std::nullopt, Bound{std::move(upper), true}};
+        lower.has_value() ? std::optional<Bound>{Bound{std::move(lower.value()), false}} : std::nullopt,
+        Bound{std::move(upper), true}};
   }
 
   /// @brief Factory method to create an interval that starts at a specified value.
@@ -111,3 +114,5 @@ struct Interval {
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMMON_INTERVAL_HPP

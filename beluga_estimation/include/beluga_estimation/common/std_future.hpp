@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_STD_FUTURE_HPP
+#define BELUGA_ESTIMATION_COMMON_STD_FUTURE_HPP
 
 /**
  * @file
@@ -75,6 +76,7 @@ using span = ranges::span<T, N>;
  * where element (r, c) is at `data[r * cols + c]`.
  */
 template <typename T, size_t N>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class mdspan : public Kokkos::mdspan<T, Kokkos::dextents<size_t, N>, Kokkos::layout_stride> {
   using base_type = Kokkos::mdspan<T, Kokkos::dextents<size_t, N>, Kokkos::layout_stride>;
 
@@ -103,6 +105,7 @@ class mdspan : public Kokkos::mdspan<T, Kokkos::dextents<size_t, N>, Kokkos::lay
   ///
   /// Enables, e.g., passing a mutable `mdspan<double, 2>` where a
   /// `mdspan<const double, 2>` is expected, mirroring the behavior of spans.
+  // NOLINTNEXTLINE(modernize-avoid-c-arrays)
   template <typename U, std::enable_if_t<std::is_convertible_v<U (*)[], T (*)[]>, int> = 0>
   mdspan(const mdspan<U, N>& other)  // NOLINT(google-explicit-constructor)
       : base_type(other) {}
@@ -200,12 +203,14 @@ struct stop_state {
 
 }  // namespace detail
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 class stop_source;
 
 /**
  * @brief A token that can be checked to see if a stop has been requested.
  * @note Since C++20
  */
+// NOLINTNEXTLINE(readability-identifier-naming)
 class stop_token {
  public:
   /// @brief Constructs a stop token that does not refer to any stop state.
@@ -233,6 +238,7 @@ class stop_token {
  * @brief A source that can issue stop requests to associated stop_tokens.
  * @note Since C++20
  */
+// NOLINTNEXTLINE(readability-identifier-naming)
 class stop_source {
  public:
   /// @brief Tag type for constructing a stop_source with no associated state.
@@ -279,3 +285,5 @@ class stop_source {
 };
 
 }  // namespace beluga_estimation::std_future
+
+#endif  // BELUGA_ESTIMATION_COMMON_STD_FUTURE_HPP

@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_MANIFOLD_HPP
+#define BELUGA_ESTIMATION_CORE_MANIFOLD_HPP
 
 #include <algorithm>
 #include <cstddef>
@@ -40,12 +41,13 @@ namespace beluga_estimation {
  * operations (Lift/Embed) between a manifold and its sub-manifolds.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class Manifold_ : public std::enable_shared_from_this<Manifold_<T>> {
  public:
   virtual ~Manifold_() = default;
 
   /// @brief Returns the dimension of the ambient space.
-  virtual std::size_t AmbientSize() const = 0;
+  [[nodiscard]] virtual std::size_t AmbientSize() const = 0;
 
   /**
    * @brief Returns the ambient size of the sub-manifold defined by the given
@@ -63,15 +65,15 @@ class Manifold_ : public std::enable_shared_from_this<Manifold_<T>> {
    * @throws std::invalid_argument if @p tangent_dims are not sorted and
    *   non-overlapping, are out of bounds, or define an unsupported sub-manifold.
    */
-  virtual std::size_t AmbientSize(beluga_estimation::view<const contiguous_slice> tangent_dims) const = 0;
+  [[nodiscard]] virtual std::size_t AmbientSize(beluga_estimation::view<const contiguous_slice> tangent_dims) const = 0;
 
   /// @overload
-  std::size_t AmbientSize(const contiguous_slice& tangent_dims) const {
+  [[nodiscard]] std::size_t AmbientSize(const contiguous_slice& tangent_dims) const {
     return AmbientSize(ranges::views::single(tangent_dims));
   }
 
   /// @brief Returns the dimension of the tangent space.
-  virtual std::size_t TangentSize() const = 0;
+  [[nodiscard]] virtual std::size_t TangentSize() const = 0;
 
   /**
    * @brief Plus($\oplus$) operation (State + Tangent -> State).
@@ -88,8 +90,26 @@ class Manifold_ : public std::enable_shared_from_this<Manifold_<T>> {
       std_future::span<const T> lhs,
       std_future::span<const T> rhs,
       std_future::span<T> result,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const = 0;
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const = 0;
+
+  /**
+   * @brief Plus operation without jacobian or hessian.
+   */
+  void Plus(std_future::span<const T> lhs, std_future::span<const T> rhs, std_future::span<T> result) const {
+    Plus(lhs, rhs, result, std::nullopt, std::nullopt);
+  }
+
+  /**
+   * @brief Plus operation with optional jacobian.
+   */
+  void Plus(
+      std_future::span<const T> lhs,
+      std_future::span<const T> rhs,
+      std_future::span<T> result,
+      std::optional<std_future::mdspan<T, 2>> jacobian) const {
+    Plus(lhs, rhs, result, jacobian, std::nullopt);
+  }
 
   /**
    * @brief Minus ($\ominus$) operation (State - State -> Tangent).
@@ -106,8 +126,26 @@ class Manifold_ : public std::enable_shared_from_this<Manifold_<T>> {
       std_future::span<const T> lhs,
       std_future::span<const T> rhs,
       std_future::span<T> result,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const = 0;
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const = 0;
+
+  /**
+   * @brief Minus operation without jacobian or hessian.
+   */
+  void Minus(std_future::span<const T> lhs, std_future::span<const T> rhs, std_future::span<T> result) const {
+    Minus(lhs, rhs, result, std::nullopt, std::nullopt);
+  }
+
+  /**
+   * @brief Minus operation with optional jacobian.
+   */
+  void Minus(
+      std_future::span<const T> lhs,
+      std_future::span<const T> rhs,
+      std_future::span<T> result,
+      std::optional<std_future::mdspan<T, 2>> jacobian) const {
+    Minus(lhs, rhs, result, jacobian, std::nullopt);
+  }
 
   /**
    * @brief Lifts a sub-manifold tangent vector into the full tangent space.
@@ -493,3 +531,5 @@ class Manifold_ : public std::enable_shared_from_this<Manifold_<T>> {
 using Manifold = Manifold_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_MANIFOLD_HPP

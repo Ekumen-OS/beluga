@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_LOCALLY_NORMAL_CONSTRAINT_HPP
+#define BELUGA_ESTIMATION_CORE_LOCALLY_NORMAL_CONSTRAINT_HPP
 
 #include <optional>
 
@@ -40,6 +41,7 @@ namespace beluga_estimation {
  * @tparam T The underlying data type for the constraint, typically float or double.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class LocallyNormalConstraint_ : public Constraint_<T> {
  public:
   using Constraint_<T>::Constraint_;
@@ -62,8 +64,25 @@ class LocallyNormalConstraint_ : public Constraint_<T> {
   virtual void CalcMean(
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> mean,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const = 0;
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const = 0;
+
+  /**
+   * @brief Calculate expected mean without jacobian or hessian.
+   */
+  void CalcMean(view<std_future::span<const T>> conditioning_variables, std_future::span<T> mean) const {
+    CalcMean(conditioning_variables, mean, std::nullopt, std::nullopt);
+  }
+
+  /**
+   * @brief Calculate expected mean with optional jacobian.
+   */
+  void CalcMean(
+      view<std_future::span<const T>> conditioning_variables,
+      std_future::span<T> mean,
+      std::optional<std_future::mdspan<T, 2>> jacobian) const {
+    CalcMean(conditioning_variables, mean, jacobian, std::nullopt);
+  }
 
   /**
    * @brief Calculate the covariance of dependent variable(s) in tangent space.
@@ -101,8 +120,29 @@ class LocallyNormalConstraint_ : public Constraint_<T> {
       view<std_future::span<const T>> dependent_variables,
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> residual,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const = 0;
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const = 0;
+
+  /**
+   * @brief Calculate residual without jacobian or hessian.
+   */
+  void CalcResidual(
+      view<std_future::span<const T>> dependent_variables,
+      view<std_future::span<const T>> conditioning_variables,
+      std_future::span<T> residual) const {
+    CalcResidual(dependent_variables, conditioning_variables, residual, std::nullopt, std::nullopt);
+  }
+
+  /**
+   * @brief Calculate residual with optional jacobian.
+   */
+  void CalcResidual(
+      view<std_future::span<const T>> dependent_variables,
+      view<std_future::span<const T>> conditioning_variables,
+      std_future::span<T> residual,
+      std::optional<std_future::mdspan<T, 2>> jacobian) const {
+    CalcResidual(dependent_variables, conditioning_variables, residual, jacobian, std::nullopt);
+  }
 
   /**
    * @brief Returns the dimension of the residual vector in tangent space.
@@ -114,3 +154,5 @@ class LocallyNormalConstraint_ : public Constraint_<T> {
 using LocallyNormalConstraint = LocallyNormalConstraint_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_LOCALLY_NORMAL_CONSTRAINT_HPP

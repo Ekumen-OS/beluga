@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_DISTRIBUTIONS_SE2_NORMAL_DISTRIBUTION_HPP
+#define BELUGA_ESTIMATION_DISTRIBUTIONS_SE2_NORMAL_DISTRIBUTION_HPP
 
 #include <memory>
 
@@ -39,6 +40,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (e.g., double, float).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class SE2NormalDistribution_ : public SE2TangentDistribution_<T> {
  public:
   /**
@@ -93,3 +95,5 @@ class SE2NormalDistribution_ : public SE2TangentDistribution_<T> {
 using SE2NormalDistribution = SE2NormalDistribution_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_DISTRIBUTIONS_SE2_NORMAL_DISTRIBUTION_HPP

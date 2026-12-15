@@ -21,6 +21,7 @@
 
 namespace {
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
 
 TEST(IsCovarianceMatrixTest, AcceptsSymmetricPositiveDefinite) {
@@ -30,7 +31,7 @@ TEST(IsCovarianceMatrixTest, AcceptsSymmetricPositiveDefinite) {
 }
 
 TEST(IsCovarianceMatrixTest, AcceptsIdentity) {
-  beluga_estimation::MatrixXd covariance = beluga_estimation::MatrixXd::Identity(3, 3);
+  const beluga_estimation::MatrixXd covariance = beluga_estimation::MatrixXd::Identity(3, 3);
   EXPECT_TRUE(IsCovarianceMatrix(covariance));
 }
 
@@ -48,7 +49,7 @@ TEST(IsCovarianceMatrixTest, AcceptsMatrixExpression) {
 }
 
 TEST(IsCovarianceMatrixTest, WorksWithFloatScalar) {
-  beluga_estimation::MatrixXf covariance = beluga_estimation::MatrixXf::Identity(2, 2);
+  const beluga_estimation::MatrixXf covariance = beluga_estimation::MatrixXf::Identity(2, 2);
   EXPECT_TRUE(IsCovarianceMatrix(covariance));
 }
 

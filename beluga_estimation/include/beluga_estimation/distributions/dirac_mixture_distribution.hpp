@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_DISTRIBUTIONS_DIRAC_MIXTURE_DISTRIBUTION_HPP
+#define BELUGA_ESTIMATION_DISTRIBUTIONS_DIRAC_MIXTURE_DISTRIBUTION_HPP
 
 #include <cassert>
 #include <limits>
@@ -60,6 +61,7 @@ namespace beluga_estimation {
  * @tparam N Dimension of the Euclidean space each point lives in.
  */
 template <typename T, int N = Eigen::Dynamic>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class DiracMixtureDistribution_ : public EuclideanDistribution_<T> {
  public:
   // Bring base class span-based methods into overload set
@@ -274,3 +276,5 @@ template <int N>
 using DiracMixtureNDistribution = DiracMixtureDistribution_<DefaultScalar, N>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_DISTRIBUTIONS_DIRAC_MIXTURE_DISTRIBUTION_HPP

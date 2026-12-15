@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_OPERATIONS_INPUT_IMU_PROBE_HPP
+#define BELUGA_ESTIMATION_COMPUTE_OPERATIONS_INPUT_IMU_PROBE_HPP
 
 /**
  * @file
@@ -129,6 +130,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (float or double)
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
  public:
   /**
@@ -283,6 +285,7 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
       // Single TF lookup per dequeued message (shared across processors).
       // X_BS is the pose of the sensor frame S in the body frame B; it
       // maps quantities expressed in S to B.
+      // NOLINTNEXTLINE(readability-identifier-naming)
       std::optional<beluga_estimation::SE3d> X_BS = std::nullopt;
       if (!config_.body_frame.empty() && (use_angular_velocity_ || use_linear_acceleration_)) {
         const auto sensor_frame_id = message->GetFrameId();
@@ -349,21 +352,20 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
         return error;
       }
       return variable;
-    } else {
-      auto candidate = context.dbn.template MaybeAdd<EuclideanVariable_<T>>(variable_id, NDim<6>{});
-      if (!candidate) {
-        return Err(CollectError(candidate));
-      }
-      auto variable = Unwrap(candidate);
-      BELUGA_ESTIMATION_ASSERT(variable != nullptr);
-      if (variable->Size() != 6) {
-        auto error = Err(fmt::format(
-            "variable '{}' has dimension {} but the IMU probe requires 6", variable_id.name, variable->Size()));
-        middleware_->Error("IMUProbe: {}.", error.value());
-        return error;
-      }
-      return variable;
     }
+    auto candidate = context.dbn.template MaybeAdd<EuclideanVariable_<T>>(variable_id, NDim<6>{});
+    if (!candidate) {
+      return Err(CollectError(candidate));
+    }
+    auto variable = Unwrap(candidate);
+    BELUGA_ESTIMATION_ASSERT(variable != nullptr);
+    if (variable->Size() != 6) {
+      auto error = Err(fmt::format(
+          "variable '{}' has dimension {} but the IMU probe requires 6", variable_id.name, variable->Size()));
+      middleware_->Error("IMUProbe: {}.", error.value());
+      return error;
+    }
+    return variable;
   }
 
   /// @brief Process angular velocity measurement from IMU message.
@@ -378,6 +380,7 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
       const std::shared_ptr<const beluga_estimation::msg::Imu>& message,
       const std::optional<beluga_estimation::SE3d>& X_BS) {
     const auto timestamp = message->GetTimestamp();
+    // NOLINTBEGIN(readability-identifier-naming)
     // Gyroscope measurement: angular velocity of the sensor frame S in
     // the (fixed, distant) inertial reference frame I, expressed in the
     // sensor frame S.
@@ -395,6 +398,7 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
       Mw_IB_B = Mw_IS_S;
       Sww_IB_B = Sww_IS_S;
     }
+    // NOLINTEND(readability-identifier-naming)
 
     // Create identifiers — variable name is shared across probes (sensor fusion),
     // constraint name is precomputed at construction from the configured names.
@@ -442,6 +446,7 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
       const std::shared_ptr<const beluga_estimation::msg::Imu>& message,
       const std::optional<beluga_estimation::SE3d>& X_BS) {
     const auto timestamp = message->GetTimestamp();
+    // NOLINTBEGIN(readability-identifier-naming)
     // Accelerometer measurement: linear acceleration of the sensor frame S in
     // a (local free-falling) inertial reference frame I, expressed in the
     // sensor frame S.
@@ -477,6 +482,7 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
       Ma_IB_B = Ma_IS_S;
       Saa_IB_B = Saa_IS_S;
     }
+    // NOLINTEND(readability-identifier-naming)
 
     // Create identifiers — variable name is shared across probes (sensor fusion),
     // constraint name is precomputed at construction from the configured names.
@@ -528,3 +534,5 @@ using IMUProbe = IMUProbe_<DefaultScalar>;
 }  // namespace beluga_estimation
 
 BELUGA_ESTIMATION_REGISTER_TYPE(beluga_estimation::IMUProbe, beluga_estimation::BayesianOperation);
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_OPERATIONS_INPUT_IMU_PROBE_HPP

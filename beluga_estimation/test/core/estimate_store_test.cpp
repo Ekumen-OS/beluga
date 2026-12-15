@@ -29,8 +29,6 @@
 namespace beluga_estimation {
 namespace {
 
-using ::testing::Return;
-
 // -----------------------------------------------------------------------------
 // Helpers
 // -----------------------------------------------------------------------------
@@ -65,16 +63,16 @@ auto MakeEstimate(std::vector<Identifier> ids) {
 // -----------------------------------------------------------------------------
 
 TEST(EstimateStoreImplTest, InitiallyEmpty) {
-  EstimateStore_<double> store;
-  EXPECT_EQ(store.Size(), 0u);
+  const EstimateStore_<double> store;
+  EXPECT_EQ(store.Size(), 0U);
 }
 
 TEST(EstimateStoreImplTest, ClearEmptiesStore) {
   EstimateStore_<double> store;
   store.Add(Id("a"), MakeEstimate({Id("a")}), MatchScope::kExact);
-  EXPECT_EQ(store.Size(), 1u);
+  EXPECT_EQ(store.Size(), 1U);
   store.Clear();
-  EXPECT_EQ(store.Size(), 0u);
+  EXPECT_EQ(store.Size(), 0U);
 }
 
 // -----------------------------------------------------------------------------
@@ -83,9 +81,9 @@ TEST(EstimateStoreImplTest, ClearEmptiesStore) {
 
 TEST(EstimateStoreImplTest, InsertByIdNewEntry) {
   EstimateStore_<double> store;
-  bool replaced = store.Add(Id("x"), MakeEstimate({Id("x")}), MatchScope::kExact);
+  const bool replaced = store.Add(Id("x"), MakeEstimate({Id("x")}), MatchScope::kExact);
   EXPECT_FALSE(replaced);
-  EXPECT_EQ(store.Size(), 1u);
+  EXPECT_EQ(store.Size(), 1U);
 }
 
 TEST(EstimateStoreImplTest, InsertByIdReplacesExisting) {
@@ -93,9 +91,9 @@ TEST(EstimateStoreImplTest, InsertByIdReplacesExisting) {
   auto first = MakeEstimate({Id("x")});
   auto second = MakeEstimate({Id("x")});
   store.Add(Id("x"), first, MatchScope::kExact);
-  bool replaced = store.Add(Id("x"), second, MatchScope::kExact);
+  const bool replaced = store.Add(Id("x"), second, MatchScope::kExact);
   EXPECT_TRUE(replaced);
-  EXPECT_EQ(store.Size(), 1u);
+  EXPECT_EQ(store.Size(), 1U);
 
   auto result = store.Get(Id("x"));
   ASSERT_NE(result, nullptr);
@@ -116,9 +114,9 @@ TEST(EstimateStoreImplTest, InsertByIdSemanticReplacesByName) {
   auto first = MakeEstimate({Id("x")});
   auto second = MakeEstimate({Id("x")});
   store.Add(Id("x", 1), first, MatchScope::kExact);
-  bool replaced = store.Add(Id("x", 99), second, MatchScope::kSemantic);
+  const bool replaced = store.Add(Id("x", 99), second, MatchScope::kSemantic);
   EXPECT_TRUE(replaced);
-  EXPECT_EQ(store.Size(), 1u);
+  EXPECT_EQ(store.Size(), 1U);
 
   // The old entry with name "x" timestamp 1 should have been removed,
   // and the new entry with timestamp 99 should be present.
@@ -138,12 +136,12 @@ TEST(EstimateStoreImplTest, InsertByIdSemanticDoesNotAffectDifferentName) {
   EstimateStore_<double> store;
   store.Add(Id("a", 1), MakeEstimate({Id("a")}), MatchScope::kExact);
   store.Add(Id("b", 1), MakeEstimate({Id("b")}), MatchScope::kExact);
-  EXPECT_EQ(store.Size(), 2u);
+  EXPECT_EQ(store.Size(), 2U);
 
   // Semantic insert of "a" should not affect "b".
-  bool replaced = store.Add(Id("a", 99), MakeEstimate({Id("a")}), MatchScope::kSemantic);
+  const bool replaced = store.Add(Id("a", 99), MakeEstimate({Id("a")}), MatchScope::kSemantic);
   EXPECT_TRUE(replaced);
-  EXPECT_EQ(store.Size(), 2u);
+  EXPECT_EQ(store.Size(), 2U);
 
   EXPECT_NE(store.Get(Id("a", 99)), nullptr);
   EXPECT_NE(store.Get(Id("b", 1)), nullptr);
@@ -218,7 +216,7 @@ TEST(EstimateStoreImplTest, TypedGetByIdReturnsEstimate) {
 }
 
 TEST(EstimateStoreImplTest, TypedGetByIdNotFoundReturnsNullptr) {
-  EstimateStore_<double> store;
+  const EstimateStore_<double> store;
   auto result = store.Get<MockEstimate_<double>>(Id("pose"));
   ASSERT_TRUE(result);
   EXPECT_EQ(Unwrap(result), nullptr);
@@ -283,12 +281,12 @@ TEST(EstimateStoreImplTest, InterleavedSemanticRemoveAcrossNames) {
   store.Add(Id("a", 1), MakeEstimate({Id("a", 1)}), MatchScope::kExact);
   store.Add(Id("b", 50), MakeEstimate({Id("b", 50)}), MatchScope::kExact);
   store.Add(Id("a", 100), MakeEstimate({Id("a", 100)}), MatchScope::kExact);
-  EXPECT_EQ(store.Size(), 3u);
+  EXPECT_EQ(store.Size(), 3U);
 
   // Semantic remove of "a" must erase BOTH a@1 and a@100, not just the first.
-  std::size_t count = store.Remove(Id("a", 1), MatchScope::kSemantic);
-  EXPECT_EQ(count, 2u);
-  EXPECT_EQ(store.Size(), 1u);
+  const std::size_t count = store.Remove(Id("a", 1), MatchScope::kSemantic);
+  EXPECT_EQ(count, 2U);
+  EXPECT_EQ(store.Size(), 1U);
   EXPECT_EQ(store.Get(Id("a", 1)), nullptr);
   EXPECT_EQ(store.Get(Id("a", 100)), nullptr);
   EXPECT_NE(store.Get(Id("b", 50)), nullptr);
@@ -304,7 +302,7 @@ TEST(EstimateStoreImplTest, GetLatestAfterInterleavedInserts) {
   store.Add(Id("a", 1), a1, MatchScope::kExact);
   store.Add(Id("b", 50), b50, MatchScope::kExact);
   store.Add(Id("a", 100), a100, MatchScope::kExact);
-  EXPECT_EQ(store.Size(), 3u);
+  EXPECT_EQ(store.Size(), 3U);
 
   auto result = store.GetLatest("a");
   ASSERT_NE(result, nullptr);
@@ -314,11 +312,11 @@ TEST(EstimateStoreImplTest, GetLatestAfterInterleavedInserts) {
 TEST(EstimateStoreImplTest, RemoveByIdExact) {
   EstimateStore_<double> store;
   store.Add(Id("x"), MakeEstimate({Id("x")}), MatchScope::kExact);
-  EXPECT_EQ(store.Size(), 1u);
+  EXPECT_EQ(store.Size(), 1U);
 
-  std::size_t count = store.Remove(Id("x"), MatchScope::kExact);
-  EXPECT_EQ(count, 1u);
-  EXPECT_EQ(store.Size(), 0u);
+  const std::size_t count = store.Remove(Id("x"), MatchScope::kExact);
+  EXPECT_EQ(count, 1U);
+  EXPECT_EQ(store.Size(), 0U);
 
   EXPECT_EQ(store.Get(Id("x")), nullptr);
 }
@@ -326,35 +324,35 @@ TEST(EstimateStoreImplTest, RemoveByIdExact) {
 TEST(EstimateStoreImplTest, RemoveByIdNonExisting) {
   EstimateStore_<double> store;
   store.Add(Id("a"), MakeEstimate({Id("a")}), MatchScope::kExact);
-  EXPECT_EQ(store.Size(), 1u);
+  EXPECT_EQ(store.Size(), 1U);
 
-  std::size_t count = store.Remove(Id("b"), MatchScope::kExact);
-  EXPECT_EQ(count, 0u);
-  EXPECT_EQ(store.Size(), 1u);
+  const std::size_t count = store.Remove(Id("b"), MatchScope::kExact);
+  EXPECT_EQ(count, 0U);
+  EXPECT_EQ(store.Size(), 1U);
 }
 
 TEST(EstimateStoreImplTest, RemoveByIdSemantic) {
   EstimateStore_<double> store;
   store.Add(Id("x", 1), MakeEstimate({Id("x")}), MatchScope::kExact);
   store.Add(Id("x", 99), MakeEstimate({Id("x")}), MatchScope::kExact);
-  EXPECT_EQ(store.Size(), 2u);
+  EXPECT_EQ(store.Size(), 2U);
 
   // Remove with kSemantic — should remove all entries with name "x".
-  std::size_t count = store.Remove(Id("x", 1), MatchScope::kSemantic);
-  EXPECT_EQ(count, 2u);
-  EXPECT_EQ(store.Size(), 0u);
+  const std::size_t count = store.Remove(Id("x", 1), MatchScope::kSemantic);
+  EXPECT_EQ(count, 2U);
+  EXPECT_EQ(store.Size(), 0U);
 }
 
 TEST(EstimateStoreImplTest, RemoveByIdSemanticDoesNotAffectDifferentName) {
   EstimateStore_<double> store;
   store.Add(Id("a"), MakeEstimate({Id("a")}), MatchScope::kExact);
   store.Add(Id("b"), MakeEstimate({Id("b")}), MatchScope::kExact);
-  EXPECT_EQ(store.Size(), 2u);
+  EXPECT_EQ(store.Size(), 2U);
 
   // Remove "a" with semantic should not affect "b".
-  std::size_t count = store.Remove(Id("a"), MatchScope::kSemantic);
-  EXPECT_EQ(count, 1u);
-  EXPECT_EQ(store.Size(), 1u);
+  const std::size_t count = store.Remove(Id("a"), MatchScope::kSemantic);
+  EXPECT_EQ(count, 1U);
+  EXPECT_EQ(store.Size(), 1U);
   EXPECT_NE(store.Get(Id("b")), nullptr);
 }
 
@@ -368,14 +366,14 @@ TEST(EstimateStoreImplTest, InsertGetRemoveSequence) {
   // Insert {a}
   auto a_est = MakeEstimate({Id("a")});
   store.Add(Id("a"), a_est, MatchScope::kExact);
-  EXPECT_EQ(store.Size(), 1u);
+  EXPECT_EQ(store.Size(), 1U);
 
   // Get should find it
   EXPECT_EQ(store.Get(Id("a")), a_est);
 
   // Remove it
-  EXPECT_EQ(store.Remove(Id("a"), MatchScope::kExact), 1u);
-  EXPECT_EQ(store.Size(), 0u);
+  EXPECT_EQ(store.Remove(Id("a"), MatchScope::kExact), 1U);
+  EXPECT_EQ(store.Size(), 0U);
   EXPECT_EQ(store.Get(Id("a")), nullptr);
 }
 
@@ -425,7 +423,7 @@ TEST(EstimateStoreTest, GetLatestForVariableNoMatchReturnsNull) {
 }
 
 TEST(EstimateStoreTest, GetLatestForVariableEmptyStoreReturnsNull) {
-  EstimateStore_<double> store;
+  const EstimateStore_<double> store;
   auto result = store.GetLatestForVariable(Id("robot_pose"));
   EXPECT_EQ(result, nullptr);
 }
@@ -502,28 +500,28 @@ TEST(EstimateStoreTest, GetLatestForVariableWithMultipleNamesDifferentVars) {
 // -----------------------------------------------------------------------------
 
 TEST(EstimateStoreTest, GetNumEstimateNamesEmptyStore) {
-  EstimateStore_<double> store;
-  EXPECT_EQ(store.GetNumEstimateNames(), 0u);
+  const EstimateStore_<double> store;
+  EXPECT_EQ(store.GetNumEstimateNames(), 0U);
 }
 
 TEST(EstimateStoreTest, GetNumEstimateNamesSingleName) {
   EstimateStore_<double> store;
   store.Add(Id("pose_est", 1), MakeEstimate({Id("a")}));
-  EXPECT_EQ(store.GetNumEstimateNames(), 1u);
+  EXPECT_EQ(store.GetNumEstimateNames(), 1U);
 
   // Second estimate with the same name should not increase the count.
   store.Add(Id("pose_est", 2), MakeEstimate({Id("b")}));
-  EXPECT_EQ(store.GetNumEstimateNames(), 1u);
+  EXPECT_EQ(store.GetNumEstimateNames(), 1U);
 }
 
 TEST(EstimateStoreTest, GetNumEstimateNamesMultipleNames) {
   EstimateStore_<double> store;
   store.Add(Id("kalman", 1), MakeEstimate({Id("a")}));
   store.Add(Id("particle", 1), MakeEstimate({Id("b")}));
-  EXPECT_EQ(store.GetNumEstimateNames(), 2u);
+  EXPECT_EQ(store.GetNumEstimateNames(), 2U);
 
   store.Add(Id("particle", 2), MakeEstimate({Id("c")}));
-  EXPECT_EQ(store.GetNumEstimateNames(), 2u);
+  EXPECT_EQ(store.GetNumEstimateNames(), 2U);
 }
 
 TEST(EstimateStoreTest, GetNumEstimateNamesAfterRemove) {
@@ -533,11 +531,11 @@ TEST(EstimateStoreTest, GetNumEstimateNamesAfterRemove) {
 
   // Remove the only "particle" entry → count drops to 1.
   store.Remove(Id("particle", 1), MatchScope::kExact);
-  EXPECT_EQ(store.GetNumEstimateNames(), 1u);
+  EXPECT_EQ(store.GetNumEstimateNames(), 1U);
 
   // Remove the only "kalman" entry → count drops to 0.
   store.Remove(Id("kalman", 1), MatchScope::kExact);
-  EXPECT_EQ(store.GetNumEstimateNames(), 0u);
+  EXPECT_EQ(store.GetNumEstimateNames(), 0U);
 }
 
 TEST(EstimateStoreTest, GetNumEstimateNamesAfterSemanticRemove) {
@@ -548,17 +546,17 @@ TEST(EstimateStoreTest, GetNumEstimateNamesAfterSemanticRemove) {
 
   // Semantic remove of "kalman" removes both entries → count drops to 1.
   store.Remove(Id("kalman", 1), MatchScope::kSemantic);
-  EXPECT_EQ(store.GetNumEstimateNames(), 1u);
+  EXPECT_EQ(store.GetNumEstimateNames(), 1U);
 }
 
 TEST(EstimateStoreTest, GetNumEstimateNamesAfterClear) {
   EstimateStore_<double> store;
   store.Add(Id("kalman", 1), MakeEstimate({Id("a")}));
   store.Add(Id("particle", 1), MakeEstimate({Id("b")}));
-  EXPECT_EQ(store.GetNumEstimateNames(), 2u);
+  EXPECT_EQ(store.GetNumEstimateNames(), 2U);
 
   store.Clear();
-  EXPECT_EQ(store.GetNumEstimateNames(), 0u);
+  EXPECT_EQ(store.GetNumEstimateNames(), 0U);
 }
 
 // -----------------------------------------------------------------------------
@@ -585,7 +583,7 @@ TEST(EstimateStoreTest, GetEstimateNames) {
 }
 
 TEST(EstimateStoreTest, GetEstimateNamesEmpty) {
-  EstimateStore_<double> store;
+  const EstimateStore_<double> store;
   bool any_iterated = false;
   for ([[maybe_unused]] const auto& name : store.GetEstimateNames()) {
     any_iterated = true;
@@ -602,7 +600,7 @@ TEST(EstimateStoreTest, GetEstimateNamesSingleEntry) {
     EXPECT_EQ(name, "pose_est");
     ++count;
   }
-  EXPECT_EQ(count, 1u);
+  EXPECT_EQ(count, 1U);
 }
 
 }  // namespace

@@ -38,21 +38,21 @@ TEST(TypeCasts, SafeDynamicPointerCastUpcastSucceeds) {
 }
 
 TEST(TypeCasts, SafeDynamicPointerCastDowncastSucceeds) {
-  std::shared_ptr<Base> base = std::make_shared<Derived>();
+  const std::shared_ptr<Base> base = std::make_shared<Derived>();
   auto result = beluga_estimation::safe_dynamic_pointer_cast<Derived>(base, "object", "derived");
   ASSERT_TRUE(result);
   EXPECT_EQ(beluga_estimation::Unwrap(result)->value, 42);
 }
 
 TEST(TypeCasts, SafeDynamicPointerCastNullReturnsNull) {
-  std::shared_ptr<Base> null_base;
+  const std::shared_ptr<Base> null_base;
   auto result = beluga_estimation::safe_dynamic_pointer_cast<Derived>(null_base, "object", "derived");
   ASSERT_TRUE(result);
   EXPECT_EQ(beluga_estimation::Unwrap(result), nullptr);
 }
 
 TEST(TypeCasts, SafeDynamicPointerCastMismatchReturnsError) {
-  std::shared_ptr<Base> base = std::make_shared<Base>();
+  const std::shared_ptr<Base> base = std::make_shared<Base>();
   auto result = beluga_estimation::safe_dynamic_pointer_cast<Derived>(base, "object", "derived");
   ASSERT_FALSE(result);
   EXPECT_EQ(result.error(), beluga_estimation::Error::kFailure);
@@ -60,7 +60,7 @@ TEST(TypeCasts, SafeDynamicPointerCastMismatchReturnsError) {
 }
 
 TEST(TypeCasts, SafeDynamicPointerCastMismatchDoesNotThrow) {
-  std::shared_ptr<Base> base = std::make_shared<Base>();
+  const std::shared_ptr<Base> base = std::make_shared<Base>();
   EXPECT_NO_THROW((void)beluga_estimation::safe_dynamic_pointer_cast<Other>(base, "object", "base"));
 }
 

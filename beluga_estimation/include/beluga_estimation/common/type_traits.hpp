@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_TYPE_TRAITS_HPP
+#define BELUGA_ESTIMATION_COMMON_TYPE_TRAITS_HPP
 
 #include <memory>
 #include <optional>
@@ -61,3 +62,5 @@ template <typename T>
 using nullable_t = typename nullable<T>::type;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMMON_TYPE_TRAITS_HPP

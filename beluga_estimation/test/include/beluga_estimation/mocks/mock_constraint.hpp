@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MOCKS_MOCK_CONSTRAINT_HPP
+#define BELUGA_ESTIMATION_MOCKS_MOCK_CONSTRAINT_HPP
 
 #include <vector>
 
@@ -27,6 +28,7 @@
 namespace beluga_estimation {
 
 template <class T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class MockConstraint_ : public Constraint_<T> {
  public:
   using Base = Constraint_<T>;
@@ -53,3 +55,5 @@ class MockConstraint_ : public Constraint_<T> {
 using MockConstraint = MockConstraint_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_MOCKS_MOCK_CONSTRAINT_HPP

@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MSG_IMU_HPP
+#define BELUGA_ESTIMATION_MSG_IMU_HPP
 
 /**
  * @file
@@ -60,55 +61,55 @@ class Imu : public Message {
    * @brief Returns the unique identifier for the message type.
    * @return The `MessageId` associated with this message's type.
    */
-  MessageId GetId() const final { return GetStaticId(); }
+  [[nodiscard]] MessageId GetId() const final { return GetStaticId(); }
 
   /**
    * @brief Returns the timestamp associated with the message.
    * @return The `TimePoint` when the message was created or captured.
    */
-  virtual beluga_estimation::TimePoint GetTimestamp() const = 0;
+  [[nodiscard]] virtual beluga_estimation::TimePoint GetTimestamp() const = 0;
 
   /**
    * @brief Returns the identifier of the frame the measurements are expressed in.
    * @return A `std::string_view` of the sensor frame ID.
    */
-  virtual std::string_view GetFrameId() const = 0;
+  [[nodiscard]] virtual std::string_view GetFrameId() const = 0;
 
   /**
    * @brief Returns the orientation estimate.
    * @return A `QuaternionView` of the orientation.
    */
-  virtual QuaternionView GetOrientation() const = 0;
+  [[nodiscard]] virtual QuaternionView GetOrientation() const = 0;
 
   /**
    * @brief Returns the angular velocity.
    * @return A `Vector3View` of the angular velocity.
    */
-  virtual Vector3View GetAngularVelocity() const = 0;
+  [[nodiscard]] virtual Vector3View GetAngularVelocity() const = 0;
 
   /**
    * @brief Returns the linear acceleration.
    * @return A `Vector3View` of the linear acceleration.
    */
-  virtual Vector3View GetLinearAcceleration() const = 0;
+  [[nodiscard]] virtual Vector3View GetLinearAcceleration() const = 0;
 
   /**
    * @brief Returns the orientation covariance matrix.
    * @return A `Matrix3View` of the 3x3 orientation covariance.
    */
-  virtual Matrix3View GetOrientationCovariance() const = 0;
+  [[nodiscard]] virtual Matrix3View GetOrientationCovariance() const = 0;
 
   /**
    * @brief Returns the angular velocity covariance matrix.
    * @return A `Matrix3View` of the 3x3 angular velocity covariance.
    */
-  virtual Matrix3View GetAngularVelocityCovariance() const = 0;
+  [[nodiscard]] virtual Matrix3View GetAngularVelocityCovariance() const = 0;
 
   /**
    * @brief Returns the linear acceleration covariance matrix.
    * @return A `Matrix3View` of the 3x3 linear acceleration covariance.
    */
-  virtual Matrix3View GetLinearAccelerationCovariance() const = 0;
+  [[nodiscard]] virtual Matrix3View GetLinearAccelerationCovariance() const = 0;
 };
 
 /**
@@ -121,7 +122,9 @@ class MutableImu : public Imu {
   /// @brief Indicates if this class is a view. False for mutable interfaces.
   static constexpr bool kIsReadOnly = false;
 
-  // TODO: Complete mutable interface.
+  // TODO(beluga): Complete mutable interface.
 };
 
 }  // namespace beluga_estimation::msg
+
+#endif  // BELUGA_ESTIMATION_MSG_IMU_HPP

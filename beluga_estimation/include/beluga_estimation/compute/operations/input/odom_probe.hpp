@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_OPERATIONS_INPUT_ODOM_PROBE_HPP
+#define BELUGA_ESTIMATION_COMPUTE_OPERATIONS_INPUT_ODOM_PROBE_HPP
 
 /**
  * @file
@@ -131,6 +132,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (float or double)
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class OdomProbe_ : public BayesianOperation_<T> {
  public:
   /**
@@ -256,6 +258,7 @@ class OdomProbe_ : public BayesianOperation_<T> {
       // is processed on behalf of a failed message.
       // X_WO is the pose of the odometry frame O in the world frame W; it maps
       // quantities expressed in O to W.
+      // NOLINTNEXTLINE(readability-identifier-naming)
       std::optional<beluga_estimation::SE3d> X_WO;
       if (!config_.world_frame.empty() && config_.use_pose) {
         const auto odom_frame_id = message->GetFrameId();
@@ -272,6 +275,7 @@ class OdomProbe_ : public BayesianOperation_<T> {
 
       // X_BBo is the pose of the body frame Bo in the base frame B; it maps
       // quantities expressed in Bo to B.
+      // NOLINTNEXTLINE(readability-identifier-naming)
       std::optional<beluga_estimation::SE3d> X_BBo;
       if (!config_.base_frame.empty() && (use_pose_ || use_twist_)) {
         const auto body_frame_id = message->GetBodyFrameId();
@@ -337,6 +341,7 @@ class OdomProbe_ : public BayesianOperation_<T> {
       const std::optional<beluga_estimation::SE3d>& X_BBo) {
     const auto timestamp = message->GetTimestamp();
 
+    // NOLINTBEGIN(readability-identifier-naming)
     // Pose measurement: pose of the body frame Bo in the odometry frame O.
     const auto Mx_OBo = message->GetPose();
     const auto Sxx_OBo = message->GetPoseCovariance();
@@ -350,7 +355,7 @@ class OdomProbe_ : public BayesianOperation_<T> {
     }
     // The right-trivialized (body-frame) covariance is invariant under left
     // composition with a fixed transform.
-    beluga_estimation::Matrix6d Sxx_WBo = Sxx_OBo;
+    const beluga_estimation::Matrix6d Sxx_WBo = Sxx_OBo;
 
     beluga_estimation::SE3d Mx_WB;
     beluga_estimation::Matrix6d Sxx_WB;
@@ -373,6 +378,7 @@ class OdomProbe_ : public BayesianOperation_<T> {
 
     const beluga_estimation::SE2<T> Mx_2d_WB = ToSE2(Mx_WB.template cast<T>());
     const beluga_estimation::Matrix3<T> Sxx_2d_WB = ToSE2Covariance(Sxx_WB.template cast<T>());
+    // NOLINTEND(readability-identifier-naming)
     auto candidate = context.dbn.template MaybeAdd<SE2Variable_<T>>(variable_id);
     if (!candidate) {
       return Err(CollectError(candidate));
@@ -419,6 +425,7 @@ class OdomProbe_ : public BayesianOperation_<T> {
       const std::optional<beluga_estimation::SE3d>& X_BBo) {
     const auto timestamp = message->GetTimestamp();
 
+    // NOLINTBEGIN(readability-identifier-naming)
     // Keep the message views alive in locals; the blocks below are lazy
     // expressions referencing them.
     const auto Mt_WBo_Bo = message->GetTwist();
@@ -458,6 +465,7 @@ class OdomProbe_ : public BayesianOperation_<T> {
       Sww_WB_B = Sww_WBo_Bo;
       Svw_WB_B = Svw_WBo_Bo;
     }
+    // NOLINTEND(readability-identifier-naming)
 
     // Create identifiers — variable name is shared across probes (sensor fusion),
     // constraint name is precomputed at construction from the configured names.
@@ -482,6 +490,7 @@ class OdomProbe_ : public BayesianOperation_<T> {
 
     // Assemble the planar twist [vx, vy, omega] and select the coordinates
     // enabled by the mask.
+    // NOLINTBEGIN(readability-identifier-naming)
     beluga_estimation::Vector3d Mv_2d_WB_B;
     Mv_2d_WB_B << Mv_WB_B.head<2>(), Mw_WB_B(2);
     // The cross-covariance of planar linear velocity with the yaw rate is the
@@ -492,6 +501,7 @@ class OdomProbe_ : public BayesianOperation_<T> {
     Stt_2d_WB_B.topRightCorner<2, 1>() = Svw_2d_WB_B;
     Stt_2d_WB_B.bottomLeftCorner<1, 2>() = Svw_2d_WB_B.transpose();
     Stt_2d_WB_B(2, 2) = Sww_WB_B(2, 2);
+    // NOLINTEND(readability-identifier-naming)
 
     // Project the twist distribution onto the fused components. For Gaussian
     // measurements this is an exact marginalization.
@@ -526,3 +536,5 @@ using OdomProbe = OdomProbe_<DefaultScalar>;
 }  // namespace beluga_estimation
 
 BELUGA_ESTIMATION_REGISTER_TYPE(beluga_estimation::OdomProbe, beluga_estimation::BayesianOperation);
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_OPERATIONS_INPUT_ODOM_PROBE_HPP

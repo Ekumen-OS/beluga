@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_SLICE_HPP
+#define BELUGA_ESTIMATION_COMMON_SLICE_HPP
 
 #include <cstddef>
 #include <optional>
@@ -62,7 +63,7 @@ inline bool disjoint(beluga_estimation::view<const contiguous_slice> slices) {
     for (std::size_t i = 0; i < slices.size() - 1; ++i) {
       const auto& prev = slices[i];
       const auto& next = slices[i + 1];
-      if (!prev.end || !next.start || *prev.end > *next.start) {
+      if (!prev.end.has_value() || !next.start.has_value() || prev.end.value() > next.start.value()) {
         return false;
       }
     }
@@ -71,3 +72,5 @@ inline bool disjoint(beluga_estimation::view<const contiguous_slice> slices) {
 }
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMMON_SLICE_HPP

@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_VARIABLE_HPP
+#define BELUGA_ESTIMATION_CORE_VARIABLE_HPP
 
 #include <memory>
 
@@ -23,6 +24,7 @@
 namespace beluga_estimation {
 
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class Estimate_;
 
 /**
@@ -31,6 +33,7 @@ class Estimate_;
  * inference and optimization over complex state spaces.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class Variable_ : public Identifiable {
  public:
   using Identifiable::Identifiable;
@@ -38,7 +41,7 @@ class Variable_ : public Identifiable {
    * @brief Access the manifold associated with this variable.
    * @return A shared pointer to the manifold (singleton or owned).
    */
-  virtual std::shared_ptr<const beluga_estimation::Manifold_<T>> Manifold() const = 0;
+  [[nodiscard]] virtual std::shared_ptr<const beluga_estimation::Manifold_<T>> Manifold() const = 0;
 
   /**
    * @brief Extracts this variable's distribution from an estimate.
@@ -56,7 +59,8 @@ class Variable_ : public Identifiable {
    * @return A shared pointer to the extracted distribution, or nullptr if
    *   the estimate cannot be marginalized.
    */
-  std::shared_ptr<const beluga_estimation::Distribution_<T>> GetDistribution(const Estimate_<T>& estimate) const {
+  [[nodiscard]] std::shared_ptr<const beluga_estimation::Distribution_<T>> GetDistribution(
+      const Estimate_<T>& estimate) const {
     auto marginal_estimate = estimate.Marginalize(this->Id());
     if (!marginal_estimate) {
       return nullptr;
@@ -68,3 +72,5 @@ class Variable_ : public Identifiable {
 using Variable = Variable_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_VARIABLE_HPP

@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMPUTE_OPERATION_HPP
+#define BELUGA_ESTIMATION_COMPUTE_OPERATION_HPP
 
 /**
  * @file
@@ -45,6 +46,7 @@ namespace beluga_estimation {
 ///
 /// @tparam T Scalar type used by the underlying Bayesian network (e.g. `float` or `double`).
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class BayesianOperation_ {
  public:
   virtual ~BayesianOperation_() = default;
@@ -56,7 +58,7 @@ class BayesianOperation_ {
   ///
   /// @param budget Resource limits (deadline and/or stop token) for initialization.
   /// @return Success, or an error result otherwise.
-  virtual Result Initialize(const ComputeBudget& budget) { return Ok(); }
+  virtual Result Initialize(const ComputeBudget& /*budget*/) { return Ok(); }
 
   /// @brief Executes the operation on `context`, respecting the given compute budget.
   ///
@@ -75,7 +77,7 @@ class BayesianOperation_ {
   ///
   /// @param budget Resource limits (deadline and/or stop token) for finalization.
   /// @return Success, or an error result otherwise.
-  virtual Result Finalize(const ComputeBudget& budget) { return Ok(); }
+  virtual Result Finalize(const ComputeBudget& /*budget*/) { return Ok(); }
 };
 
 using BayesianOperation = BayesianOperation_<DefaultScalar>;
@@ -85,3 +87,5 @@ using BayesianOperation = BayesianOperation_<DefaultScalar>;
 BELUGA_ESTIMATION_EXPORT_TYPE(
     beluga_estimation::BayesianOperation,
     (std::shared_ptr<beluga_estimation::MiddlewareInterface>, std::string_view));
+
+#endif  // BELUGA_ESTIMATION_COMPUTE_OPERATION_HPP

@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_MACROS_HPP
+#define BELUGA_ESTIMATION_COMMON_MACROS_HPP
 
 /**
  * @file
@@ -28,3 +29,5 @@
 #define BELUGA_ESTIMATION_CONCAT(a, b) BELUGA_ESTIMATION_CONCAT_IMPL(a, b)
 
 /// @endcond
+
+#endif  // BELUGA_ESTIMATION_COMMON_MACROS_HPP

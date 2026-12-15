@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MIDDLEWARE_SUBSCRIBER_HPP
+#define BELUGA_ESTIMATION_MIDDLEWARE_SUBSCRIBER_HPP
 
 /**
  * @file
@@ -43,10 +44,10 @@ class SubscriberBase {
   virtual ~SubscriberBase() = default;
 
   /// Returns the name of the topic this subscriber is subscribed to.
-  virtual std::string_view GetTopicName() const = 0;
+  [[nodiscard]] virtual std::string_view GetTopicName() const = 0;
 
   /// Returns the number of publishers currently publishing to this topic.
-  virtual std::size_t GetPublisherCount() const = 0;
+  [[nodiscard]] virtual std::size_t GetPublisherCount() const = 0;
 };
 
 /**
@@ -57,3 +58,5 @@ template <typename T>
 class Subscriber : public SubscriberBase {};
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_MIDDLEWARE_SUBSCRIBER_HPP

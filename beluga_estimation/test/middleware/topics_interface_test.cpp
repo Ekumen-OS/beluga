@@ -38,9 +38,9 @@ class OtherMessage : public Message {
  public:
   static MessageId GetStaticId() { return beluga_estimation::HashStringView("OtherMessage"); }
 
-  MessageId GetId() const final { return GetStaticId(); }
+  [[nodiscard]] MessageId GetId() const final { return GetStaticId(); }
 
-  const void* GetNativeHandle() const final { return nullptr; }
+  [[nodiscard]] const void* GetNativeHandle() const final { return nullptr; }
 };
 
 TEST(TopicsInterfaceTest, CreatePublisher) {

@@ -29,6 +29,7 @@
 
 namespace {
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
 
 // ============================================================================
@@ -42,15 +43,15 @@ using TestTypes = ::testing::Types<float, double>;
 TYPED_TEST_SUITE(NormalConstraintTypedTest, TestTypes);
 
 TYPED_TEST(NormalConstraintTypedTest, ConstructorAndIdentifiers) {
-  Identifier id{"test_binary"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test_binary"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
-  Eigen::Vector<TypeParam, 2> mean{{1.0, 2.0}};
-  Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
+  const Eigen::Vector<TypeParam, 2> mean{{1.0, 2.0}};
+  const Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
 
-  NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
+  const NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
 
   EXPECT_TRUE(constraint.HasDependentVariables());
   EXPECT_TRUE(constraint.HasConditioningVariables());
@@ -61,66 +62,66 @@ TYPED_TEST(NormalConstraintTypedTest, ConstructorAndIdentifiers) {
 }
 
 TYPED_TEST(NormalConstraintTypedTest, ComputeLogLikelihood) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
-  Eigen::Vector<TypeParam, 2> mean{{1.0, 2.0}};
-  Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
+  const Eigen::Vector<TypeParam, 2> mean{{1.0, 2.0}};
+  const Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
 
-  NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
+  const NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
 
   // Test perfect match: xj = xi + mean
-  Eigen::Vector<TypeParam, 2> xi{{0.0, 0.0}};
-  Eigen::Vector<TypeParam, 2> xj_perfect{{1.0, 2.0}};
-  Eigen::Vector<TypeParam, 2> xj_offset{{2.0, 2.0}};
+  const Eigen::Vector<TypeParam, 2> xi{{0.0, 0.0}};
+  const Eigen::Vector<TypeParam, 2> xj_perfect{{1.0, 2.0}};
+  const Eigen::Vector<TypeParam, 2> xj_offset{{2.0, 2.0}};
 
   auto log_likelihood_perfect = constraint.ComputeLogLikelihood(xj_perfect, xi);
   auto log_likelihood_offset = constraint.ComputeLogLikelihood(xj_offset, xi);
 
-  constexpr TypeParam expected_normalization = static_cast<TypeParam>(-0.5 * 2 * 1.837877066409345);
+  constexpr auto expected_normalization = static_cast<TypeParam>(-0.5 * 2 * 1.837877066409345);
   EXPECT_NEAR(log_likelihood_perfect, expected_normalization, 1e-5);
   EXPECT_NEAR(log_likelihood_offset, expected_normalization - TypeParam(0.5), 1e-5);
 }
 
 TYPED_TEST(NormalConstraintTypedTest, TakeSamples) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
-  Eigen::Vector<TypeParam, 2> mean{{1.0, 0.0}};
-  Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity() * 0.01;
+  const Eigen::Vector<TypeParam, 2> mean{{1.0, 0.0}};
+  const Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity() * 0.01;
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
 
-  NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
+  const NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
 
-  Eigen::Vector<TypeParam, 2> xi{{5.0, 3.0}};
+  const Eigen::Vector<TypeParam, 2> xi{{5.0, 3.0}};
   std::vector<Eigen::Vector<TypeParam, 2>> xj_samples(1);
 
   RandomNumberGenerator generator(42);
   constraint.TakeSamples(xi, xj_samples, generator);
 
   // Expected: xj = xi + mean = (5, 3) + (1, 0) = (6, 3)
-  Eigen::Vector<TypeParam, 2> expected{{6.0, 3.0}};
-  TypeParam error = (xj_samples[0] - expected).norm();
+  const Eigen::Vector<TypeParam, 2> expected{{6.0, 3.0}};
+  const TypeParam error = (xj_samples[0] - expected).norm();
 
   // With covariance 0.01 (sigma = 0.1), samples should be close
   EXPECT_NEAR(error, 0.0, 0.5);
 }
 
 TYPED_TEST(NormalConstraintTypedTest, CalcMean) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
-  Eigen::Vector<TypeParam, 2> mean{{2.0, -1.0}};
-  Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
+  const Eigen::Vector<TypeParam, 2> mean{{2.0, -1.0}};
+  const Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
 
-  NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
+  const NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
 
-  Eigen::Vector<TypeParam, 2> xi{{3.0, 4.0}};
+  const Eigen::Vector<TypeParam, 2> xi{{3.0, 4.0}};
   Eigen::Vector<TypeParam, 2> xj_mean;
 
   constraint.CalcMean(xi, xj_mean);
@@ -131,17 +132,17 @@ TYPED_TEST(NormalConstraintTypedTest, CalcMean) {
 }
 
 TYPED_TEST(NormalConstraintTypedTest, CalcMeanWithJacobian) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
-  Eigen::Vector<TypeParam, 2> mean{{1.0, 1.0}};
-  Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
+  const Eigen::Vector<TypeParam, 2> mean{{1.0, 1.0}};
+  const Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
 
-  NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
+  const NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
 
-  Eigen::Vector<TypeParam, 2> xi{{0.0, 0.0}};
+  const Eigen::Vector<TypeParam, 2> xi{{0.0, 0.0}};
   Eigen::Vector<TypeParam, 2> xj_mean;
   Eigen::Matrix<TypeParam, 2, 2, Eigen::RowMajor> jacobian;
 
@@ -155,16 +156,16 @@ TYPED_TEST(NormalConstraintTypedTest, CalcMeanWithJacobian) {
 }
 
 TYPED_TEST(NormalConstraintTypedTest, CalcCovariance) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
-  Eigen::Vector<TypeParam, 2> mean{{0.0, 0.0}};
+  const Eigen::Vector<TypeParam, 2> mean{{0.0, 0.0}};
   Eigen::Matrix<TypeParam, 2, 2> cov;
   cov << 1.0, 0.5, 0.5, 2.0;
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
 
-  NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
+  const NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
 
   Eigen::Matrix<TypeParam, 2, 2, Eigen::RowMajor> covariance;
   constraint.CalcCovariance(covariance);
@@ -176,18 +177,18 @@ TYPED_TEST(NormalConstraintTypedTest, CalcCovariance) {
 }
 
 TYPED_TEST(NormalConstraintTypedTest, CalcResidual) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
-  Eigen::Vector<TypeParam, 2> mean{{1.0, 2.0}};
-  Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
+  const Eigen::Vector<TypeParam, 2> mean{{1.0, 2.0}};
+  const Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
 
-  NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
+  const NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
 
-  Eigen::Vector<TypeParam, 2> xi{{3.0, 4.0}};
-  Eigen::Vector<TypeParam, 2> xj{{5.0, 7.0}};
+  const Eigen::Vector<TypeParam, 2> xi{{3.0, 4.0}};
+  const Eigen::Vector<TypeParam, 2> xj{{5.0, 7.0}};
   Eigen::Vector<TypeParam, 2> residual;
 
   constraint.CalcResidual(xj, xi, residual);
@@ -202,18 +203,18 @@ TYPED_TEST(NormalConstraintTypedTest, CalcResidual) {
 }
 
 TYPED_TEST(NormalConstraintTypedTest, CalcResidualWithJacobian) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
-  Eigen::Vector<TypeParam, 2> mean{{0.0, 0.0}};
-  Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
+  const Eigen::Vector<TypeParam, 2> mean{{0.0, 0.0}};
+  const Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
 
-  NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
+  const NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
 
-  Eigen::Vector<TypeParam, 2> xi{{0.0, 0.0}};
-  Eigen::Vector<TypeParam, 2> xj{{0.0, 0.0}};
+  const Eigen::Vector<TypeParam, 2> xi{{0.0, 0.0}};
+  const Eigen::Vector<TypeParam, 2> xj{{0.0, 0.0}};
   Eigen::Vector<TypeParam, 2> residual;
   Eigen::Matrix<TypeParam, 2, 2, Eigen::RowMajor> jacobian;
 
@@ -231,25 +232,25 @@ TYPED_TEST(NormalConstraintTypedTest, CalcResidualWithJacobian) {
 
 // Test dynamic dimension
 TEST(NormalConstraintTypedTest, DynamicDimension) {
-  Identifier id{"test_dynamic"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test_dynamic"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
   constexpr int N = 5;
-  Eigen::VectorXd mean = Eigen::VectorXd::Ones(N);
-  Eigen::MatrixXd cov = Eigen::MatrixXd::Identity(N, N);
+  const Eigen::VectorXd mean = Eigen::VectorXd::Ones(N);
+  const Eigen::MatrixXd cov = Eigen::MatrixXd::Identity(N, N);
   auto dist = std::make_shared<NormalDistribution_<double>>(mean, cov);
 
-  NormalConstraint_<double> constraint(id, source_id, target_id, dist);
+  const NormalConstraint_<double> constraint(id, source_id, target_id, dist);
 
-  Eigen::VectorXd xi = Eigen::VectorXd::Zero(N);
+  const Eigen::VectorXd xi = Eigen::VectorXd::Zero(N);
   std::vector<Eigen::VectorXd> xj_samples(1, Eigen::VectorXd(N));
 
   RandomNumberGenerator generator(42);
   constraint.TakeSamples(xi, xj_samples, generator);
 
-  Eigen::VectorXd expected = Eigen::VectorXd::Ones(N);
-  double error = (xj_samples[0] - expected).norm();
+  const Eigen::VectorXd expected = Eigen::VectorXd::Ones(N);
+  const double error = (xj_samples[0] - expected).norm();
 
   EXPECT_LT(error, 3.0);  // Increased tolerance for 5D random sample
 }
@@ -264,35 +265,35 @@ class NormalConstraintViewTest : public ::testing::Test {};
 TYPED_TEST_SUITE(NormalConstraintViewTest, TestTypes);
 
 TYPED_TEST(NormalConstraintViewTest, ComputeLogLikelihood) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
-  Eigen::Vector<TypeParam, 2> mean{{1.0, 2.0}};
-  Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
+  const Eigen::Vector<TypeParam, 2> mean{{1.0, 2.0}};
+  const Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity();
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
 
-  NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
+  const NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
 
   std::vector<Eigen::Vector<TypeParam, 2>> conditioning = {{0.0, 0.0}};
   std::vector<Eigen::Vector<TypeParam, 2>> dependent = {{1.0, 2.0}};
 
   auto log_likelihood = constraint.ComputeLogLikelihood(to_view(dependent), to_view(conditioning));
 
-  constexpr TypeParam expected = static_cast<TypeParam>(-0.5 * 2 * 1.837877066409345);
+  constexpr auto expected = static_cast<TypeParam>(-0.5 * 2 * 1.837877066409345);
   EXPECT_NEAR(log_likelihood, expected, 1e-5);
 }
 
 TYPED_TEST(NormalConstraintViewTest, TakeSamples) {
-  Identifier id{"test"};
-  Identifier source_id{"x_i"};
-  Identifier target_id{"x_j"};
+  const Identifier id{"test"};
+  const Identifier source_id{"x_i"};
+  const Identifier target_id{"x_j"};
 
-  Eigen::Vector<TypeParam, 2> mean{{1.0, 0.0}};
-  Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity() * 0.01;
+  const Eigen::Vector<TypeParam, 2> mean{{1.0, 0.0}};
+  const Eigen::Matrix<TypeParam, 2, 2> cov = Eigen::Matrix<TypeParam, 2, 2>::Identity() * 0.01;
   auto dist = std::make_shared<NormalDistribution_<TypeParam, 2>>(mean, cov);
 
-  NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
+  const NormalConstraint_<TypeParam, 2> constraint(id, source_id, target_id, dist);
 
   std::vector<Eigen::Vector<TypeParam, 2>> conditioning = {{5.0, 3.0}};
   std::vector<std::vector<Eigen::Vector<TypeParam, 2>>> sampled = {{Eigen::Vector<TypeParam, 2>::Zero()}};
@@ -300,8 +301,8 @@ TYPED_TEST(NormalConstraintViewTest, TakeSamples) {
   RandomNumberGenerator generator(42);
   constraint.TakeSamples(to_view(conditioning), to_view(sampled), generator);
 
-  Eigen::Vector<TypeParam, 2> expected{{6.0, 3.0}};
-  TypeParam error = (sampled[0][0] - expected).norm();
+  const Eigen::Vector<TypeParam, 2> expected{{6.0, 3.0}};
+  const TypeParam error = (sampled[0][0] - expected).norm();
 
   EXPECT_NEAR(error, 0.0, 0.5);
 }

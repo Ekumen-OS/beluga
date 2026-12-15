@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MOCKS_MOCK_MIDDLEWARE_HPP
+#define BELUGA_ESTIMATION_MOCKS_MOCK_MIDDLEWARE_HPP
 
 /**
  * @file
@@ -55,3 +56,5 @@ class MockMiddleware : public MiddlewareInterface {
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_MOCKS_MOCK_MIDDLEWARE_HPP

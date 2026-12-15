@@ -95,7 +95,7 @@ TEST_F(SE2VariableTest, GetDistributionReturnsSE2Tangent) {
   // Verify the result is an SE2TangentDistribution by checking it has
   // the expected tangent size (3 for SE2).
   std::vector<double> cov_data(9, 0.0);
-  beluga_estimation::std_future::mdspan<double, 2> cov_span(cov_data.data(), 3, 3);
+  const beluga_estimation::std_future::mdspan<double, 2> cov_span(cov_data.data(), 3, 3);
   result->ComputeCovariance(cov_span);
   // A NormalDistribution with 3-sigma=1 has identity covariance.
   EXPECT_NEAR(cov_data[0], 1.0, 1e-6);

@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_COMMON_RANDOM_HPP
+#define BELUGA_ESTIMATION_COMMON_RANDOM_HPP
 
 /**
  * @file
@@ -49,6 +50,7 @@ namespace beluga_estimation {
 /// int value = dist(rng1);
 /// @endcode
 template <typename ResultType>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class RandomNumberGenerator_ {
  public:
   /// @brief The result type of the random number generator.
@@ -110,7 +112,7 @@ class RandomNumberGenerator_ {
    public:
     virtual ~EngineBase() = default;
     virtual result_type operator()() = 0;
-    virtual std::unique_ptr<EngineBase> clone() const = 0;
+    [[nodiscard]] virtual std::unique_ptr<EngineBase> clone() const = 0;
   };
 
   /// @brief Templated implementation that wraps a specific engine type.
@@ -124,7 +126,7 @@ class RandomNumberGenerator_ {
       return static_cast<result_type>(generator_());
     }
 
-    std::unique_ptr<EngineBase> clone() const override { return std::make_unique<Engine>(generator_); }
+    [[nodiscard]] std::unique_ptr<EngineBase> clone() const override { return std::make_unique<Engine>(generator_); }
 
    private:
     Generator generator_;
@@ -147,3 +149,5 @@ using RandomNumberGenerator64 = RandomNumberGenerator_<std::uint64_t>;
 using RandomNumberGenerator = RandomNumberGenerator64;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_COMMON_RANDOM_HPP

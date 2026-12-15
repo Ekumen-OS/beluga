@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_CONSTRAINT_HPP
+#define BELUGA_ESTIMATION_CORE_CONSTRAINT_HPP
 
 #include <random>
 #include <vector>
@@ -31,6 +32,7 @@ namespace beluga_estimation {
  * or process models.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class Constraint_ : public Identifiable {
  public:
   using Identifiable::Identifiable;
@@ -38,22 +40,22 @@ class Constraint_ : public Identifiable {
   /**
    * @brief Check if the constraint has dependent and conditioning variables.
    */
-  virtual bool HasDependentVariables() const = 0;
+  [[nodiscard]] virtual bool HasDependentVariables() const = 0;
 
   /**
    * @brief Check if the constraint has conditioning variables.
    */
-  virtual bool HasConditioningVariables() const = 0;
+  [[nodiscard]] virtual bool HasConditioningVariables() const = 0;
 
   /**
    * @brief Access the dependent variables associated with this constraint.
    */
-  virtual std_future::span<const Identifier> DependentVariables() const = 0;
+  [[nodiscard]] virtual std_future::span<const Identifier> DependentVariables() const = 0;
 
   /**
    * @brief Access the conditioning variables associated with this constraint.
    */
-  virtual std_future::span<const Identifier> ConditioningVariables() const = 0;
+  [[nodiscard]] virtual std_future::span<const Identifier> ConditioningVariables() const = 0;
 
   /**
    * @brief Compute the log-likelihood of dependent values given conditioning values.
@@ -62,7 +64,7 @@ class Constraint_ : public Identifiable {
    * @param conditioning_values Values of conditioning variables.
    * @return Log-likelihood value.
    */
-  virtual T ComputeLogLikelihood(
+  [[nodiscard]] virtual T ComputeLogLikelihood(
       view<std_future::span<const T>> dependent_values,
       view<std_future::span<const T>> conditioning_values) const = 0;
 
@@ -85,3 +87,5 @@ class Constraint_ : public Identifiable {
 using Constraint = Constraint_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_CONSTRAINT_HPP

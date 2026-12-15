@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_IDENTIFIER_HPP
+#define BELUGA_ESTIMATION_CORE_IDENTIFIER_HPP
 
 #include <chrono>
 #include <functional>
@@ -92,3 +93,5 @@ struct hash<beluga_estimation::Identifier> {
   }
 };
 }  // namespace std
+
+#endif  // BELUGA_ESTIMATION_CORE_IDENTIFIER_HPP

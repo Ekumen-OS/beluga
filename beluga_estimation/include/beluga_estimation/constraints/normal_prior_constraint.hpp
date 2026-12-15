@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CONSTRAINTS_NORMAL_PRIOR_CONSTRAINT_HPP
+#define BELUGA_ESTIMATION_CONSTRAINTS_NORMAL_PRIOR_CONSTRAINT_HPP
 
 #include <array>
 #include <cassert>
@@ -48,8 +49,12 @@ namespace beluga_estimation {
  * @tparam N The dimension of the variable. Can be Eigen::Dynamic for runtime dimension.
  */
 template <typename T, int N = Eigen::Dynamic>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class NormalPriorConstraint_ : public LocallyNormalConstraint_<T> {
  public:
+  using LocallyNormalConstraint_<T>::CalcMean;
+  using LocallyNormalConstraint_<T>::CalcResidual;
+
   using VectorType = beluga_estimation::Vector<T, N>;
   using MatrixType = beluga_estimation::Matrix<T, N, N>;
 
@@ -70,15 +75,15 @@ class NormalPriorConstraint_ : public LocallyNormalConstraint_<T> {
         target_id_{std::move(target_id)},
         distribution_{std::move(distribution)} {}
 
-  bool HasDependentVariables() const override { return true; }
+  [[nodiscard]] bool HasDependentVariables() const override { return true; }
 
-  bool HasConditioningVariables() const override { return false; }
+  [[nodiscard]] bool HasConditioningVariables() const override { return false; }
 
-  std_future::span<const Identifier> DependentVariables() const override {
+  [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override {
     return std_future::span<const Identifier>{&target_id_, 1};
   }
 
-  std_future::span<const Identifier> ConditioningVariables() const override {
+  [[nodiscard]] std_future::span<const Identifier> ConditioningVariables() const override {
     return std_future::span<const Identifier>{};
   }
 
@@ -92,7 +97,9 @@ class NormalPriorConstraint_ : public LocallyNormalConstraint_<T> {
    * @param x The dependent variable value.
    * @return The log-probability density.
    */
-  T ComputeLogLikelihood(beluga_estimation::Ref<const VectorType> x) const { return distribution_->LogProbability(x); }
+  [[nodiscard]] T ComputeLogLikelihood(beluga_estimation::Ref<const VectorType> x) const {
+    return distribution_->LogProbability(x);
+  }
 
   /**
    * @brief Compute log-likelihood p(x) (span version).
@@ -101,7 +108,7 @@ class NormalPriorConstraint_ : public LocallyNormalConstraint_<T> {
    * @param conditioning_values Values of conditioning variables (must be empty).
    * @return The log-probability density.
    */
-  T ComputeLogLikelihood(
+  [[nodiscard]] T ComputeLogLikelihood(
       view<std_future::span<const T>> dependent_values,
       view<std_future::span<const T>> conditioning_values) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_values.size() == 1);
@@ -181,14 +188,14 @@ class NormalPriorConstraint_ : public LocallyNormalConstraint_<T> {
   void CalcMean(
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> mean_span,
-      std::optional<std_future::mdspan<T, 2>> jacobian_span = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian_span = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian_span,
+      std::optional<std_future::mdspan<T, 2>> hessian_span) const override {
     BELUGA_ESTIMATION_ASSERT(conditioning_variables.size() == 0);
 
     BELUGA_ESTIMATION_DEMAND(!jacobian_span, "jacobian computation is not supported for a prior constraint");
     BELUGA_ESTIMATION_DEMAND(!hessian_span, "hessian computation is not supported");
 
-    beluga_estimation::Map<VectorType> mean_map(mean_span);
+    const beluga_estimation::Map<VectorType> mean_map(mean_span);
     CalcMean(mean_map);
   }
 
@@ -252,8 +259,8 @@ class NormalPriorConstraint_ : public LocallyNormalConstraint_<T> {
       view<std_future::span<const T>> dependent_variables,
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> residual_span,
-      std::optional<std_future::mdspan<T, 2>> jacobian_span = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian_span = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian_span,
+      std::optional<std_future::mdspan<T, 2>> hessian_span) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_variables.size() == 1);
     BELUGA_ESTIMATION_ASSERT(conditioning_variables.size() == 0);
 
@@ -284,3 +291,5 @@ using NormalPriorConstraint2 = NormalPriorConstraint_<DefaultScalar, 2>;
 using NormalPriorConstraint3 = NormalPriorConstraint_<DefaultScalar, 3>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CONSTRAINTS_NORMAL_PRIOR_CONSTRAINT_HPP

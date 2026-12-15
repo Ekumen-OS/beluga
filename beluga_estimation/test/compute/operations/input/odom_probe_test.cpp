@@ -36,6 +36,9 @@
 #include <beluga_estimation/variables/euclidean_variable.hpp>
 #include <beluga_estimation/variables/se2_variable.hpp>
 
+namespace {
+
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
 using ::testing::_;
 using ::testing::Eq;
@@ -127,12 +130,12 @@ TEST_F(OdomProbeTest, CanInstantiateConfigurationStruct) {
 }
 
 TEST_F(OdomProbeTest, ConstructionWithExplicitConfig) {
-  EXPECT_NO_THROW({ OdomProbe probe(middleware_, MakeConfig()); });
+  EXPECT_NO_THROW({ const OdomProbe probe(middleware_, MakeConfig()); });
 }
 
 TEST_F(OdomProbeTest, ConstructionFromParams) {
   ExpectDefaultParams(0.0);
-  EXPECT_NO_THROW({ OdomProbe probe(middleware_, "test."); });
+  EXPECT_NO_THROW({ const OdomProbe probe(middleware_, "test."); });
 }
 
 // =============================================================================
@@ -187,8 +190,8 @@ TEST_F(OdomProbeTest, ProcessPoseMessage) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // Verify the SE(2) variable and pose likelihood constraint were added.
-  Identifier variable_id{std::string(OdomProbe::kPoseName), timestamp};
-  Identifier constraint_id{"odom/pose/measurement", timestamp};
+  const Identifier variable_id{std::string(OdomProbe::kPoseName), timestamp};
+  const Identifier constraint_id{"odom/pose/measurement", timestamp};
   auto variable_result = ctx.dbn.GetVariable<SE2Variable_<double>>(variable_id);
   ASSERT_TRUE(variable_result);
   EXPECT_NE(Unwrap(variable_result), nullptr);
@@ -218,18 +221,18 @@ TEST_F(OdomProbeTest, ProcessVelocityMessage) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // The twist is measured on the shared 3D velocity variable.
-  Identifier variable_id{std::string(OdomProbe::kVelocityName), timestamp};
-  Identifier constraint_id{"odom/velocity/measurement", timestamp};
+  const Identifier variable_id{std::string(OdomProbe::kVelocityName), timestamp};
+  const Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto velocity_variable_result = ctx.dbn.GetVariable<EuclideanVariable_<double>>(variable_id);
   ASSERT_TRUE(velocity_variable_result);
   auto velocity_variable = Unwrap(velocity_variable_result);
   ASSERT_NE(velocity_variable, nullptr);
-  EXPECT_EQ(velocity_variable->Size(), 3u);
+  EXPECT_EQ(velocity_variable->Size(), 3U);
   auto velocity_constraint_result = ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(velocity_constraint_result);
   auto velocity_constraint = Unwrap(velocity_constraint_result);
   ASSERT_NE(velocity_constraint, nullptr);
-  EXPECT_EQ(velocity_constraint->ResidualSize(), 3u);
+  EXPECT_EQ(velocity_constraint->ResidualSize(), 3U);
 
   // The measurement keeps the planar components and the full covariance block.
   beluga_estimation::VectorXd residual(3);
@@ -263,10 +266,10 @@ TEST_F(OdomProbeTest, ProcessLinearVelocityMaskOnly) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier constraint_id{"odom/velocity/measurement", timestamp};
+  const Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto constraint = Unwrap(ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id));
   ASSERT_NE(constraint, nullptr);
-  EXPECT_EQ(constraint->ResidualSize(), 2u);
+  EXPECT_EQ(constraint->ResidualSize(), 2U);
 
   // Only the linear coordinates are observed; the yaw rate is ignored.
   std::vector<Vector1d> empty;
@@ -294,10 +297,10 @@ TEST_F(OdomProbeTest, ProcessAngularVelocityMaskOnly) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier constraint_id{"odom/velocity/measurement", timestamp};
+  const Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto constraint = Unwrap(ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id));
   ASSERT_NE(constraint, nullptr);
-  EXPECT_EQ(constraint->ResidualSize(), 1u);
+  EXPECT_EQ(constraint->ResidualSize(), 1U);
 
   // Only the yaw rate is observed; the linear coordinates are ignored.
   std::vector<Vector1d> empty;
@@ -325,10 +328,10 @@ TEST_F(OdomProbeTest, ProcessNonContiguousVelocityMask) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier constraint_id{"odom/velocity/measurement", timestamp};
+  const Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto constraint = Unwrap(ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id));
   ASSERT_NE(constraint, nullptr);
-  EXPECT_EQ(constraint->ResidualSize(), 2u);
+  EXPECT_EQ(constraint->ResidualSize(), 2U);
 
   // vx and omega are observed; vy is skipped even though it lies between them.
   std::vector<Vector1d> empty;
@@ -361,7 +364,7 @@ TEST_F(OdomProbeTest, UsesConfiguredVariableNames) {
     ASSERT_TRUE(twist_result);
     auto twist = Unwrap(twist_result);
     ASSERT_NE(twist, nullptr);
-    EXPECT_EQ(twist->Size(), 3u);
+    EXPECT_EQ(twist->Size(), 3U);
   }
   ASSERT_EQ(ctx.dbn.GetVariable(Identifier{std::string(OdomProbe::kPoseName), timestamp}), nullptr);
   ASSERT_EQ(ctx.dbn.GetVariable(Identifier{std::string(OdomProbe::kVelocityName), timestamp}), nullptr);
@@ -423,14 +426,14 @@ TEST_F(OdomProbeTest, ProcessAllElements) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // Verify the pose and the shared velocity variable were added to the DBN.
-  Identifier pose_id{std::string(OdomProbe::kPoseName), timestamp};
+  const Identifier pose_id{std::string(OdomProbe::kPoseName), timestamp};
   EXPECT_NE(ctx.dbn.GetVariable(pose_id), nullptr);
-  Identifier velocity_id{std::string(OdomProbe::kVelocityName), timestamp};
+  const Identifier velocity_id{std::string(OdomProbe::kVelocityName), timestamp};
   auto velocity = ctx.dbn.GetVariable<EuclideanVariable_<double>>(velocity_id);
   ASSERT_TRUE(velocity);
   auto velocity_ptr = Unwrap(velocity);
   EXPECT_NE(velocity_ptr, nullptr);
-  EXPECT_EQ(velocity_ptr->Size(), 3u);
+  EXPECT_EQ(velocity_ptr->Size(), 3U);
 }
 
 TEST_F(OdomProbeTest, EmitsDebugSummaryAfterProcessingMessages) {
@@ -480,7 +483,7 @@ TEST_F(OdomProbeTest, PoseTransformIsApplied) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // The measurement must be the transformed pose: T * identity = (1, 0, π/2).
-  Identifier constraint_id{"odom/pose/measurement", timestamp};
+  const Identifier constraint_id{"odom/pose/measurement", timestamp};
   auto constraint_result = ctx.dbn.GetConstraint<SE2NormalPoseLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint_result);
   auto constraint = Unwrap(constraint_result);
@@ -527,7 +530,7 @@ TEST_F(OdomProbeTest, VelocityTransformIsApplied) {
 
   // The rotated measurement must be (0, 1, 0): the adjoint rotates both the
   // linear and the angular components.
-  Identifier constraint_id{"odom/velocity/measurement", timestamp};
+  const Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto constraint_result = ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint_result);
   auto constraint = Unwrap(constraint_result);
@@ -586,14 +589,14 @@ TEST_F(OdomProbeTest, NoTransformLookupWhenReferenceFrameEmpty) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // Both pose and velocity should exist despite no transform being applied.
-  Identifier pose_id{std::string(OdomProbe::kPoseName), timestamp};
+  const Identifier pose_id{std::string(OdomProbe::kPoseName), timestamp};
   EXPECT_NE(ctx.dbn.GetVariable(pose_id), nullptr);
-  Identifier velocity_id{std::string(OdomProbe::kVelocityName), timestamp};
+  const Identifier velocity_id{std::string(OdomProbe::kVelocityName), timestamp};
   auto velocity = ctx.dbn.GetVariable<EuclideanVariable_<double>>(velocity_id);
   ASSERT_TRUE(velocity);
   auto velocity_ptr = Unwrap(velocity);
   EXPECT_NE(velocity_ptr, nullptr);
-  EXPECT_EQ(velocity_ptr->Size(), 3u);
+  EXPECT_EQ(velocity_ptr->Size(), 3U);
 }
 
 // =============================================================================
@@ -638,7 +641,7 @@ TEST_F(OdomProbeTest, PoseCovarianceIsAssembledFromMessage) {
   // Run once with no reference frame and once with a nontrivial transform:
   // the right-trivialized (body-frame) covariance is invariant under left
   // composition with a fixed transform.
-  for (const auto world_frame : {std::string{""}, std::string{"map"}}) {
+  for (const auto& world_frame : {std::string{""}, std::string{"map"}}) {
     auto config = MakeConfig();
     config.world_frame = world_frame;
     OdomProbe probe(middleware_, config);
@@ -666,7 +669,7 @@ TEST_F(OdomProbeTest, PoseCovarianceIsAssembledFromMessage) {
 
     ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-    Identifier constraint_id{"odom/pose/measurement", timestamp};
+    const Identifier constraint_id{"odom/pose/measurement", timestamp};
     auto constraint_result = ctx.dbn.GetConstraint<SE2NormalPoseLikelihoodConstraint_<double>>(constraint_id);
     ASSERT_TRUE(constraint_result);
     auto constraint = Unwrap(constraint_result);
@@ -713,7 +716,7 @@ TEST_F(OdomProbeTest, PoseCovarianceTransformedByBaseFrameTransform) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier constraint_id{"odom/pose/measurement", timestamp};
+  const Identifier constraint_id{"odom/pose/measurement", timestamp};
   auto constraint_result = ctx.dbn.GetConstraint<SE2NormalPoseLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint_result);
   auto constraint = Unwrap(constraint_result);
@@ -724,6 +727,7 @@ TEST_F(OdomProbeTest, PoseCovarianceTransformedByBaseFrameTransform) {
   beluga_estimation::Matrix6d full_covariance = beluga_estimation::Matrix6d::Zero();
   full_covariance.topLeftCorner<3, 3>() = position_covariance;
   full_covariance.bottomRightCorner<3, 3>() = orientation_covariance;
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const auto Ad = transform.Adj();
   full_covariance = Ad * full_covariance * Ad.transpose();
   const beluga_estimation::Matrix3d expected_covariance = beluga_estimation::ToSE2Covariance(full_covariance);
@@ -761,7 +765,7 @@ TEST_F(OdomProbeTest, PoseCovariancePreservesCrossTerms) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // The SE(2) covariance must preserve the translation-yaw cross terms.
-  Identifier constraint_id{"odom/pose/measurement", timestamp};
+  const Identifier constraint_id{"odom/pose/measurement", timestamp};
   auto constraint_result = ctx.dbn.GetConstraint<SE2NormalPoseLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint_result);
   auto constraint = Unwrap(constraint_result);
@@ -801,8 +805,11 @@ TEST_F(OdomProbeTest, VelocityTransformIncludesLeverArmAndCrossCovariance) {
 
   const beluga_estimation::Vector3d linear_velocity(1.0, 0.0, 0.0);
   const beluga_estimation::Vector3d angular_velocity(0.0, 0.0, 0.5);
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Svv = beluga_estimation::Vector3d(0.1, 0.2, 0.3).asDiagonal();
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Sww = beluga_estimation::Vector3d(0.4, 0.5, 0.6).asDiagonal();
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d Sx = 0.05 * beluga_estimation::Matrix3d::Identity();
   beluga_estimation::Matrix6d twist_covariance = beluga_estimation::Matrix6d::Zero();
   twist_covariance.topLeftCorner<3, 3>() = Svv;
@@ -818,13 +825,15 @@ TEST_F(OdomProbeTest, VelocityTransformIncludesLeverArmAndCrossCovariance) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
   // Independent expectation: v' = R v + p x (R w) and w' = R w.
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix3d R = transform.rotationMatrix();
-  const beluga_estimation::Vector3d p = transform.translation();
+  const beluga_estimation::Vector3d& p = transform.translation();
   const beluga_estimation::Vector3d expected_linear = R * linear_velocity + p.cross(R * angular_velocity);
   const beluga_estimation::Vector3d expected_angular = R * angular_velocity;
 
   // Independent expectation for the covariance: the adjoint built from R and
   // [p]x R, propagated through the full twist covariance.
+  // NOLINTNEXTLINE(readability-identifier-naming)
   beluga_estimation::Matrix6d Ad = beluga_estimation::Matrix6d::Zero();
   Ad.topLeftCorner<3, 3>() = R;
   Ad.topRightCorner<3, 3>() = ToCrossProductMatrix(p) * R;
@@ -843,7 +852,7 @@ TEST_F(OdomProbeTest, VelocityTransformIncludesLeverArmAndCrossCovariance) {
   }
   expected_mean << expected_linear(0), expected_linear(1), expected_angular(2);
 
-  Identifier constraint_id{"odom/velocity/measurement", timestamp};
+  const Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto constraint_result = ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint_result);
   auto constraint = Unwrap(constraint_result);
@@ -885,7 +894,7 @@ TEST_F(OdomProbeTest, VelocityCovarianceIsTransformed) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier constraint_id{"odom/velocity/measurement", timestamp};
+  const Identifier constraint_id{"odom/velocity/measurement", timestamp};
   auto constraint_result = ctx.dbn.GetConstraint<NormalLikelihoodConstraint_<double>>(constraint_id);
   ASSERT_TRUE(constraint_result);
   auto constraint = Unwrap(constraint_result);
@@ -893,6 +902,7 @@ TEST_F(OdomProbeTest, VelocityCovarianceIsTransformed) {
 
   // The adjoint applies R(π/2) to the twist: the planar block is
   // [R * diag(0.1, 0.2) * Rᵀ, 0; 0, 0.4].
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const beluga_estimation::Matrix2d R = Eigen::Rotation2D<double>(M_PI / 2.0).toRotationMatrix().cast<double>();
   beluga_estimation::Matrix3d expected_covariance = beluga_estimation::Matrix3d::Zero();
   expected_covariance.topLeftCorner<2, 2>() = R * beluga_estimation::Vector2d(0.1, 0.2).asDiagonal() * R.transpose();
@@ -941,9 +951,9 @@ TEST_F(OdomProbeTest, ProcessesMultipleMessagesInOneExecute) {
   ASSERT_TRUE(probe.Execute(ctx, budget_));
   EXPECT_EQ(probe.Execute(ctx, budget_).error(), Error::kBusy);
 
-  Identifier pose_id_1{std::string(OdomProbe::kPoseName), t1};
+  const Identifier pose_id_1{std::string(OdomProbe::kPoseName), t1};
   EXPECT_NE(ctx.dbn.GetVariable(pose_id_1), nullptr);
-  Identifier pose_id_2{std::string(OdomProbe::kPoseName), t2};
+  const Identifier pose_id_2{std::string(OdomProbe::kPoseName), t2};
   EXPECT_NE(ctx.dbn.GetVariable(pose_id_2), nullptr);
 }
 
@@ -966,7 +976,7 @@ TEST_F(OdomProbeTest, NoWorldTransformLookupForVelocityOnly) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier variable_id{std::string(OdomProbe::kVelocityName), timestamp};
+  const Identifier variable_id{std::string(OdomProbe::kVelocityName), timestamp};
   EXPECT_NE(ctx.dbn.GetVariable(variable_id), nullptr);
 }
 
@@ -982,7 +992,7 @@ TEST_F(OdomProbeTest, BudgetTimeoutStopsProcessing) {
   ASSERT_TRUE(probe.Initialize(ComputeBudget::Unlimited()));
 
   // A budget whose deadline is already in the past relative to the mock clock.
-  ComputeBudget budget{TimePoint{} - std::chrono::seconds(1), {}};
+  const ComputeBudget budget{TimePoint{} - std::chrono::seconds(1), {}};
 
   const auto t1 = TimePoint{std::chrono::seconds(100)};
   const auto t2 = TimePoint{std::chrono::seconds(101)};
@@ -992,9 +1002,9 @@ TEST_F(OdomProbeTest, BudgetTimeoutStopsProcessing) {
   // The first message is processed, then the budget check times out.
   EXPECT_EQ(probe.Execute(ctx, budget).error(), Error::kTimeout);
 
-  Identifier pose_id_1{std::string(OdomProbe::kPoseName), t1};
+  const Identifier pose_id_1{std::string(OdomProbe::kPoseName), t1};
   EXPECT_NE(ctx.dbn.GetVariable(pose_id_1), nullptr);
-  Identifier pose_id_2{std::string(OdomProbe::kPoseName), t2};
+  const Identifier pose_id_2{std::string(OdomProbe::kPoseName), t2};
   EXPECT_EQ(ctx.dbn.GetVariable(pose_id_2), nullptr);
 }
 
@@ -1016,8 +1026,10 @@ TEST_F(OdomProbeTest, FloatInstantiationProcessesMessage) {
 
   ASSERT_TRUE(probe.Execute(ctx, budget_));
 
-  Identifier variable_id{std::string(OdomProbe::kPoseName), timestamp};
+  const Identifier variable_id{std::string(OdomProbe::kPoseName), timestamp};
   auto variable_result = ctx.dbn.GetVariable<SE2Variable_<float>>(variable_id);
   ASSERT_TRUE(variable_result);
   EXPECT_NE(Unwrap(variable_result), nullptr);
 }
+
+}  // namespace

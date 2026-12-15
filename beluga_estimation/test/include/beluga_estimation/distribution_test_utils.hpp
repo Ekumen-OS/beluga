@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_DISTRIBUTION_TEST_UTILS_HPP
+#define BELUGA_ESTIMATION_DISTRIBUTION_TEST_UTILS_HPP
 
 #include <vector>
 
@@ -76,3 +77,5 @@ std::pair<VectorX<T>, MatrixX<T>> ComputeEmpiricalStats(Range&& samples) {
 }
 
 }  // namespace beluga_estimation::testing
+
+#endif  // BELUGA_ESTIMATION_DISTRIBUTION_TEST_UTILS_HPP

@@ -27,11 +27,10 @@
 #include <beluga_estimation/mocks/mock_middleware.hpp>
 #include <beluga_estimation/mocks/mock_subscriber.hpp>
 
+namespace {
+
 using ::testing::_;
 using ::testing::Eq;
-using ::testing::Return;
-
-namespace {
 
 using beluga_estimation::Message;
 using beluga_estimation::MessageId;
@@ -56,7 +55,7 @@ void CaptureCallback(MockMiddleware& middleware, const char* topic, SubscriberCa
 
 TEST(MessagePipeTest, IsClosedByDefault) {
   auto middleware = std::make_shared<MockMiddleware>();
-  MessagePipe<MockMessage> pipe(middleware, "test_topic");
+  const MessagePipe<MockMessage> pipe(middleware, "test_topic");
   EXPECT_FALSE(pipe.IsOpen());
   EXPECT_TRUE(pipe.Empty());
 }
@@ -149,7 +148,7 @@ TEST(MessagePipeTest, FetchSingleMessage) {
   auto message = std::make_shared<MockMessage>();
   callback(message);
 
-  std::shared_ptr<const MockMessage> out;
+  const std::shared_ptr<const MockMessage> out;
   EXPECT_EQ(pipe.Fetch(), message);
   EXPECT_EQ(pipe.Fetch(), nullptr);  // Queue is now empty.
 }
@@ -170,8 +169,8 @@ TEST(MessagePipeTest, FetchAllMessagesReturnsCountInOrder) {
   auto back_insert = [&seen](std::shared_ptr<const MockMessage> message) { seen.push_back(std::move(message)); };
   const std::size_t count = pipe.Fetch(back_insert);
 
-  EXPECT_EQ(count, 2u);
-  ASSERT_EQ(seen.size(), 2u);
+  EXPECT_EQ(count, 2U);
+  ASSERT_EQ(seen.size(), 2U);
   EXPECT_EQ(seen[0], first);
   EXPECT_EQ(seen[1], second);
   EXPECT_TRUE(pipe.Empty());
@@ -181,9 +180,9 @@ TEST(MessagePipeTest, FetchOnClosedPipeIsEmpty) {
   auto middleware = std::make_shared<MockMiddleware>();
   MessagePipe<MockMessage> pipe(middleware, "test_topic");
 
-  std::shared_ptr<const MockMessage> out;
+  const std::shared_ptr<const MockMessage> out;
   EXPECT_EQ(pipe.Fetch(), nullptr);  // Queue is now empty.
-  EXPECT_EQ(pipe.Fetch([](std::shared_ptr<const MockMessage>) {}), 0u);
+  EXPECT_EQ(pipe.Fetch([](std::shared_ptr<const MockMessage>) {}), 0U);
 }
 
 TEST(MessagePipeTest, FetchWithThrowingCallbackPropagatesAndKeepsRemainder) {
@@ -206,7 +205,7 @@ TEST(MessagePipeTest, FetchWithThrowingCallbackPropagatesAndKeepsRemainder) {
   EXPECT_EQ(seen, 1);          // First message was processed before the throw.
   EXPECT_FALSE(pipe.Empty());  // Second message remains queued.
 
-  std::shared_ptr<const MockMessage> out;
+  const std::shared_ptr<const MockMessage> out;
   EXPECT_NE(pipe.Fetch(), nullptr);
   EXPECT_EQ(pipe.Fetch(), nullptr);  // Queue now empty.
 }

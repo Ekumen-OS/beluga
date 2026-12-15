@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MIDDLEWARE_PUBLISHER_HPP
+#define BELUGA_ESTIMATION_MIDDLEWARE_PUBLISHER_HPP
 
 /**
  * @file
@@ -35,10 +36,10 @@ class PublisherBase {
   virtual ~PublisherBase() = default;
 
   /// Returns the name of the topic this publisher is publishing to.
-  virtual std::string_view GetTopicName() const = 0;
+  [[nodiscard]] virtual std::string_view GetTopicName() const = 0;
 
   /// Returns the number of subscribers currently listening to this topic.
-  virtual std::size_t GetSubscriptionCount() const = 0;
+  [[nodiscard]] virtual std::size_t GetSubscriptionCount() const = 0;
 };
 
 /**
@@ -62,3 +63,5 @@ class Publisher : public PublisherBase {
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_MIDDLEWARE_PUBLISHER_HPP

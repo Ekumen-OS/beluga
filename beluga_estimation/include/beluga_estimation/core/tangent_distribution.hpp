@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_TANGENT_DISTRIBUTION_HPP
+#define BELUGA_ESTIMATION_CORE_TANGENT_DISTRIBUTION_HPP
 
 #include <cassert>
 #include <cstddef>
@@ -53,6 +54,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (e.g. `float` or `double`).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class TangentDistribution_ : public Distribution_<T> {
  public:
   /// @brief Returns the dimensionality of the tangent-space distribution domain.
@@ -112,7 +114,7 @@ class TangentDistribution_ : public Distribution_<T> {
    *      $\delta = \text{value} \ominus \text{origin}$.
    *   3. Evaluate the inner Euclidean log-PDF at $\delta$.
    */
-  T LogProbability(std_future::span<const T> value) const override {
+  [[nodiscard]] T LogProbability(std_future::span<const T> value) const override {
     auto manifold = GetManifold();
     auto embedded_distribution = GetEmbeddedDistribution();
 
@@ -179,3 +181,5 @@ class TangentDistribution_ : public Distribution_<T> {
 using TangentDistribution = TangentDistribution_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_TANGENT_DISTRIBUTION_HPP

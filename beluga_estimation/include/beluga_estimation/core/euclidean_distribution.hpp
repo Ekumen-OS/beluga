@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_EUCLIDEAN_DISTRIBUTION_HPP
+#define BELUGA_ESTIMATION_CORE_EUCLIDEAN_DISTRIBUTION_HPP
 
 #include <cstddef>
 #include <memory>
@@ -38,6 +39,7 @@ namespace beluga_estimation {
  * @tparam T Scalar type (e.g. `float` or `double`).
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class EuclideanDistribution_ : public Distribution_<T> {
  public:
   ~EuclideanDistribution_() override = default;
@@ -73,7 +75,7 @@ class EuclideanDistribution_ : public Distribution_<T> {
    * @param value An Eigen::Ref to an N-dimensional vector to evaluate.
    * @return The log-probability density.
    */
-  virtual T LogProbability(beluga_estimation::Ref<const VectorX<T>> value) const = 0;
+  [[nodiscard]] virtual T LogProbability(beluga_estimation::Ref<const VectorX<T>> value) const = 0;
 
   /**
    * @brief Generates random samples (typed interface).
@@ -114,9 +116,9 @@ class EuclideanDistribution_ : public Distribution_<T> {
    * @brief Computes the log-probability density at a given state (span-based interface).
    *
    * Creates an @c beluga_estimation::Map from the span and delegates to
-   * @ref LogProbability(beluga_estimation::Ref<const Vector<T, N>>).
+   [[nodiscard]] * @ref LogProbability(beluga_estimation::Ref<const Vector<T, N>>).
    */
-  T LogProbability(std_future::span<const T> value) const override {
+  [[nodiscard]] T LogProbability(std_future::span<const T> value) const override {
     BELUGA_ESTIMATION_ASSERT(value.size() == this->DomainSize(), "value span must have size N");
     return this->LogProbability(
         beluga_estimation::Map<const VectorX<T>>(value.data(), static_cast<Eigen::Index>(value.size())));
@@ -154,3 +156,5 @@ class EuclideanDistribution_ : public Distribution_<T> {
 using EuclideanDistribution = EuclideanDistribution_<DefaultScalar>;
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_EUCLIDEAN_DISTRIBUTION_HPP

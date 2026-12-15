@@ -33,25 +33,29 @@
 
 namespace {
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace std::chrono_literals;
 using ::testing::Return;
-using ::testing::ReturnRef;
 
 // Concrete variable classes for testing safe downcasting.
 template <class T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class CustomVariable_ : public MockVariable_<T> {
  public:
   using MockVariable_<T>::MockVariable_;
 };
 
 template <class T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class CustomConstraint_ : public MockConstraint_<T> {
  public:
   using MockConstraint_<T>::MockConstraint_;
 };
 
 template <class T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class MockVisitor_ : public DynamicBayesianNetworkVisitor_<T> {
  public:
   MOCK_METHOD(void, Visit, (const Variable_<T>&), (override));
@@ -169,32 +173,32 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesByName) {
 
 TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesByInterval) {
   // [1, 3] — both bounds closed: variables at t=1, 2, 3.
-  TimeInterval interval = TimeInterval::Closed(TimePoint(1s), TimePoint(3s));
+  const TimeInterval interval = TimeInterval::Closed(TimePoint(1s), TimePoint(3s));
   ASSERT_EQ(ranges::distance(this->network_.GetVariables(interval)), 3);  // vars at 1, 2, 3
 }
 
 TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesByNameAndInterval) {
   // [4, 6] — both bounds closed: custom_vars at t=5, 6.
-  TimeInterval interval = TimeInterval::Closed(TimePoint(4s), TimePoint(6s));
+  const TimeInterval interval = TimeInterval::Closed(TimePoint(4s), TimePoint(6s));
   auto variables = this->network_.GetVariables("custom_var", interval);
   ASSERT_EQ(ranges::distance(variables), 2);  // custom_vars at 5, 6
 }
 
 TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesByOpenInterval) {
   // (1, 3) — both bounds open: only the variable at t=2.
-  TimeInterval interval = TimeInterval::Open(TimePoint(1s), TimePoint(3s));
+  const TimeInterval interval = TimeInterval::Open(TimePoint(1s), TimePoint(3s));
   ASSERT_EQ(ranges::distance(this->network_.GetVariables(interval)), 1);
 }
 
 TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesByHalfOpenInterval) {
   // [1, 3) — lower closed, upper open: variables at t=1, 2.
-  TimeInterval interval = TimeInterval::RightOpen(TimePoint(1s), TimePoint(3s));
+  const TimeInterval interval = TimeInterval::RightOpen(TimePoint(1s), TimePoint(3s));
   ASSERT_EQ(ranges::distance(this->network_.GetVariables(interval)), 2);
 }
 
 TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesByHalfOpenIntervalRightClosed) {
   // (1, 3] — lower open, upper closed: variables at t=2, 3.
-  TimeInterval interval = TimeInterval::LeftOpen(TimePoint(1s), TimePoint(3s));
+  const TimeInterval interval = TimeInterval::LeftOpen(TimePoint(1s), TimePoint(3s));
   ASSERT_EQ(ranges::distance(this->network_.GetVariables(interval)), 2);
 }
 
@@ -270,6 +274,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetTypedValue) {
   ASSERT_TRUE(data);
   auto data_data = Unwrap(data);
   ASSERT_TRUE(data_data.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   ASSERT_EQ(data_data.value(), 0);
 }
 
@@ -295,6 +300,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetTypedLatestValueReturnsData) {
   ASSERT_TRUE(data);
   auto typed = Unwrap(data);
   ASSERT_TRUE(typed.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   EXPECT_EQ(typed.value(), 3);
 }
 
@@ -331,7 +337,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetTypedValuesTypeMismatchReturnsErrors) 
     EXPECT_EQ(result.error(), Error::kFailure);
     ++count;
   }
-  EXPECT_EQ(count, 4u);
+  EXPECT_EQ(count, 4U);
 }
 
 // Modification APIs
@@ -362,6 +368,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, UpdateValue) {
   ASSERT_TRUE(typed_value);
   auto typed_value_data = Unwrap(typed_value);
   ASSERT_TRUE(typed_value_data.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   ASSERT_EQ(typed_value_data.value(), 42);
 }
 
@@ -393,6 +400,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, AddWithConstructor) {
   ASSERT_TRUE(typed_value);
   auto typed_value_data = Unwrap(typed_value);
   ASSERT_TRUE(typed_value_data.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   ASSERT_EQ(typed_value_data.value(), "hello");
 }
 
@@ -617,6 +625,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, MaybeAddValueWithConstructor) {
   ASSERT_TRUE(typed_value);
   auto typed_value_data = Unwrap(typed_value);
   ASSERT_TRUE(typed_value_data.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   ASSERT_EQ(typed_value_data.value(), "hello");
 
   auto value2 = this->network_.template MaybeAdd<Value<std::string>>(value_id, "world");
@@ -625,6 +634,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, MaybeAddValueWithConstructor) {
   ASSERT_TRUE(typed_value2);
   auto typed_value2_data = Unwrap(typed_value2);
   ASSERT_TRUE(typed_value2_data.has_value());
+  // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
   ASSERT_EQ(typed_value2_data.value(), "hello");  // Should still be "hello", not "world"
 }
 
@@ -703,7 +713,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetConditionedConstraintsEmpty) {
 }
 
 TYPED_TEST(DynamicBayesianNetworkTest, GetConditionedConstraintsNotFound) {
-  Identifier unknown{"nonexistent"};
+  const Identifier unknown{"nonexistent"};
   auto constraints = this->network_.GetConditionedConstraints(unknown);
   ASSERT_EQ(ranges::distance(constraints), 0);
 }
@@ -732,7 +742,8 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetConditioningConstraintsMultipleVars) {
   // So querying variables_[1, 2] should return constraints 0 and 1.
   std::array<Identifier, 2> ids{this->variables_[1]->Id(), this->variables_[2]->Id()};
   auto constraints = this->network_.GetConditioningConstraints(ids);
-  bool found0 = false, found1 = false;
+  bool found0 = false;
+  bool found1 = false;
   int count = 0;
   for (const auto& c : constraints) {
     ++count;
@@ -766,7 +777,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetConditioningConstraintsEmpty) {
 }
 
 TYPED_TEST(DynamicBayesianNetworkTest, GetConditioningConstraintsNotFound) {
-  Identifier unknown{"nonexistent"};
+  const Identifier unknown{"nonexistent"};
   auto constraints = this->network_.GetConditioningConstraints(unknown);
   ASSERT_EQ(ranges::distance(constraints), 0);
 }

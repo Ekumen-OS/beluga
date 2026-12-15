@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MOCKS_MOCK_SUBSCRIBER_HPP
+#define BELUGA_ESTIMATION_MOCKS_MOCK_SUBSCRIBER_HPP
 
 /**
  * @file
@@ -33,3 +34,5 @@ class MockSubscriber : public Subscriber<T> {
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_MOCKS_MOCK_SUBSCRIBER_HPP

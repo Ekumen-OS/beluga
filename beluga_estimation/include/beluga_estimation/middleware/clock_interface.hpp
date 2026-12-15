@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_MIDDLEWARE_CLOCK_INTERFACE_HPP
+#define BELUGA_ESTIMATION_MIDDLEWARE_CLOCK_INTERFACE_HPP
 
 /**
  * @file
@@ -35,7 +36,9 @@ class ClockInterface {
   virtual ~ClockInterface() = default;
 
   /// Returns the current time according to the underlying clock.
-  virtual TimePoint Now() const = 0;
+  [[nodiscard]] virtual TimePoint Now() const = 0;
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_MIDDLEWARE_CLOCK_INTERFACE_HPP

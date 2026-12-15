@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CONSTRAINTS_IMU_STEP_CONSTRAINT_HPP
+#define BELUGA_ESTIMATION_CONSTRAINTS_IMU_STEP_CONSTRAINT_HPP
 
 #include <cassert>
 #include <chrono>
@@ -68,8 +69,12 @@ struct RawImuMeasurement2D {
  * - Index 2: IMU Bias R^3 (size 3: b_omega, b_ax, b_ay) - only needed in conditioning (optional)
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
  public:
+  using LocallyNormalConstraint_<T>::CalcMean;
+  using LocallyNormalConstraint_<T>::CalcResidual;
+
   /**
    * @brief The specific set of variable identifiers involved in this constraint.
    */
@@ -93,11 +98,11 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
     }
   }
 
-  bool HasDependentVariables() const override { return true; }
-  bool HasConditioningVariables() const override { return true; }
+  [[nodiscard]] bool HasDependentVariables() const override { return true; }
+  [[nodiscard]] bool HasConditioningVariables() const override { return true; }
 
-  std_future::span<const Identifier> DependentVariables() const override { return dependent_ids_; }
-  std_future::span<const Identifier> ConditioningVariables() const override { return conditioning_ids_; }
+  [[nodiscard]] std_future::span<const Identifier> DependentVariables() const override { return dependent_ids_; }
+  [[nodiscard]] std_future::span<const Identifier> ConditioningVariables() const override { return conditioning_ids_; }
 
   [[nodiscard]] std::size_t ResidualSize() const override {
     // Pose and linear velocity R^2 residuals
@@ -141,8 +146,8 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
     BELUGA_ESTIMATION_ASSERT(conditioning_values[0].size() == 4);
     BELUGA_ESTIMATION_DEMAND(conditioning_values[1].size() == 2, "velocity variable must have dimension 2");
 
-    beluga_estimation::Map<const beluga_estimation::SE2<T>> pose_k(conditioning_values[0].data());
-    beluga_estimation::Map<const beluga_estimation::Vector2<T>> vel_k(conditioning_values[1].data());
+    const beluga_estimation::Map<const beluga_estimation::SE2<T>> pose_k(conditioning_values[0].data());
+    const beluga_estimation::Map<const beluga_estimation::Vector2<T>> vel_k(conditioning_values[1].data());
 
     std::optional<beluga_estimation::Ref<const beluga_estimation::Vector3<T>>> bias_opt = std::nullopt;
     if (conditioning_values.size() >= 3) {
@@ -168,11 +173,11 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
 
       const beluga_estimation::Vector5<T>& d = d_samples[i];
 
-      beluga_estimation::Vector3<T> d_pose = d.template head<3>();
-      beluga_estimation::Vector2<T> d_vel = d.template tail<2>();
+      const beluga_estimation::Vector3<T> d_pose = d.template head<3>();
+      const beluga_estimation::Vector2<T> d_vel = d.template tail<2>();
 
-      beluga_estimation::SE2<T> pose_sample = pose_pred * beluga_estimation::SE2<T>::exp(d_pose);
-      beluga_estimation::Vector2<T> vel_sample = vel_pred + pose_k.so2() * d_vel;
+      const beluga_estimation::SE2<T> pose_sample = pose_pred * beluga_estimation::SE2<T>::exp(d_pose);
+      const beluga_estimation::Vector2<T> vel_sample = vel_pred + pose_k.so2() * d_vel;
 
       beluga_estimation::Map<beluga_estimation::SE2<T>>(pose_out.data()) = pose_sample;
       beluga_estimation::Map<beluga_estimation::Vector2<T>>(vel_out.data()) = vel_sample;
@@ -201,7 +206,7 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
     }
 
     T corrected_omega = measurement_.angular_velocity - b_omega;
-    beluga_estimation::Vector2<T> corrected_a = measurement_.linear_acceleration - b_a;
+    const beluga_estimation::Vector2<T> corrected_a = measurement_.linear_acceleration - b_a;
 
     beluga_estimation::SE2<T> delta_p_meas;
     delta_p_meas.so2() = beluga_estimation::SO2<T>::exp(corrected_omega * dt_);
@@ -215,11 +220,13 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
     vel_pred = vel_k + pose_k.so2() * delta_v_meas;
 
     if (jacobian) {
+      // NOLINTNEXTLINE(readability-identifier-naming)
       auto& J = *jacobian;
       J.setZero();
 
       J.template block<3, 3>(0, 0) = delta_p_meas.inverse().Adj();
-      beluga_estimation::Vector2<T> J_dv(-delta_v_meas.y(), delta_v_meas.x());
+      // NOLINTNEXTLINE(readability-identifier-naming)
+      const beluga_estimation::Vector2<T> J_dv(-delta_v_meas.y(), delta_v_meas.x());
       J.template block<2, 1>(3, 2) = pose_k.so2().matrix() * J_dv;
 
       J.template block<2, 2>(0, 3) = pose_pred.so2().inverse().matrix() * dt_;
@@ -239,8 +246,8 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
   void CalcMean(
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> mean,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_ASSERT(conditioning_variables.size() >= 2);
     BELUGA_ESTIMATION_ASSERT(mean.size() >= 6);
     BELUGA_ESTIMATION_ASSERT(conditioning_variables[0].size() == 4);
@@ -307,14 +314,15 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
     beluga_estimation::Vector2<T> vel_pred;
     CalcMean(pose_k, vel_k, bias_k, pose_pred, vel_pred);
 
-    beluga_estimation::SE2<T> error_se2 = pose_pred.inverse() * pose_kp1;
-    beluga_estimation::Vector3<T> error_pose = error_se2.log();
+    const beluga_estimation::SE2<T> error_se2 = pose_pred.inverse() * pose_kp1;
+    const beluga_estimation::Vector3<T> error_pose = error_se2.log();
 
-    beluga_estimation::Vector2<T> error_vel = pose_k.so2().inverse() * (vel_kp1 - vel_pred);
+    const beluga_estimation::Vector2<T> error_vel = pose_k.so2().inverse() * (vel_kp1 - vel_pred);
 
     residual << error_pose, error_vel;
 
     if (jacobian) {
+      // NOLINTNEXTLINE(readability-identifier-naming)
       auto& J = *jacobian;
       J.setZero();
 
@@ -336,8 +344,8 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
       view<std_future::span<const T>> dependent_variables,
       view<std_future::span<const T>> conditioning_variables,
       std_future::span<T> residual,
-      std::optional<std_future::mdspan<T, 2>> jacobian = std::nullopt,
-      std::optional<std_future::mdspan<T, 2>> hessian = std::nullopt) const override {
+      std::optional<std_future::mdspan<T, 2>> jacobian,
+      std::optional<std_future::mdspan<T, 2>> hessian) const override {
     BELUGA_ESTIMATION_ASSERT(dependent_variables.size() >= 2);
     BELUGA_ESTIMATION_ASSERT(conditioning_variables.size() >= 2);
     BELUGA_ESTIMATION_ASSERT(residual.size() >= 5);
@@ -435,6 +443,7 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
     // Jacobian mapping [a_x, a_y, omega] to [pose (3), vel (2)]
     // Note: Sophus SE2 log maps to [x, y, theta] or [theta, x, y] depending on the version.
     // In Beluga 2D, the tangent vector is typically [x, y, theta].
+    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Matrix<T, 5, 3> J = beluga_estimation::Matrix<T, 5, 3>::Zero();
     T dt2 = dt * dt;
 
@@ -463,3 +472,5 @@ class ImuConstraint2_ : public LocallyNormalConstraint_<T> {
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CONSTRAINTS_IMU_STEP_CONSTRAINT_HPP

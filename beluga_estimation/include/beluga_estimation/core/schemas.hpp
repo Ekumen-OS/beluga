@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_SCHEMAS_HPP
+#define BELUGA_ESTIMATION_CORE_SCHEMAS_HPP
 
 /**
  * @file
@@ -55,3 +56,5 @@ inline constexpr std::string_view kVelocityVariableName = "velocity";
 inline constexpr std::string_view kAccelerationVariableName = "acceleration";
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_SCHEMAS_HPP

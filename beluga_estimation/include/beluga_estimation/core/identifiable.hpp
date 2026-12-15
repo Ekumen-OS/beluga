@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_CORE_IDENTIFIABLE_HPP
+#define BELUGA_ESTIMATION_CORE_IDENTIFIABLE_HPP
 
 #include <string>
 #include <utility>
@@ -32,10 +33,12 @@ class Identifiable {
   explicit Identifiable(Identifier id) : id_(std::move(id)) {}
   virtual ~Identifiable() = default;
 
-  const Identifier& Id() const { return id_; }
+  [[nodiscard]] const Identifier& Id() const { return id_; }
 
  private:
   Identifier id_;
 };
 
 }  // namespace beluga_estimation
+
+#endif  // BELUGA_ESTIMATION_CORE_IDENTIFIABLE_HPP

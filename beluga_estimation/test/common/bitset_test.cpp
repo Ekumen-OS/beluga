@@ -33,9 +33,9 @@ TEST(BitSet, AnyBitSet) {
 }
 
 TEST(BitSet, CountBitSet) {
-  EXPECT_EQ(beluga_estimation::CountBitSet({}), 0u);
-  EXPECT_EQ(beluga_estimation::CountBitSet({false, false}), 0u);
-  EXPECT_EQ(beluga_estimation::CountBitSet({true, false, true}), 2u);
+  EXPECT_EQ(beluga_estimation::CountBitSet({}), 0U);
+  EXPECT_EQ(beluga_estimation::CountBitSet({false, false}), 0U);
+  EXPECT_EQ(beluga_estimation::CountBitSet({true, false, true}), 2U);
 }
 
 TEST(BitSet, AllBitSet) {
