@@ -23,7 +23,9 @@
 #include <range/v3/iterator/operations.hpp>
 
 #include <beluga_estimation/common/result.hpp>
+#include <beluga_estimation/common/std_future.hpp>
 #include <beluga_estimation/common/types.hpp>
+#include <beluga_estimation/common/views.hpp>
 #include <beluga_estimation/compute/budget.hpp>
 #include <beluga_estimation/compute/operations/motion/se2_kinematic_state_connector.hpp>
 #include <beluga_estimation/constraints/normal_constraint.hpp>
@@ -122,6 +124,21 @@ class SE2KinematicStateConnectorTest : public ::testing::Test {
       Unwrap(constraint_result)->CalcCovariance(covariance);
     }
     return covariance;
+  }
+
+  /// Transition Jacobian of the constant velocity constraint added at t, linearized at the given velocity.
+  static Matrix6d TransitionJacobianAt(const Context& context, TimePoint t, const Vector3d& velocity) {
+    Matrix6d jacobian = Matrix6d::Zero();
+    auto constraint_result = context.dbn.GetConstraint<SE2ConstantVelocityKinematicConstraint>(
+        Identifier{std::string(kKinematicConstraintName), t});
+    EXPECT_TRUE(constraint_result);
+    if (constraint_result) {
+      const SE2d pose;
+      const std::vector<std_future::span<const double>> conditioning = {to_view(pose), to_view(velocity)};
+      Vector<double, 7> mean;
+      Unwrap(constraint_result)->CalcMean(conditioning, to_view(mean), to_view(jacobian));
+    }
+    return jacobian;
   }
 };
 
@@ -273,7 +290,7 @@ TEST_F(SE2KinematicStateConnectorTest, AddsConstantVelocityProcessNoiseForEachTi
   }
 }
 
-TEST_F(SE2KinematicStateConnectorTest, ProcessNoiseDoesNotDependOnTimelineSplitting) {
+TEST_F(SE2KinematicStateConnectorTest, ProcessNoiseDoesNotDependOnTimelineSplittingAtZeroVelocity) {
   // At zero velocity, a 3 s step must propagate like a 1 s step followed by a 2 s step.
   const auto t0 = MakeTime(0);
   const auto t1 = MakeTime(1);
@@ -299,6 +316,34 @@ TEST_F(SE2KinematicStateConnectorTest, ProcessNoiseDoesNotDependOnTimelineSplitt
   F.topRightCorner<3, 3>() = Matrix3d::Identity() * 2.0;
   const Matrix6d two_steps = F * JointProcessNoiseAt(context_, t1) * F.transpose() + JointProcessNoiseAt(context_, t3);
   EXPECT_TRUE(two_steps.isApprox(JointProcessNoiseAt(single_step_context, t3)));
+}
+
+TEST_F(SE2KinematicStateConnectorTest, ProcessNoiseNearlyIndependentOfTimelineSplittingWhenMoving) {
+  // When moving, a 100 ms step only approximately matches two 50 ms steps.
+  const TimePoint t0{};
+  const TimePoint t1 = t0 + std::chrono::milliseconds(50);
+  const TimePoint t2 = t0 + std::chrono::milliseconds(100);
+
+  for (const auto t : {t0, t1, t2}) {
+    AddPoseVariable(t);
+    AddVelocityVariable(t);
+  }
+  ASSERT_TRUE(connector_->Execute(context_, ComputeBudget::Unlimited()));
+
+  Context single_step_context;
+  for (const auto t : {t0, t2}) {
+    ASSERT_TRUE(single_step_context.dbn.Add<SE2Variable>(Identifier{"pose", t}));
+    ASSERT_TRUE(single_step_context.dbn.Add<EuclideanVariable>(Identifier{"velocity", t}, NDim<3>{}));
+  }
+  ASSERT_TRUE(connector_->Finalize(ComputeBudget::Unlimited()));
+  ASSERT_TRUE(connector_->Execute(single_step_context, ComputeBudget::Unlimited()));
+
+  // Transition Jacobian of the second step, at 1 m/s and 0.5 rad/s.
+  // NOLINTNEXTLINE(readability-identifier-naming)
+  const Matrix6d F = TransitionJacobianAt(context_, t2, Vector3d{1.0, 0.0, 0.5});
+  const Matrix6d two_steps = F * JointProcessNoiseAt(context_, t1) * F.transpose() + JointProcessNoiseAt(context_, t2);
+  // About 1.5% apart; the difference grows with |v| * dt.
+  EXPECT_TRUE(two_steps.isApprox(JointProcessNoiseAt(single_step_context, t2), 0.02));
 }
 
 TEST_F(SE2KinematicStateConnectorTest, RejectsVelocityOfWrongDimension) {

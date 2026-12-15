@@ -417,8 +417,9 @@ class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
    *
    * The dt^3 and dt^2 terms come from the velocity drift within the step, which F P F^T does not
    * include. At zero velocity this is exact, so two consecutive steps give the same result as one
-   * step over both. When moving, the transfer of heading noise into position is neglected (e.g.
-   * vx^2 * Qp(2, 2) * dt^3 / 3 on the y variance), which assumes small motion within the step.
+   * step over both. When moving, heading noise added within the step is not turned into lateral
+   * position noise, so one long step gives less lateral uncertainty than several short ones. The
+   * difference grows with |v| * dt, so this assumes short steps.
    *
    * Ref: Bar-Shalom, Li, Kirubarajan (2001), "Estimation with Applications to Tracking and
    * Navigation", Sec. 6.2.2, continuous white noise acceleration model.
