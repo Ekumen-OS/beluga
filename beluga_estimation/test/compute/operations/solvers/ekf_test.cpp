@@ -26,6 +26,7 @@
 #include <beluga_estimation/common/algebra.hpp>
 #include <beluga_estimation/compute/budget.hpp>
 #include <beluga_estimation/compute/context.hpp>
+#include <beluga_estimation/compute/operations/motion/se2_kinematic_state_connector.hpp>
 #include <beluga_estimation/compute/operations/solvers/ekf.hpp>
 #include <beluga_estimation/constraints/normal_constraint.hpp>
 #include <beluga_estimation/constraints/normal_likelihood_constraint.hpp>
@@ -33,6 +34,7 @@
 #include <beluga_estimation/constraints/se2_constant_velocity_kinematic_constraint.hpp>
 #include <beluga_estimation/constraints/se2_normal_pose_likelihood_constraint.hpp>
 #include <beluga_estimation/constraints/se2_normal_pose_prior_constraint.hpp>
+#include <beluga_estimation/constraints/se2_pose_kinematic_constraint.hpp>
 #include <beluga_estimation/core/identifier.hpp>
 #include <beluga_estimation/core/network.hpp>
 #include <beluga_estimation/distributions/normal_distribution.hpp>
@@ -162,6 +164,17 @@ class ExtendedKalmanFilterTest : public ::testing::Test {
     beluga_estimation::Matrix6d process_covariance = beluga_estimation::Matrix6d::Zero();
     process_covariance.topLeftCorner<3, 3>() = pose_covariance;
     process_covariance.bottomRightCorner<3, 3>() = velocity_covariance;
+    AddKinematicProcess(context, std::move(name), pose_from, vel_from, pose_to, vel_to, process_covariance);
+  }
+
+  static void AddKinematicProcess(
+      Context& context,
+      std::string name,
+      const Identifier& pose_from,
+      const Identifier& vel_from,
+      const Identifier& pose_to,
+      const Identifier& vel_to,
+      const beluga_estimation::Matrix6d& process_covariance) {
     EXPECT_TRUE(context.dbn.Add(std::make_shared<SE2ConstantVelocityKinematicConstraint>(
         Identifier{std::move(name), pose_to.timestamp}, pose_from, vel_from, pose_to, vel_to, process_covariance)));
   }
@@ -1248,6 +1261,146 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictThenUpdateRepeatedly) {
   for (Eigen::Index i = 0; i < 3; ++i) {
     for (Eigen::Index j = 0; j < 3; ++j) {
       EXPECT_NEAR(vel_covariance(i, j), expected_covariance(i + 3, j + 3), kTolerance);
+    }
+  }
+}
+
+TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictKeepsProcessCrossCovariance) {
+  const auto t0 = TimePoint{};
+  const auto t1 = TimePoint{std::chrono::seconds(1)};
+
+  const auto pose0 = AddPoseVariable(context_, "pose", t0);
+  const auto vel0 = AddVelocityVariable(context_, "vel", t0);
+  const auto pose1 = AddPoseVariable(context_, "pose", t1);
+  const auto vel1 = AddVelocityVariable(context_, "vel", t1);
+
+  const SE2d prior_pose{SO2d{0.0}, Vector2d{1.0, 2.0}};
+  const Vector3d prior_vel{0.2, 0.0, 0.1};
+  const Matrix3d prior_pose_covariance = 0.1 * Matrix3d::Identity();
+  const Matrix3d prior_vel_covariance = 0.1 * Matrix3d::Identity();
+  AddPosePrior(context_, "prior_pose", pose0->Id(), prior_pose, prior_pose_covariance);
+  AddVelocityPrior(context_, "prior_vel", vel0->Id(), prior_vel, prior_vel_covariance);
+
+  // Constant velocity process noise over 1 s, with its pose-velocity cross block.
+  const Matrix3d noise = 0.05 * Matrix3d::Identity();
+  Matrix<DefaultScalar, 6, 6> process_covariance;
+  process_covariance << noise + noise / 3.0, noise / 2.0,  //
+      noise / 2.0, noise;
+  AddKinematicProcess(context_, "process", pose0->Id(), vel0->Id(), pose1->Id(), vel1->Id(), process_covariance);
+
+  auto ekf = MakeFilter({"pose", "vel"});
+  EXPECT_TRUE(ekf->Execute(context_, ComputeBudget::Unlimited()));
+
+  auto estimate = GetEstimate(context_);
+  ASSERT_NE(estimate, nullptr);
+  auto vars = estimate->GetVariables();
+  ASSERT_EQ(ranges::size(vars), 2u);
+  EXPECT_EQ(vars[0]->Id(), pose1->Id());
+  EXPECT_EQ(vars[1]->Id(), vel1->Id());
+
+  // Predict step expectations.
+  const SE2d delta = SE2d::exp(prior_vel);
+
+  Matrix<DefaultScalar, 6, 6> P_prior = Matrix<DefaultScalar, 6, 6>::Zero();
+  P_prior.template block<3, 3>(0, 0) = prior_pose_covariance;
+  P_prior.template block<3, 3>(3, 3) = prior_vel_covariance;
+
+  Matrix3d Jr = Matrix3d::Identity();
+  const Vector3d w = prior_vel;
+  Jr(0, 1) = w(2) / 2.0;
+  Jr(1, 0) = -w(2) / 2.0;
+  Jr(0, 2) = -w(1) / 2.0;
+  Jr(1, 2) = w(0) / 2.0;
+
+  Matrix<DefaultScalar, 6, 6> F = Matrix<DefaultScalar, 6, 6>::Zero();
+  F.template block<3, 3>(0, 0) = delta.inverse().Adj();
+  F.template block<3, 3>(0, 3) = Jr;
+  F.template block<3, 3>(3, 3) = Matrix3d::Identity();
+
+  const Matrix<DefaultScalar, 6, 6> expected_covariance = F * P_prior * F.transpose() + process_covariance;
+
+  auto embedded = estimate->GetDistribution()->GetEmbeddedDistribution();
+  ASSERT_NE(embedded, nullptr);
+  ASSERT_EQ(embedded->DomainSize(), 6u);
+  MatrixXd joint_covariance(6, 6);
+  embedded->ComputeCovariance(to_view(joint_covariance));
+  EXPECT_TRUE(IsCovarianceMatrix(joint_covariance));
+  for (Eigen::Index i = 0; i < 6; ++i) {
+    for (Eigen::Index j = 0; j < 6; ++j) {
+      EXPECT_NEAR(joint_covariance(i, j), expected_covariance(i, j), kTolerance);
+    }
+  }
+}
+
+TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictWithAlreadyConditionedPose) {
+  const auto t0 = TimePoint{};
+  const auto t1 = TimePoint{std::chrono::seconds(1)};
+
+  const auto pose0 = AddPoseVariable(context_, "pose", t0);
+  const auto vel0 = AddVelocityVariable(context_, "vel", t0);
+  const auto pose1 = AddPoseVariable(context_, "pose", t1);
+  const auto vel1 = AddVelocityVariable(context_, "vel", t1);
+
+  const SE2d prior_pose{SO2d{0.0}, Vector2d{1.0, 2.0}};
+  const Vector3d prior_vel{0.2, 0.0, 0.1};
+  const Matrix3d prior_pose_covariance = 0.1 * Matrix3d::Identity();
+  const Matrix3d prior_vel_covariance = 0.1 * Matrix3d::Identity();
+  AddPosePrior(context_, "prior_pose", pose0->Id(), prior_pose, prior_pose_covariance);
+  AddVelocityPrior(context_, "prior_vel", vel0->Id(), prior_vel, prior_vel_covariance);
+
+  // The pose already has its own process model, as with odometry.
+  const SE2d odometry_delta{SO2d{0.1}, Vector2d{0.5, 0.0}};
+  const Matrix3d odometry_covariance = 0.02 * Matrix3d::Identity();
+  EXPECT_TRUE(context_.dbn.Add(std::make_shared<SE2PoseKinematicConstraint>(
+      Identifier{"odometry", t1}, pose0->Id(), pose1->Id(), odometry_covariance, odometry_delta)));
+
+  // So the connector only adds the velocity random walk.
+  SE2KinematicStateConnector::Configuration connector_config;
+  connector_config.velocity_variable_name = "vel";
+  SE2KinematicStateConnector connector(std::make_shared<MockMiddleware>(), connector_config);
+  ASSERT_TRUE(connector.Execute(context_, ComputeBudget::Unlimited()));
+
+  auto ekf = MakeFilter({"pose", "vel"});
+  EXPECT_TRUE(ekf->Execute(context_, ComputeBudget::Unlimited()));
+
+  auto estimate = GetEstimate(context_);
+  ASSERT_NE(estimate, nullptr);
+  auto vars = estimate->GetVariables();
+  ASSERT_EQ(ranges::size(vars), 2u);
+  EXPECT_EQ(vars[0]->Id(), pose1->Id());
+  EXPECT_EQ(vars[1]->Id(), vel1->Id());
+
+  // Predict step expectations: pose from odometry, velocity from the random walk over 1 s, and no cross term.
+  const SE2d expected_pose = prior_pose * odometry_delta;
+  const Vector3d expected_vel = prior_vel;
+
+  const Matrix3d Ad = odometry_delta.inverse().Adj();
+  Matrix<DefaultScalar, 6, 6> expected_covariance = Matrix<DefaultScalar, 6, 6>::Zero();
+  expected_covariance.template block<3, 3>(0, 0) = Ad * prior_pose_covariance * Ad.transpose() + odometry_covariance;
+  expected_covariance.template block<3, 3>(3, 3) =
+      prior_vel_covariance + connector_config.velocity_covariance_per_second;
+
+  auto pose_distribution = GetMarginalDistribution(estimate, pose1->Id());
+  ASSERT_NE(pose_distribution, nullptr);
+  SE2d pose_mean;
+  pose_distribution->ComputeMean(to_view(pose_mean));
+  EXPECT_NEAR((pose_mean.inverse() * expected_pose).log().norm(), 0.0, kTolerance);
+
+  auto vel_distribution = GetMarginalDistribution(estimate, vel1->Id());
+  ASSERT_NE(vel_distribution, nullptr);
+  Vector3d vel_mean;
+  vel_distribution->ComputeMean(to_view(vel_mean));
+  EXPECT_NEAR((vel_mean - expected_vel).norm(), 0.0, kTolerance);
+
+  auto embedded = estimate->GetDistribution()->GetEmbeddedDistribution();
+  ASSERT_NE(embedded, nullptr);
+  ASSERT_EQ(embedded->DomainSize(), 6u);
+  MatrixXd joint_covariance(6, 6);
+  embedded->ComputeCovariance(to_view(joint_covariance));
+  EXPECT_TRUE(IsCovarianceMatrix(joint_covariance));
+  for (Eigen::Index i = 0; i < 6; ++i) {
+    for (Eigen::Index j = 0; j < 6; ++j) {
+      EXPECT_NEAR(joint_covariance(i, j), expected_covariance(i, j), kTolerance);
     }
   }
 }
