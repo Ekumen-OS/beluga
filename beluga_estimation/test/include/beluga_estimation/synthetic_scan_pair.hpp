@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef BELUGA_ESTIMATION_TEST_SYNTHETIC_SCAN_PAIR_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
-#define BELUGA_ESTIMATION_TEST_SYNTHETIC_SCAN_PAIR_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#ifndef BELUGA_ESTIMATION_SYNTHETIC_SCAN_PAIR_HPP
+#define BELUGA_ESTIMATION_SYNTHETIC_SCAN_PAIR_HPP
 
 #include <algorithm>
 #include <cmath>
@@ -147,4 +147,4 @@ SyntheticScanPair_<T> MakeSyntheticScanPair(
 
 }  // namespace beluga_estimation::testing
 
-#endif  // BELUGA_ESTIMATION_TEST_SYNTHETIC_SCAN_PAIR_HPP
+#endif  // BELUGA_ESTIMATION_SYNTHETIC_SCAN_PAIR_HPP

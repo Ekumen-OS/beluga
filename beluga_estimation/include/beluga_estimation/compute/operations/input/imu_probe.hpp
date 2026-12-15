@@ -380,20 +380,16 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
       const std::shared_ptr<const beluga_estimation::msg::Imu>& message,
       const std::optional<beluga_estimation::SE3d>& X_BS) {
     const auto timestamp = message->GetTimestamp();
+    // NOLINTBEGIN(readability-identifier-naming)
     // Gyroscope measurement: angular velocity of the sensor frame S in
     // the (fixed, distant) inertial reference frame I, expressed in the
     // sensor frame S.
-    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Mw_IS_S = message->GetAngularVelocity();
-    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Sww_IS_S = message->GetAngularVelocityCovariance();
 
-    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Vector3d Mw_IB_B;
-    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Matrix3d Sww_IB_B;
     if (X_BS) {
-      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto R_BS = X_BS->rotationMatrix();
       Mw_IB_B = R_BS * Mw_IS_S;
       Sww_IB_B = R_BS * Sww_IS_S * R_BS.transpose();
@@ -402,6 +398,7 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
       Mw_IB_B = Mw_IS_S;
       Sww_IB_B = Sww_IS_S;
     }
+    // NOLINTEND(readability-identifier-naming)
 
     // Create identifiers — variable name is shared across probes (sensor fusion),
     // constraint name is precomputed at construction from the configured names.
@@ -449,17 +446,14 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
       const std::shared_ptr<const beluga_estimation::msg::Imu>& message,
       const std::optional<beluga_estimation::SE3d>& X_BS) {
     const auto timestamp = message->GetTimestamp();
+    // NOLINTBEGIN(readability-identifier-naming)
     // Accelerometer measurement: linear acceleration of the sensor frame S in
     // a (local free-falling) inertial reference frame I, expressed in the
     // sensor frame S.
-    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Ma_IS_S = message->GetLinearAcceleration();
-    // NOLINTNEXTLINE(readability-identifier-naming)
     const auto Saa_IS_S = message->GetLinearAccelerationCovariance();
 
-    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Vector3d Ma_IB_B;
-    // NOLINTNEXTLINE(readability-identifier-naming)
     beluga_estimation::Matrix3d Saa_IB_B;
     if (X_BS) {
       // First order approximation of linear acceleration transformation,
@@ -472,21 +466,14 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
       // velocity (also expressed in the sensor frame S). The covariance is
       // propagated through the Jacobian of the centripetal acceleration term
       // with respect to angular velocity.
-      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto R_BS = X_BS->rotationMatrix();
-      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto p_BS = X_BS->translation();
-      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto Mw_IS_S = message->GetAngularVelocity();
-      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto Sww_IS_S = message->GetAngularVelocityCovariance();
-      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto p_SB = -R_BS.transpose() * p_BS;
       const auto w_cross = ToCrossProductMatrix(Mw_IS_S);
       const auto r_cross = ToCrossProductMatrix(p_SB);
-      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto Mca_IS_S = Mw_IS_S.cross(Mw_IS_S.cross(p_SB));
-      // NOLINTNEXTLINE(readability-identifier-naming)
       const auto Jw_ca_IS_S = r_cross * w_cross - 2 * w_cross * r_cross;
       Ma_IB_B = R_BS * (Ma_IS_S + Mca_IS_S);
       Saa_IB_B = R_BS * (Saa_IS_S + Jw_ca_IS_S * Sww_IS_S * Jw_ca_IS_S.transpose()) * R_BS.transpose();
@@ -495,6 +482,7 @@ class IMUProbe_ : public beluga_estimation::BayesianOperation_<T> {
       Ma_IB_B = Ma_IS_S;
       Saa_IB_B = Saa_IS_S;
     }
+    // NOLINTEND(readability-identifier-naming)
 
     // Create identifiers — variable name is shared across probes (sensor fusion),
     // constraint name is precomputed at construction from the configured names.

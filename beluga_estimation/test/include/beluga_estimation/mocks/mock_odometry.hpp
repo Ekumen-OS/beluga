@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef BELUGA_ESTIMATION_TEST_MOCKS_MOCK_ODOMETRY_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
-#define BELUGA_ESTIMATION_TEST_MOCKS_MOCK_ODOMETRY_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#ifndef BELUGA_ESTIMATION_MOCKS_MOCK_ODOMETRY_HPP
+#define BELUGA_ESTIMATION_MOCKS_MOCK_ODOMETRY_HPP
 
 /**
  * @file
@@ -172,4 +172,4 @@ class MockOdometry : public beluga_estimation::msg::Odometry {
 
 }  // namespace beluga_estimation
 
-#endif  // BELUGA_ESTIMATION_TEST_MOCKS_MOCK_ODOMETRY_HPP
+#endif  // BELUGA_ESTIMATION_MOCKS_MOCK_ODOMETRY_HPP

@@ -12,7 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include <cassert>
 #include <optional>
 #include <vector>
 
@@ -24,43 +23,41 @@ namespace {
 
 using beluga_estimation::contiguous_slice;
 
+// NOLINTBEGIN(bugprone-unchecked-optional-access)
+
 // --- contiguous_slice factories ---
 
 TEST(ContiguousSlice, SpanCreatesBoundedSlice) {
   auto slice = contiguous_slice::Span(5, 3);
-  ASSERT_TRUE(slice.start);
-  ASSERT_TRUE(slice.end);
-  assert(slice.start.has_value());
-  assert(slice.end.has_value());
-  EXPECT_EQ(slice.start.value(), 5);
-  EXPECT_EQ(slice.end.value(), 8);
+  ASSERT_TRUE(slice.start.has_value());
+  ASSERT_TRUE(slice.end.has_value());
+  ASSERT_EQ(slice.start.value(), 5);
+  ASSERT_EQ(slice.end.value(), 8);
 }
 
 TEST(ContiguousSlice, FromCreatesOpenEndedSlice) {
   auto slice = contiguous_slice::From(5);
-  ASSERT_TRUE(slice.start);
+  ASSERT_TRUE(slice.start.has_value());
   ASSERT_FALSE(slice.end.has_value());
-  assert(slice.start.has_value());
-  EXPECT_EQ(slice.start.value(), 5);
+  ASSERT_EQ(slice.start.value(), 5);
 }
 
 TEST(ContiguousSlice, UntilCreatesOpenEndedSlice) {
   auto slice = contiguous_slice::Until(5);
   ASSERT_FALSE(slice.start.has_value());
-  ASSERT_TRUE(slice.end);
-  assert(slice.end.has_value());
-  EXPECT_EQ(slice.end.value(), 5);
+  ASSERT_TRUE(slice.end.has_value());
+  ASSERT_EQ(slice.end.value(), 5);
 }
 
 TEST(ContiguousSlice, AggregateConstruction) {
   auto slice = contiguous_slice{5, 8};
-  ASSERT_TRUE(slice.start);
-  ASSERT_TRUE(slice.end);
-  assert(slice.start.has_value());
-  assert(slice.end.has_value());
-  EXPECT_EQ(slice.start.value(), 5);
-  EXPECT_EQ(slice.end.value(), 8);
+  ASSERT_TRUE(slice.start.has_value());
+  ASSERT_TRUE(slice.end.has_value());
+  ASSERT_EQ(slice.start.value(), 5);
+  ASSERT_EQ(slice.end.value(), 8);
 }
+
+// NOLINTEND(bugprone-unchecked-optional-access)
 
 // --- disjoint: bounded slices ---
 
