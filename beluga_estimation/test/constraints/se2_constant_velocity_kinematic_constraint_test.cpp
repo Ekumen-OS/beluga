@@ -62,6 +62,18 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, Variables) {
   EXPECT_EQ(constraint.ConditioningVariables()[1].name, "vel_i");
 }
 
+TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, ConstructorRejectsInvalidProcessNoise) {
+  const TimePoint t0{};
+  const TimePoint t1 = t0 + std::chrono::seconds(1);
+
+  // A zero matrix is not positive definite: the constructor must throw, not abort in an assertion.
+  EXPECT_THROW(
+      (SE2ConstantVelocityKinematicConstraint_<TypeParam>(
+          Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
+          Identifier{"vel_j", t1}, Matrix6<TypeParam>::Zero())),
+      std::runtime_error);
+}
+
 TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, LogLikelihoodPeakAtExpected) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
