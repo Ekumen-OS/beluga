@@ -15,14 +15,24 @@
 
   <buildtool_depend>cmake</buildtool_depend>
 
-  <depend>eigen</depend>
-  <depend>fmt</depend>
-  <depend>libceres-dev</depend>
-  <depend>libhdf5-dev</depend>
-  <depend>libnanoflann-dev</depend>
-  <depend>range-v3</depend>
+  <build_depend>eigen</build_depend>
+  <build_depend>fmt</build_depend>
+  <build_depend>libceres-dev</build_depend>
+  <build_depend>libhdf5-dev</build_depend>
+  <build_depend>libnanoflann-dev</build_depend>
+  <build_depend>range-v3</build_depend>
+  <build_depend>tbb</build_depend>
+
   <depend>sophus</depend>
-  <depend>tbb</depend>
+
+  <exec_depend>libceres</exec_depend>
+  <exec_depend>libtbb</exec_depend> <!-- waiting for https://github.com/ros/rosdistro/pull/56061 -->
+
+  <build_export_depend>eigen</build_export_depend>
+  <build_export_depend>libhdf5-dev</build_export_depend>
+  <build_export_depend>libnanoflann-dev</build_export_depend>
+  <build_export_depend>range-v3</build_export_depend>
+  <build_export_depend>tbb</build_export_depend>
 
   <test_depend>clang-format</test_depend>
   <test_depend>clang-tidy</test_depend>

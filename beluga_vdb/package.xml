@@ -15,14 +15,23 @@
 
   <buildtool_depend>cmake</buildtool_depend>
 
+  <build_depend>eigen</build_depend>
+  <build_depend>libboost-iostreams-dev</build_depend>
+  <build_depend>libboost-thread-dev</build_depend>
+  <build_depend>libopenvdb-dev</build_depend>
+  <build_depend>range-v3</build_depend>
+  <build_depend>tbb</build_depend>
+
   <depend>beluga</depend>
-  <depend>eigen</depend>
-  <depend>libboost-iostreams-dev</depend>
-  <depend>libboost-thread-dev</depend>
-  <depend>libopenvdb-dev</depend>
-  <depend>range-v3</depend>
   <depend>sophus</depend>
-  <depend>tbb</depend>
+
+  <exec_depend>libboost-iostreams</exec_depend>
+  <exec_depend>libboost-thread</exec_depend>
+  <exec_depend>libopenvdb</exec_depend>
+
+  <build_export_depend>eigen</build_export_depend>
+  <build_export_depend>libopenvdb-dev</build_export_depend>
+  <build_export_depend>range-v3</build_export_depend>
 
   <test_depend>clang-format</test_depend>
   <test_depend>clang-tidy</test_depend>
