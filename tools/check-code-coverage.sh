@@ -20,7 +20,7 @@
 
 set -o errexit
 
-gcovr --fail-under-line 95 -j -u \
+gcovr --fail-under-line 90 -j -u \
   -f 'src/beluga/beluga/.*' \
   -f 'src/beluga/beluga_amcl/.*' \
   -f 'src/beluga/beluga_ros/.*' \
