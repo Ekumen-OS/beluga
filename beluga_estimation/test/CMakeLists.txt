@@ -54,6 +54,7 @@ target_include_directories(
   mocks INTERFACE "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
                   "$<INSTALL_INTERFACE:include/${PROJECT_NAME}>")
 target_link_libraries(mocks INTERFACE GTest::gmock)
+add_subdirectory(benchmarks)
 add_subdirectory(common)
 add_subdirectory(compute)
 add_subdirectory(constraints)

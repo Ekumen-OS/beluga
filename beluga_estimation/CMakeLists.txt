@@ -47,6 +47,22 @@ FetchContent_Declare(
   SYSTEM)
 FetchContent_MakeAvailable(kokkos_mdspan)
 
+# immer is header-only and a strictly private dependency of the library, so
+# only its sources are fetched. Its own CMake project (tests, examples,
+# install rules) is deliberately not added.
+# Pinned to v0.9.1, the first release that silences GCC -Warray-bounds false
+# positives in immer's nodes (arximboldi/immer#307); older versions need
+# -Wno-array-bounds. There is no rosdep key for libimmer-dev, so it is fetched
+# rather than taken from the system.
+FetchContent_Declare(
+  immer
+  GIT_REPOSITORY https://github.com/arximboldi/immer.git
+  GIT_TAG 160f0d7025321e5dc1fc3f0b7742ca7621d43981 # v0.9.1
+  SOURCE_SUBDIR do_not_add_subdirectory)
+FetchContent_MakeAvailable(immer)
+add_library(immer INTERFACE)
+target_include_directories(immer SYSTEM INTERFACE "${immer_SOURCE_DIR}")
+
 add_library(${PROJECT_NAME})
 set_target_properties(${PROJECT_NAME} PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_sources(
@@ -68,7 +84,8 @@ target_link_libraries(
          range-v3::range-v3
          tl::expected
          fmt::fmt
-  PRIVATE $<BUILD_INTERFACE:concurrentqueue::concurrentqueue>)
+  PRIVATE $<BUILD_INTERFACE:concurrentqueue::concurrentqueue>
+          $<BUILD_INTERFACE:immer>)
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   target_compile_options(
