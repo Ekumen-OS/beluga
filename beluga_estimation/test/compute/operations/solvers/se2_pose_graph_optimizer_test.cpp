@@ -43,7 +43,8 @@
 #include <beluga_estimation/variables/se2_variable.hpp>
 
 namespace {
-using namespace beluga_estimation;
+using namespace beluga_estimation;  // NOLINT(google-build-using-namespace)
+// NOLINTBEGIN(bugprone-unchecked-optional-access)  // ASSERT_TRUE verifies optional access in each test.
 
 Identifier PoseId(int index) {
   return {"pose", TimePoint{} + std::chrono::seconds(index)};
@@ -81,7 +82,7 @@ std::shared_ptr<const OnManifoldEstimate> Estimate(Context& context) {
 }
 
 SE2d EstimatedPose(const OnManifoldEstimate& estimate, int index) {
-  SE2Variable variable(PoseId(index));
+  const SE2Variable variable(PoseId(index));
   auto distribution = variable.GetDistribution(estimate);
   EXPECT_NE(distribution, nullptr);
   SE2d pose;
@@ -817,4 +818,5 @@ TEST(SE2PoseGraphOptimizerTest, FalseLoopReducesSameGraphObjectiveButWorsensTraj
   EXPECT_GT(TranslationRmse(*optimized, fixture.truth), baseline_error);
 }
 
+// NOLINTEND(bugprone-unchecked-optional-access)
 }  // namespace

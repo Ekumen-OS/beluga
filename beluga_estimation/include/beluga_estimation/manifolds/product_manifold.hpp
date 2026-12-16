@@ -169,8 +169,11 @@ class ProductManifold_ : public Manifold_<T> {
     std::size_t sub_offset = 0;
     for (const auto& block : block_slices.value()) {
       const std::size_t ambient_size = block.ambient_slice.end.value_or(0) - block.ambient_slice.start.value_or(0);
-      auto dst = full_ambient.subspan(block.ambient_slice.start.value_or(0), ambient_size);
-      auto src = sub_ambient.subspan(sub_offset, ambient_size);
+      auto dst = full_ambient.subspan(
+          static_cast<std::ptrdiff_t>(block.ambient_slice.start.value_or(0)),
+          static_cast<std::ptrdiff_t>(ambient_size));
+      auto src =
+          sub_ambient.subspan(static_cast<std::ptrdiff_t>(sub_offset), static_cast<std::ptrdiff_t>(ambient_size));
       std::copy(src.begin(), src.end(), dst.begin());
       sub_offset += ambient_size;
     }
@@ -193,8 +196,11 @@ class ProductManifold_ : public Manifold_<T> {
     std::size_t sub_offset = 0;
     for (const auto& block : block_slices.value()) {
       const std::size_t ambient_size = block.ambient_slice.end.value_or(0) - block.ambient_slice.start.value_or(0);
-      auto dst = sub_ambient.subspan(sub_offset, ambient_size);
-      auto src = full_ambient.subspan(block.ambient_slice.start.value_or(0), ambient_size);
+      auto dst =
+          sub_ambient.subspan(static_cast<std::ptrdiff_t>(sub_offset), static_cast<std::ptrdiff_t>(ambient_size));
+      auto src = full_ambient.subspan(
+          static_cast<std::ptrdiff_t>(block.ambient_slice.start.value_or(0)),
+          static_cast<std::ptrdiff_t>(ambient_size));
       std::copy(src.begin(), src.end(), dst.begin());
       sub_offset += ambient_size;
     }
@@ -606,8 +612,9 @@ class ProductManifold_ : public Manifold_<T> {
         const std::size_t tangent_offset = block.tangent_offset + k * tangent_size;
 
         block.manifold->Plus(
-            lhs.subspan(ambient_offset, ambient_size), rhs.subspan(tangent_offset, tangent_size),
-            result.subspan(ambient_offset, ambient_size),
+            lhs.subspan(static_cast<std::ptrdiff_t>(ambient_offset), static_cast<std::ptrdiff_t>(ambient_size)),
+            rhs.subspan(static_cast<std::ptrdiff_t>(tangent_offset), static_cast<std::ptrdiff_t>(tangent_size)),
+            result.subspan(static_cast<std::ptrdiff_t>(ambient_offset), static_cast<std::ptrdiff_t>(ambient_size)),
             GetJacobianBlock(jacobian, ambient_offset, tangent_offset, ambient_size, tangent_size), std::nullopt);
       }
     }
@@ -638,8 +645,9 @@ class ProductManifold_ : public Manifold_<T> {
         const std::size_t tangent_off = block.tangent_offset + k * tangent_size;
 
         block.manifold->Minus(
-            lhs.subspan(ambient_off, ambient_size), rhs.subspan(ambient_off, ambient_size),
-            result.subspan(tangent_off, tangent_size),
+            lhs.subspan(static_cast<std::ptrdiff_t>(ambient_off), static_cast<std::ptrdiff_t>(ambient_size)),
+            rhs.subspan(static_cast<std::ptrdiff_t>(ambient_off), static_cast<std::ptrdiff_t>(ambient_size)),
+            result.subspan(static_cast<std::ptrdiff_t>(tangent_off), static_cast<std::ptrdiff_t>(tangent_size)),
             GetJacobianBlock(jacobian, tangent_off, ambient_off, tangent_size, ambient_size), std::nullopt);
       }
     }

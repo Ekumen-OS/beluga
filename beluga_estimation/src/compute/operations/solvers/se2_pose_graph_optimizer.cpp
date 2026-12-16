@@ -84,7 +84,8 @@ std::string GraphIdentity(const Graph& graph) {
          << factor.factor.measurement.params().transpose() << ' ' << factor.factor.whitening << '\n';
   }
   std::uint64_t hash = 14695981039346656037ULL;
-  for (const unsigned char byte : data.str()) {
+  for (const char character : data.str()) {
+    const auto byte = static_cast<unsigned char>(character);
     hash ^= byte;
     hash *= 1099511628211ULL;
   }
@@ -163,7 +164,8 @@ Result_<Graph> Snapshot(
       continue;
     }
     if (const auto relative = std::dynamic_pointer_cast<const SE2NormalPoseConstraint>(constraint)) {
-      if (typeid(*constraint) != typeid(SE2NormalPoseConstraint)) {
+      const auto* const raw_constraint = constraint.get();
+      if (typeid(*raw_constraint) != typeid(SE2NormalPoseConstraint)) {
         return Err("unsupported relative factor subtype incident on selected pose graph");
       }
       const auto source = indices.find(relative->ConditioningVariables()[0]);
@@ -184,7 +186,8 @@ Result_<Graph> Snapshot(
       }
       graph.relative.push_back({constraint->Id(), {source->second, target->second, measurement, *whitening}});
     } else if (const auto prior = std::dynamic_pointer_cast<const SE2NormalPosePriorConstraint>(constraint)) {
-      if (typeid(*constraint) != typeid(SE2NormalPosePriorConstraint)) {
+      const auto* const raw_constraint = constraint.get();
+      if (typeid(*raw_constraint) != typeid(SE2NormalPosePriorConstraint)) {
         return Err("unsupported prior factor subtype incident on selected pose graph");
       }
       const auto target = indices.find(prior->DependentVariables()[0]);
