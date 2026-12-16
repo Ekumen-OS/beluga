@@ -54,7 +54,7 @@
     <link rel="search" title="Search" href="../../../../../../../search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-    <meta name="docbuild:last-update" content="&#39;Tue Dec 1 15:59:44 2026 -0300, 7e4e0d2&#39;"/>
+    <meta name="docbuild:last-update" content="&#39;Wed Dec 16 16:21:27 2026 +0100, fa7cbd4&#39;"/>
   </head>
   
   
@@ -857,10 +857,10 @@ Sophus::SE3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" hr
 <tr class="memitem:a283a211c0e9ec8ad0a71140d11b96b94"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacebeluga.html#a283a211c0e9ec8ad0a71140d11b96b94">cluster_based_estimate</a> (States &amp;&amp;states, Weights &amp;&amp;weights, <a class="el" href="structbeluga_1_1ParticleClusterizerParam.html">ParticleClusterizerParam</a> parameters={})</td></tr>
 <tr class="memdesc:a283a211c0e9ec8ad0a71140d11b96b94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes a cluster-based estimate from a particle set.  <a href="namespacebeluga.html#a283a211c0e9ec8ad0a71140d11b96b94">More...</a><br /></td></tr>
 <tr class="separator:a283a211c0e9ec8ad0a71140d11b96b94"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3514fb728a6d09abf3ee1be194fb1394"><td class="memTemplParams" colspan="2">template&lt;class Range , class DistanceFunction , class NeighborsFunction &gt; </td></tr>
-<tr class="memitem:a3514fb728a6d09abf3ee1be194fb1394"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacebeluga.html#a3514fb728a6d09abf3ee1be194fb1394">nearest_obstacle_distance_map</a> (Range &amp;&amp;obstacle_mask, DistanceFunction &amp;&amp;distance_function, NeighborsFunction &amp;&amp;neighbors_function, std::invoke_result_t&lt; DistanceFunction, std::size_t, std::size_t &gt; max_distance_value)</td></tr>
-<tr class="memdesc:a3514fb728a6d09abf3ee1be194fb1394"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a map where the value of each cell is the distance to the nearest obstacle.  <a href="namespacebeluga.html#a3514fb728a6d09abf3ee1be194fb1394">More...</a><br /></td></tr>
-<tr class="separator:a3514fb728a6d09abf3ee1be194fb1394"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5c3481c090dd0ea015d469a9197e7462"><td class="memTemplParams" colspan="2">template&lt;class Range &gt; </td></tr>
+<tr class="memitem:a5c3481c090dd0ea015d469a9197e7462"><td class="memTemplItemLeft" align="right" valign="top">std::vector&lt; float &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacebeluga.html#a5c3481c090dd0ea015d469a9197e7462">squared_distance_transform</a> (Range &amp;&amp;obstacle_mask, std::size_t width, std::size_t height)</td></tr>
+<tr class="memdesc:a5c3481c090dd0ea015d469a9197e7462"><td class="mdescLeft">&#160;</td><td class="mdescRight">Squared Euclidean distance from each cell to the nearest obstacle, in cell units.  <a href="namespacebeluga.html#a5c3481c090dd0ea015d469a9197e7462">More...</a><br /></td></tr>
+<tr class="separator:a5c3481c090dd0ea015d469a9197e7462"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a879996e3d483a908a7d5f706ac303b88"><td class="memTemplParams" colspan="2">template&lt;class Range , std::enable_if_t&lt;!is_particle_range_v&lt; Range &gt;, int &gt;  = 0&gt; </td></tr>
 <tr class="memitem:a879996e3d483a908a7d5f706ac303b88"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacebeluga.html#a879996e3d483a908a7d5f706ac303b88">effective_sample_size</a> (Range &amp;&amp;range)</td></tr>
 <tr class="memdesc:a879996e3d483a908a7d5f706ac303b88"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate the ESS of a given a range of weights.  <a href="namespacebeluga.html#a879996e3d483a908a7d5f706ac303b88">More...</a><br /></td></tr>
@@ -1462,69 +1462,6 @@ Z is the upper standard normal quantile for P, where P is the probability that t
 
 </div>
 </div>
-<a id="a3514fb728a6d09abf3ee1be194fb1394"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3514fb728a6d09abf3ee1be194fb1394">&#9670;&nbsp;</a></span>nearest_obstacle_distance_map()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;class Range , class DistanceFunction , class NeighborsFunction &gt; </div>
-      <table class="memname">
-        <tr>
-          <td class="memname">auto beluga::nearest_obstacle_distance_map </td>
-          <td>(</td>
-          <td class="paramtype">Range &amp;&amp;&#160;</td>
-          <td class="paramname"><em>obstacle_mask</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">DistanceFunction &amp;&amp;&#160;</td>
-          <td class="paramname"><em>distance_function</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">NeighborsFunction &amp;&amp;&#160;</td>
-          <td class="paramname"><em>neighbors_function</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">std::invoke_result_t&lt; DistanceFunction, std::size_t, std::size_t &gt;&#160;</td>
-          <td class="paramname"><em>max_distance_value</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Returns a map where the value of each cell is the distance to the nearest obstacle. </p>
-<p>The algorithm uses O(N) time and memory, where <code>N=ranges::size(obstacle_map)</code>.</p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">Range</td><td>A <a href="https://en.cppreference.com/w/cpp/ranges/sized_range">sized range</a>. Its value type must be bool. </td></tr>
-    <tr><td class="paramname">DistanceFunction</td><td>A callable type, its prototype must be (std::size_t, std::size_t) -&gt; DistanceType. DistanceType must be an scalar type. </td></tr>
-    <tr><td class="paramname">NeighborsFunction</td><td>A callabe type, its prototype must be (std::size_t) -&gt; NeighborsT, where NeighborsT is a <a href="https://en.cppreference.com/w/cpp/ranges/range">Range</a> with value type std::size_t. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">obstacle_mask</td><td>A mask that represents obstacles in an environment. If the value of a cell is True, the cell has an obstacle. </td></tr>
-    <tr><td class="paramname">distance_function</td><td>Given the indexes of two cells in the map i and j, obstacle_map(i, j) must return the distance between the two cells. </td></tr>
-    <tr><td class="paramname">neighbors_function</td><td>Given the index i of one cell in the map, neighbors_function(i) returns the cell indexes of neighbor cells in the obstacle map. </td></tr>
-    <tr><td class="paramname">max_distance_value</td><td>The maximum distance anywhere in the map. Values over this will be truncated to this value. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>A map where each cell value is the distance to the nearest object. </dd></dl>
-
-</div>
-</div>
 <a id="ac1c2126fbec7a8720dc2ea5d06c60dd0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac1c2126fbec7a8720dc2ea5d06c60dd0">&#9670;&nbsp;</a></span>operator&lt;&lt;()</h2>
 
@@ -1555,6 +1492,60 @@ template&lt;typename T , std::size_t N, CircularArrayFeatureFlags F&gt; </div>
 
 <p>Convenient stream operator overload to push a <code>value</code> to a circular <code>array</code>. </p>
 <p>Functionally equivalent to a push_back() (or push_front() if the layout reversal feature is enabled). </p>
+
+</div>
+</div>
+<a id="a5c3481c090dd0ea015d469a9197e7462"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5c3481c090dd0ea015d469a9197e7462">&#9670;&nbsp;</a></span>squared_distance_transform()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class Range &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;float&gt; beluga::squared_distance_transform </td>
+          <td>(</td>
+          <td class="paramtype">Range &amp;&amp;&#160;</td>
+          <td class="paramname"><em>obstacle_mask</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t&#160;</td>
+          <td class="paramname"><em>width</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t&#160;</td>
+          <td class="paramname"><em>height</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Squared Euclidean distance from each cell to the nearest obstacle, in cell units. </p>
+<p>Exact distance transform by Felzenszwalb and Huttenlocher, linear in the number of cells.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Range</td><td>A <a href="https://en.cppreference.com/w/cpp/ranges/sized_range">sized range</a>. Its value type must be bool. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">obstacle_mask</td><td>A row-major mask of <code>width * height</code> cells, true where the cell has an obstacle. </td></tr>
+    <tr><td class="paramname">width</td><td>Number of columns in the grid. </td></tr>
+    <tr><td class="paramname">height</td><td>Number of rows in the grid. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A map with the squared distance for each cell. If there are no obstacles, all values are larger than any squared distance in the grid. </dd></dl>
 
 </div>
 </div>
@@ -1849,7 +1840,7 @@ By Ekumen Research
   
   <div class="footer-item">
     <p class="last-updated">
-  Last updated on &#39;Tue Dec 1 15:59:44 2026 -0300, 7e4e0d2&#39;.
+  Last updated on &#39;Wed Dec 16 16:21:27 2026 +0100, fa7cbd4&#39;.
   <br/>
 </p>
   </div>

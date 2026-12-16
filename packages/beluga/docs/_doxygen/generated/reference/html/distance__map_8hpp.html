@@ -54,7 +54,7 @@
     <link rel="search" title="Search" href="../../../../../../../search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-    <meta name="docbuild:last-update" content="&#39;Tue Dec 1 15:59:44 2026 -0300, 7e4e0d2&#39;"/>
+    <meta name="docbuild:last-update" content="&#39;Wed Dec 16 16:21:27 2026 +0100, fa7cbd4&#39;"/>
   </head>
   
   
@@ -444,15 +444,15 @@ $(function() {
 
 <p>Implementation of algorithm to calculate distance from obstacles.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &lt;queue&gt;</code><br />
+<div class="textblock"><code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
+<code>#include &lt;limits&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
-<code>#include &lt;range/v3/range/access.hpp&gt;</code><br />
-<code>#include &lt;range/v3/range/primitives.hpp&gt;</code><br />
 <code>#include &lt;range/v3/view/enumerate.hpp&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for distance_map.hpp:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="distance__map_8hpp__incl.svg" width="100%" height="417"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="distance__map_8hpp__incl.svg" width="604" height="156"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe>
 </div>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -472,10 +472,10 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a3514fb728a6d09abf3ee1be194fb1394"><td class="memTemplParams" colspan="2">template&lt;class Range , class DistanceFunction , class NeighborsFunction &gt; </td></tr>
-<tr class="memitem:a3514fb728a6d09abf3ee1be194fb1394"><td class="memTemplItemLeft" align="right" valign="top">auto&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacebeluga.html#a3514fb728a6d09abf3ee1be194fb1394">beluga::nearest_obstacle_distance_map</a> (Range &amp;&amp;obstacle_mask, DistanceFunction &amp;&amp;distance_function, NeighborsFunction &amp;&amp;neighbors_function, std::invoke_result_t&lt; DistanceFunction, std::size_t, std::size_t &gt; max_distance_value)</td></tr>
-<tr class="memdesc:a3514fb728a6d09abf3ee1be194fb1394"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a map where the value of each cell is the distance to the nearest obstacle.  <a href="namespacebeluga.html#a3514fb728a6d09abf3ee1be194fb1394">More...</a><br /></td></tr>
-<tr class="separator:a3514fb728a6d09abf3ee1be194fb1394"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5c3481c090dd0ea015d469a9197e7462"><td class="memTemplParams" colspan="2">template&lt;class Range &gt; </td></tr>
+<tr class="memitem:a5c3481c090dd0ea015d469a9197e7462"><td class="memTemplItemLeft" align="right" valign="top">std::vector&lt; float &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacebeluga.html#a5c3481c090dd0ea015d469a9197e7462">beluga::squared_distance_transform</a> (Range &amp;&amp;obstacle_mask, std::size_t width, std::size_t height)</td></tr>
+<tr class="memdesc:a5c3481c090dd0ea015d469a9197e7462"><td class="mdescLeft">&#160;</td><td class="mdescRight">Squared Euclidean distance from each cell to the nearest obstacle, in cell units.  <a href="namespacebeluga.html#a5c3481c090dd0ea015d469a9197e7462">More...</a><br /></td></tr>
+<tr class="separator:a5c3481c090dd0ea015d469a9197e7462"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implementation of algorithm to calculate distance from obstacles. </p>
@@ -535,7 +535,7 @@ By Ekumen Research
   
   <div class="footer-item">
     <p class="last-updated">
-  Last updated on &#39;Tue Dec 1 15:59:44 2026 -0300, 7e4e0d2&#39;.
+  Last updated on &#39;Wed Dec 16 16:21:27 2026 +0100, fa7cbd4&#39;.
   <br/>
 </p>
   </div>
