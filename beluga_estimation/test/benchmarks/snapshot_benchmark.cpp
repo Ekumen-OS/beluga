@@ -187,7 +187,7 @@ struct ImmerContainers {
     variables = variables.erase(ids.variable);
   }
 
-  const PayloadPtr* FindVariable(const Identifier& id) const { return variables.find(id); }
+  [[nodiscard]] const PayloadPtr* FindVariable(const Identifier& id) const { return variables.find(id); }
 };
 
 template <typename Containers>
@@ -212,7 +212,7 @@ constexpr int kTicksPerIteration = 100;
 template <typename Containers, void (Containers::*Insert)(int, int)>
 void TickInsert(benchmark::State& state) {
   const auto size = static_cast<int>(state.range(0));
-  Containers live = MakeContainers<Containers>(size);
+  auto live = MakeContainers<Containers>(size);
   for (auto _ : state) {
     (live.*Insert)(size, kTicksPerIteration);
     benchmark::ClobberMemory();
