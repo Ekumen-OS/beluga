@@ -12,10 +12,12 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_EXPERIMENTAL_POINT_TO_LINE_SCAN_MATCHER_HPP
+#define BELUGA_ESTIMATION_EXPERIMENTAL_POINT_TO_LINE_SCAN_MATCHER_HPP
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -29,7 +31,7 @@
 namespace beluga_estimation::experimental {
 
 /// @brief Cause of a point-to-line optimizer termination.
-enum class PointToLineTermination {
+enum class PointToLineTermination : std::uint8_t {
   kEmptyScan,
   kPointLimit,
   kInvalidCoordinates,
@@ -43,10 +45,11 @@ enum class PointToLineTermination {
 };
 
 /// @brief Per-target-point final association status.
-enum class PointToLineAssociation { kOutsideDistanceGate, kInvalidNormal, kUsed };
+enum class PointToLineAssociation : std::uint8_t { kOutsideDistanceGate, kInvalidNormal, kUsed };
 
 /// @brief Final association evidence, in target input order.
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 struct PointToLineCorrespondence_ {
   PointToLineAssociation status{PointToLineAssociation::kOutsideDistanceGate};  ///< Use in the objective.
   std::optional<std::size_t> reference_index;  ///< Nearest reference index inside the distance gate.
@@ -58,6 +61,7 @@ struct PointToLineCorrespondence_ {
 
 /// @brief Local scan-only geometry at the returned transform.
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 struct PointToLineGeometry_ {
   Matrix3<T> normal_matrix;            ///< Sum of weighted J^T J in the right tangent [m, m, rad].
   Vector3<T> eigenvalues;              ///< Ascending eigenvalues after scaling yaw by the configured length.
@@ -73,6 +77,7 @@ struct PointToLineGeometry_ {
 
 /// @brief Match result plus point-to-line diagnostics. Missing evidence is left unset.
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 struct PointToLineScanMatch_ {
   PlanarScanMatchResult_<T> match;  ///< Shared result independent of the concrete scan representation.
   PointToLineTermination termination{PointToLineTermination::kEmptyScan};  ///< Optimizer stop reason.
@@ -84,6 +89,7 @@ struct PointToLineScanMatch_ {
 
 /// @brief Configuration in meters/radians.
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 struct PointToLineScanMatcherConfiguration_ {
   std::size_t max_iterations{40};                  ///< Maximum SE(2) updates.
   std::size_t max_points{4096};                    ///< Per-scan input limit, bounding quadratic searches.
@@ -111,6 +117,7 @@ struct PointToLineScanMatcherConfiguration_ {
  * reference and M target points. Workspace is local to each call.
  */
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 class PointToLineScanMatcher_ final : public PlanarScanMatcher_<T> {
   using Outcome = PlanarScanMatchOutcome;
   using View = PlanarScanView<T>;
@@ -140,12 +147,12 @@ class PointToLineScanMatcher_ final : public PlanarScanMatcher_<T> {
   }
 
   /// @copydoc PlanarScanMatcher_::Match
-  Result Match(View reference, View target, const SE2<T>& guess) const override {
+  [[nodiscard]] Result Match(View reference, View target, const SE2<T>& guess) const override {
     return Run(reference, target, guess, false).match;
   }
 
   /// @brief Return the shared result and final evidence, including per-target-point associations.
-  DetailedResult MatchWithDiagnostics(View reference, View target, const SE2<T>& guess) const {
+  [[nodiscard]] DetailedResult MatchWithDiagnostics(View reference, View target, const SE2<T>& guess) const {
     return Run(reference, target, guess, true);
   }
 
@@ -161,7 +168,8 @@ class PointToLineScanMatcher_ final : public PlanarScanMatcher_<T> {
     bool finite{true};
   };
 
-  DetailedResult Run(View reference, View target, const SE2<T>& guess, bool record_correspondences) const {
+  [[nodiscard]] DetailedResult Run(View reference, View target, const SE2<T>& guess, bool record_correspondences)
+      const {
     DetailedResult result;
     if (reference.empty() || target.empty()) {
       return result;
@@ -330,7 +338,7 @@ class PointToLineScanMatcher_ final : public PlanarScanMatcher_<T> {
       std::vector<PointToLineCorrespondence_<T>>& correspondences) const {
     Linearization objective;
     std::fill(used_reference.begin(), used_reference.end(), false);
-    const auto target_R_reference = pose.so2().inverse();
+    const auto target_r_reference = pose.so2().inverse();
     const T distance_gate_squared = config_.max_correspondence_distance * config_.max_correspondence_distance;
     const auto reference_size = static_cast<std::size_t>(reference.size());
     const auto target_size = static_cast<std::size_t>(target.size());
@@ -371,7 +379,7 @@ class PointToLineScanMatcher_ final : public PlanarScanMatcher_<T> {
       const T residual = normal.dot(transformed - reference[nearest]);
       const T magnitude = std::abs(residual);
       const T weight = magnitude > config_.huber_scale_m ? config_.huber_scale_m / magnitude : T{1};
-      const Vector2<T> local_normal = target_R_reference * normal;
+      const Vector2<T> local_normal = target_r_reference * normal;
       const Vector3<T> jacobian(
           local_normal.x(), local_normal.y(), -local_normal.x() * point.y() + local_normal.y() * point.x());
       objective.normal_matrix.noalias() += weight * jacobian * jacobian.transpose();
@@ -395,7 +403,7 @@ class PointToLineScanMatcher_ final : public PlanarScanMatcher_<T> {
     return objective;
   }
 
-  std::vector<Vector2<T>> Normals(View reference) const {
+  [[nodiscard]] std::vector<Vector2<T>> Normals(View reference) const {
     std::vector<Vector2<T>> normals(reference.size(), Vector2<T>::Zero());
     std::vector<std::pair<T, std::size_t>> neighbors(reference.size());
     const auto reference_size = static_cast<std::size_t>(reference.size());
@@ -416,7 +424,7 @@ class PointToLineScanMatcher_ final : public PlanarScanMatcher_<T> {
         const Vector2<T> centered = reference[neighbors[k].second] - mean;
         covariance.noalias() += centered * centered.transpose();
       }
-      Eigen::SelfAdjointEigenSolver<Matrix2<T>> eigen(covariance);
+      const Eigen::SelfAdjointEigenSolver<Matrix2<T>> eigen(covariance);
       if (eigen.info() == Eigen::Success && eigen.eigenvalues()(1) > T{1e-10} &&
           eigen.eigenvalues()(0) <= config_.max_line_eigenvalue_ratio * eigen.eigenvalues()(1)) {
         normals[index] = eigen.eigenvectors().col(0);
@@ -431,3 +439,5 @@ using PointToLineScanMatcherConfiguration = PointToLineScanMatcherConfiguration_
 using PointToLineScanMatcher = PointToLineScanMatcher_<DefaultScalar>;
 
 }  // namespace beluga_estimation::experimental
+
+#endif  // BELUGA_ESTIMATION_EXPERIMENTAL_POINT_TO_LINE_SCAN_MATCHER_HPP

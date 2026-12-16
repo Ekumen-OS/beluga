@@ -22,10 +22,13 @@
 namespace {
 
 void PointToLineMatch(benchmark::State& state) {
-  using namespace beluga_estimation;
+  using beluga_estimation::SE2d;
+  using beluga_estimation::SO2d;
+  using beluga_estimation::Vector2d;
+  namespace experimental = beluga_estimation::experimental;
   const auto count = static_cast<std::size_t>(state.range(0));
   const SE2d truth(SO2d(0.08), Vector2d(0.14, -0.08));
-  const auto target_T_reference = truth.inverse();
+  const auto target_t_reference = truth.inverse();
   const std::vector<Vector2d> corners{{-4, -3}, {3, -3}, {3, 2}, {1, 2}, {1, 1}, {-4, 1}};
   std::vector<Vector2d> reference;
   std::vector<Vector2d> target;
@@ -38,7 +41,7 @@ void PointToLineMatch(benchmark::State& state) {
     const Vector2d point =
         corners[edge] + (position - static_cast<double>(edge)) * (corners[(edge + 1) % corners.size()] - corners[edge]);
     reference.push_back(point);
-    target.push_back(target_T_reference * point);
+    target.push_back(target_t_reference * point);
   }
 
   const experimental::PointToLineScanMatcher matcher;

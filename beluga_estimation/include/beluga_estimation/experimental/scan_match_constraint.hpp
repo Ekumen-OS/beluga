@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#pragma once
+#ifndef BELUGA_ESTIMATION_EXPERIMENTAL_SCAN_MATCH_CONSTRAINT_HPP
+#define BELUGA_ESTIMATION_EXPERIMENTAL_SCAN_MATCH_CONSTRAINT_HPP
 
 #include <memory>
 #include <utility>
@@ -25,6 +26,7 @@ namespace beluga_estimation::experimental {
 
 /// @brief A relative pose that the caller's acceptance policy has admitted.
 template <typename T>
+// NOLINTNEXTLINE(readability-identifier-naming)
 struct AcceptedScanMeasurement_ {
   SE2<T> reference_T_target;  ///< Transform from target pose frame to reference pose frame.
   Matrix3<T> covariance;      ///< SPD covariance of Z * Exp([dx, dy, dtheta]) in the target pose frame, in m and rad.
@@ -58,3 +60,5 @@ Result_<std::shared_ptr<SE2NormalPoseConstraint_<T>>> MakeScanMatchConstraint(
 }
 
 }  // namespace beluga_estimation::experimental
+
+#endif  // BELUGA_ESTIMATION_EXPERIMENTAL_SCAN_MATCH_CONSTRAINT_HPP

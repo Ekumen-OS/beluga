@@ -26,7 +26,10 @@
 #include <beluga_estimation/variables/se2_variable.hpp>
 
 namespace {
+// NOLINTBEGIN(bugprone-unchecked-optional-access)
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation::experimental;
 using beluga_estimation::testing::SyntheticScene;
 using Outcome = PlanarScanMatchOutcome;
@@ -188,19 +191,19 @@ TEST(PointToLineScanMatcher, FloatAndOverflowingGate) {
 
 TEST(ScanMatchConstraint, DbTopologyExtrinsicsAndResidual) {
   RandomNumberGenerator generator(42);
-  const SE2d world_T_i(SO2d(0.7), Vector2d(2, -1));
-  const SE2d i_T_j(SO2d(0.12), Vector2d(0.2, -0.1));
-  const SE2d body_T_sensor(SO2d(0.4), Vector2d(0.3, 0.1));
+  const SE2d world_t_i(SO2d(0.7), Vector2d(2, -1));
+  const SE2d i_t_j(SO2d(0.12), Vector2d(0.2, -0.1));
+  const SE2d body_t_sensor(SO2d(0.4), Vector2d(0.3, 0.1));
   const auto sensor_scans = beluga_estimation::testing::MakeSyntheticScanPair<double>(
-      SyntheticScene::kDenseRoom, body_T_sensor.inverse() * i_T_j * body_T_sensor, generator);
+      SyntheticScene::kDenseRoom, body_t_sensor.inverse() * i_t_j * body_t_sensor, generator);
   auto scans = sensor_scans;
   for (auto& point : scans.reference) {
-    point = body_T_sensor * point;
+    point = body_t_sensor * point;
   }
   for (auto& point : scans.target) {
-    point = body_T_sensor * point;
+    point = body_t_sensor * point;
   }
-  const auto result = PointToLineScanMatcher{}.MatchWithDiagnostics(scans.reference, scans.target, i_T_j);
+  const auto result = PointToLineScanMatcher{}.MatchWithDiagnostics(scans.reference, scans.target, i_t_j);
   ASSERT_EQ(result.match.outcome, Outcome::kConverged);
   const Identifier first{"pose", TimePoint(std::chrono::seconds(1))};
   const Identifier second{"pose", TimePoint(std::chrono::seconds(2))};
@@ -215,8 +218,8 @@ TEST(ScanMatchConstraint, DbTopologyExtrinsicsAndResidual) {
   EXPECT_EQ(constraint->ConditioningVariables()[0], first);
   EXPECT_EQ(constraint->DependentVariables()[0], second);
   Vector3d residual;
-  const SE2d world_T_j = world_T_i * i_T_j;
-  constraint->CalcResidual(world_T_j, world_T_i, residual);
+  const SE2d world_t_j = world_t_i * i_t_j;
+  constraint->CalcResidual(world_t_j, world_t_i, residual);
   EXPECT_LT(residual.norm(), 1e-5);
   Matrix3d actual;
   constraint->CalcCovariance(actual);
@@ -306,7 +309,9 @@ TEST(PointToLineScanMatcher, RepeatedGeometryCanConvergeToWrongMode) {
 }
 
 TEST(ScanMatchConstraint, RejectsInvalidAcceptedMeasurements) {
-  const Identifier first{"first"}, second{"second"}, factor{"match"};
+  const Identifier first{"first"};
+  const Identifier second{"second"};
+  const Identifier factor{"match"};
   AcceptedScanMeasurement measurement{SE2d{}, Matrix3d::Identity()};
   EXPECT_FALSE(MakeScanMatchConstraint(measurement, factor, first, first));
   measurement.covariance(0, 0) = -1;
@@ -327,4 +332,5 @@ TEST(ScanMatchConstraint, RejectsInvalidAcceptedMeasurements) {
   EXPECT_FALSE(MakeScanMatchConstraint(measurement, factor, first, second));
 }
 
+// NOLINTEND(bugprone-unchecked-optional-access)
 }  // namespace
