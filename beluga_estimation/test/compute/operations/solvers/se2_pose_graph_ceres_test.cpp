@@ -28,7 +28,7 @@
 #include <beluga_estimation/compute/operations/solvers/se2_pose_graph_ceres_manifold.hpp>
 
 namespace {
-using namespace beluga_estimation;
+using namespace beluga_estimation;  // NOLINT(google-build-using-namespace)
 
 SE2d MakePose(double x, double y, double yaw) {
   return SE2d(Sophus::SO2d::exp(yaw), Eigen::Vector2d{x, y});
@@ -40,22 +40,23 @@ TEST(SE2PoseGraphCeresTest, ResidualWhiteningAndJacobianMatchIndependentCalculat
   covariance << 0.4, 0.1, 0.02, 0.1, 0.5, -0.03, 0.02, -0.03, 0.2;
   const auto whitening_result = pose_graph_detail::Whitening(covariance);
   ASSERT_TRUE(whitening_result);
-  const Matrix3d whitening = *whitening_result;
+  const Matrix3d& whitening = *whitening_result;
   EXPECT_TRUE((whitening.transpose() * whitening).isApprox(covariance.inverse(), 1e-12));
   EXPECT_FALSE(pose_graph_detail::Whitening(Matrix3d::Zero()));
   const auto source = pose_graph_detail::Parameters(MakePose(1.0, -2.0, 3.13));
   const auto target = pose_graph_detail::Parameters(MakePose(-0.2, 1.3, -3.12));
-  const double* params[] = {source.data(), target.data()};
-  ceres::AutoDiffCostFunction<pose_graph_detail::RelativeResidual, 3, 3, 3> cost(
+  const std::array<const double*, 2> params{source.data(), target.data()};
+  const ceres::AutoDiffCostFunction<pose_graph_detail::RelativeResidual, 3, 3, 3> cost(
       new pose_graph_detail::RelativeResidual{measurement, whitening});
   Vector3d residual;
-  Eigen::Matrix<double, 3, 3, Eigen::RowMajor> source_jacobian, target_jacobian;
-  double* jacobians[] = {source_jacobian.data(), target_jacobian.data()};
-  ASSERT_TRUE(cost.Evaluate(params, residual.data(), jacobians));
+  Eigen::Matrix<double, 3, 3, Eigen::RowMajor> source_jacobian;
+  Eigen::Matrix<double, 3, 3, Eigen::RowMajor> target_jacobian;
+  std::array<double*, 2> jacobians{source_jacobian.data(), target_jacobian.data()};
+  ASSERT_TRUE(cost.Evaluate(params.data(), residual.data(), jacobians.data()));
 
   const SE2d source_pose = pose_graph_detail::Pose(source.data());
   const SE2d target_pose = pose_graph_detail::Pose(target.data());
-  SE2NormalPoseConstraint constraint(
+  const SE2NormalPoseConstraint constraint(
       Identifier{"edge", TimePoint{}}, Identifier{"pose", TimePoint{}},
       Identifier{"pose", TimePoint{} + std::chrono::seconds{1}}, SE2NormalDistribution(measurement, covariance));
   Vector3d beluga_residual;
@@ -63,7 +64,7 @@ TEST(SE2PoseGraphCeresTest, ResidualWhiteningAndJacobianMatchIndependentCalculat
   EXPECT_TRUE(residual.isApprox(whitening * beluga_residual, 1e-12));
   EXPECT_NEAR(residual.squaredNorm(), beluga_residual.dot(covariance.inverse() * beluga_residual), 1e-10);
 
-  pose_graph_detail::RightSE2Manifold manifold;
+  const pose_graph_detail::RightSE2Manifold manifold;
   constexpr double epsilon = 1e-6;
   for (int block = 0; block < 2; ++block) {
     const auto& original = block == 0 ? source : target;
@@ -74,17 +75,19 @@ TEST(SE2PoseGraphCeresTest, ResidualWhiteningAndJacobianMatchIndependentCalculat
     for (int coordinate = 0; coordinate < 3; ++coordinate) {
       Vector3d delta = Vector3d::Zero();
       delta[coordinate] = epsilon;
-      std::array<double, 3> plus, minus;
+      std::array<double, 3> plus;
+      std::array<double, 3> minus;
       ASSERT_TRUE(manifold.Plus(original.data(), delta.data(), plus.data()));
       delta[coordinate] = -epsilon;
       ASSERT_TRUE(manifold.Plus(original.data(), delta.data(), minus.data()));
-      const double* plus_params[] = {
+      const std::array<const double*, 2> plus_params{
           block == 0 ? plus.data() : source.data(), block == 1 ? plus.data() : target.data()};
-      const double* minus_params[] = {
+      const std::array<const double*, 2> minus_params{
           block == 0 ? minus.data() : source.data(), block == 1 ? minus.data() : target.data()};
-      Vector3d plus_residual, minus_residual;
-      ASSERT_TRUE(cost.Evaluate(plus_params, plus_residual.data(), nullptr));
-      ASSERT_TRUE(cost.Evaluate(minus_params, minus_residual.data(), nullptr));
+      Vector3d plus_residual;
+      Vector3d minus_residual;
+      ASSERT_TRUE(cost.Evaluate(plus_params.data(), plus_residual.data(), nullptr));
+      ASSERT_TRUE(cost.Evaluate(minus_params.data(), minus_residual.data(), nullptr));
       numeric.col(coordinate) = (plus_residual - minus_residual) / (2 * epsilon);
     }
     EXPECT_TRUE(analytic.isApprox(numeric, 1e-6)) << analytic << "\n" << numeric;
@@ -96,13 +99,14 @@ TEST(SE2PoseGraphCeresTest, ResidualWhiteningAndJacobianMatchIndependentCalculat
   ASSERT_TRUE(manifold.Minus(wrapped.data(), source.data(), recovered.data()));
   EXPECT_TRUE(recovered.isApprox(increment, 1e-12));
 
-  ceres::AutoDiffCostFunction<pose_graph_detail::PriorResidual, 3, 3> prior_cost(
+  const ceres::AutoDiffCostFunction<pose_graph_detail::PriorResidual, 3, 3> prior_cost(
       new pose_graph_detail::PriorResidual{measurement, whitening});
-  const double* prior_params[] = {target.data()};
-  Eigen::Matrix<double, 3, 3, Eigen::RowMajor> prior_jacobian, plus_jacobian;
-  double* prior_jacobians[] = {prior_jacobian.data()};
-  ASSERT_TRUE(prior_cost.Evaluate(prior_params, residual.data(), prior_jacobians));
-  SE2NormalPosePriorConstraint prior(
+  const std::array<const double*, 1> prior_params{target.data()};
+  Eigen::Matrix<double, 3, 3, Eigen::RowMajor> prior_jacobian;
+  Eigen::Matrix<double, 3, 3, Eigen::RowMajor> plus_jacobian;
+  std::array<double*, 1> prior_jacobians{prior_jacobian.data()};
+  ASSERT_TRUE(prior_cost.Evaluate(prior_params.data(), residual.data(), prior_jacobians.data()));
+  const SE2NormalPosePriorConstraint prior(
       Identifier{"prior", TimePoint{}}, Identifier{"pose", TimePoint{} + std::chrono::seconds{1}},
       SE2NormalDistribution(measurement, covariance));
   prior.CalcResidual(target_pose, beluga_residual);
@@ -112,15 +116,17 @@ TEST(SE2PoseGraphCeresTest, ResidualWhiteningAndJacobianMatchIndependentCalculat
   for (int coordinate = 0; coordinate < 3; ++coordinate) {
     Vector3d delta = Vector3d::Zero();
     delta[coordinate] = epsilon;
-    std::array<double, 3> plus, minus;
+    std::array<double, 3> plus;
+    std::array<double, 3> minus;
     ASSERT_TRUE(manifold.Plus(target.data(), delta.data(), plus.data()));
     delta[coordinate] = -epsilon;
     ASSERT_TRUE(manifold.Plus(target.data(), delta.data(), minus.data()));
-    const double* plus_params[] = {plus.data()};
-    const double* minus_params[] = {minus.data()};
-    Vector3d plus_residual, minus_residual;
-    ASSERT_TRUE(prior_cost.Evaluate(plus_params, plus_residual.data(), nullptr));
-    ASSERT_TRUE(prior_cost.Evaluate(minus_params, minus_residual.data(), nullptr));
+    const std::array<const double*, 1> plus_params{plus.data()};
+    const std::array<const double*, 1> minus_params{minus.data()};
+    Vector3d plus_residual;
+    Vector3d minus_residual;
+    ASSERT_TRUE(prior_cost.Evaluate(plus_params.data(), plus_residual.data(), nullptr));
+    ASSERT_TRUE(prior_cost.Evaluate(minus_params.data(), minus_residual.data(), nullptr));
     prior_numeric.col(coordinate) = (plus_residual - minus_residual) / (2 * epsilon);
   }
   EXPECT_TRUE((prior_jacobian * plus_jacobian).isApprox(prior_numeric, 1e-6));
@@ -167,7 +173,7 @@ TEST(SE2PoseGraphCeresTest, RejectsInvalidInputAndHonorsCancellation) {
   input.initial_poses = {SE2d{}};
   EXPECT_FALSE(pose_graph_detail::SolveCeres(input, ComputeBudget::Unlimited(), nullptr));
   input.priors.push_back({0, SE2d{}, Matrix3d::Identity()});
-  input.initial_poses.push_back(SE2d{});
+  input.initial_poses.emplace_back();
   auto disconnected = pose_graph_detail::SolveCeres(input, ComputeBudget::Unlimited(), nullptr);
   ASSERT_FALSE(disconnected);
   EXPECT_EQ(disconnected.error().GetDescription(), "Ceres pose graph is disconnected");
@@ -187,7 +193,7 @@ TEST(SE2PoseGraphCeresTest, RejectsInvalidInputAndHonorsCancellation) {
 TEST(SE2PoseGraphCeresTest, RequiresClockAndHonorsDeadline) {
   class ExpiredClock : public ClockInterface {
    public:
-    TimePoint Now() const override { return TimePoint{} + std::chrono::seconds{2}; }
+    [[nodiscard]] TimePoint Now() const override { return TimePoint{} + std::chrono::seconds{2}; }
   } clock;
   pose_graph_detail::CeresProblem input;
   input.initial_poses = {SE2d{}};

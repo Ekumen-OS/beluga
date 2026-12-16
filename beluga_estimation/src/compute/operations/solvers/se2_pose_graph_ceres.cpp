@@ -36,7 +36,7 @@ namespace {
 class BudgetCallback final : public ceres::IterationCallback {
  public:
   BudgetCallback(const ComputeBudget& budget, ClockInterface* clock) : budget_(budget), clock_(clock) {}
-  Result Check() const { return budget_.Check(clock_ ? clock_->Now() : TimePoint{}); }
+  [[nodiscard]] Result Check() const { return budget_.Check(clock_ ? clock_->Now() : TimePoint{}); }
   ceres::CallbackReturnType operator()(const ceres::IterationSummary&) override {
     return Check() ? ceres::SOLVER_CONTINUE : ceres::SOLVER_ABORT;
   }
@@ -232,7 +232,7 @@ Result_<MatrixXd> ComputeJointCovariance(
   if (!covariance.isApprox(covariance.transpose())) {
     return Err(Error::kBusy, "joint covariance is not symmetric");
   }
-  Eigen::LLT<MatrixXd> covariance_llt(covariance);
+  const Eigen::LLT<MatrixXd> covariance_llt(covariance);
   if (covariance_llt.info() != Eigen::Success || covariance_llt.rcond() < config.min_covariance_rcond) {
     return Err(Error::kBusy, "joint covariance is not positive definite or is ill-conditioned");
   }

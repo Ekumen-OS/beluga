@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_MATH_HPP
-#define BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_MATH_HPP
+#ifndef BELUGA_ESTIMATION_SRC_PRIVATE_BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_MATH_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#define BELUGA_ESTIMATION_SRC_PRIVATE_BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_MATH_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
 
 #include <array>
 
@@ -57,7 +57,7 @@ inline Result_<Matrix3d> Whitening(const Matrix3d& covariance) {
   if (!covariance.allFinite() || !covariance.isApprox(covariance.transpose())) {
     return Err("pose graph covariance must be finite and symmetric");
   }
-  Eigen::LLT<Matrix3d> llt(covariance);
+  const Eigen::LLT<Matrix3d> llt(covariance);
   if (llt.info() != Eigen::Success) {
     return Err("pose graph covariance must be positive definite");
   }
@@ -105,4 +105,4 @@ struct PriorResidual {
 
 }  // namespace beluga_estimation::pose_graph_detail
 
-#endif  // BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_MATH_HPP
+#endif  // BELUGA_ESTIMATION_SRC_PRIVATE_BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_MATH_HPP

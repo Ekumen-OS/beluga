@@ -12,11 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_HPP
-#define BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_HPP
+#ifndef BELUGA_ESTIMATION_SRC_PRIVATE_BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#define BELUGA_ESTIMATION_SRC_PRIVATE_BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
 
 #include <cstddef>
-#include <string>
+#include <cstdint>
 #include <vector>
 
 #include <beluga_estimation/common/algebra.hpp>
@@ -30,13 +30,13 @@ class ClockInterface;
 namespace pose_graph_detail {
 
 /// Algorithm used by Ceres to extract the joint covariance.
-enum class CovarianceAlgorithm {
+enum class CovarianceAlgorithm : std::uint8_t {
   kSparseQR,
   kDenseSVD,
 };
 
 /// Linear solver used inside Ceres nonlinear least squares.
-enum class LinearSolverType {
+enum class LinearSolverType : std::uint8_t {
   kSparseNormalCholesky,
   kDenseNormalCholesky,
   kDenseQR,
@@ -127,4 +127,4 @@ Result_<CeresSolution> SolveCeres(
 }  // namespace pose_graph_detail
 }  // namespace beluga_estimation
 
-#endif  // BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_HPP
+#endif  // BELUGA_ESTIMATION_SRC_PRIVATE_BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_HPP

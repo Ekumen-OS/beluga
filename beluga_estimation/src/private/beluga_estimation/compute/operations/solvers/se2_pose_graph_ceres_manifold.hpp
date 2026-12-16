@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_MANIFOLD_HPP
-#define BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_MANIFOLD_HPP
+#ifndef BELUGA_ESTIMATION_SRC_PRIVATE_BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_MANIFOLD_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
+#define BELUGA_ESTIMATION_SRC_PRIVATE_BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_MANIFOLD_HPP  // NOLINT(llvm-header-guard,-warnings-as-errors)
 
 #include <algorithm>
 #include <cmath>
@@ -33,8 +33,8 @@ namespace beluga_estimation::pose_graph_detail {
  */
 class RightSE2Manifold final : public ceres::Manifold {
  public:
-  int AmbientSize() const override { return 3; }
-  int TangentSize() const override { return 3; }
+  [[nodiscard]] int AmbientSize() const override { return 3; }
+  [[nodiscard]] int TangentSize() const override { return 3; }
   bool Plus(const double* x, const double* delta, double* output) const override {
     const auto pose = Pose(x) * SE2d::exp(Eigen::Map<const Vector3d>(delta));
     const auto params = Parameters(pose);
@@ -64,4 +64,4 @@ class RightSE2Manifold final : public ceres::Manifold {
 
 }  // namespace beluga_estimation::pose_graph_detail
 
-#endif  // BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_MANIFOLD_HPP
+#endif  // BELUGA_ESTIMATION_SRC_PRIVATE_BELUGA_ESTIMATION_COMPUTE_OPERATIONS_SOLVERS_SE2_POSE_GRAPH_CERES_MANIFOLD_HPP
