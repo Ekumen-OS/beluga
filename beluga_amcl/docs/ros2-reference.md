@@ -42,6 +42,10 @@ Also available as a standalone `amcl_node` executable.
 : The name of the topic where an initial pose can be published.
 : Defaults to `initialpose`.
 
+`odom_topic` _(`string`)_
+: The name of the topic to subscribe to in order to receive odometry messages for motion propagation. Only subscribed if `use_odometry_propagation` is `true`.
+: Defaults to `odom`.
+
 ##### Initial Pose and Transform Broadcast Parameters
 
 `set_initial_pose` _(`boolean`)_
@@ -117,6 +121,10 @@ Also available as a standalone `amcl_node` executable.
 `update_min_d` _(`float`)_
 : Minimum translation required from last resample for resampling to happen again. Must be nonnegative.
 : Defaults to `0.25`.
+
+`use_odometry_propagation` _(`boolean`)_
+: Whether to propagate particles with every buffered odometry update as it arrives, instead of only at sensor update boundaries. Propagation-only updates apply the motion model without any sensor correction or resampling.
+: Defaults to `false`.
 
 `execution_policy` _(`string`)_
 : Execution policy used to apply the motion update and importance weight steps to each particle. `seq` for sequential execution and `par` for parallel execution.
@@ -259,6 +267,10 @@ Also available as a standalone `amcl_node` executable.
 : Lidar scan updates subscribed as `sensor_msgs/msg/PointCloud2` messages, using a sensor data QoS policy. Mutually exclusive with `<scan_topic>`. Only applicable when the `point_cloud_topic` parameter is set.
 : Lidar scans subscribed for sensor models to work with.
 
+`<odom_topic>`
+: Odometry updates subscribed as `nav_msgs/msg/Odometry` messages, using a sensor data QoS policy. Actual topic name is dictated by the `odom_topic` parameter.
+: Only subscribed if `use_odometry_propagation` is `true`. Buffered and used to propagate particles ahead of sensor update boundaries.
+
 ### Subscribed transforms
 
 `<odom_frame_id>` → `<base_frame_id>`
@@ -295,6 +307,7 @@ Also available as a standalone `amcl_node` executable.
 | `point_cloud_topic` |  |  | ✅ |  |
 | `map_topic` |  | ✅ | ✅ |  |
 | `initial_pose_topic` | A parameter that allows changing the topic name doesn't exist in Nav2 AMCL, but the `initialpose` topic can be [remapped externally](https://design.ros2.org/articles/static_remapping.html). |  | ✅ |  |
+| `odom_topic` | Not part of Nav2 AMCL, which relies solely on TF for odometry. Only subscribed if `use_odometry_propagation` is `true`. |  | ✅ |  |
 | `set_initial_pose` |  | ✅ | ✅ |  |
 | `initial_pose.[x, y, yaw]` |  | ✅ | ✅ |  |
 | `initial_pose.covariance_[x, y, yaw, xy, xyaw, yyaw]` | Nav2 AMCL considers these to be zero. |  | ✅ |  |
@@ -313,6 +326,7 @@ Also available as a standalone `amcl_node` executable.
 | `selective_resampling` | This feature is currently supported by Nav AMCL in ROS 1 but it hasn't been ported to ROS 2 at the time of this writing. |  | ✅ |  |
 | `update_min_a` |  | ✅ | ✅ |  |
 | `update_min_d` |  | ✅ | ✅ |  |
+| `use_odometry_propagation` | Whether to propagate particles with every buffered odometry update instead of only at sensor update boundaries. Not part of Nav2 AMCL. |  | ✅ |  |
 | `execution_policy` |  |  | ✅ |  |
 | `robot_model_type` | Beluga AMCL supports Nav2 AMCL plugin names (`nav2_amcl::DifferentialMotionModel`, `nav2_amcl::OmniMotionModel`) as a value in the `robot_model_type` parameter, but will load the equivalent Beluga model. | ✅ | ✅ |  |
 | `alpha1` |  | ✅ | ✅ |  |
