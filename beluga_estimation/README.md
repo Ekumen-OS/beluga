@@ -103,6 +103,7 @@ Core utility libraries:
 ### `experimental`
 
 - **`PlanarScanMatcher`**: Scan-to-scan matching interfaces for planar range scans.
+- **Stereo ORB visual odometry**: Experimental stereo visual-odometry implementation.
 
 ## Dependencies
 
