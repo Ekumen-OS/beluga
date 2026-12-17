@@ -28,7 +28,14 @@
 
 namespace beluga_estimation::testing {
 
-enum class SyntheticScene : std::uint8_t { kAsymmetricRoom, kCorridor, kRepeatedGeometry, kSparseNonCollinear };
+enum class SyntheticScene : std::uint8_t {
+  kAsymmetricRoom,
+  kCorridor,
+  kRepeatedGeometry,
+  kSparseNonCollinear,
+  kDenseRoom,
+  kDenseCorridor
+};
 
 template <typename T>
 // NOLINTNEXTLINE(readability-identifier-naming)
@@ -56,7 +63,31 @@ using SyntheticScanPair = SyntheticScanPair_<double>;
 
 template <typename T>
 std::vector<Vector2<T>> MakeSyntheticScene(SyntheticScene scene) {
+  // Uniform wall samples at 0.1 m spacing. These are geometric fixtures, not
+  // ray-cast scans: no visibility, occlusion, or angular sampling is simulated.
+  if (scene == SyntheticScene::kDenseRoom || scene == SyntheticScene::kDenseCorridor) {
+    std::vector<Vector2<T>> points;
+    if (scene == SyntheticScene::kDenseCorridor) {
+      for (int index = 0; index <= 100; ++index) {
+        points.emplace_back(T{-5} + T(index) / T{10}, T{-2});
+        points.emplace_back(T{-5} + T(index) / T{10}, T{2});
+      }
+    } else {
+      const std::vector<Vector2<T>> corners{{-4, -3}, {3, -3}, {3, 2}, {1, 2}, {1, 1}, {-4, 1}};
+      for (std::size_t edge = 0; edge < corners.size(); ++edge) {
+        const auto delta = (corners[(edge + 1) % corners.size()] - corners[edge]).eval();
+        const int count = static_cast<int>(std::round(delta.norm() * T{10}));
+        for (int index = 0; index < count; ++index) {
+          points.push_back(corners[edge] + delta * (T(index) / T(count)));
+        }
+      }
+    }
+    return points;
+  }
   switch (scene) {
+    case SyntheticScene::kDenseRoom:
+    case SyntheticScene::kDenseCorridor:
+      break;
     case SyntheticScene::kAsymmetricRoom:
       return {{T{-4}, T{-3}}, {T{-1}, T{-3}}, {T{3}, T{-3}}, {T{3}, T{0}},
               {T{3}, T{2}},   {T{1}, T{2}},   {T{-4}, T{1}}, {T{-4}, T{-1}}};

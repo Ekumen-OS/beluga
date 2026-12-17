@@ -26,3 +26,15 @@ target_link_libraries(planar_scan_matcher_contract_test
 target_include_directories(planar_scan_matcher_contract_test
                            PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../include")
 gtest_discover_tests(planar_scan_matcher_contract_test)
+
+add_executable(point_to_line_scan_matcher_test
+               point_to_line_scan_matcher_test.cpp)
+target_link_libraries(point_to_line_scan_matcher_test PRIVATE ${PROJECT_NAME}
+                                                              GTest::gtest_main)
+target_include_directories(point_to_line_scan_matcher_test PRIVATE ../include)
+gtest_discover_tests(point_to_line_scan_matcher_test)
+
+add_executable(point_to_line_scan_matcher_benchmark
+               point_to_line_scan_matcher_benchmark.cpp)
+target_link_libraries(point_to_line_scan_matcher_benchmark
+                      PRIVATE ${PROJECT_NAME} benchmark::benchmark_main)
