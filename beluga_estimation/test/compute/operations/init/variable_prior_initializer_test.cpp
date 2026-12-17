@@ -272,7 +272,7 @@ TEST_F(VariablePriorInitializerTest, InitializeFailsOnNoSpecs) {
   EXPECT_EQ(initializer.Initialize(budget_).error(), Error::kFailure);
 }
 
-TEST_F(VariablePriorInitializerTest, FinalizeAllowsReinitialization) {
+TEST_F(VariablePriorInitializerTest, FinalizeReusesSeedsAndSupportsFreshContext) {
   VariablePriorInitializer initializer(middleware_, MakeMixedConfig());
   Context ctx;
 
@@ -280,12 +280,37 @@ TEST_F(VariablePriorInitializerTest, FinalizeAllowsReinitialization) {
   ASSERT_TRUE(initializer.Execute(ctx, budget_));
   EXPECT_EQ(ranges::distance(ctx.dbn.GetVariables()), 2);
 
-  EXPECT_TRUE(initializer.Finalize(budget_));
+  ASSERT_TRUE(initializer.Finalize(budget_));
   clock_->Advance(std::chrono::seconds(1));
 
-  EXPECT_TRUE(initializer.Execute(ctx, budget_));
-  EXPECT_EQ(ranges::distance(ctx.dbn.GetVariables()), 4);
-  EXPECT_EQ(ranges::distance(ctx.dbn.GetConstraints()), 4);
+  ASSERT_TRUE(initializer.Execute(ctx, budget_));
+  EXPECT_EQ(ranges::distance(ctx.dbn.GetVariables()), 2);
+  EXPECT_EQ(ranges::distance(ctx.dbn.GetConstraints()), 2);
+
+  ASSERT_TRUE(initializer.Finalize(budget_));
+  Context fresh_context;
+  ASSERT_TRUE(initializer.Execute(fresh_context, budget_));
+  EXPECT_EQ(ranges::distance(fresh_context.dbn.GetVariables()), 2);
+  EXPECT_EQ(ranges::distance(fresh_context.dbn.GetConstraints()), 2);
+}
+
+TEST_F(VariablePriorInitializerTest, FinalizeRejectsReusedSeedWithoutItsPrior) {
+  VariablePriorInitializer initializer(middleware_, MakeMixedConfig());
+  Context ctx;
+
+  ASSERT_TRUE(initializer.Initialize(budget_));
+  ASSERT_TRUE(initializer.Execute(ctx, budget_));
+  auto prior = ctx.dbn.GetConstraint({"pose/prior", TimePoint{}});
+  ASSERT_NE(prior, nullptr);
+  ASSERT_TRUE(ctx.dbn.Remove(prior));
+  ASSERT_TRUE(initializer.Finalize(budget_));
+
+  const auto result = initializer.Execute(ctx, budget_);
+  ASSERT_FALSE(result);
+  EXPECT_EQ(result.error(), Error::kFailure);
+  EXPECT_THAT(result.error().GetDescription(), ::testing::HasSubstr("missing its prior constraint"));
+  EXPECT_EQ(ranges::distance(ctx.dbn.GetVariables()), 2);
+  EXPECT_EQ(ranges::distance(ctx.dbn.GetConstraints()), 1);
 }
 
 TEST_F(VariablePriorInitializerTest, ExecuteFailsWhenVariableAlreadyExists) {

@@ -119,7 +119,8 @@ class NormalDistribution_ : public EuclideanDistribution_<T> {
     const Vector<T, N> l_inv_error = covariance_llt_.value().matrixL().solve(error);
     const T mahalanobis_sq = l_inv_error.squaredNorm();
     static const T kLog2Pi = static_cast<T>(std::log(2 * M_PI));
-    return static_cast<T>(-0.5) * (mean_.size() * kLog2Pi + log_det_sigma_.value() + mahalanobis_sq);
+    return static_cast<T>(-0.5) *
+           (static_cast<T>(mean_.size()) * kLog2Pi + log_det_sigma_.value() + mahalanobis_sq);
   }
 
   /**

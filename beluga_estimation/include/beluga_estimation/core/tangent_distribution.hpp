@@ -149,7 +149,7 @@ class TangentDistribution_ : public Distribution_<T> {
     embedded_distribution->Sample(beluga_estimation::to_view(tangent_samples), gen);
 
     for (size_t i = 0; i < ranges::size(values); ++i) {
-      manifold->Plus(to_view(origin), to_view(tangent_samples[i]), values[i]);
+      manifold->Plus(to_view(origin), to_view(tangent_samples[i]), values[static_cast<std::ptrdiff_t>(i)]);
     }
   }
 

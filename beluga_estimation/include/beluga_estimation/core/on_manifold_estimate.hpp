@@ -107,8 +107,8 @@ class OnManifoldEstimate_ : public Estimate_<T> {
     }
     std::vector<contiguous_slice> slices;
     std::vector<std::shared_ptr<const Variable_<T>>> marginalized_variables;
-    slices.reserve(variable_ids.size());
-    marginalized_variables.reserve(variable_ids.size());
+    slices.reserve(static_cast<std::size_t>(variable_ids.size()));
+    marginalized_variables.reserve(static_cast<std::size_t>(variable_ids.size()));
     for (const Identifier& variable_id : variable_ids) {
       if (auto it = index_.find(variable_id); it != index_.end()) {
         slices.push_back(slices_[it->second]);

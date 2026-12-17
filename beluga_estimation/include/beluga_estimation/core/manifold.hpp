@@ -182,8 +182,8 @@ class Manifold_ : public std::enable_shared_from_this<Manifold_<T>> {
     for (const auto& dim : tangent_dims) {
       const std::size_t start = dim.start.value_or(0);
       const std::size_t size = dim.end.value_or(TangentSize()) - start;
-      auto dst = full_tangent.subspan(start, size);
-      auto src = sub_tangent.subspan(sub_offset, size);
+      auto dst = full_tangent.subspan(static_cast<std::ptrdiff_t>(start), static_cast<std::ptrdiff_t>(size));
+      auto src = sub_tangent.subspan(static_cast<std::ptrdiff_t>(sub_offset), static_cast<std::ptrdiff_t>(size));
       std::copy(src.begin(), src.end(), dst.begin());
       sub_offset += size;
     }
@@ -216,8 +216,8 @@ class Manifold_ : public std::enable_shared_from_this<Manifold_<T>> {
     for (const auto& dim : tangent_dims) {
       const std::size_t start = dim.start.value_or(0);
       const std::size_t size = dim.end.value_or(TangentSize()) - start;
-      auto dst = sub_tangent.subspan(sub_offset, size);
-      auto src = full_tangent.subspan(start, size);
+      auto dst = sub_tangent.subspan(static_cast<std::ptrdiff_t>(sub_offset), static_cast<std::ptrdiff_t>(size));
+      auto src = full_tangent.subspan(static_cast<std::ptrdiff_t>(start), static_cast<std::ptrdiff_t>(size));
       std::copy(src.begin(), src.end(), dst.begin());
       sub_offset += size;
     }

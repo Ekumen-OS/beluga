@@ -61,8 +61,9 @@ struct contiguous_slice {
 inline bool disjoint(beluga_estimation::view<const contiguous_slice> slices) {
   if (slices.size() > 1) {
     for (std::size_t i = 0; i < slices.size() - 1; ++i) {
-      const auto& prev = slices[i];
-      const auto& next = slices[i + 1];
+      const auto index = static_cast<std::ptrdiff_t>(i);
+      const auto& prev = slices[index];
+      const auto& next = slices[index + 1];
       if (!prev.end.has_value() || !next.start.has_value() || prev.end.value() > next.start.value()) {
         return false;
       }
