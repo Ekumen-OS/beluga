@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>beluga_slam</name>
+  <version>3.0.0</version>
+  <description>Planar LiDAR SLAM frontend for Beluga.</description>
+  <maintainer email="olmerg@gmail.com">Olmer</maintainer>
+  <license>Apache License 2.0</license>
+  <buildtool_depend>cmake</buildtool_depend>
+  <depend>beluga_estimation</depend>
+  <test_depend>gtest</test_depend>
+  <test_depend>libgmock-dev</test_depend>
+  <export>
+    <build_type>cmake</build_type>
+  </export>
+</package>
