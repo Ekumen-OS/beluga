@@ -18,3 +18,10 @@ and a timestamped transform output. Configure the solver to select the
 frontend's pose name and publish the named `OnManifoldEstimate`. The
 composition waits for two connected poses, bounds retry attempts per graph
 revision, and publishes the result at its scan timestamp.
+
+Loop closure considers older keyframes only after the sequential factor
+is inserted. The frontend bounds the number of attempts and rejects
+comparable distinct alignments found within the search. Set
+`loop_candidates` to zero for sequential tracking alone. Repeated
+geometry without distinguishing evidence remains a limitation of local
+verification.
