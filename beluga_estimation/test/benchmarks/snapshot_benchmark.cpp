@@ -314,7 +314,7 @@ struct StdEstimateStore {
   void RemoveTick(int tick) { store.erase(MakeVariableId(tick)); }
 
   // Finds the estimate of variable `id`.
-  const PayloadPtr* FindVariable(const Identifier& id) const {
+  [[nodiscard]] const PayloadPtr* FindVariable(const Identifier& id) const {
     const auto it = store.find(id);
     return it != store.end() ? &it->second : nullptr;
   }
@@ -326,7 +326,7 @@ struct ImmerEstimateStore {
   immer::flex_vector<Entry> store;
 
   // Same as LowerBound in estimate_store.cpp.
-  auto LowerBound(const Identifier& id) const {
+  [[nodiscard]] auto LowerBound(const Identifier& id) const {
     return std::lower_bound(store.begin(), store.end(), id, [](const Entry& entry, const Identifier& value) {
       return NameAwareIdentifierCompare{}(entry.first, value);
     });
@@ -360,7 +360,7 @@ struct ImmerEstimateStore {
   }
 
   // Finds the estimate of variable `id`.
-  const PayloadPtr* FindVariable(const Identifier& id) const {
+  [[nodiscard]] const PayloadPtr* FindVariable(const Identifier& id) const {
     const auto it = LowerBound(id);
     return it != store.end() && it->first == id ? &it->second : nullptr;
   }
