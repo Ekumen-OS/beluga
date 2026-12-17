@@ -217,11 +217,11 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesSince) {
 
 TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesByEmptyInterval) {
   // (2, 2) — both bounds open at the same time: no variables.
-  TimeInterval open_interval = TimeInterval::Open(TimePoint(2s), TimePoint(2s));
+  const TimeInterval open_interval = TimeInterval::Open(TimePoint(2s), TimePoint(2s));
   ASSERT_EQ(ranges::distance(this->network_.GetVariables(open_interval)), 0);
 
   // [3, 1] — lower bound after upper bound: no variables.
-  TimeInterval inverted_interval = TimeInterval::Closed(TimePoint(3s), TimePoint(1s));
+  const TimeInterval inverted_interval = TimeInterval::Closed(TimePoint(3s), TimePoint(1s));
   ASSERT_EQ(ranges::distance(this->network_.GetVariables(inverted_interval)), 0);
 }
 
@@ -242,7 +242,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesKeepsTimeOrderForLateVariable
   EXPECT_EQ(this->network_.GetEarliestVariable("var"), earliest);
 
   // (2, 3) — both bounds open: only the late variable at t=2.5.
-  TimeInterval interval = TimeInterval::Open(TimePoint(2s), TimePoint(3s));
+  const TimeInterval interval = TimeInterval::Open(TimePoint(2s), TimePoint(3s));
   EXPECT_EQ(ranges::distance(this->network_.GetVariables(interval)), 1);
 }
 
@@ -435,7 +435,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetValuesAfterRemove) {
   EXPECT_EQ(ranges::distance(this->network_.GetValues("value")), 3);
   EXPECT_EQ(this->network_.GetLatestValue("value", TimePoint(1500ms)), this->values_[0]);
   // [1, 1] — both bounds closed: no values, the value at t=1 was removed.
-  TimeInterval interval = TimeInterval::Closed(TimePoint(1s), TimePoint(1s));
+  const TimeInterval interval = TimeInterval::Closed(TimePoint(1s), TimePoint(1s));
   EXPECT_EQ(ranges::distance(this->network_.GetValues(interval)), 0);
 }
 
@@ -487,7 +487,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesAfterRemove) {
   EXPECT_EQ(ranges::distance(this->network_.GetVariables("var")), 5);
   EXPECT_EQ(this->network_.GetLatestVariable("var", TimePoint(2900ms)), this->variables_[2]);
   // (2, 3) — both bounds open: no variables, the variable at t=2.5 was removed.
-  TimeInterval interval = TimeInterval::Open(TimePoint(2s), TimePoint(3s));
+  const TimeInterval interval = TimeInterval::Open(TimePoint(2s), TimePoint(3s));
   EXPECT_EQ(ranges::distance(this->network_.GetVariables(interval)), 0);
 }
 
@@ -572,7 +572,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetConstraintsAfterRemove) {
   EXPECT_EQ(ranges::distance(this->network_.GetConstraints("constraint")), 2);
   EXPECT_EQ(this->network_.GetLatestConstraint("constraint", TimePoint(1500ms)), this->constraints_[0]);
   // [1, 1] — both bounds closed: no constraints, the constraint at t=1 was removed.
-  TimeInterval interval = TimeInterval::Closed(TimePoint(1s), TimePoint(1s));
+  const TimeInterval interval = TimeInterval::Closed(TimePoint(1s), TimePoint(1s));
   EXPECT_EQ(ranges::distance(this->network_.GetConstraints(interval)), 0);
 }
 
@@ -603,7 +603,7 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetByNameAfterClear) {
 
   EXPECT_EQ(ranges::distance(this->network_.GetVariables("var")), 1);
   // Since(-1) — open lower bound: only the new variable at t=0.
-  TimeInterval interval = TimeInterval::Since(TimePoint(-1s));
+  const TimeInterval interval = TimeInterval::Since(TimePoint(-1s));
   EXPECT_EQ(ranges::distance(this->network_.GetVariables(interval)), 1);
 }
 

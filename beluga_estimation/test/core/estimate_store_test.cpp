@@ -131,12 +131,12 @@ TEST(EstimateStoreImplTest, InsertByIdSemanticReplacesAllTimestamps) {
   EstimateStore_<double> store;
   store.Add(Id("x", 1), MakeEstimate({Id("x")}), MatchScope::kExact);
   store.Add(Id("x", 2), MakeEstimate({Id("x")}), MatchScope::kExact);
-  EXPECT_EQ(store.Size(), 2u);
+  EXPECT_EQ(store.Size(), 2U);
 
   // Semantic insert of "x" should remove every older "x" entry.
-  bool replaced = store.Add(Id("x", 99), MakeEstimate({Id("x")}), MatchScope::kSemantic);
+  const bool replaced = store.Add(Id("x", 99), MakeEstimate({Id("x")}), MatchScope::kSemantic);
   EXPECT_TRUE(replaced);
-  EXPECT_EQ(store.Size(), 1u);
+  EXPECT_EQ(store.Size(), 1U);
 
   EXPECT_EQ(store.Get(Id("x", 1)), nullptr);
   EXPECT_EQ(store.Get(Id("x", 2)), nullptr);
@@ -355,12 +355,12 @@ TEST(EstimateStoreImplTest, RemoveByIdExactDoesNotAffectOtherTimestamps) {
   auto new_est = MakeEstimate({Id("x")});
   store.Add(Id("x", 1), old_est, MatchScope::kExact);
   store.Add(Id("x", 99), new_est, MatchScope::kExact);
-  EXPECT_EQ(store.Size(), 2u);
+  EXPECT_EQ(store.Size(), 2U);
 
   // Remove with kExact — should remove only the entry with timestamp 1.
-  std::size_t count = store.Remove(Id("x", 1), MatchScope::kExact);
-  EXPECT_EQ(count, 1u);
-  EXPECT_EQ(store.Size(), 1u);
+  const std::size_t count = store.Remove(Id("x", 1), MatchScope::kExact);
+  EXPECT_EQ(count, 1U);
+  EXPECT_EQ(store.Size(), 1U);
 
   EXPECT_EQ(store.Get(Id("x", 1)), nullptr);
   EXPECT_EQ(store.Get(Id("x", 99)), new_est);
