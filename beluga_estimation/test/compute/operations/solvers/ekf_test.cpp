@@ -1294,24 +1294,27 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictKeepsProcessCrossCovariance
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id(), pose1->Id());
   EXPECT_EQ(vars[1]->Id(), vel1->Id());
 
   // Predict step expectations.
   const SE2d delta = SE2d::exp(prior_vel);
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix<DefaultScalar, 6, 6> P_prior = Matrix<DefaultScalar, 6, 6>::Zero();
   P_prior.template block<3, 3>(0, 0) = prior_pose_covariance;
   P_prior.template block<3, 3>(3, 3) = prior_vel_covariance;
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix3d Jr = Matrix3d::Identity();
-  const Vector3d w = prior_vel;
+  const Vector3d& w = prior_vel;
   Jr(0, 1) = w(2) / 2.0;
   Jr(1, 0) = -w(2) / 2.0;
   Jr(0, 2) = -w(1) / 2.0;
   Jr(1, 2) = w(0) / 2.0;
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   Matrix<DefaultScalar, 6, 6> F = Matrix<DefaultScalar, 6, 6>::Zero();
   F.template block<3, 3>(0, 0) = delta.inverse().Adj();
   F.template block<3, 3>(0, 3) = Jr;
@@ -1321,7 +1324,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictKeepsProcessCrossCovariance
 
   auto embedded = estimate->GetDistribution()->GetEmbeddedDistribution();
   ASSERT_NE(embedded, nullptr);
-  ASSERT_EQ(embedded->DomainSize(), 6u);
+  ASSERT_EQ(embedded->DomainSize(), 6U);
   MatrixXd joint_covariance(6, 6);
   embedded->ComputeCovariance(to_view(joint_covariance));
   EXPECT_TRUE(IsCovarianceMatrix(joint_covariance));
@@ -1366,14 +1369,15 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictWithAlreadyConditionedPose)
   auto estimate = GetEstimate(context_);
   ASSERT_NE(estimate, nullptr);
   auto vars = estimate->GetVariables();
-  ASSERT_EQ(ranges::size(vars), 2u);
+  ASSERT_EQ(ranges::size(vars), 2U);
   EXPECT_EQ(vars[0]->Id(), pose1->Id());
   EXPECT_EQ(vars[1]->Id(), vel1->Id());
 
   // Predict step expectations: pose from odometry, velocity from the random walk over 1 s, and no cross term.
   const SE2d expected_pose = prior_pose * odometry_delta;
-  const Vector3d expected_vel = prior_vel;
+  const Vector3d& expected_vel = prior_vel;
 
+  // NOLINTNEXTLINE(readability-identifier-naming)
   const Matrix3d Ad = odometry_delta.inverse().Adj();
   Matrix<DefaultScalar, 6, 6> expected_covariance = Matrix<DefaultScalar, 6, 6>::Zero();
   expected_covariance.template block<3, 3>(0, 0) = Ad * prior_pose_covariance * Ad.transpose() + odometry_covariance;
@@ -1394,7 +1398,7 @@ TEST_F(ExtendedKalmanFilterTest, MixedManifoldPredictWithAlreadyConditionedPose)
 
   auto embedded = estimate->GetDistribution()->GetEmbeddedDistribution();
   ASSERT_NE(embedded, nullptr);
-  ASSERT_EQ(embedded->DomainSize(), 6u);
+  ASSERT_EQ(embedded->DomainSize(), 6U);
   MatrixXd joint_covariance(6, 6);
   embedded->ComputeCovariance(to_view(joint_covariance));
   EXPECT_TRUE(IsCovarianceMatrix(joint_covariance));
