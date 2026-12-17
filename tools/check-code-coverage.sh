@@ -26,8 +26,6 @@ gcovr --fail-under-line 90 -j -u \
   -f 'src/beluga/beluga_ros/.*' \
   -f 'src/beluga/beluga_estimation/.*' \
   -f 'src/beluga/beluga_estimation_ros/.*' \
-  -e '.*/test/.*cpp' \
-  --xml coverage.xml \
-  build/
+  -e '.*/test/.*cpp' build/
 # NOTE: Enable Python code coverage checks when attained
 # (cd coveragepy && python3 -m coverage report --fail-under=95)

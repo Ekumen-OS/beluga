@@ -81,8 +81,42 @@ echo ::endgroup::
 
 LCOV_CONFIG_PATH=${SCRIPT_PATH}/../.lcovrc
 
+# colcon-lcov-result can report success after an individual LCOV command fails.
+mkdir -p log
+run_lcov_result() {
+    local log_base
+    log_base=$(mktemp -d log/lcov-check.XXXXXX) || return 1
+    if ! colcon lcov-result --log-base "${log_base}" \
+        --event-handlers event_log+ \
+        "$@"; then
+        echo "ERROR: LCOV report generation failed; see ${log_base}/latest_lcov-result" >&2
+        return 1
+    fi
+
+    local log="${log_base}/latest_lcov-result"
+    local package
+    if [[ ! -f "${log}/events.log" || ! -f "${log}/logger_all.log" ]]; then
+        echo "ERROR: LCOV capture logs are missing; see ${log}" >&2
+        return 1
+    fi
+    for package in ${CPP_PACKAGES}; do
+        if ! grep -Fq "(${package}) CommandEnded: {'returncode': 0}" "${log}/events.log"; then
+            echo "ERROR: LCOV capture failed or did not run for ${package}; see ${log}" >&2
+            return 1
+        fi
+    done
+    if grep -E " CommandEnded: \\{'returncode': -?[1-9][0-9]*\\}" "${log}/events.log"; then
+        echo "ERROR: An LCOV capture command failed; see ${log}" >&2
+        return 1
+    fi
+    if grep -F "ERROR:colcon.colcon_lcov_result" "${log}/logger_all.log"; then
+        echo "ERROR: LCOV report generation failed; see ${log}" >&2
+        return 1
+    fi
+}
+
 echo ::group::Test
-colcon lcov-result \
+run_lcov_result \
     --initial \
     --lcov-config-file ${LCOV_CONFIG_PATH} \
     --packages-select ${CPP_PACKAGES}
@@ -94,9 +128,17 @@ colcon test \
 echo ::endgroup::
 
 echo ::group::Generate code coverage results
-colcon lcov-result \
+LCOV_EXTRA_ARGS=()
+if [ "${ROS_DISTRO}" != "humble" ]; then
+    # LCOV 2 can abort on negative counters; Humble's LCOV does not support this option.
+    # https://github.com/colcon/colcon-lcov-result/issues/39
+    # https://github.com/linux-test-project/lcov/issues/272
+    LCOV_EXTRA_ARGS=(--lcov-args --ignore-errors negative)
+fi
+run_lcov_result \
     --packages-select ${CPP_PACKAGES} \
-    --lcov-config-file ${LCOV_CONFIG_PATH}
+    --lcov-config-file ${LCOV_CONFIG_PATH} \
+    "${LCOV_EXTRA_ARGS[@]}"
 colcon coveragepy-result \
     --packages-select ${ROS_PACKAGES} \
     --coverage-report-args -m

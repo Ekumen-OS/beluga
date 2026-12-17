@@ -116,7 +116,7 @@ jobs:
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./coverage.xml,./coveragepy/.coverage
+          files: ./lcov/total_coverage.info,./coveragepy/.coverage
           codecov_yml_path: ./src/beluga/.codecov.yml
           disable_search: true
           name: codecov-umbrella

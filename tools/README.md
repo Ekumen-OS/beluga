@@ -7,6 +7,7 @@ Repository-level tools for generating code coverage reports and static analysis 
    cd /ws
    ./src/beluga/tools/build-and-test.sh
    ```
+   The script checks each package's LCOV capture and stops if a capture or report merge fails.
 
 1. **Run static analysis tools**.
    ```bash
