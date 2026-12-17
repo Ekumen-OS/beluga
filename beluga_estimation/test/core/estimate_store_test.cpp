@@ -127,6 +127,21 @@ TEST(EstimateStoreImplTest, InsertByIdSemanticReplacesByName) {
   EXPECT_EQ(store.Get(Id("x", 1)), nullptr);
 }
 
+TEST(EstimateStoreImplTest, InsertByIdSemanticReplacesAllTimestamps) {
+  EstimateStore_<double> store;
+  store.Add(Id("x", 1), MakeEstimate({Id("x")}), MatchScope::kExact);
+  store.Add(Id("x", 2), MakeEstimate({Id("x")}), MatchScope::kExact);
+  EXPECT_EQ(store.Size(), 2U);
+
+  // Semantic insert of "x" should remove every older "x" entry.
+  const bool replaced = store.Add(Id("x", 99), MakeEstimate({Id("x")}), MatchScope::kSemantic);
+  EXPECT_TRUE(replaced);
+  EXPECT_EQ(store.Size(), 1U);
+
+  EXPECT_EQ(store.Get(Id("x", 1)), nullptr);
+  EXPECT_EQ(store.Get(Id("x", 2)), nullptr);
+}
+
 TEST(EstimateStoreImplTest, InsertByIdSemanticNullptrThrows) {
   EstimateStore_<double> store;
   EXPECT_THROW(store.Add(Id("x"), nullptr, MatchScope::kSemantic), std::runtime_error);
@@ -195,6 +210,19 @@ TEST(EstimateStoreImplTest, GetByNameReturnsLatest) {
   auto new_est = MakeEstimate({Id("pose")});
   store.Add(Id("pose", 10), old_est, MatchScope::kExact);
   store.Add(Id("pose", 99), new_est, MatchScope::kExact);
+
+  auto result = store.GetLatest("pose");
+  ASSERT_NE(result, nullptr);
+  EXPECT_EQ(result, new_est);
+}
+
+TEST(EstimateStoreImplTest, GetByNameReturnsLatestAfterOutOfOrderInserts) {
+  // An older estimate can arrive after a newer one with the same name.
+  EstimateStore_<double> store;
+  auto old_est = MakeEstimate({Id("pose")});
+  auto new_est = MakeEstimate({Id("pose")});
+  store.Add(Id("pose", 99), new_est, MatchScope::kExact);
+  store.Add(Id("pose", 10), old_est, MatchScope::kExact);
 
   auto result = store.GetLatest("pose");
   ASSERT_NE(result, nullptr);
@@ -319,6 +347,23 @@ TEST(EstimateStoreImplTest, RemoveByIdExact) {
   EXPECT_EQ(store.Size(), 0U);
 
   EXPECT_EQ(store.Get(Id("x")), nullptr);
+}
+
+TEST(EstimateStoreImplTest, RemoveByIdExactDoesNotAffectOtherTimestamps) {
+  EstimateStore_<double> store;
+  auto old_est = MakeEstimate({Id("x")});
+  auto new_est = MakeEstimate({Id("x")});
+  store.Add(Id("x", 1), old_est, MatchScope::kExact);
+  store.Add(Id("x", 99), new_est, MatchScope::kExact);
+  EXPECT_EQ(store.Size(), 2U);
+
+  // Remove with kExact — should remove only the entry with timestamp 1.
+  const std::size_t count = store.Remove(Id("x", 1), MatchScope::kExact);
+  EXPECT_EQ(count, 1U);
+  EXPECT_EQ(store.Size(), 1U);
+
+  EXPECT_EQ(store.Get(Id("x", 1)), nullptr);
+  EXPECT_EQ(store.Get(Id("x", 99)), new_est);
 }
 
 TEST(EstimateStoreImplTest, RemoveByIdNonExisting) {
