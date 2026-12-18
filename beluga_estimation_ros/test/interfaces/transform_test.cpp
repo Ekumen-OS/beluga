@@ -37,6 +37,9 @@ TEST_F(TransformTest, LookupTransformNotFound) {
   const beluga_estimation_ros::TF2Interface interface {
     beluga_estimation_ros::MakeNodeInterface(node)
   };
+  // Give the TF listener thread time to start until the Jazzy fix is released:
+  // https://github.com/ros2/geometry2/pull/1038
+  std::this_thread::sleep_for(std::chrono::seconds(2));
 
   const auto time = beluga_estimation_ros::FromRos(node->now());
   const auto result = interface.LookupTransform("map", "odom", time);

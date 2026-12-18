@@ -12,6 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <chrono>
+#include <thread>
+
 #include <gmock/gmock.h>
 
 #include <rclcpp/rclcpp.hpp>
@@ -50,6 +53,9 @@ class TestProcess : public beluga_estimation::BayesianOperation {
 TEST_F(MiddlewareInterfaceTest, InterfaceIntegration) {
   auto ros_node = std::make_shared<rclcpp::Node>("test_node");
   auto middleware = std::make_shared<beluga_estimation_ros::Middleware>(ros_node);
+  // Give the TF listener thread time to start until the Jazzy fix is released:
+  // https://github.com/ros2/geometry2/pull/1038
+  std::this_thread::sleep_for(std::chrono::seconds(2));
   auto node = std::make_shared<TestProcess>(middleware);
 
   EXPECT_TRUE(middleware->HasParameter("test_param"));
