@@ -544,7 +544,9 @@ Result_<std::shared_ptr<const AbstractValue>> DynamicBayesianNetwork_<T>::MaybeA
   auto it = impl_->values_.find(id);
   if (it != nullptr) {
     // The stored value must be exactly the kind that was proposed.
-    if (typeid(**it) != typeid(*value)) {
+    const auto& existing_value = **it;
+    const auto& proposed_value = *value;
+    if (typeid(existing_value) != typeid(proposed_value)) {
       return Err(Error::kFailure, fmt::format("value '{}' already exists with a different type", id.name));
     }
     return *it;
@@ -673,7 +675,10 @@ bool DynamicBayesianNetwork_<T>::Accept(DynamicBayesianNetworkVisitor_<T>& visit
   }
 
   for (const auto& [id, constraint] : impl_->constraints_) {
-    in_degree[id] = constraint->HasConditioningVariables() ? constraint->ConditioningVariables().size() : 0;
+    in_degree[id] = 0;
+    if (constraint->HasConditioningVariables()) {
+      in_degree[id] = static_cast<std::size_t>(constraint->ConditioningVariables().size());
+    }
     if (in_degree[id] == 0) {
       ready_queue.insert(id);
     }

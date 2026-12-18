@@ -13,6 +13,7 @@
 // limitations under the License.
 
 #include <cmath>
+#include <cstddef>
 
 #include <gtest/gtest.h>
 
@@ -78,7 +79,7 @@ nav_msgs::msg::Odometry MakeRosOdometry(
   msg.twist.twist.angular.x = 0.4;
   msg.twist.twist.angular.y = 0.5;
   msg.twist.twist.angular.z = 0.6;
-  for (int i = 0; i < 36; ++i) {
+  for (std::size_t i = 0; i < msg.pose.covariance.size(); ++i) {
     msg.pose.covariance[i] = rpy_covariance.data()[i];
     msg.twist.covariance[i] = rpy_covariance.data()[i];
   }

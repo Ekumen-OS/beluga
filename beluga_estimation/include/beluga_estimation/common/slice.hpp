@@ -60,10 +60,10 @@ struct contiguous_slice {
 /// unsorted slices can yield false negatives.
 inline bool disjoint(beluga_estimation::view<const contiguous_slice> slices) {
   if (slices.size() > 1) {
-    for (std::size_t i = 0; i < slices.size() - 1; ++i) {
-      const auto& prev = slices[i];
-      const auto& next = slices[i + 1];
-      if (!prev.end.has_value() || !next.start.has_value() || prev.end.value() > next.start.value()) {
+    auto prev = slices.begin();
+    auto next = prev + 1;
+    for (; next != slices.end(); ++prev, ++next) {
+      if (!prev->end.has_value() || !next->start.has_value() || prev->end.value() > next->start.value()) {
         return false;
       }
     }
