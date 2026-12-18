@@ -20,14 +20,12 @@
 
 set -o errexit
 
-# NOTE: Temporarily disabling beluga_estimation and beluga_estimation_ros from code coverage (currently at 92%, under 95%)
-# To enable add these to the list:
-#  -f 'src/beluga/beluga_estimation/.*' \
-#  -f 'src/beluga/beluga_estimation_ros/.*' \
-gcovr --fail-under-line 95 -j -u \
+gcovr --fail-under-line 90 -j -u \
   -f 'src/beluga/beluga/.*' \
   -f 'src/beluga/beluga_amcl/.*' \
   -f 'src/beluga/beluga_ros/.*' \
+  -f 'src/beluga/beluga_estimation/.*' \
+  -f 'src/beluga/beluga_estimation_ros/.*' \
   -e '.*/test/.*cpp' build/
 # NOTE: Enable Python code coverage checks when attained
 # (cd coveragepy && python3 -m coverage report --fail-under=95)

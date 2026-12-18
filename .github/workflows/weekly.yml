@@ -26,7 +26,7 @@ jobs:
           - jazzy
           - lyrical
         include:
-          - ros_distro: humble
+          - ros_distro: jazzy
             upload_artifacts: true
     container:
       image: ros:${{ matrix.ros_distro }}-ros-base

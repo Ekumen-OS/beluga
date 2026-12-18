@@ -46,7 +46,7 @@ component_management:
         # See `default_rules` for details.
         - type: project
           target: 90%
-          removed_code_behavior: fully_coverred_patch
+          removed_code_behavior: fully_covered_patch
 
         - type: patch
           target: auto
