@@ -63,7 +63,10 @@ inline bool disjoint(beluga_estimation::view<const contiguous_slice> slices) {
     auto prev = slices.begin();
     auto next = prev + 1;
     for (; next != slices.end(); ++prev, ++next) {
-      if (!prev->end.has_value() || !next->start.has_value() || prev->end.value() > next->start.value()) {
+      const auto& prev_slice = *prev;
+      const auto& next_slice = *next;
+      if (!prev_slice.end.has_value() || !next_slice.start.has_value() ||
+          prev_slice.end.value() > next_slice.start.value()) {
         return false;
       }
     }
