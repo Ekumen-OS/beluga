@@ -875,9 +875,10 @@ class ExtendedKalmanFilter_ : public BayesianOperation_<T> {
           to_view(subprocess_mean_block), state.workspace.dependent_variable_indices,
           to_view(state.workspace.process_mean));
 
+      // Lift all blocks: a joint process (e.g. constant velocity) correlates its dependent variables.
       state.structure.manifold->LiftTangent(
           to_view(subprocess_covariance_block), state.workspace.dependent_variable_indices,
-          to_view(state.workspace.process_covariance));
+          state.workspace.dependent_variable_indices, to_view(state.workspace.process_covariance));
 
       state.structure.manifold->LiftTangent(
           to_view(subprocess_jacobian_block), state.workspace.dependent_variable_indices,
