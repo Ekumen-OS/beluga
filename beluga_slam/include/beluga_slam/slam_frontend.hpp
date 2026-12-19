@@ -101,6 +101,11 @@ class SlamFrontend final : public beluga_estimation::BayesianOperation {
     kComputeBudget,
     kGraphFailure,
     kAccepted,
+    kSolverBusy,
+    kSolverFailed,
+    kSolved,
+    kOutputStale,
+    kPublished,
   };
 
   /// Frontend continuity state; it does not certify global pose accuracy.
@@ -110,7 +115,7 @@ class SlamFrontend final : public beluga_estimation::BayesianOperation {
     kLost,          ///< Set on rejection after two consecutive failures or when the reference gap exceeds max_scan_age.
   };
 
-  enum class Role { kInput, kSequential };
+  enum class Role { kInput, kSequential, kSolver, kOutput };
 
   struct Diagnostic {
     static constexpr unsigned schema_version = 2;
@@ -160,6 +165,16 @@ class SlamFrontend final : public beluga_estimation::BayesianOperation {
   const Configuration& GetConfiguration() const noexcept;
 
  private:
+  friend class SlamPipeline;
+  struct GraphState {
+    std::size_t revision;
+    std::size_t poses;
+    beluga_estimation::TimePoint stamp;
+  };
+  GraphState GetGraphState() const noexcept;
+  std::shared_ptr<beluga_estimation::MiddlewareInterface> GetMiddleware() const;
+  void RecordPipelineEvent(Role role, Decision decision, double elapsed_ms, std::optional<double> output_age_s);
+
   struct Impl;
   std::unique_ptr<Impl> impl_;
 };

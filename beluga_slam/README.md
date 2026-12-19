@@ -12,3 +12,9 @@ diagnostic trace reports decisions and the number of overwritten records.
 
 The frontend writes the graph on the serialized compute thread.
 `TakeDiagnostics()` drains the trace and resets the loss counter.
+
+Use `AttachSlamPipeline` to compose this frontend with a pose-graph solver
+and a timestamped transform output. Configure the solver to select the
+frontend's pose name and publish the named `OnManifoldEstimate`. The
+composition waits for two connected poses, bounds retry attempts per graph
+revision, and publishes the result at its scan timestamp.
