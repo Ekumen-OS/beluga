@@ -72,6 +72,11 @@ class SlamFrontend final : public beluga_estimation::BayesianOperation {
     std::size_t keyframe_capacity = 300;
     std::size_t diagnostic_capacity = 128;
     bool trace_correspondences = false;
+    std::size_t loop_candidates = 2;
+    std::size_t loop_min_keyframes = 4;
+    std::chrono::milliseconds loop_min_elapsed{1000};
+    double loop_radius_m = 0.7;
+    double loop_heading_rad = 0.35;
     std::chrono::milliseconds max_scan_age{1000};
     double max_prediction_translation_m = 0.30;
     double max_prediction_rotation_rad = 0.15;
@@ -98,7 +103,13 @@ class SlamFrontend final : public beluga_estimation::BayesianOperation {
     kPredictionDisagreement,
     kInvalidCovariance,
     kExcessiveUncertainty,
+    kLoopOutsideNeighborhood,
+    kLoopTooRecent,
+    kLoopRedundant,
+    kLoopBudget,
     kComputeBudget,
+    kLoopVerificationIncomplete,
+    kAmbiguousLoop,
     kGraphFailure,
     kAccepted,
     kSolverBusy,
@@ -115,7 +126,7 @@ class SlamFrontend final : public beluga_estimation::BayesianOperation {
     kLost,          ///< Set on rejection after two consecutive failures or when the reference gap exceeds max_scan_age.
   };
 
-  enum class Role { kInput, kSequential, kSolver, kOutput };
+  enum class Role { kInput, kSequential, kLoop, kSolver, kOutput };
 
   struct Diagnostic {
     static constexpr unsigned schema_version = 2;
@@ -143,6 +154,7 @@ class SlamFrontend final : public beluga_estimation::BayesianOperation {
     std::size_t revision = 0;
     TrackingState tracking = TrackingState::kInitializing;
     double elapsed_ms = 0.0;
+    double verification_ms = 0.0;
     double covariance_ms = 0.0;
     std::optional<double> output_age_s;
   };
@@ -158,7 +170,8 @@ class SlamFrontend final : public beluga_estimation::BayesianOperation {
 
   /// Queue an observation from a producer. Graph writes occur only in Execute.
   Decision Submit(SlamScan scan);
-  beluga_estimation::Result Execute(beluga_estimation::Context& context, const beluga_estimation::ComputeBudget& budget) override;
+  beluga_estimation::Result Execute(beluga_estimation::Context& context, const beluga_estimation::ComputeBudget& budget)
+      override;
 
   /// Drain the bounded trace. Configuration supplies the noise source and thresholds.
   Diagnostics TakeDiagnostics();

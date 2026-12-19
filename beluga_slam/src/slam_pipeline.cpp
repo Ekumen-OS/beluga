@@ -39,18 +39,15 @@ double MillisecondsSince(Clock::time_point start) {
 class Stage final : public BayesianOperation {
  public:
   explicit Stage(
-      std::function<Result(Context&, const ComputeBudget&)> execute, std::shared_ptr<BayesianOperation> lifecycle = {})
+      std::function<Result(Context&, const ComputeBudget&)> execute,
+      std::shared_ptr<BayesianOperation> lifecycle = {})
       : execute_(std::move(execute)), lifecycle_(std::move(lifecycle)) {}
 
-  Result Initialize(const ComputeBudget& budget) override {
-    return lifecycle_ ? lifecycle_->Initialize(budget) : Ok();
-  }
+  Result Initialize(const ComputeBudget& budget) override { return lifecycle_ ? lifecycle_->Initialize(budget) : Ok(); }
 
   Result Execute(Context& context, const ComputeBudget& budget) override { return execute_(context, budget); }
 
-  Result Finalize(const ComputeBudget& budget) override {
-    return lifecycle_ ? lifecycle_->Finalize(budget) : Ok();
-  }
+  Result Finalize(const ComputeBudget& budget) override { return lifecycle_ ? lifecycle_->Finalize(budget) : Ok(); }
 
  private:
   std::function<Result(Context&, const ComputeBudget&)> execute_;
@@ -61,9 +58,7 @@ class Stage final : public BayesianOperation {
 
 class SlamPipeline {
  public:
-  SlamPipeline(
-      std::shared_ptr<SlamFrontend> frontend,
-      SlamPipelineConfiguration config)
+  SlamPipeline(std::shared_ptr<SlamFrontend> frontend, SlamPipelineConfiguration config)
       : frontend_(std::move(frontend)), middleware_(frontend_->GetMiddleware()), config_(std::move(config)) {}
 
   Result ProcessInput(Context& context, const ComputeBudget& budget) {
@@ -97,8 +92,8 @@ class SlamPipeline {
         result = Err("SLAM solver did not publish a new named pose estimate");
       }
     }
-    const auto decision = result ? Decision::kSolved
-                                 : (result.error() == Error::kBusy ? Decision::kSolverBusy : Decision::kSolverFailed);
+    const auto decision =
+        result ? Decision::kSolved : (result.error() == Error::kBusy ? Decision::kSolverBusy : Decision::kSolverFailed);
     frontend_->RecordPipelineEvent(Role::kSolver, decision, MillisecondsSince(started), std::nullopt);
     return result;
   }
@@ -130,7 +125,8 @@ class SlamPipeline {
     }
     SE2d pose;
     distribution->ComputeMean(pose);
-    middleware_->GetTransformInterface()->BroadcastTransform(config_.map_frame, frontend_config.body_frame, graph.stamp, pose);
+    middleware_->GetTransformInterface()->BroadcastTransform(
+        config_.map_frame, frontend_config.body_frame, graph.stamp, pose);
     published_revision_ = graph.revision;
     frontend_->RecordPipelineEvent(Role::kOutput, Decision::kPublished, MillisecondsSince(started), age_s);
     return Ok();
@@ -157,15 +153,17 @@ void AttachSlamPipeline(
     std::shared_ptr<SlamFrontend> frontend,
     std::shared_ptr<BayesianOperation> solver,
     SlamPipelineConfiguration configuration) {
-  BELUGA_ESTIMATION_DEMAND(frontend && solver && !pipeline.solver_stage &&
-                              !configuration.map_frame.empty() && !configuration.estimate_name.empty(),
-                          "SLAM requires a frontend, solver, and named output");
-  BELUGA_ESTIMATION_DEMAND(frontend->GetConfiguration().keyframe_capacity <= configuration.solver_pose_capacity,
-                          "SLAM keyframe capacity exceeds the solver covariance cap");
+  BELUGA_ESTIMATION_DEMAND(
+      frontend && solver && !pipeline.solver_stage && !configuration.map_frame.empty() &&
+          !configuration.estimate_name.empty(),
+      "SLAM requires a frontend, solver, and named output");
+  BELUGA_ESTIMATION_DEMAND(
+      frontend->GetConfiguration().keyframe_capacity <= configuration.solver_pose_capacity,
+      "SLAM keyframe capacity exceeds the solver covariance cap");
 
   auto state = std::make_shared<SlamPipeline>(std::move(frontend), std::move(configuration));
-  pipeline.input_stages.push_back(
-      std::make_shared<Stage>([state](auto& context, const auto& budget) { return state->ProcessInput(context, budget); }));
+  pipeline.input_stages.push_back(std::make_shared<Stage>(
+      [state](auto& context, const auto& budget) { return state->ProcessInput(context, budget); }));
   pipeline.solver_stage = std::make_shared<Stage>(
       [state, solver](auto& context, const auto& budget) { return state->Solve(*solver, context, budget); }, solver);
   pipeline.output_stages.push_back(
