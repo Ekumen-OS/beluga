@@ -38,6 +38,8 @@ namespace {
 using namespace beluga_estimation;
 // NOLINTNEXTLINE(google-build-using-namespace)
 using namespace std::chrono_literals;
+using ::testing::ElementsAre;
+using ::testing::IsEmpty;
 using ::testing::Return;
 
 // Concrete variable classes for testing safe downcasting.
@@ -257,6 +259,34 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesViewIsUnaffectedByLaterWrites
   EXPECT_EQ(ranges::distance(this->network_.GetVariables("var")), 6);
 }
 
+TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesIntervalViewIsUnaffectedByUpdateRemoveAndClear) {
+  // [4, 6] — both bounds closed: variables at t=4, 5, 6.
+  const TimeInterval interval = TimeInterval::Closed(TimePoint(4s), TimePoint(6s));
+  const auto original = this->variables_[5];
+  const auto updated = std::make_shared<MockVariable_<TypeParam>>(original->Id());
+
+  auto before_update = this->network_.GetVariables(interval);
+  ASSERT_TRUE(this->network_.Update(updated));
+  EXPECT_THAT(
+      this->network_.GetVariables(interval) | ranges::to<std::vector>,
+      ElementsAre(this->variables_[4], updated, this->variables_[6]));
+
+  // custom_var@6s has no constraints, so it can be removed.
+  auto before_remove = this->network_.GetVariables(interval);
+  ASSERT_TRUE(this->network_.Remove(this->variables_[6]));
+  EXPECT_THAT(
+      this->network_.GetVariables(interval) | ranges::to<std::vector>, ElementsAre(this->variables_[4], updated));
+
+  auto before_clear = this->network_.GetVariables(interval);
+  this->network_.Clear();
+  EXPECT_THAT(this->network_.GetVariables(interval) | ranges::to<std::vector>, IsEmpty());
+
+  // Each view keeps the variables it had when it was created.
+  EXPECT_THAT(before_update | ranges::to<std::vector>, ElementsAre(this->variables_[4], original, this->variables_[6]));
+  EXPECT_THAT(before_remove | ranges::to<std::vector>, ElementsAre(this->variables_[4], updated, this->variables_[6]));
+  EXPECT_THAT(before_clear | ranges::to<std::vector>, ElementsAre(this->variables_[4], updated));
+}
+
 TYPED_TEST(DynamicBayesianNetworkTest, GetVariablesDowncasted) {
   auto variables = this->network_.template GetVariables<CustomVariable_<TypeParam>>("custom_var");
   ASSERT_EQ(ranges::distance(variables), 2);
@@ -437,6 +467,35 @@ TYPED_TEST(DynamicBayesianNetworkTest, GetValuesAfterRemove) {
   // [1, 1] — both bounds closed: no values, the value at t=1 was removed.
   const TimeInterval interval = TimeInterval::Closed(TimePoint(1s), TimePoint(1s));
   EXPECT_EQ(ranges::distance(this->network_.GetValues(interval)), 0);
+}
+
+TYPED_TEST(DynamicBayesianNetworkTest, GetValuesViewIsUnaffectedByUpdateRemoveAndClear) {
+  const auto updated = std::make_shared<Value<int>>(this->values_[1]->Id(), 42);
+
+  auto before_update = this->network_.GetValues("value");
+  ASSERT_TRUE(this->network_.Update(updated));
+  EXPECT_THAT(
+      this->network_.GetValues("value") | ranges::to<std::vector>,
+      ElementsAre(this->values_[0], updated, this->values_[2], this->values_[3]));
+
+  auto before_remove = this->network_.GetValues("value");
+  ASSERT_TRUE(this->network_.Remove(this->values_[2]));
+  EXPECT_THAT(
+      this->network_.GetValues("value") | ranges::to<std::vector>,
+      ElementsAre(this->values_[0], updated, this->values_[3]));
+
+  auto before_clear = this->network_.GetValues("value");
+  this->network_.Clear();
+  EXPECT_THAT(this->network_.GetValues("value") | ranges::to<std::vector>, IsEmpty());
+
+  // Each view keeps the values it had when it was created.
+  EXPECT_THAT(
+      before_update | ranges::to<std::vector>,
+      ElementsAre(this->values_[0], this->values_[1], this->values_[2], this->values_[3]));
+  EXPECT_THAT(
+      before_remove | ranges::to<std::vector>,
+      ElementsAre(this->values_[0], updated, this->values_[2], this->values_[3]));
+  EXPECT_THAT(before_clear | ranges::to<std::vector>, ElementsAre(this->values_[0], updated, this->values_[3]));
 }
 
 TYPED_TEST(DynamicBayesianNetworkTest, AddWithConstructor) {
