@@ -49,6 +49,11 @@ namespace beluga_estimation {
  * where [w_x, w_v] ~ N(0, process_noise), a 6x6 covariance over [pose tangent, velocity]
  * whose off-diagonal blocks correlate the pose and velocity noise.
  *
+ * ## Preconditions
+ * - `pose_i` and `vel_i`, and `pose_j` and `vel_j`, share the same timestamp, because `dt` is derived
+ *   from the pose timestamps alone. The constructor throws otherwise.
+ * - `process_noise` is symmetric positive definite. The constructor throws otherwise.
+ *
  * @tparam T Scalar type (float or double).
  */
 template <typename T>
@@ -71,6 +76,10 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
         dt_(CalculateDt(PoseIId(), PoseJId())),
         error_distribution_(beluga_estimation::Vector6<T>::Zero(), ValidateProcessNoise(process_noise)) {
     BELUGA_ESTIMATION_DEMAND(dt_ > T{0}, "dt must be positive");
+    BELUGA_ESTIMATION_DEMAND(
+        PoseIId().timestamp == VelIId().timestamp, "pose_i and vel_i must share the same timestamp");
+    BELUGA_ESTIMATION_DEMAND(
+        PoseJId().timestamp == VelJId().timestamp, "pose_j and vel_j must share the same timestamp");
   }
 
   [[nodiscard]] bool HasDependentVariables() const override { return true; }
@@ -295,7 +304,9 @@ class SE2ConstantVelocityKinematicConstraint_ : public LocallyNormalConstraint_<
 
  private:
   [[nodiscard]] const Identifier& PoseIId() const { return conditioning_ids_[0]; }
+  [[nodiscard]] const Identifier& VelIId() const { return conditioning_ids_[1]; }
   [[nodiscard]] const Identifier& PoseJId() const { return dependent_ids_[0]; }
+  [[nodiscard]] const Identifier& VelJId() const { return dependent_ids_[1]; }
 
   static T CalculateDt(const Identifier& pose_i_id, const Identifier& pose_j_id) {
     using std::chrono::duration;

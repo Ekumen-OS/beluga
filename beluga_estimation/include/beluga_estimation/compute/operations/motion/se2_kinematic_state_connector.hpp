@@ -116,7 +116,8 @@ class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
           prefix + "velocity_variable_name", std::string(kDefaultVelocityVariableName));
 
       const auto isotropic = [](double value) {
-        return std::vector<double>{value, 0.0, 0.0, 0.0, value, 0.0, 0.0, 0.0, value};
+        const beluga_estimation::Matrix3d covariance = value * beluga_estimation::Matrix3d::Identity();
+        return std::vector<double>(covariance.data(), covariance.data() + covariance.size());
       };
       const auto load_covariance = [&middleware](const std::string& name, const std::vector<double>& default_value) {
         const auto values = middleware->DeclareParameter<std::vector<double>>(name, default_value);

@@ -74,6 +74,26 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, ConstructorRejectsInvalid
       std::runtime_error);
 }
 
+TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, ConstructorRejectsMismatchedTimestamps) {
+  const TimePoint t0{};
+  const TimePoint t1 = t0 + std::chrono::seconds(1);
+  const TimePoint t2 = t0 + std::chrono::seconds(2);
+
+  // The velocity at the source step is stamped differently from its pose.
+  EXPECT_THROW(
+      (SE2ConstantVelocityKinematicConstraint_<TypeParam>(
+          Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t2}, Identifier{"pose_j", t1},
+          Identifier{"vel_j", t1}, Matrix6<TypeParam>::Identity())),
+      std::runtime_error);
+
+  // Same for the target step.
+  EXPECT_THROW(
+      (SE2ConstantVelocityKinematicConstraint_<TypeParam>(
+          Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
+          Identifier{"vel_j", t2}, Matrix6<TypeParam>::Identity())),
+      std::runtime_error);
+}
+
 TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, LogLikelihoodPeakAtExpected) {
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
