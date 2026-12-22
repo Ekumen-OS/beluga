@@ -38,8 +38,8 @@
         stages: [se2_kinematic_state_connector]
         se2_kinematic_state_connector:
           type: beluga_estimation::SE2KinematicStateConnector
-          pose_covariance: [0.05, 0.0, 0.0, 0.0, 0.05, 0.0, 0.0, 0.0, 0.06]
-          velocity_covariance: [0.025, 0.0, 0.0, 0.0, 0.025, 0.0, 0.0, 0.0, 0.02]
+          pose_covariance_per_second: [0.05, 0.0, 0.0, 0.0, 0.05, 0.0, 0.0, 0.0, 0.06]
+          velocity_covariance_per_second: [0.025, 0.0, 0.0, 0.0, 0.025, 0.0, 0.0, 0.0, 0.02]
       solver:
         type: beluga_estimation::ExtendedKalmanFilter
         tracked:
