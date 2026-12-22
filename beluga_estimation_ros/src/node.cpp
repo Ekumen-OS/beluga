@@ -67,7 +67,7 @@ Node::~Node() {
 
 Node::LifecycleNodeInterface::CallbackReturn Node::on_configure(const rclcpp_lifecycle::State&) {
   RCLCPP_INFO(this->get_logger(), "Configuring %s", method_type_.c_str());
-  auto registry = beluga_estimation::Registry<beluga_estimation::BayesianProgram>::Instance();
+  const auto& registry = beluga_estimation::Registry<beluga_estimation::BayesianProgram>::Instance();
   auto middleware = std::make_shared<beluga_estimation_ros::Middleware>(this);
   auto instance_result = registry->MakeInstance(method_type_, std::move(middleware), "method.");
   if (!instance_result) {

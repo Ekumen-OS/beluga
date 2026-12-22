@@ -111,7 +111,9 @@ namespace beluga_estimation {
  * A default-constructed view represents a valid empty range with size 0.
  */
 template <typename T>
-class view : public ranges::any_view<T, ranges::category::random_access | ranges::category::sized> {
+class view : public ranges::any_view<
+                 T,
+                 ranges::category::random_access | ranges::category::sized> {  // NOLINT(readability-identifier-naming)
   using Base = ranges::any_view<T, ranges::category::random_access | ranges::category::sized>;
 
  public:
@@ -126,8 +128,8 @@ class view : public ranges::any_view<T, ranges::category::random_access | ranges
   view(view&&) noexcept = default;
 
   /// @brief Allow construction from Base.
-  view(const Base& other) : Base(other) {}
-  view(Base&& other) noexcept : Base(std::move(other)) {}
+  view(const Base& other) : Base(other) {}                 // NOLINT(google-explicit-constructor)
+  view(Base&& other) noexcept : Base(std::move(other)) {}  // NOLINT(google-explicit-constructor)
 
   /// @brief Copy and move assignment.
   view& operator=(const view&) = default;
@@ -162,7 +164,7 @@ class view : public ranges::any_view<T, ranges::category::random_access | ranges
  * A default-constructed single_pass_view represents a valid empty range with size 0.
  */
 template <typename T>
-class single_pass_view : public ranges::any_view<T, ranges::category::input> {
+class single_pass_view : public ranges::any_view<T, ranges::category::input> {  // NOLINT(readability-identifier-naming)
   using Base = ranges::any_view<T, ranges::category::input>;
 
  public:
@@ -177,8 +179,8 @@ class single_pass_view : public ranges::any_view<T, ranges::category::input> {
   single_pass_view(single_pass_view&&) noexcept = default;
 
   /// @brief Allow construction from Base.
-  single_pass_view(const Base& other) : Base(other) {}
-  single_pass_view(Base&& other) noexcept : Base(std::move(other)) {}
+  single_pass_view(const Base& other) : Base(other) {}                 // NOLINT(google-explicit-constructor)
+  single_pass_view(Base&& other) noexcept : Base(std::move(other)) {}  // NOLINT(google-explicit-constructor)
 
   /// @brief Copy and move assignment.
   single_pass_view& operator=(const single_pass_view&) = default;
