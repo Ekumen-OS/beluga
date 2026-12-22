@@ -102,19 +102,21 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, LogLikelihoodPeakAtExpect
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Identifier{"vel_j", t1}, Matrix6<TypeParam>::Identity());
 
-  const SE2<TypeParam> pose_i;
-  const Vector3<TypeParam> vel_i{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
+  // NOLINTBEGIN(readability-identifier-naming)
+  const SE2<TypeParam> X_WBi;
+  const Vector3<TypeParam> t_WBi_Bi{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
 
-  // With pose_j and vel_j at their expected values, likelihood should peak.
-  SE2<TypeParam> pose_j_expected = pose_i * SE2<TypeParam>::exp(vel_i * dt);
-  const Vector3<TypeParam>& vel_j_expected = vel_i;
+  // With X_WBj and t_WBj_Bj at their expected values, likelihood should peak.
+  SE2<TypeParam> Mx_WBj = X_WBi * SE2<TypeParam>::exp(t_WBi_Bi * dt);
+  const Vector3<TypeParam>& Mt_WBj_Bj = t_WBi_Bi;
   // Offset pose by 1 along x and velocity by 1 along x (Mahalanobis distance = 1 each, identity covariance).
   const Vector2<TypeParam> offset{TypeParam{1}, TypeParam{0}};
-  const SE2<TypeParam> pose_j_offset(SO2<TypeParam>{}, pose_j_expected.translation() + offset);
-  const Vector3<TypeParam> vel_j_offset = vel_i + Vector3<TypeParam>{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
+  const SE2<TypeParam> X_WBj_offset(SO2<TypeParam>{}, Mx_WBj.translation() + offset);
+  const Vector3<TypeParam> t_WBj_Bj_offset = t_WBi_Bi + Vector3<TypeParam>{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
+  // NOLINTEND(readability-identifier-naming)
 
-  const TypeParam ll_expected = constraint.ComputeLogLikelihood(pose_j_expected, vel_j_expected, pose_i, vel_i);
-  const TypeParam ll_offset = constraint.ComputeLogLikelihood(pose_j_offset, vel_j_offset, pose_i, vel_i);
+  const TypeParam ll_expected = constraint.ComputeLogLikelihood(Mx_WBj, Mt_WBj_Bj, X_WBi, t_WBi_Bi);
+  const TypeParam ll_offset = constraint.ComputeLogLikelihood(X_WBj_offset, t_WBj_Bj_offset, X_WBi, t_WBi_Bi);
 
   EXPECT_GT(ll_expected, ll_offset);
   // Difference equals -0.5 * (Mahalanobis_pose^2 + Mahalanobis_vel^2) = -0.5 * (1 + 1) = -1.0.
@@ -129,20 +131,22 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, TakeSamplesNearExpected) 
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Identifier{"vel_j", t1}, Matrix6<TypeParam>::Identity() * TypeParam{0.01});
 
-  const SE2<TypeParam> pose_i;
-  const Vector3<TypeParam> vel_i{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
+  // NOLINTBEGIN(readability-identifier-naming)
+  const SE2<TypeParam> X_WBi;
+  const Vector3<TypeParam> t_WBi_Bi{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
 
-  SE2<TypeParam> pose_j_sample;
-  Vector3<TypeParam> vel_j_sample;
+  SE2<TypeParam> X_WBj_sample;
+  Vector3<TypeParam> t_WBj_Bj_sample;
 
   RandomNumberGenerator rng(42);
   constraint.TakeSamples(
-      pose_i, vel_i, ranges::views::single(beluga_estimation::Map<SE2<TypeParam>>(pose_j_sample.data())),
-      ranges::views::single(beluga_estimation::Map<Vector3<TypeParam>>(vel_j_sample.data())), rng);
+      X_WBi, t_WBi_Bi, ranges::views::single(beluga_estimation::Map<SE2<TypeParam>>(X_WBj_sample.data())),
+      ranges::views::single(beluga_estimation::Map<Vector3<TypeParam>>(t_WBj_Bj_sample.data())), rng);
 
-  const SE2<TypeParam> expected_pose = pose_i * SE2<TypeParam>::exp(vel_i * dt);
-  EXPECT_NEAR(static_cast<double>((expected_pose.inverse() * pose_j_sample).log().norm()), 0.0, 0.5);
-  EXPECT_NEAR(static_cast<double>((vel_j_sample - vel_i).norm()), 0.0, 0.5);
+  const SE2<TypeParam> Mx_WBj = X_WBi * SE2<TypeParam>::exp(t_WBi_Bi * dt);
+  // NOLINTEND(readability-identifier-naming)
+  EXPECT_NEAR(static_cast<double>((Mx_WBj.inverse() * X_WBj_sample).log().norm()), 0.0, 0.5);
+  EXPECT_NEAR(static_cast<double>((t_WBj_Bj_sample - t_WBi_Bi).norm()), 0.0, 0.5);
 }
 
 TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcMeanCorrectPoseVelocityAndJacobian) {
@@ -153,10 +157,11 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcMeanCorrectPoseVeloci
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Identifier{"vel_j", t1}, Matrix6<TypeParam>::Identity());
 
-  SE2<TypeParam> pose_i(SO2<TypeParam>{TypeParam{M_PI / 4.0}}, Vector2<TypeParam>{TypeParam{1}, TypeParam{2}});
-  Vector3<TypeParam> vel_i{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
+  // NOLINTBEGIN(readability-identifier-naming)
+  SE2<TypeParam> X_WBi(SO2<TypeParam>{TypeParam{M_PI / 4.0}}, Vector2<TypeParam>{TypeParam{1}, TypeParam{2}});
+  Vector3<TypeParam> t_WBi_Bi{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
 
-  std::vector<std_future::span<const TypeParam>> conditioning = {to_view(pose_i), to_view(vel_i)};
+  std::vector<std_future::span<const TypeParam>> conditioning = {to_view(X_WBi), to_view(t_WBi_Bi)};
 
   // Mean output: 4 (SE2 ambient) + 3 (velocity) = 7 values
   Vector<TypeParam, 7> mean_buf;
@@ -164,29 +169,28 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcMeanCorrectPoseVeloci
 
   constraint.CalcMean(conditioning, to_view(mean_buf), to_view(jac_out));
 
-  const SE2<TypeParam> delta = SE2<TypeParam>::exp(vel_i * dt);
-  const SE2<TypeParam> expected_pose = pose_i * delta;
+  const SE2<TypeParam> Mx_BiBj = SE2<TypeParam>::exp(t_WBi_Bi * dt);
+  const SE2<TypeParam> Mx_WBj = X_WBi * Mx_BiBj;
+  // NOLINTEND(readability-identifier-naming)
 
   const beluga_estimation::Map<const SE2<TypeParam>> mean_pose(mean_buf.data());
   const beluga_estimation::Map<const Vector3<TypeParam>> mean_vel(mean_buf.data() + 4);
 
-  EXPECT_NEAR(
-      static_cast<double>(mean_pose.translation().x()), static_cast<double>(expected_pose.translation().x()), 1e-5);
-  EXPECT_NEAR(
-      static_cast<double>(mean_pose.translation().y()), static_cast<double>(expected_pose.translation().y()), 1e-5);
-  EXPECT_NEAR(static_cast<double>(mean_pose.so2().log()), static_cast<double>(expected_pose.so2().log()), 1e-5);
-  EXPECT_TRUE(mean_vel.isApprox(vel_i, TypeParam{1e-5}));
+  EXPECT_NEAR(static_cast<double>(mean_pose.translation().x()), static_cast<double>(Mx_WBj.translation().x()), 1e-5);
+  EXPECT_NEAR(static_cast<double>(mean_pose.translation().y()), static_cast<double>(Mx_WBj.translation().y()), 1e-5);
+  EXPECT_NEAR(static_cast<double>(mean_pose.so2().log()), static_cast<double>(Mx_WBj.so2().log()), 1e-5);
+  EXPECT_TRUE(mean_vel.isApprox(t_WBi_Bi, TypeParam{1e-5}));
 
-  // Cross-term d(pose_j)/d(vel_i) = dt * J_r(vel_i * dt), BCH: J_r(ξ) ≈ I - ad(ξ)/2.
-  const Vector3<TypeParam> w = vel_i * dt;
+  // Cross-term d(X_WBj)/d(t_WBi_Bi) = dt * J_r(t_WBi_Bi * dt), BCH: J_r(ξ) ≈ I - ad(ξ)/2.
+  const Vector3<TypeParam> tangent = t_WBi_Bi * dt;
   Matrix3<TypeParam> expected_cross = Matrix3<TypeParam>::Identity();
-  expected_cross(0, 1) = w(2) / TypeParam{2};
-  expected_cross(1, 0) = -w(2) / TypeParam{2};
-  expected_cross(0, 2) = -w(1) / TypeParam{2};
-  expected_cross(1, 2) = w(0) / TypeParam{2};
+  expected_cross(0, 1) = tangent(2) / TypeParam{2};
+  expected_cross(1, 0) = -tangent(2) / TypeParam{2};
+  expected_cross(0, 2) = -tangent(1) / TypeParam{2};
+  expected_cross(1, 2) = tangent(0) / TypeParam{2};
   expected_cross *= dt;
 
-  EXPECT_TRUE((jac_out.template block<3, 3>(0, 0).isApprox(delta.inverse().Adj(), TypeParam{1e-5})));
+  EXPECT_TRUE((jac_out.template block<3, 3>(0, 0).isApprox(Mx_BiBj.inverse().Adj(), TypeParam{1e-5})));
   EXPECT_TRUE((jac_out.template block<3, 3>(3, 3).isApprox(Matrix3<TypeParam>::Identity(), TypeParam{1e-5})));
   EXPECT_TRUE((jac_out.template block<3, 3>(0, 3).isApprox(expected_cross, TypeParam{1e-5})));
   EXPECT_TRUE((jac_out.template block<3, 3>(3, 0).isZero(TypeParam{1e-5})));
@@ -225,27 +229,28 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, LogLikelihoodAccountsForC
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
   const auto dt = TypeParam{1.0};
-  // NOLINTNEXTLINE(readability-identifier-naming)
+  // NOLINTBEGIN(readability-identifier-naming)
   const Matrix6<TypeParam> Q = CorrelatedProcessNoise<TypeParam>();
   const SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Identifier{"vel_j", t1}, Q);
 
-  const SE2<TypeParam> pose_i;
-  const Vector3<TypeParam> vel_i{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
-  const SE2<TypeParam> pose_j_expected = pose_i * SE2<TypeParam>::exp(vel_i * dt);
+  const SE2<TypeParam> X_WBi;
+  const Vector3<TypeParam> t_WBi_Bi{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
+  const SE2<TypeParam> Mx_WBj = X_WBi * SE2<TypeParam>::exp(t_WBi_Bi * dt);
 
   // Pose and velocity both deviate by 1 along x.
   const Vector2<TypeParam> offset{TypeParam{1}, TypeParam{0}};
-  const SE2<TypeParam> pose_j(SO2<TypeParam>{}, pose_j_expected.translation() + offset);
-  const Vector3<TypeParam> vel_j = vel_i + Vector3<TypeParam>{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
+  const SE2<TypeParam> X_WBj(SO2<TypeParam>{}, Mx_WBj.translation() + offset);
+  const Vector3<TypeParam> t_WBj_Bj = t_WBi_Bi + Vector3<TypeParam>{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
+  // NOLINTEND(readability-identifier-naming)
 
   // Reference: 6D normal distribution of the residual.
   Vector6<TypeParam> r;
   r << TypeParam{1}, TypeParam{0}, TypeParam{0}, TypeParam{1}, TypeParam{0}, TypeParam{0};
   const NormalDistribution_<TypeParam, 6> reference(Q);
   EXPECT_NEAR(
-      static_cast<double>(constraint.ComputeLogLikelihood(pose_j, vel_j, pose_i, vel_i)),
+      static_cast<double>(constraint.ComputeLogLikelihood(X_WBj, t_WBj_Bj, X_WBi, t_WBi_Bi)),
       static_cast<double>(reference.LogProbability(r)), 1e-4);
 }
 
@@ -253,31 +258,33 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, TakeSamplesPreservesCorre
   const TimePoint t0{};
   const TimePoint t1 = t0 + std::chrono::seconds(1);
   const auto dt = TypeParam{1.0};
-  // NOLINTNEXTLINE(readability-identifier-naming)
+  // NOLINTBEGIN(readability-identifier-naming)
   const Matrix6<TypeParam> Q = CorrelatedProcessNoise<TypeParam>();
   const SE2ConstantVelocityKinematicConstraint_<TypeParam> constraint(
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Identifier{"vel_j", t1}, Q);
 
-  const SE2<TypeParam> pose_i;
-  const Vector3<TypeParam> vel_i{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
-  const SE2<TypeParam> expected_pose = pose_i * SE2<TypeParam>::exp(vel_i * dt);
+  const SE2<TypeParam> X_WBi;
+  const Vector3<TypeParam> t_WBi_Bi{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
+  const SE2<TypeParam> Mx_WBj = X_WBi * SE2<TypeParam>::exp(t_WBi_Bi * dt);
 
-  std::vector<SE2<TypeParam>> pose_samples(kNumSamples);
-  std::vector<Vector3<TypeParam>> vel_samples(kNumSamples);
+  std::vector<SE2<TypeParam>> X_WBj_samples(kNumSamples);
+  std::vector<Vector3<TypeParam>> t_WBj_Bj_samples(kNumSamples);
+  // NOLINTEND(readability-identifier-naming)
   RandomNumberGenerator rng(42);
   constraint.TakeSamples(
-      pose_i, vel_i,
+      X_WBi, t_WBi_Bi,
       ranges::views::transform(
-          pose_samples, [](SE2<TypeParam>& pose) { return beluga_estimation::Map<SE2<TypeParam>>(pose.data()); }),
+          X_WBj_samples, [](SE2<TypeParam>& pose) { return beluga_estimation::Map<SE2<TypeParam>>(pose.data()); }),
       ranges::views::transform(
-          vel_samples, [](Vector3<TypeParam>& vel) { return beluga_estimation::Map<Vector3<TypeParam>>(vel.data()); }),
+          t_WBj_Bj_samples,
+          [](Vector3<TypeParam>& vel) { return beluga_estimation::Map<Vector3<TypeParam>>(vel.data()); }),
       rng);
 
   // The noise covariance matches Q, cross-covariance included.
   std::vector<Vector6<TypeParam>> noise_samples(kNumSamples);
   for (std::size_t i = 0; i < kNumSamples; ++i) {
-    noise_samples[i] << (expected_pose.inverse() * pose_samples[i]).log(), vel_samples[i] - vel_i;
+    noise_samples[i] << (Mx_WBj.inverse() * X_WBj_samples[i]).log(), t_WBj_Bj_samples[i] - t_WBi_Bi;
   }
   const auto covariance = ComputeEmpiricalStats(noise_samples).second;
   EXPECT_TRUE(covariance.isApprox(Q, TypeParam{kStatTolerance}));
@@ -291,13 +298,15 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcResidualZeroWhenAtExp
       Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
       Identifier{"vel_j", t1}, Matrix6<TypeParam>::Identity());
 
-  SE2<TypeParam> pose_i;
-  Vector3<TypeParam> vel_i{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
-  SE2<TypeParam> pose_j = pose_i * SE2<TypeParam>::exp(vel_i * dt);
-  Vector3<TypeParam> vel_j = vel_i;
+  // NOLINTBEGIN(readability-identifier-naming)
+  SE2<TypeParam> X_WBi;
+  Vector3<TypeParam> t_WBi_Bi{{TypeParam{1}, TypeParam{0}, TypeParam{0}}};
+  SE2<TypeParam> X_WBj = X_WBi * SE2<TypeParam>::exp(t_WBi_Bi * dt);
+  Vector3<TypeParam> t_WBj_Bj = t_WBi_Bi;
+  // NOLINTEND(readability-identifier-naming)
 
-  std::vector<std_future::span<const TypeParam>> conditioning = {to_view(pose_i), to_view(vel_i)};
-  std::vector<std_future::span<const TypeParam>> dependent = {to_view(pose_j), to_view(vel_j)};
+  std::vector<std_future::span<const TypeParam>> conditioning = {to_view(X_WBi), to_view(t_WBi_Bi)};
+  std::vector<std_future::span<const TypeParam>> dependent = {to_view(X_WBj), to_view(t_WBj_Bj)};
 
   Vector6<TypeParam> residual;
 

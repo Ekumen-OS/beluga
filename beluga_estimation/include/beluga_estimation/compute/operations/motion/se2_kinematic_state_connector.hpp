@@ -68,7 +68,7 @@ namespace beluga_estimation {
  *    share noise, so the free variable gets only its block and the pose-velocity cross term is dropped.
  *
  * Their process noise is computed for each pair's time step (see ComputeProcessNoise), so it
- * does not depend on how many variables the timeline holds, up to the small-motion approximation
+ * does not depend on how many variables the timeline holds, up to the short-motion approximation
  * described there.
  *
  * The operation is stateful and incremental: it remembers the latest timestamp it
@@ -80,6 +80,16 @@ namespace beluga_estimation {
  * instances can coexist in one DBN (e.g. for multi-agent estimation). The kinematic
  * constraints (constant velocity or pose only) are named `<pose_variable_name>/kinematics`
  * and the random-walk constraint is named `<velocity_variable_name>/random_walk`.
+ *
+ * ## Nomenclature
+ * Code variables follow the spatial quantity naming convention documented in
+ * `docs/concepts/spatial-naming.md`. The frame glossary for this operation is:
+ * - `W`: world frame.
+ * - `Bi`: body frame at the start of a step.
+ * - `Bj`: body frame at the end of a step.
+ *
+ * Pose variables hold `X_WB`. Velocity variables hold the twist of the body frame in the world frame,
+ * expressed in the body frame, `t_WB_B`.
  *
  * @tparam T Scalar type used by the filter (e.g., float or double).
  */
@@ -414,15 +424,18 @@ class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
    * Continuous white noise drives the pose (spectral density Qp, @c pose_covariance_per_second)
    * and the acceleration (spectral density Qv, @c velocity_covariance_per_second). Integrated over
    * dt, over [pose tangent, velocity]:
-   * - pose block: Qp * dt + Qv * dt^3 / 3
-   * - cross blocks: Qv * dt^2 / 2
-   * - velocity block: Qv * dt
+   * - pose block: Sxx_WBj = Qp * dt + Qv * dt^3 / 3
+   * - cross block: Sxt_WBj_Bj = Qv * dt^2 / 2
+   * - velocity block: Stt_WBj_Bj = Qv * dt
    *
    * The dt^3 and dt^2 terms come from the velocity drift within the step, which F P F^T does not
-   * include. At zero velocity this is exact, so two consecutive steps give the same result as one
-   * step over both. When moving, heading noise added within the step is not turned into lateral
-   * position noise, so one long step gives less lateral uncertainty than several short ones. The
-   * difference grows with |v| * dt, so this assumes short steps.
+   * include.
+   *
+   * The pose tangent and the velocity are expressed in the axes of the body frame Bj.
+   *
+   * This is a short-motion approximation: it assumes the body axes stay fixed during the step. It is
+   * exact at zero velocity, and the error grows with |v| * dt. When moving, heading noise is not turned
+   * into lateral position noise, so one long step gives less lateral uncertainty than several short ones.
    *
    * Ref: Bar-Shalom, Li, Kirubarajan (2001), "Estimation with Applications to Tracking and
    * Navigation", Sec. 6.2.2, continuous white noise acceleration model.
@@ -435,11 +448,13 @@ class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
     const auto& velocity_noise = config_.velocity_covariance_per_second;
     const T dt2 = dt * dt;
     const T dt3 = dt2 * dt;
+    // NOLINTBEGIN(readability-identifier-naming)
+    const beluga_estimation::Matrix3<T> Sxx_WBj = pose_noise * dt + velocity_noise * (dt3 / T{3});
+    const beluga_estimation::Matrix3<T> Sxt_WBj_Bj = velocity_noise * (dt2 / T{2});
+    const beluga_estimation::Matrix3<T> Stt_WBj_Bj = velocity_noise * dt;
+    // NOLINTEND(readability-identifier-naming)
     beluga_estimation::Matrix6<T> process_noise;
-    process_noise.template topLeftCorner<3, 3>() = pose_noise * dt + velocity_noise * (dt3 / T{3});
-    process_noise.template topRightCorner<3, 3>() = velocity_noise * (dt2 / T{2});
-    process_noise.template bottomLeftCorner<3, 3>() = velocity_noise * (dt2 / T{2});
-    process_noise.template bottomRightCorner<3, 3>() = velocity_noise * dt;
+    process_noise << Sxx_WBj, Sxt_WBj_Bj, Sxt_WBj_Bj.transpose(), Stt_WBj_Bj;
     return process_noise;
   }
 
