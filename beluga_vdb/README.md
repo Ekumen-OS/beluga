@@ -124,6 +124,9 @@ The resulting level-set maps can be visualize using [OpenVDBViewer](https://gith
 
 ### OpenVDB
 
+The Pixi workflow maps `libopenvdb-dev` to conda-forge's `openvdb` package.
+ZLIB is also required because some OpenVDB packages export a ZLIB target.
+
 For Ubuntu 24.04 and newer distributions, OpenVDB can be installed using `apt`:
 
 ```bash

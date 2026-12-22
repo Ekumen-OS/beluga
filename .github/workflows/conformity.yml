@@ -1,0 +1,107 @@
+name: CI pipeline (Conformity)
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  conformity:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [humble, jazzy, lyrical]
+    env:
+      OPA_VERSION: v1.23.3
+      OPA_SHA256: eb9f15fa31dcef64b0becae753dbd3e27ec6fe7641748614d4ea7903af50bd1c
+    steps:
+      - name: Checkout Beluga
+        uses: actions/checkout@v7
+        with:
+          path: source
+          persist-credentials: false
+
+      # The pinned revision also supplies the distribution-wide dependency snapshot.
+      - name: Checkout rosdistro-conformity
+        uses: actions/checkout@v7
+        with:
+          repository: claraberendsen/rosdistro-conformity
+          ref: 13402c7aec8de73a14d072c702afde8baf72d323
+          path: conformity
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install checker dependencies
+        working-directory: conformity
+        run: |
+          python -m pip install -r requirements.txt
+          curl -fsSL -o "$RUNNER_TEMP/opa" \
+            "https://github.com/open-policy-agent/opa/releases/download/${OPA_VERSION}/opa_linux_amd64_static"
+          echo "${OPA_SHA256}  $RUNNER_TEMP/opa" | sha256sum --check --strict
+          chmod +x "$RUNNER_TEMP/opa"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Check the current checkout
+        working-directory: conformity
+        run: |
+          mkdir -p "$RUNNER_TEMP/conformity-sources"
+          ln -s "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/conformity-sources/beluga"
+          printf 'repositories: {}\n' > "$RUNNER_TEMP/conformity-core.repos"
+          python -m conformity run "${{ matrix.distro }}" \
+            --offline --repos beluga --force \
+            --sources "$RUNNER_TEMP/conformity-sources" \
+            --core-repos "$RUNNER_TEMP/conformity-core.repos"
+
+      - name: Fail on warnings or errors
+        working-directory: conformity
+        env:
+          DISTRO: ${{ matrix.distro }}
+        run: |
+          set -euo pipefail
+          state="state/$DISTRO"
+          report="$state/repos/beluga.json"
+          commit=$(git -C "$GITHUB_WORKSPACE/source" rev-parse HEAD)
+
+          if ! jq -e '.last_run.read == 1 and (.last_run.unreachable | length == 0)' "$state/distro.json" > /dev/null; then
+            echo "::error::The current checkout was not scanned successfully."
+            exit 1
+          fi
+          if ! jq -e --arg commit "$commit" '
+            .commit == $commit and .error == null and
+            (.problems | type == "array") and
+            (.packages | type == "object" and length > 0) and
+            (.findings | type == "object") and
+            ((.packages | keys) == (.findings | keys)) and
+            all(.findings[]; (.deny | type == "array") and
+                (.warn | type == "array") and (.unresolved | type == "boolean"))
+          ' "$report" > /dev/null; then
+            echo "::error::The conformity report is incomplete or does not match the checkout."
+            exit 1
+          fi
+
+          findings=$(jq -r '
+            (.problems[] | "ERROR: \(.)"),
+            (.findings | to_entries[] | .key as $pkg | .value |
+              (.deny[] | "ERROR: \($pkg): \(.[0]): \(.[1]) (\(.[4] | join(", ")))"),
+              (.warn[] | "WARNING: \($pkg): \(.[0]): \(.[1]) (\(.[4] | join(", ")))"),
+              (select(.unresolved) | "ERROR: \($pkg): unresolved CMake dependency"))
+          ' "$report")
+          if [ -n "$findings" ]; then
+            printf '%s\n' "$findings"
+            echo "::error::Conformity warnings or errors were found."
+            exit 1
+          fi
+          echo "No conformity warnings or errors."
