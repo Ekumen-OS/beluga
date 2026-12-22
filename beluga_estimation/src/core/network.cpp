@@ -18,7 +18,6 @@
 #include <set>
 #include <stdexcept>
 #include <string>
-#include <tuple>
 #include <typeinfo>
 #include <unordered_map>
 #include <unordered_set>
@@ -39,31 +38,13 @@
 
 #include <beluga_estimation/common/assert.hpp>
 #include <beluga_estimation/common/types.hpp>
+#include <beluga_estimation/core/identifier_compare.hpp>
 #include <beluga_estimation/core/network.hpp>
 #include <beluga_estimation/core/network_visitor.hpp>
 
 namespace beluga_estimation {
 
 namespace {
-
-// Orders Identifier by (timestamp, name) with transparent TimePoint lookup.
-//
-// Used by DBN indices and the topological-sort ready queue where chronological
-// traversal is the primary access pattern. Entries are clustered by timestamp
-// first, so all elements at the same time point are contiguous, and
-// lower_bound/upper_bound with a TimePoint argument finds the correct
-// chronological position regardless of name.
-struct TimeAwareIdentifierCompare {
-  using is_transparent = void;
-
-  bool operator()(const Identifier& a, const Identifier& b) const {
-    return std::tie(a.timestamp, a.name) < std::tie(b.timestamp, b.name);
-  }
-
-  bool operator()(const Identifier& a, const TimePoint& b) const { return a.timestamp < b; }
-
-  bool operator()(const TimePoint& a, const Identifier& b) const { return a < b.timestamp; }
-};
 
 // Inserts `id` at its position in `ids`, which is sorted by
 // TimeAwareIdentifierCompare. Does nothing if `id` is already there.

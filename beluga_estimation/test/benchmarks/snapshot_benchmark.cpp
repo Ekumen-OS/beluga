@@ -22,7 +22,6 @@
 #include <set>
 #include <string>
 #include <string_view>
-#include <tuple>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -34,6 +33,7 @@
 #include <immer/map_transient.hpp>
 
 #include <beluga_estimation/core/identifier.hpp>
+#include <beluga_estimation/core/identifier_compare.hpp>
 #include <beluga_estimation/core/network.hpp>
 
 // Snapshot, write and lookup costs of the DBN and estimate store containers,
@@ -43,6 +43,8 @@ namespace {
 
 using beluga_estimation::DynamicBayesianNetwork;
 using beluga_estimation::Identifier;
+using beluga_estimation::NameAwareIdentifierCompare;
+using beluga_estimation::TimeAwareIdentifierCompare;
 using beluga_estimation::TimePoint;
 
 struct Payload {
@@ -80,22 +82,6 @@ PayloadPtr MakePayload(int tick) {
 
 // Name of the index that holds every element.
 constexpr std::string_view kDefaultName = DynamicBayesianNetwork::kDefaultName;
-
-// Time order of the DBN indices: timestamp first, then name.
-// Same order as TimeAwareIdentifierCompare in network.cpp.
-struct TimeAwareIdentifierCompare {
-  bool operator()(const Identifier& a, const Identifier& b) const {
-    return std::tie(a.timestamp, a.name) < std::tie(b.timestamp, b.name);
-  }
-};
-
-// Order of the estimate store: name first, then timestamp.
-// Same order as NameAwareIdentifierCompare in estimate_store.cpp.
-struct NameAwareIdentifierCompare {
-  bool operator()(const Identifier& a, const Identifier& b) const {
-    return std::tie(a.name, a.timestamp) < std::tie(b.name, b.timestamp);
-  }
-};
 
 // DBN containers before the port.
 struct StdContainers {

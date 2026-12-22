@@ -18,7 +18,6 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <tuple>
 #include <utility>
 
 #include <immer/flex_vector.hpp>
@@ -30,26 +29,9 @@
 #include <beluga_estimation/core/estimate.hpp>
 #include <beluga_estimation/core/estimate_store.hpp>
 #include <beluga_estimation/core/identifier.hpp>
+#include <beluga_estimation/core/identifier_compare.hpp>
 
 namespace beluga_estimation {
-
-// Orders Identifier by (name, timestamp) with transparent string_view lookup.
-//
-// Used by EstimateStore where semantic (name-based) operations need all
-// entries with the same name to be contiguous. The name-first ordering
-// clusters all timestamps for a given name together, enabling O(log n)
-// find(name).
-struct NameAwareIdentifierCompare {
-  using is_transparent = void;
-
-  bool operator()(const Identifier& a, const Identifier& b) const {
-    return std::tie(a.name, a.timestamp) < std::tie(b.name, b.timestamp);
-  }
-
-  bool operator()(const Identifier& a, std::string_view b) const { return a.name < b; }
-
-  bool operator()(std::string_view a, const Identifier& b) const { return a < b.name; }
-};
 
 namespace {
 
