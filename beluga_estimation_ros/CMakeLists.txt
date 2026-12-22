@@ -47,12 +47,15 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(beluga_estimation REQUIRED)
 find_package(bondcpp REQUIRED)
+find_package(builtin_interfaces REQUIRED)
 find_package(class_loader REQUIRED)
+find_package(geometry_msgs REQUIRED)
 find_package(lifecycle_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
+find_package(rcutils REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(tf2_ros REQUIRED)
@@ -75,8 +78,11 @@ target_link_libraries(
   ${PROJECT_NAME}
   PUBLIC ament_index_cpp::ament_index_cpp
          beluga_estimation::beluga_estimation
+         ${builtin_interfaces_TARGETS}
          class_loader::class_loader
+         ${geometry_msgs_TARGETS}
          rclcpp::rclcpp
+         rcutils::rcutils
          ${nav_msgs_TARGETS}
          ${sensor_msgs_TARGETS}
          ${std_msgs_TARGETS}
@@ -134,9 +140,13 @@ install(
 
 ament_export_dependencies(
   beluga_estimation
+  builtin_interfaces
   class_loader
+  geometry_msgs
+  lifecycle_msgs
   nav_msgs
   rclcpp
+  rcutils
   sensor_msgs
   std_msgs
   tf2_ros)
