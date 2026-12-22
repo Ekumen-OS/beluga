@@ -17,8 +17,8 @@
 
 /**
  * @file
- * @brief Identifier orderings of the DBN and the estimate store. Private: shared
- * by their sources and the snapshot benchmark, not installed.
+ * @brief Identifier orderings of the DBN and the estimate store, shared with the
+ * snapshot benchmark.
  */
 
 #include <string_view>

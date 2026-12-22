@@ -36,8 +36,9 @@
 #include <beluga_estimation/core/identifier_compare.hpp>
 #include <beluga_estimation/core/network.hpp>
 
-// Snapshot, write and lookup costs of the DBN and estimate store containers,
-// std vs immer.
+// Copy, write and lookup costs of the DBN and estimate store containers,
+// std vs immer. Each struct holds the same containers as the Implementation of
+// its class.
 
 namespace {
 
@@ -83,7 +84,7 @@ PayloadPtr MakePayload(int tick) {
 // Name of the index that holds every element.
 constexpr std::string_view kDefaultName = DynamicBayesianNetwork::kDefaultName;
 
-// DBN containers before the port.
+// DBN containers with std.
 struct StdContainers {
   using Map = std::unordered_map<Identifier, PayloadPtr>;
   using Adjacency = std::unordered_map<Identifier, std::vector<Identifier>>;
@@ -148,7 +149,7 @@ struct StdContainers {
   }
 };
 
-// DBN containers after the port.
+// DBN containers with immer.
 struct ImmerContainers {
   using Map = immer::map<Identifier, PayloadPtr>;
   using Adjacency = immer::map<Identifier, immer::flex_vector<Identifier>>;
@@ -281,7 +282,7 @@ struct ImmerContainers {
   [[nodiscard]] const PayloadPtr* FindVariable(const Identifier& id) const { return variables.find(id); }
 };
 
-// Estimate store container before the port, written with one estimate per
+// Estimate store containers with std, written with one estimate per
 // tick. The estimate of a tick has the id of the tick's variable.
 struct StdEstimateStore {
   std::map<Identifier, PayloadPtr, NameAwareIdentifierCompare> store;
@@ -317,7 +318,7 @@ struct StdEstimateStore {
   }
 };
 
-// Estimate store container after the port.
+// Estimate store containers with immer.
 struct ImmerEstimateStore {
   using Entry = std::pair<Identifier, PayloadPtr>;
   immer::flex_vector<Entry> store;
