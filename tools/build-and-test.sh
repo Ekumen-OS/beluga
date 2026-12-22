@@ -33,8 +33,8 @@ if [ "${ROS_DISTRO}" != "rolling" ]; then
         ROS_PACKAGES="${ROS_PACKAGES} beluga_vdb"
         CPP_PACKAGES="${CPP_PACKAGES} beluga_vdb"
     fi
-    # Only for jazzy include beluga_estimation and beluga_estimation_ros
-    if [ "${ROS_DISTRO}" = "jazzy" ]; then
+    # Only for jazzy and lyrical include beluga_estimation and beluga_estimation_ros
+    if [ "${ROS_DISTRO}" = "jazzy" ] || [ "${ROS_DISTRO}" = "lyrical" ]; then
         ROS_PACKAGES="${ROS_PACKAGES} beluga_estimation beluga_estimation_ros beluga_python"
         CPP_PACKAGES="${CPP_PACKAGES} beluga_estimation beluga_estimation_ros"
     fi
