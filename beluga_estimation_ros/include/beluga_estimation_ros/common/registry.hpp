@@ -150,7 +150,7 @@ class ClassLoaderRegistrySource : public beluga_estimation::RegistrySource<Base,
     // NOTE: plugin libraries are eagerly loaded to trigger initialization of class_loader singletons
     // and establish a construction and destruction order: class_loader singletons *must* be constructed
     // before this registry source to ensure they are destructed after it.
-    const std::map<std::string, std::string> plugin_index = ament_index_cpp::get_resources("beluga_plugins");
+    const auto plugin_index = ament_index_cpp::get_resources_by_name("beluga_plugins");
     if (plugin_index.empty()) {
       return;
     }
