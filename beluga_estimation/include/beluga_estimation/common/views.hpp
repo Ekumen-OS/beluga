@@ -93,6 +93,7 @@
 #include <range/v3/range/concepts.hpp>
 #include <range/v3/range/traits.hpp>
 #include <range/v3/view/any_view.hpp>
+#include <range/v3/view/empty.hpp>
 #include <range/v3/view/transform.hpp>
 
 #include <beluga_estimation/common/algebra.hpp>
@@ -101,23 +102,109 @@
 namespace beluga_estimation {
 
 /**
- * @brief Type alias for type-erased, random access, sized views.
+ * @brief Type-erased, random access, sized view.
  *
  * This is the primary view type used throughout Beluga for generic collections.
  * It supports random access and size queries, making it suitable for algorithms
  * that need indexed access or parallelization.
+ *
+ * A default-constructed view represents a valid empty range with size 0.
  */
 template <typename T>
-using view = ranges::any_view<T, ranges::category::random_access | ranges::category::sized>;
+class view : public ranges::any_view<T, ranges::category::random_access | ranges::category::sized> {
+  using Base = ranges::any_view<T, ranges::category::random_access | ranges::category::sized>;
+
+ public:
+  /// @brief Default constructor creating a valid, empty view.
+  view() : Base(ranges::views::empty<T>) {}
+
+  /// @brief Inherit all constructors from Base (ranges::any_view).
+  using Base::Base;
+
+  /// @brief Copy and move constructors.
+  view(const view&) = default;
+  view(view&&) noexcept = default;
+
+  /// @brief Allow construction from Base.
+  view(const Base& other) : Base(other) {}
+  view(Base&& other) noexcept : Base(std::move(other)) {}
+
+  /// @brief Copy and move assignment.
+  view& operator=(const view&) = default;
+  view& operator=(view&&) noexcept = default;
+
+  /// @brief Assignment from Base.
+  view& operator=(const Base& other) {
+    Base::operator=(other);
+    return *this;
+  }
+  view& operator=(Base&& other) noexcept {
+    Base::operator=(std::move(other));
+    return *this;
+  }
+
+  /// @brief Assignment from arbitrary compatible range.
+  template <
+      typename Rng,
+      std::enable_if_t<!std::is_same_v<std::decay_t<Rng>, view> && !std::is_same_v<std::decay_t<Rng>, Base>, int> = 0>
+  view& operator=(Rng&& rng) {
+    Base::operator=(std::forward<Rng>(rng));
+    return *this;
+  }
+};
 
 /**
- * @brief Type alias for type-erased, forward-only views.
+ * @brief Type-erased, forward-only view.
  *
  * Use this for single-pass iteration where random access is not needed.
  * More efficient than `view` for sequential-only algorithms.
+ *
+ * A default-constructed single_pass_view represents a valid empty range with size 0.
  */
 template <typename T>
-using single_pass_view = ranges::any_view<T, ranges::category::input>;
+class single_pass_view : public ranges::any_view<T, ranges::category::input> {
+  using Base = ranges::any_view<T, ranges::category::input>;
+
+ public:
+  /// @brief Default constructor creating a valid, empty single-pass view.
+  single_pass_view() : Base(ranges::views::empty<T>) {}
+
+  /// @brief Inherit all constructors from Base (ranges::any_view).
+  using Base::Base;
+
+  /// @brief Copy and move constructors.
+  single_pass_view(const single_pass_view&) = default;
+  single_pass_view(single_pass_view&&) noexcept = default;
+
+  /// @brief Allow construction from Base.
+  single_pass_view(const Base& other) : Base(other) {}
+  single_pass_view(Base&& other) noexcept : Base(std::move(other)) {}
+
+  /// @brief Copy and move assignment.
+  single_pass_view& operator=(const single_pass_view&) = default;
+  single_pass_view& operator=(single_pass_view&&) noexcept = default;
+
+  /// @brief Assignment from Base.
+  single_pass_view& operator=(const Base& other) {
+    Base::operator=(other);
+    return *this;
+  }
+  single_pass_view& operator=(Base&& other) noexcept {
+    Base::operator=(std::move(other));
+    return *this;
+  }
+
+  /// @brief Assignment from arbitrary compatible range.
+  template <
+      typename Rng,
+      std::enable_if_t<
+          !std::is_same_v<std::decay_t<Rng>, single_pass_view> && !std::is_same_v<std::decay_t<Rng>, Base>,
+          int> = 0>
+  single_pass_view& operator=(Rng&& rng) {
+    Base::operator=(std::forward<Rng>(rng));
+    return *this;
+  }
+};
 
 /**
  * @brief Type trait to determine the appropriate view type for a given type.
