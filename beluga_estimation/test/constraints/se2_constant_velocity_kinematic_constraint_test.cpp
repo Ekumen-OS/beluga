@@ -196,6 +196,45 @@ TYPED_TEST(SE2ConstantVelocityKinematicConstraintTest, CalcMeanCorrectPoseVeloci
   EXPECT_TRUE((jac_out.template block<3, 3>(3, 0).isZero(TypeParam{1e-5})));
 }
 
+TEST(SE2ConstantVelocityKinematicConstraintJacobianTest, CalcMeanJacobianMatchesFiniteDifference) {
+  const TimePoint t0{};
+  const TimePoint t1 = t0 + std::chrono::milliseconds(100);
+  const SE2ConstantVelocityKinematicConstraint_<double> constraint(
+      Identifier{"c"}, Identifier{"pose_i", t0}, Identifier{"vel_i", t0}, Identifier{"pose_j", t1},
+      Identifier{"vel_j", t1}, Matrix6d::Identity());
+
+  // A step of 0.5 m and 0.25 rad, the limit of the documented range.
+  // NOLINTBEGIN(readability-identifier-naming)
+  const SE2d X_WBi(SO2d(0.3), Vector2d(1.0, 2.0));
+  const Vector3d t_WBi_Bi(4.0, 3.0, 2.5);
+  SE2d Mx_WBj;
+  Vector3d Mt_WBj_Bj;
+  // NOLINTEND(readability-identifier-naming)
+  Matrix6d jacobian;
+  constraint.CalcMean(X_WBi, t_WBi_Bi, Mx_WBj, Mt_WBj_Bj, jacobian);
+
+  // Independent central difference of the mean, with right perturbations of the pose.
+  constexpr double kEps = 1e-6;
+  const auto perturbed_mean = [&](const Vector6d& delta) {
+    SE2d pose;
+    Vector3d velocity;
+    constraint.CalcMean(X_WBi * SE2d::exp(delta.head<3>()), t_WBi_Bi + delta.tail<3>(), pose, velocity);
+    Vector6d difference;
+    difference << (Mx_WBj.inverse() * pose).log(), velocity - Mt_WBj_Bj;
+    return difference;
+  };
+  Matrix6d numeric_jacobian;
+  for (int j = 0; j < 6; ++j) {
+    const Vector6d delta = Vector6d::Unit(j) * kEps;
+    numeric_jacobian.col(j) = (perturbed_mean(delta) - perturbed_mean(-delta)) / (2.0 * kEps);
+  }
+
+  // Only the pose-velocity block is approximate.
+  EXPECT_TRUE(jacobian.leftCols<3>().isApprox(numeric_jacobian.leftCols<3>(), 1e-6));
+  EXPECT_TRUE((jacobian.bottomRightCorner<3, 3>().isApprox(numeric_jacobian.bottomRightCorner<3, 3>(), 1e-6)));
+  EXPECT_TRUE((jacobian.topRightCorner<3, 3>().isApprox(numeric_jacobian.topRightCorner<3, 3>(), 0.02)));
+}
+
 /// Process noise of a 1 s constant velocity step, with unit process noise per second.
 template <typename T>
 Matrix6<T> CorrelatedProcessNoise() {

@@ -53,6 +53,10 @@ namespace beluga_estimation {
  * expressed in the body axes of its own step, and the velocity residual is the difference of their
  * components. The pose residual is a right tangent vector at the mean pose, in its body axes.
  *
+ * The Jacobian of the mean pose with respect to the velocity uses a first-order approximation of the
+ * SE(2) right Jacobian. It is exact for straight motion, and its relative error stays below 2% for
+ * steps of up to 0.5 m and 0.25 rad.
+ *
  * ## Nomenclature
  * Code variables follow the spatial quantity naming convention documented in
  * `docs/concepts/spatial-naming.md`. The frame glossary for this constraint is:
