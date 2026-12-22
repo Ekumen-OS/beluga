@@ -153,6 +153,16 @@ struct type_caster<ranges::any_view<T, ranges::category::random_access | ranges:
   }
 };
 
+/**
+ * @brief Converts Beluga views to Python lists.
+ *
+ * Forwards to the ranges::any_view type_caster since beluga_estimation::view
+ * derives from ranges::any_view.
+ */
+template <typename T>
+struct type_caster<beluga_estimation::view<T>>
+    : type_caster<ranges::any_view<T, ranges::category::random_access | ranges::category::sized>> {};
+
 }  // namespace pybind11::detail
 
 #endif  // BELUGA_PYTHON_TYPE_CASTERS_HPP
