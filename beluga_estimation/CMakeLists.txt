@@ -75,6 +75,7 @@ target_sources(
 target_include_directories(
   ${PROJECT_NAME}
   PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+         "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/private>"
          "$<INSTALL_INTERFACE:include/${PROJECT_NAME}>")
 target_link_libraries(
   ${PROJECT_NAME}

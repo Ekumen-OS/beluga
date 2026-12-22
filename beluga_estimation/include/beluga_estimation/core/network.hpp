@@ -49,6 +49,9 @@ class DynamicBayesianNetworkVisitor_;
 /// modeling of temporal sequences, where the state of the network at one
 /// point in time can influence its state at the next.
 ///
+/// Getters with a name or interval return a snapshot taken at call time: later
+/// writes don't change it. It keeps that state alive, so don't keep it across cycles.
+///
 /// @tparam T The underlying data type for the network, typically float or double.
 template <typename T>
 // NOLINTNEXTLINE(readability-identifier-naming)
@@ -159,18 +162,18 @@ class DynamicBayesianNetwork_ final {
 
   /// @brief Get a range with all variables matching a name.
   /// @param name The name to filter variables by.
-  /// @return A range of shared pointers to the variables.
+  /// @return A snapshot of the matching variables (see class docs).
   [[nodiscard]] single_pass_view<std::shared_ptr<const Variable_<T>>> GetVariables(std::string_view name) const;
 
   /// @brief Get a range with all variables within a time interval.
   /// @param interval The time interval to filter variables by.
-  /// @return A range of shared pointers to the variables.
+  /// @return A snapshot of the matching variables (see class docs).
   [[nodiscard]] single_pass_view<std::shared_ptr<const Variable_<T>>> GetVariables(const TimeInterval& interval) const;
 
   /// @brief Get a range with all variables matching a name and within a time interval.
   /// @param name The name to filter variables by.
   /// @param interval The time interval to filter variables by.
-  /// @return A range of shared pointers to the variables.
+  /// @return A snapshot of the matching variables (see class docs).
   [[nodiscard]] single_pass_view<std::shared_ptr<const Variable_<T>>> GetVariables(
       std::string_view name,
       const TimeInterval& interval) const;
@@ -335,19 +338,19 @@ class DynamicBayesianNetwork_ final {
 
   /// @brief Get a range with all constraints matching a name.
   /// @param name The name to filter constraints by.
-  /// @return A range of shared pointers to the constraints.
+  /// @return A snapshot of the matching constraints (see class docs).
   [[nodiscard]] single_pass_view<std::shared_ptr<const Constraint_<T>>> GetConstraints(std::string_view name) const;
 
   /// @brief Get a range with all constraints within a time interval.
   /// @param interval The time interval to filter constraints by.
-  /// @return A range of shared pointers to the constraints.
+  /// @return A snapshot of the matching constraints (see class docs).
   [[nodiscard]] single_pass_view<std::shared_ptr<const Constraint_<T>>> GetConstraints(
       const TimeInterval& interval) const;
 
   /// @brief Get a range with all constraints matching a name and within a time interval.
   /// @param name The name to filter constraints by.
   /// @param interval The time interval to filter constraints by.
-  /// @return A range of shared pointers to the constraints.
+  /// @return A snapshot of the matching constraints (see class docs).
   [[nodiscard]] single_pass_view<std::shared_ptr<const Constraint_<T>>> GetConstraints(
       std::string_view name,
       const TimeInterval& interval) const;
@@ -443,18 +446,18 @@ class DynamicBayesianNetwork_ final {
 
   /// @brief Get a range with all values matching a name.
   /// @param name The name to filter values by.
-  /// @return A range of shared pointers to the values.
+  /// @return A snapshot of the matching values (see class docs).
   [[nodiscard]] single_pass_view<std::shared_ptr<const AbstractValue>> GetValues(std::string_view name) const;
 
   /// @brief Get a range with all values within a time interval.
   /// @param interval The time interval to filter values by.
-  /// @return A range of shared pointers to the values.
+  /// @return A snapshot of the matching values (see class docs).
   [[nodiscard]] single_pass_view<std::shared_ptr<const AbstractValue>> GetValues(const TimeInterval& interval) const;
 
   /// @brief Get a range with all values matching a name and within a time interval.
   /// @param name The name to filter values by.
   /// @param interval The time interval to filter values by.
-  /// @return A range of shared pointers to the values.
+  /// @return A snapshot of the matching values (see class docs).
   [[nodiscard]] single_pass_view<std::shared_ptr<const AbstractValue>> GetValues(
       std::string_view name,
       const TimeInterval& interval) const;
