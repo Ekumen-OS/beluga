@@ -71,6 +71,10 @@ namespace beluga_estimation {
  * does not depend on how many variables the timeline holds, up to the short-motion approximation
  * described there.
  *
+ * A step spans two consecutive timestamps of the timeline, with no maximum gap: a dropped measurement
+ * results in one longer step. The process noise is reliable for short steps only, since its error
+ * grows with the distance traveled in the step.
+ *
  * The operation is stateful and incremental: it remembers the latest timestamp it
  * completed and, on subsequent invocations, only looks at data from that timestamp
  * onwards. The lower bound is closed so that the pair spanning the boundary between
