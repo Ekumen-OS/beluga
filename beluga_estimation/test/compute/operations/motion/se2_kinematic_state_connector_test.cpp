@@ -15,6 +15,7 @@
 #include <chrono>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -22,10 +23,13 @@
 #include <range/v3/iterator/operations.hpp>
 
 #include <beluga_estimation/common/result.hpp>
+#include <beluga_estimation/common/std_future.hpp>
 #include <beluga_estimation/common/types.hpp>
+#include <beluga_estimation/common/views.hpp>
 #include <beluga_estimation/compute/budget.hpp>
 #include <beluga_estimation/compute/operations/motion/se2_kinematic_state_connector.hpp>
 #include <beluga_estimation/constraints/normal_constraint.hpp>
+#include <beluga_estimation/constraints/se2_constant_velocity_kinematic_constraint.hpp>
 #include <beluga_estimation/constraints/se2_pose_kinematic_constraint.hpp>
 #include <beluga_estimation/constraints/se2_velocity_kinematic_constraint.hpp>
 #include <beluga_estimation/core/network.hpp>
@@ -39,10 +43,12 @@ namespace {
 // NOLINTNEXTLINE(google-build-using-namespace)
 using namespace beluga_estimation;
 
-/// Name of the kinematic process constraints added by the connector.
+/// Name of the kinematic constraints (constant velocity or pose only) added by the connector.
 constexpr std::string_view kKinematicConstraintName = "pose/kinematics";
 /// Name of the velocity random-walk constraints added by the connector.
 constexpr std::string_view kNormalConstraintName = "velocity/random_walk";
+/// Process noise per second configured by the fixture for both covariances.
+constexpr double kProcessNoisePerSecond = 0.01;
 
 class SE2KinematicStateConnectorTest : public ::testing::Test {
  protected:
@@ -54,11 +60,14 @@ class SE2KinematicStateConnectorTest : public ::testing::Test {
     EXPECT_CALL(
         *(middleware_->parameters), DeclareParameter("velocity_variable_name", testing::An<const ParameterValue&>()))
         .WillOnce(testing::Return(beluga_estimation::ParameterValue{"velocity"}));
-    EXPECT_CALL(*(middleware_->parameters), DeclareParameter("pose_covariance", testing::An<const ParameterValue&>()))
+    EXPECT_CALL(
+        *(middleware_->parameters),
+        DeclareParameter("pose_covariance_per_second", testing::An<const ParameterValue&>()))
         .WillOnce(testing::Return(
             beluga_estimation::ParameterValue{std::vector<double>{0.01, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.01}}));
     EXPECT_CALL(
-        *(middleware_->parameters), DeclareParameter("velocity_covariance", testing::An<const ParameterValue&>()))
+        *(middleware_->parameters),
+        DeclareParameter("velocity_covariance_per_second", testing::An<const ParameterValue&>()))
         .WillOnce(testing::Return(
             beluga_estimation::ParameterValue{std::vector<double>{0.01, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.01}}));
 
@@ -94,6 +103,43 @@ class SE2KinematicStateConnectorTest : public ::testing::Test {
   [[nodiscard]] std::size_t CountVariables(std::string_view name) const {
     return static_cast<std::size_t>(ranges::distance(context_.dbn.GetVariables(name)));
   }
+
+  /// Expected process noise over a time step dt.
+  static Matrix6d ExpectedProcessNoise(double dt) {
+    const Matrix3d covariance = Matrix3d::Identity() * kProcessNoisePerSecond;
+    // NOLINTNEXTLINE(readability-identifier-naming)
+    Matrix6d Q;
+    Q << covariance * dt + covariance * dt * dt * dt / 3.0, covariance * dt * dt / 2.0,  //
+        covariance * dt * dt / 2.0, covariance * dt;
+    return Q;
+  }
+
+  /// Process noise of the constant velocity constraint added at t.
+  static Matrix6d JointProcessNoiseAt(const Context& context, TimePoint t) {
+    Matrix6d covariance = Matrix6d::Zero();
+    auto constraint_result = context.dbn.GetConstraint<SE2ConstantVelocityKinematicConstraint>(
+        Identifier{std::string(kKinematicConstraintName), t});
+    EXPECT_TRUE(constraint_result);
+    if (constraint_result) {
+      Unwrap(constraint_result)->CalcCovariance(covariance);
+    }
+    return covariance;
+  }
+
+  /// Transition Jacobian of the constant velocity constraint added at t, linearized at the given velocity.
+  static Matrix6d TransitionJacobianAt(const Context& context, TimePoint t, const Vector3d& velocity) {
+    Matrix6d jacobian = Matrix6d::Zero();
+    auto constraint_result = context.dbn.GetConstraint<SE2ConstantVelocityKinematicConstraint>(
+        Identifier{std::string(kKinematicConstraintName), t});
+    EXPECT_TRUE(constraint_result);
+    if (constraint_result) {
+      const SE2d pose;
+      const std::vector<std_future::span<const double>> conditioning = {to_view(pose), to_view(velocity)};
+      Vector<double, 7> mean;
+      Unwrap(constraint_result)->CalcMean(conditioning, to_view(mean), to_view(jacobian));
+    }
+    return jacobian;
+  }
 };
 
 TEST_F(SE2KinematicStateConnectorTest, EmptyDbnIsNoOp) {
@@ -122,9 +168,9 @@ TEST_F(SE2KinematicStateConnectorTest, FillsMissingPose) {
   ASSERT_NE(pose_t1, nullptr);
   EXPECT_EQ(pose_t1->Id().timestamp, t1);
 
-  // The pair (t0, t1) is connected by both a kinematic and a velocity constraint.
+  // The pair (t0, t1) is connected by a single constant velocity constraint.
   EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1U);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1U);
+  EXPECT_EQ(CountConstraints(kNormalConstraintName), 0U);
 }
 
 TEST_F(SE2KinematicStateConnectorTest, FillsMissingVelocity) {
@@ -147,7 +193,7 @@ TEST_F(SE2KinematicStateConnectorTest, FillsMissingVelocity) {
   }
 
   EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1U);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1U);
+  EXPECT_EQ(CountConstraints(kNormalConstraintName), 0U);
 }
 
 TEST_F(SE2KinematicStateConnectorTest, AddsConstraintsWhenAllVariablesPresent) {
@@ -166,7 +212,7 @@ TEST_F(SE2KinematicStateConnectorTest, AddsConstraintsWhenAllVariablesPresent) {
   EXPECT_EQ(CountVariables("pose"), 2U);
   EXPECT_EQ(CountVariables("velocity"), 2U);
   EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1U);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1U);
+  EXPECT_EQ(CountConstraints(kNormalConstraintName), 0U);
 }
 
 TEST_F(SE2KinematicStateConnectorTest, InterleavedGapsFilledSuccessfully) {
@@ -200,9 +246,9 @@ TEST_F(SE2KinematicStateConnectorTest, InterleavedGapsFilledSuccessfully) {
   ASSERT_TRUE(pose_t2_result);
   EXPECT_NE(Unwrap(pose_t2_result), nullptr);
 
-  // Three consecutive pairs, each with both process models.
+  // Three consecutive pairs, each with a constant velocity constraint.
   EXPECT_EQ(CountConstraints(kKinematicConstraintName), 3U);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 3U);
+  EXPECT_EQ(CountConstraints(kNormalConstraintName), 0U);
 }
 
 TEST_F(SE2KinematicStateConnectorTest, HandlesUnpairedIntermediateTimestamps) {
@@ -222,9 +268,82 @@ TEST_F(SE2KinematicStateConnectorTest, HandlesUnpairedIntermediateTimestamps) {
 
   EXPECT_EQ(CountVariables("pose"), 3U);
   EXPECT_EQ(CountVariables("velocity"), 3U);
-  // Timeline is [t0, t1, t3]: two consecutive pairs, each with both factors.
+  // Timeline is [t0, t1, t3]: two consecutive pairs, each with a constant velocity constraint.
   EXPECT_EQ(CountConstraints(kKinematicConstraintName), 2U);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 2U);
+  EXPECT_EQ(CountConstraints(kNormalConstraintName), 0U);
+}
+
+TEST_F(SE2KinematicStateConnectorTest, AddsConstantVelocityProcessNoiseForEachTimeStep) {
+  const auto t0 = MakeTime(0);
+  const auto t2 = MakeTime(2);
+  const auto t5 = MakeTime(5);
+
+  for (const auto t : {t0, t2, t5}) {
+    AddPoseVariable(t);
+    AddVelocityVariable(t);
+  }
+
+  ASSERT_TRUE(connector_->Execute(context_, ComputeBudget::Unlimited()));
+
+  for (const auto& [t, dt] : {std::pair{t2, 2.0}, std::pair{t5, 3.0}}) {
+    EXPECT_TRUE(JointProcessNoiseAt(context_, t).isApprox(ExpectedProcessNoise(dt)));
+  }
+}
+
+TEST_F(SE2KinematicStateConnectorTest, ProcessNoiseDoesNotDependOnTimelineSplittingAtZeroVelocity) {
+  // At zero velocity, a 3 s step must propagate like a 1 s step followed by a 2 s step.
+  const auto t0 = MakeTime(0);
+  const auto t1 = MakeTime(1);
+  const auto t3 = MakeTime(3);
+
+  for (const auto t : {t0, t1, t3}) {
+    AddPoseVariable(t);
+    AddVelocityVariable(t);
+  }
+  ASSERT_TRUE(connector_->Execute(context_, ComputeBudget::Unlimited()));
+
+  Context single_step_context;
+  for (const auto t : {t0, t3}) {
+    ASSERT_TRUE(single_step_context.dbn.Add<SE2Variable>(Identifier{"pose", t}));
+    ASSERT_TRUE(single_step_context.dbn.Add<EuclideanVariable>(Identifier{"velocity", t}, NDim<3>{}));
+  }
+  ASSERT_TRUE(connector_->Finalize(ComputeBudget::Unlimited()));
+  ASSERT_TRUE(connector_->Execute(single_step_context, ComputeBudget::Unlimited()));
+
+  // Transition Jacobian of the 2 s step, exact at zero velocity.
+  // NOLINTNEXTLINE(readability-identifier-naming)
+  Matrix6d F = Matrix6d::Identity();
+  F.topRightCorner<3, 3>() = Matrix3d::Identity() * 2.0;
+  const Matrix6d two_steps = F * JointProcessNoiseAt(context_, t1) * F.transpose() + JointProcessNoiseAt(context_, t3);
+  EXPECT_TRUE(two_steps.isApprox(JointProcessNoiseAt(single_step_context, t3)));
+}
+
+TEST_F(SE2KinematicStateConnectorTest, ProcessNoiseNearlyIndependentOfTimelineSplittingWhenMoving) {
+  // When moving, a 100 ms step only approximately matches two 50 ms steps.
+  const TimePoint t0{};
+  const TimePoint t1 = t0 + std::chrono::milliseconds(50);
+  const TimePoint t2 = t0 + std::chrono::milliseconds(100);
+
+  for (const auto t : {t0, t1, t2}) {
+    AddPoseVariable(t);
+    AddVelocityVariable(t);
+  }
+  ASSERT_TRUE(connector_->Execute(context_, ComputeBudget::Unlimited()));
+
+  Context single_step_context;
+  for (const auto t : {t0, t2}) {
+    ASSERT_TRUE(single_step_context.dbn.Add<SE2Variable>(Identifier{"pose", t}));
+    ASSERT_TRUE(single_step_context.dbn.Add<EuclideanVariable>(Identifier{"velocity", t}, NDim<3>{}));
+  }
+  ASSERT_TRUE(connector_->Finalize(ComputeBudget::Unlimited()));
+  ASSERT_TRUE(connector_->Execute(single_step_context, ComputeBudget::Unlimited()));
+
+  // Transition Jacobian of the second step, at 1 m/s and 0.5 rad/s.
+  // NOLINTNEXTLINE(readability-identifier-naming)
+  const Matrix6d F = TransitionJacobianAt(context_, t2, Vector3d{1.0, 0.0, 0.5});
+  const Matrix6d two_steps = F * JointProcessNoiseAt(context_, t1) * F.transpose() + JointProcessNoiseAt(context_, t2);
+  // About 1.5% apart; the difference grows with |v| * dt.
+  EXPECT_TRUE(two_steps.isApprox(JointProcessNoiseAt(single_step_context, t2), 0.02));
 }
 
 TEST_F(SE2KinematicStateConnectorTest, RejectsVelocityOfWrongDimension) {
@@ -245,8 +364,8 @@ TEST_F(SE2KinematicStateConnectorTest, CustomConfigurationParameters) {
   SE2KinematicStateConnector::Configuration config;
   config.pose_variable_name = "custom_pose";
   config.velocity_variable_name = "custom_vel";
-  config.pose_covariance = Matrix3d::Identity() * 0.05;
-  config.velocity_covariance = Matrix3d::Identity() * 0.05;
+  config.pose_covariance_per_second = Matrix3d::Identity() * 0.05;
+  config.velocity_covariance_per_second = Matrix3d::Identity() * 0.05;
 
   auto custom_connector = std::make_unique<SE2KinematicStateConnector>(middleware_, config);
 
@@ -269,7 +388,6 @@ TEST_F(SE2KinematicStateConnectorTest, CustomConfigurationParameters) {
 
   // Constraint names derive from the configured variable names, not the defaults.
   EXPECT_NE(context_.dbn.GetLatestConstraint("custom_pose/kinematics"), nullptr);
-  EXPECT_NE(context_.dbn.GetLatestConstraint("custom_vel/random_walk"), nullptr);
   EXPECT_EQ(context_.dbn.GetLatestConstraint("pose/kinematics"), nullptr);
   EXPECT_EQ(context_.dbn.GetLatestConstraint("velocity/random_walk"), nullptr);
 }
@@ -300,9 +418,7 @@ TEST_F(SE2KinematicStateConnectorTest, MultiAgentConnectorsDoNotCollide) {
   // Every constraint of every agent must be present: a name clash would have made
   // the second agent's insertions fail and be reported as conflicts.
   EXPECT_NE(context_.dbn.GetLatestConstraint("agent0/pose/kinematics"), nullptr);
-  EXPECT_NE(context_.dbn.GetLatestConstraint("agent0/velocity/random_walk"), nullptr);
   EXPECT_NE(context_.dbn.GetLatestConstraint("agent1/pose/kinematics"), nullptr);
-  EXPECT_NE(context_.dbn.GetLatestConstraint("agent1/velocity/random_walk"), nullptr);
 }
 
 TEST_F(SE2KinematicStateConnectorTest, EmitsDebugSummaryWhenFillingGaps) {
@@ -324,7 +440,7 @@ TEST_F(SE2KinematicStateConnectorTest, EmitsDebugSummaryWhenFillingGaps) {
       testing::Contains("SE2KinematicStateConnector: added 0 velocity variable(s) and 1 pose variable(s)"));
   EXPECT_THAT(
       debug_messages,
-      testing::Contains("SE2KinematicStateConnector: added 1 kinematic constraint(s) and 1 normal constraint(s)"));
+      testing::Contains("SE2KinematicStateConnector: added 1 kinematic constraint(s) and 0 normal constraint(s)"));
 
   EXPECT_THAT(debug_messages, testing::Contains("SE2KinematicStateConnector: processing the full network timeline"));
   EXPECT_THAT(
@@ -334,8 +450,7 @@ TEST_F(SE2KinematicStateConnectorTest, EmitsDebugSummaryWhenFillingGaps) {
       debug_messages,
       testing::Contains("SE2KinematicStateConnector: pass 2 found 1 pose variable(s) and 2 velocity variable(s)"));
   EXPECT_THAT(debug_messages, testing::Contains(testing::HasSubstr("added missing 'pose' variable at timestamp")));
-  EXPECT_THAT(debug_messages, testing::Contains(testing::HasSubstr("connected pose at timestamp")));
-  EXPECT_THAT(debug_messages, testing::Contains(testing::HasSubstr("connected velocity at timestamp")));
+  EXPECT_THAT(debug_messages, testing::Contains(testing::HasSubstr("connected pose and velocity at timestamp")));
   EXPECT_THAT(debug_messages, testing::Contains(testing::HasSubstr("timeline completed up to timestamp")));
 }
 
@@ -367,6 +482,46 @@ TEST_F(SE2KinematicStateConnectorTest, SkipsKinematicConstraintWhenNextPoseIsAlr
   EXPECT_THAT(
       debug_messages, testing::Contains(testing::HasSubstr("skipping kinematic constraint for pose at timestamp")));
   EXPECT_THAT(debug_messages, testing::Contains(testing::HasSubstr("connected velocity at timestamp")));
+
+  // The random walk gets the velocity block of the process noise.
+  auto random_walk_result =
+      context_.dbn.GetConstraint<NormalConstraint_<double, 3>>(Identifier{std::string(kNormalConstraintName), t1});
+  ASSERT_TRUE(random_walk_result);
+  auto random_walk = Unwrap(random_walk_result);
+  ASSERT_NE(random_walk, nullptr);
+  Matrix3d covariance;
+  random_walk->CalcCovariance(covariance);
+  EXPECT_TRUE(covariance.isApprox(ExpectedProcessNoise(1.0).bottomRightCorner<3, 3>()));
+}
+
+TEST_F(SE2KinematicStateConnectorTest, SkipsRandomWalkConstraintWhenNextVelocityIsAlreadyConditioned) {
+  const auto t0 = MakeTime(0);
+  const auto t1 = MakeTime(1);
+
+  AddPoseVariable(t0);
+  AddVelocityVariable(t0);
+  AddPoseVariable(t1);
+  AddVelocityVariable(t1);
+
+  // Simulate a pre-existing process model that already conditions the second velocity.
+  ASSERT_TRUE(context_.dbn.Add(std::make_shared<const NormalConstraint_<double, 3>>(
+      Identifier{"other/velocity", t1}, Identifier{"velocity", t0}, Identifier{"velocity", t1},
+      std::make_shared<const NormalDistribution_<double, 3>>(Matrix3d::Identity() * 0.01))));
+
+  ASSERT_TRUE(connector_->Execute(context_, ComputeBudget::Unlimited()));
+
+  // The velocity already has a process model, the pose does not.
+  EXPECT_EQ(CountConstraints(kNormalConstraintName), 0U);
+
+  // The kinematic constraint gets the pose block of the process noise.
+  auto kinematic_result =
+      context_.dbn.GetConstraint<SE2VelocityKinematicConstraint>(Identifier{std::string(kKinematicConstraintName), t1});
+  ASSERT_TRUE(kinematic_result);
+  auto kinematic = Unwrap(kinematic_result);
+  ASSERT_NE(kinematic, nullptr);
+  Matrix3d covariance;
+  kinematic->CalcCovariance(covariance);
+  EXPECT_TRUE(covariance.isApprox(ExpectedProcessNoise(1.0).topLeftCorner<3, 3>()));
 }
 
 TEST_F(SE2KinematicStateConnectorTest, ConnectsBoundaryPairAcrossExecutions) {
@@ -390,7 +545,6 @@ TEST_F(SE2KinematicStateConnectorTest, ConnectsBoundaryPairAcrossExecutions) {
   // The boundary pair (t0, t1) must be connected even though t0 was already
   // processed by the previous call.
   EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1U);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1U);
 }
 
 TEST_F(SE2KinematicStateConnectorTest, DoesNotRevisitAlreadyProcessedPairs) {
@@ -404,12 +558,10 @@ TEST_F(SE2KinematicStateConnectorTest, DoesNotRevisitAlreadyProcessedPairs) {
 
   ASSERT_TRUE(connector_->Execute(context_, ComputeBudget::Unlimited()));
   ASSERT_EQ(CountConstraints(kKinematicConstraintName), 1U);
-  ASSERT_EQ(CountConstraints(kNormalConstraintName), 1U);
 
   // A second call without new data must not duplicate anything.
   ASSERT_TRUE(connector_->Execute(context_, ComputeBudget::Unlimited()));
   EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1U);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1U);
 
   // Removing the constraint must not make the connector revisit the old pair.
   auto constraint = context_.dbn.GetLatestConstraint(kKinematicConstraintName);
@@ -441,7 +593,6 @@ TEST_F(SE2KinematicStateConnectorTest, FinalizeResetsIncrementalState) {
   ASSERT_TRUE(connector_->Execute(context_, ComputeBudget::Unlimited()));
 
   EXPECT_EQ(CountConstraints(kKinematicConstraintName), 1U);
-  EXPECT_EQ(CountConstraints(kNormalConstraintName), 1U);
 }
 
 TEST_F(SE2KinematicStateConnectorTest, ConflictingConstraintIdentifierReturnsError) {
@@ -468,7 +619,7 @@ TEST_F(SE2KinematicStateConnectorTest, ConflictingConstraintIdentifierReturnsErr
 
 TEST_F(SE2KinematicStateConnectorTest, RejectsNonPositiveDefiniteCovariance) {
   SE2KinematicStateConnector::Configuration config;
-  config.pose_covariance = Matrix3d::Identity() * -1.0;
+  config.pose_covariance_per_second = Matrix3d::Identity() * -1.0;
 
   EXPECT_THROW(std::make_unique<SE2KinematicStateConnector>(middleware_, config), std::runtime_error);
 }
@@ -481,11 +632,35 @@ TEST_F(SE2KinematicStateConnectorTest, RejectsMalformedCovarianceParameter) {
       *(middleware->parameters), DeclareParameter("velocity_variable_name", testing::An<const ParameterValue&>()))
       .WillOnce(testing::Return(beluga_estimation::ParameterValue{"velocity"}));
   // A covariance parameter must hold a full 3x3 (9 elements, row-major).
-  EXPECT_CALL(*(middleware->parameters), DeclareParameter("pose_covariance", testing::An<const ParameterValue&>()))
+  EXPECT_CALL(
+      *(middleware->parameters), DeclareParameter("pose_covariance_per_second", testing::An<const ParameterValue&>()))
       .WillOnce(testing::Return(beluga_estimation::ParameterValue{std::vector<double>{1.0, 0.0}}));
 
   EXPECT_THROW(
       beluga_estimation::SE2KinematicStateConnector::Configuration::LoadFromParams(middleware), std::runtime_error);
+}
+
+TEST_F(SE2KinematicStateConnectorTest, LoadFromParamsReadsProcessNoisePerSecond) {
+  auto middleware = std::make_shared<beluga_estimation::MockMiddleware>();
+  EXPECT_CALL(*(middleware->parameters), DeclareParameter("pose_variable_name", testing::An<const ParameterValue&>()))
+      .WillOnce(testing::Return(beluga_estimation::ParameterValue{"pose"}));
+  EXPECT_CALL(
+      *(middleware->parameters), DeclareParameter("velocity_variable_name", testing::An<const ParameterValue&>()))
+      .WillOnce(testing::Return(beluga_estimation::ParameterValue{"velocity"}));
+  // Different values for each parameter, so that a swap is detected.
+  EXPECT_CALL(
+      *(middleware->parameters), DeclareParameter("pose_covariance_per_second", testing::An<const ParameterValue&>()))
+      .WillOnce(testing::Return(
+          beluga_estimation::ParameterValue{std::vector<double>{0.02, 0.0, 0.0, 0.0, 0.02, 0.0, 0.0, 0.0, 0.02}}));
+  EXPECT_CALL(
+      *(middleware->parameters),
+      DeclareParameter("velocity_covariance_per_second", testing::An<const ParameterValue&>()))
+      .WillOnce(testing::Return(
+          beluga_estimation::ParameterValue{std::vector<double>{0.05, 0.0, 0.0, 0.0, 0.05, 0.0, 0.0, 0.0, 0.05}}));
+
+  const auto config = SE2KinematicStateConnector::Configuration::LoadFromParams(middleware);
+  EXPECT_TRUE(config.pose_covariance_per_second.isApprox(Matrix3d::Identity() * 0.02));
+  EXPECT_TRUE(config.velocity_covariance_per_second.isApprox(Matrix3d::Identity() * 0.05));
 }
 
 }  // namespace

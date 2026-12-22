@@ -16,6 +16,7 @@
 #define BELUGA_ESTIMATION_COMPUTE_OPERATIONS_MOTION_SE2_KINEMATIC_STATE_CONNECTOR_HPP
 
 #include <algorithm>
+#include <chrono>
 #include <memory>
 #include <optional>
 #include <set>
@@ -36,6 +37,7 @@
 #include <beluga_estimation/compute/budget.hpp>
 #include <beluga_estimation/compute/operation.hpp>
 #include <beluga_estimation/constraints/normal_constraint.hpp>
+#include <beluga_estimation/constraints/se2_constant_velocity_kinematic_constraint.hpp>
 #include <beluga_estimation/constraints/se2_velocity_kinematic_constraint.hpp>
 #include <beluga_estimation/core/network.hpp>
 #include <beluga_estimation/core/schemas.hpp>
@@ -58,10 +60,20 @@ namespace beluga_estimation {
  * 1. Iterates over existing Pose variables and adds missing Velocity variables at corresponding timestamps.
  * 2. Iterates over existing Velocity variables and adds missing Pose variables at corresponding timestamps.
  * 3. Zips the chronologically ordered Pose and Velocity sequences and, for every consecutive
- *    pair, adds a kinematic constraint (@c SE2VelocityKinematicConstraint) to the dependent
- *    Pose and a random-walk constraint (@c NormalConstraint) to the dependent Velocity,
- *    skipping either one when the target variable is already conditioned by some other
- *    constraint (e.g. an odometry process model or an IMU step constraint).
+ *    pair, adds a process model for the later variables not already conditioned by some other
+ *    constraint (e.g. an odometry process model or an IMU step constraint): a
+ *    @c SE2ConstantVelocityKinematicConstraint for both, otherwise a
+ *    @c SE2VelocityKinematicConstraint for the Pose or a @c NormalConstraint for the Velocity.
+ *    In that case the other variable has its own process model, and separate constraints cannot
+ *    share noise, so the free variable gets only its block and the pose-velocity cross term is dropped.
+ *
+ * Their process noise is computed for each pair's time step (see ComputeProcessNoise), so it
+ * does not depend on how many variables the timeline holds, up to the short-motion approximation
+ * described there.
+ *
+ * A step spans two consecutive timestamps of the timeline, with no maximum gap: a dropped measurement
+ * results in one longer step. The process noise is reliable for short steps only, since its error
+ * grows with the distance traveled in the step.
  *
  * The operation is stateful and incremental: it remembers the latest timestamp it
  * completed and, on subsequent invocations, only looks at data from that timestamp
@@ -70,8 +82,18 @@ namespace beluga_estimation {
  *
  * Constraint names derive from the configured variable names so that several connector
  * instances can coexist in one DBN (e.g. for multi-agent estimation). The kinematic
- * constraint is named `<pose_variable_name>/kinematics` and the random-walk constraint
- * is named `<velocity_variable_name>/random_walk`.
+ * constraints (constant velocity or pose only) are named `<pose_variable_name>/kinematics`
+ * and the random-walk constraint is named `<velocity_variable_name>/random_walk`.
+ *
+ * ## Nomenclature
+ * Code variables follow the spatial quantity naming convention documented in
+ * `docs/concepts/spatial-naming.md`. The frame glossary for this operation is:
+ * - `W`: world frame.
+ * - `Bi`: body frame at the start of a step.
+ * - `Bj`: body frame at the end of a step.
+ *
+ * Pose variables hold `X_WB`. Velocity variables hold the twist of the body frame in the world frame,
+ * expressed in the body frame, `t_WB_B`.
  *
  * @tparam T Scalar type used by the filter (e.g., float or double).
  */
@@ -83,8 +105,10 @@ class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
    * @brief Configuration for the SE(2) kinematic state connector.
    */
   struct Configuration {
-    /// Default isotropic process noise used by both the kinematic and random-walk factors.
-    static constexpr double kDefaultProcessNoiseCovariance = 0.01;
+    /// Default isotropic pose process noise, in [m^2/s, m^2/s, rad^2/s].
+    static constexpr double kDefaultPoseCovariancePerSecond = 0.01;
+    /// Default isotropic velocity process noise, in [m^2/s^3, m^2/s^3, rad^2/s^3].
+    static constexpr double kDefaultVelocityCovariancePerSecond = 0.01;
     /// Default variable name used for SE2 pose states in the DBN.
     static constexpr std::string_view kDefaultPoseVariableName = kPoseVariableName;
     /// Default variable name used for Euclidean 3D velocity states in the DBN.
@@ -105,28 +129,36 @@ class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
       config.velocity_variable_name = middleware->DeclareParameter<std::string>(
           prefix + "velocity_variable_name", std::string(kDefaultVelocityVariableName));
 
-      const auto default_covariance = std::vector<double>{kDefaultProcessNoiseCovariance, 0.0, 0.0, 0.0,
-                                                          kDefaultProcessNoiseCovariance, 0.0, 0.0, 0.0,
-                                                          kDefaultProcessNoiseCovariance};
+      const auto isotropic = [](double value) {
+        const beluga_estimation::Matrix3d covariance = value * beluga_estimation::Matrix3d::Identity();
+        return std::vector<double>(covariance.data(), covariance.data() + covariance.size());
+      };
       const auto load_covariance = [&middleware](const std::string& name, const std::vector<double>& default_value) {
         const auto values = middleware->DeclareParameter<std::vector<double>>(name, default_value);
         BELUGA_ESTIMATION_DEMAND(values.size() == 9, "parameter '{}' must have 9 elements (3x3 row-major)", name);
         return beluga_estimation::Matrix3<T>(
             beluga_estimation::Map<const beluga_estimation::Matrix3<T>>(values.data()));
       };
-      config.pose_covariance = load_covariance(prefix + "pose_covariance", default_covariance);
-      config.velocity_covariance = load_covariance(prefix + "velocity_covariance", default_covariance);
+      config.pose_covariance_per_second =
+          load_covariance(prefix + "pose_covariance_per_second", isotropic(kDefaultPoseCovariancePerSecond));
+      config.velocity_covariance_per_second =
+          load_covariance(prefix + "velocity_covariance_per_second", isotropic(kDefaultVelocityCovariancePerSecond));
       return config;
     }
 
     std::string pose_variable_name{kDefaultPoseVariableName};
     std::string velocity_variable_name{kDefaultVelocityVariableName};
-    /// Process noise of the kinematic constraint, over the SE(2) tangent [x, y, theta].
-    beluga_estimation::Matrix3<T> pose_covariance{
-        beluga_estimation::Matrix3<T>::Identity() * static_cast<T>(kDefaultProcessNoiseCovariance)};
-    /// Covariance of the velocity random walk, over [vx, vy, omega].
-    beluga_estimation::Matrix3<T> velocity_covariance{
-        beluga_estimation::Matrix3<T>::Identity() * static_cast<T>(kDefaultProcessNoiseCovariance)};
+    /// Continuous-time pose process noise over the SE(2) tangent [x, y, theta], with diagonal units
+    /// [m^2/s, m^2/s, rad^2/s]: the power spectral density of the white noise that drives the pose.
+    /// Over a time step dt, it adds pose_covariance_per_second * dt to the pose covariance.
+    beluga_estimation::Matrix3<T> pose_covariance_per_second{
+        beluga_estimation::Matrix3<T>::Identity() * static_cast<T>(kDefaultPoseCovariancePerSecond)};
+    /// Continuous-time velocity process noise over [vx, vy, omega], with diagonal units
+    /// [m^2/s^3, m^2/s^3, rad^2/s^3]: the power spectral density of the white acceleration noise.
+    /// Over a time step dt, it adds velocity_covariance_per_second * dt to the velocity covariance,
+    /// and it also enters the pose block (see ComputeProcessNoise).
+    beluga_estimation::Matrix3<T> velocity_covariance_per_second{
+        beluga_estimation::Matrix3<T>::Identity() * static_cast<T>(kDefaultVelocityCovariancePerSecond)};
   };
 
   /**
@@ -157,15 +189,15 @@ class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
   SE2KinematicStateConnector_(std::shared_ptr<MiddlewareInterface> middleware, Configuration config)
       : middleware_(std::move(middleware)), config_(std::move(config)) {
     BELUGA_ESTIMATION_DEMAND(
-        IsCovarianceMatrix(config_.pose_covariance), "pose_covariance must be symmetric positive definite");
+        IsCovarianceMatrix(config_.pose_covariance_per_second),
+        "pose_covariance_per_second must be symmetric positive definite");
     BELUGA_ESTIMATION_DEMAND(
-        IsCovarianceMatrix(config_.velocity_covariance), "velocity_covariance must be symmetric positive definite");
+        IsCovarianceMatrix(config_.velocity_covariance_per_second),
+        "velocity_covariance_per_second must be symmetric positive definite");
     // Derive constraint names from the configured variable names so that several
     // connectors can coexist in one DBN without colliding on (name, timestamp).
     kinematic_constraint_name_ = config_.pose_variable_name + "/kinematics";
     normal_constraint_name_ = config_.velocity_variable_name + "/random_walk";
-    velocity_distribution_ =
-        std::make_shared<const beluga_estimation::NormalDistribution_<T, 3>>(config_.velocity_covariance);
   }
 
   /**
@@ -277,11 +309,37 @@ class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
       const auto& [next_pose_id, next_velocity_id] = window[1];
       BELUGA_ESTIMATION_ASSERT(prev_pose_id.timestamp == prev_velocity_id.timestamp);
       BELUGA_ESTIMATION_ASSERT(next_pose_id.timestamp == next_velocity_id.timestamp);
+      // Timestamps are sorted and unique, so the step is positive.
+      const T dt =
+          std::chrono::duration_cast<std::chrono::duration<T>>(next_pose_id.timestamp - prev_pose_id.timestamp).count();
+      const beluga_estimation::Matrix6<T> process_noise = ComputeProcessNoise(dt);
+      const bool pose_is_conditioned = context.dbn.HasConditioningConstraints(next_pose_id);
+      const bool velocity_is_conditioned = context.dbn.HasConditioningConstraints(next_velocity_id);
 
-      if (!context.dbn.HasConditioningConstraints(next_pose_id)) {
+      // A single constraint keeps the pose and velocity noise correlated.
+      if (!pose_is_conditioned && !velocity_is_conditioned) {
+        const Identifier constraint_id{kinematic_constraint_name_, next_pose_id.timestamp};
+        auto added = context.dbn.template Add<beluga_estimation::SE2ConstantVelocityKinematicConstraint_<T>>(
+            constraint_id, prev_pose_id, prev_velocity_id, next_pose_id, next_velocity_id, process_noise);
+        if (!added) {
+          middleware_->Error(
+              "SE2KinematicStateConnector: could not add kinematic constraint at timestamp {}.",
+              next_pose_id.timestamp.time_since_epoch().count());
+          return Err(CollectError(added));
+        }
+        ++num_kinematic_constraints_added;
+        middleware_->Debug(
+            "SE2KinematicStateConnector: connected pose and velocity at timestamp {} to pose and velocity at "
+            "timestamp {}",
+            next_pose_id.timestamp.time_since_epoch().count(), prev_pose_id.timestamp.time_since_epoch().count());
+        continue;
+      }
+
+      // Otherwise, each unconditioned variable gets its block of the process noise.
+      if (!pose_is_conditioned) {
         const Identifier constraint_id{kinematic_constraint_name_, next_pose_id.timestamp};
         auto added = context.dbn.template Add<beluga_estimation::SE2VelocityKinematicConstraint_<T>>(
-            constraint_id, prev_pose_id, prev_velocity_id, next_pose_id, config_.pose_covariance);
+            constraint_id, prev_pose_id, prev_velocity_id, next_pose_id, process_noise.template topLeftCorner<3, 3>());
         // The target pose is unconditioned, so a failed insertion means the
         // identifier is taken by an unrelated constraint. Reporting the conflict
         // is required: skipping would leave the pose without a process model.
@@ -301,10 +359,12 @@ class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
             next_pose_id.timestamp.time_since_epoch().count());
       }
 
-      if (!context.dbn.HasConditioningConstraints(next_velocity_id)) {
+      if (!velocity_is_conditioned) {
         const Identifier constraint_id{normal_constraint_name_, next_velocity_id.timestamp};
         auto added = context.dbn.template Add<beluga_estimation::NormalConstraint_<T, 3>>(
-            constraint_id, prev_velocity_id, next_velocity_id, velocity_distribution_);
+            constraint_id, prev_velocity_id, next_velocity_id,
+            std::make_shared<const beluga_estimation::NormalDistribution_<T, 3>>(
+                process_noise.template bottomRightCorner<3, 3>()));
         if (!added) {
           middleware_->Error(
               "SE2KinematicStateConnector: could not add velocity constraint at timestamp {}.",
@@ -362,6 +422,46 @@ class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
   }
 
  private:
+  /**
+   * @brief Computes the process noise of the constant velocity model over a time step.
+   *
+   * Continuous white noise drives the pose (spectral density Qp, @c pose_covariance_per_second)
+   * and the acceleration (spectral density Qv, @c velocity_covariance_per_second). Integrated over
+   * dt, over [pose tangent, velocity]:
+   * - pose block: Sxx_WBj = Qp * dt + Qv * dt^3 / 3
+   * - cross block: Sxt_WBj_Bj = Qv * dt^2 / 2
+   * - velocity block: Stt_WBj_Bj = Qv * dt
+   *
+   * The dt^3 and dt^2 terms come from the velocity drift within the step, which F P F^T does not
+   * include.
+   *
+   * The pose tangent and the velocity are expressed in the axes of the body frame Bj.
+   *
+   * This is a short-motion approximation: it assumes the body axes stay fixed during the step. It is
+   * exact at zero velocity, and the error grows with |v| * dt. When moving, heading noise is not turned
+   * into lateral position noise, so one long step gives less lateral uncertainty than several short ones.
+   *
+   * Ref: Bar-Shalom, Li, Kirubarajan (2001), "Estimation with Applications to Tracking and
+   * Navigation", Sec. 6.2.2, continuous white noise acceleration model.
+   *
+   * @param dt Time step, in seconds.
+   * @return Process noise covariance over [pose tangent, velocity].
+   */
+  [[nodiscard]] beluga_estimation::Matrix6<T> ComputeProcessNoise(T dt) const {
+    const auto& pose_noise = config_.pose_covariance_per_second;
+    const auto& velocity_noise = config_.velocity_covariance_per_second;
+    const T dt2 = dt * dt;
+    const T dt3 = dt2 * dt;
+    // NOLINTBEGIN(readability-identifier-naming)
+    const beluga_estimation::Matrix3<T> Sxx_WBj = pose_noise * dt + velocity_noise * (dt3 / T{3});
+    const beluga_estimation::Matrix3<T> Sxt_WBj_Bj = velocity_noise * (dt2 / T{2});
+    const beluga_estimation::Matrix3<T> Stt_WBj_Bj = velocity_noise * dt;
+    // NOLINTEND(readability-identifier-naming)
+    beluga_estimation::Matrix6<T> process_noise;
+    process_noise << Sxx_WBj, Sxt_WBj_Bj, Sxt_WBj_Bj.transpose(), Stt_WBj_Bj;
+    return process_noise;
+  }
+
   /**
    * @brief Collects the identifiers of pose variables within a timeline slice.
    *
@@ -443,8 +543,6 @@ class SE2KinematicStateConnector_ : public BayesianOperation_<T> {
   std::string kinematic_constraint_name_;
   /// Cached random-walk constraint name, derived from the velocity variable name.
   std::string normal_constraint_name_;
-  /// Cached random-walk distribution shared by the velocity constraints.
-  std::shared_ptr<const beluga_estimation::NormalDistribution_<T, 3>> velocity_distribution_;
   /// Pose identifiers of the slice currently being processed (reused buffer).
   std::vector<Identifier> pose_ids_;
   /// Velocity identifiers of the slice currently being processed (reused buffer).
