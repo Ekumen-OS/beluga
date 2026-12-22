@@ -1,0 +1,3 @@
+# pixi-ros does not map the rosdep key libopenvdb-dev to conda-forge's openvdb.
+libopenvdb-dev:
+  pixi: [openvdb]
