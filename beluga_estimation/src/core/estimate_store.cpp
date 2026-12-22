@@ -19,10 +19,10 @@
 #include <string>
 #include <string_view>
 #include <tuple>
-#include <unordered_map>
 #include <utility>
 
 #include <immer/flex_vector.hpp>
+#include <immer/map.hpp>
 #include <range/v3/view/map.hpp>
 
 #include <beluga_estimation/common/assert.hpp>
@@ -97,7 +97,7 @@ class EstimateStore_<T>::Implementation {
   immer::flex_vector<std::pair<Identifier, std::shared_ptr<const Estimate_<T>>>> store_;
 
   // Per-estimate kind stats, indexed by estimate name.
-  std::unordered_map<std::string, EstimateStats> stats_;
+  immer::map<std::string, EstimateStats> stats_;
 };
 
 // -----------------------------------------------------------------------------
@@ -127,21 +127,21 @@ bool EstimateStore_<T>::Add(Identifier id, std::shared_ptr<const Estimate_<T>> e
       removed_others = true;
     }
     // All entries with this name have been removed; reset the stats.
-    impl_->stats_.erase(id.name);
+    impl_->stats_ = impl_->stats_.erase(id.name);
   }
 
-  auto& stat = impl_->stats_[id.name];
   const auto it = LowerBound(store, id);
   const bool inserted_new = it == store.end() || it->first != id;
   const auto position = static_cast<std::size_t>(it - store.begin());
   if (inserted_new) {
+    // Count before the insert moves `id`.
+    impl_->stats_ = impl_->stats_.update(id.name, [](auto stat) {
+      ++stat.count;
+      return stat;
+    });
     store = store.insert(position, std::make_pair(std::move(id), std::move(estimate)));
   } else {
     store = store.set(position, std::make_pair(std::move(id), std::move(estimate)));
-  }
-
-  if (inserted_new) {
-    ++stat.count;
   }
 
   return removed_others || !inserted_new;
@@ -204,9 +204,11 @@ std::size_t EstimateStore_<T>::Remove(const Identifier& id, MatchScope scope) {
     }
     auto name = it->first.name;  // Copy before erase
     store = store.erase(static_cast<std::size_t>(it - store.begin()));
-    auto& stats = impl_->stats_[name];
-    if (--stats.count == 0) {
-      impl_->stats_.erase(name);
+    auto stat = impl_->stats_.at(name);
+    if (--stat.count == 0) {
+      impl_->stats_ = impl_->stats_.erase(name);
+    } else {
+      impl_->stats_ = impl_->stats_.set(name, stat);
     }
     return 1;
   }
@@ -218,7 +220,7 @@ std::size_t EstimateStore_<T>::Remove(const Identifier& id, MatchScope scope) {
   const std::size_t removed_count = last - first;
   if (removed_count > 0) {
     store = store.erase(first, last);
-    impl_->stats_.erase(id.name);
+    impl_->stats_ = impl_->stats_.erase(id.name);
   }
 
   return removed_count;
@@ -227,7 +229,7 @@ std::size_t EstimateStore_<T>::Remove(const Identifier& id, MatchScope scope) {
 template <typename T>
 void EstimateStore_<T>::Clear() noexcept {
   impl_->store_ = {};
-  impl_->stats_.clear();
+  impl_->stats_ = {};
 }
 
 template <typename T>

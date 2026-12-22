@@ -296,13 +296,19 @@ struct ImmerContainers {
 };
 
 // Estimate store container before the port, written with one estimate per
-// tick. The estimate of a tick has the id of the tick's variable. stats_ is
-// left out: it holds one entry per estimate name, so it does not grow with N.
+// tick. The estimate of a tick has the id of the tick's variable.
 struct StdEstimateStore {
   std::map<Identifier, PayloadPtr, NameAwareIdentifierCompare> store;
+  std::unordered_map<std::string, std::size_t> stats;  // Entries per estimate name.
 
   // Same write as EstimateStore Add() with kExact.
-  void InsertTick(int tick) { store.insert_or_assign(MakeVariableId(tick), MakePayload(tick)); }
+  void InsertTick(int tick) {
+    auto id = MakeVariableId(tick);
+    auto& count = stats[id.name];
+    if (store.insert_or_assign(std::move(id), MakePayload(tick)).second) {
+      ++count;
+    }
+  }
 
   void InsertTicks(int first, int count) {
     for (int tick = first; tick < first + count; ++tick) {
@@ -311,7 +317,12 @@ struct StdEstimateStore {
   }
 
   // Undoes InsertTick for the latest tick.
-  void RemoveTick(int tick) { store.erase(MakeVariableId(tick)); }
+  void RemoveTick(int tick) {
+    const auto id = MakeVariableId(tick);
+    if (store.erase(id) > 0 && --stats[id.name] == 0) {
+      stats.erase(id.name);
+    }
+  }
 
   // Finds the estimate of variable `id`.
   [[nodiscard]] const PayloadPtr* FindVariable(const Identifier& id) const {
@@ -324,6 +335,7 @@ struct StdEstimateStore {
 struct ImmerEstimateStore {
   using Entry = std::pair<Identifier, PayloadPtr>;
   immer::flex_vector<Entry> store;
+  immer::map<std::string, std::size_t> stats;  // Entries per estimate name.
 
   // Same as LowerBound in estimate_store.cpp.
   [[nodiscard]] auto LowerBound(const Identifier& id) const {
@@ -338,6 +350,7 @@ struct ImmerEstimateStore {
     const auto it = LowerBound(id);
     const auto position = static_cast<std::size_t>(it - store.begin());
     if (it == store.end() || it->first != id) {
+      stats = stats.update(id.name, [](std::size_t count) { return count + 1; });
       store = store.insert(position, Entry{std::move(id), MakePayload(tick)});
     } else {
       store = store.set(position, Entry{std::move(id), MakePayload(tick)});
@@ -356,6 +369,12 @@ struct ImmerEstimateStore {
     const auto it = LowerBound(id);
     if (it != store.end() && it->first == id) {
       store = store.erase(static_cast<std::size_t>(it - store.begin()));
+      auto count = stats.at(id.name);
+      if (--count == 0) {
+        stats = stats.erase(id.name);
+      } else {
+        stats = stats.set(id.name, count);
+      }
     }
   }
 
