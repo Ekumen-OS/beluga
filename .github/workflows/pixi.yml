@@ -109,6 +109,7 @@ jobs:
             beluga_estimation beluga_estimation_ros beluga_python
 
       - name: pixi test
+        id: pixi_test
         run: >-
           env -u PSModulePath pixi run test --packages-up-to
           beluga
@@ -121,6 +122,7 @@ jobs:
           --return-code-on-test-failure
 
       - name: pixi test estimation
+        id: pixi_test_estimation
         if: ${{ matrix.distro != 'humble' }}
         run: >-
           env -u PSModulePath pixi run test --packages-up-to
@@ -128,3 +130,7 @@ jobs:
           beluga_estimation_ros
           beluga_python
           --return-code-on-test-failure
+
+      - name: Show test failures
+        if: ${{ failure() && (steps.pixi_test.outcome == 'failure' || steps.pixi_test_estimation.outcome == 'failure') }}
+        run: env -u PSModulePath pixi run colcon test-result --verbose
