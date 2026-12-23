@@ -56,7 +56,9 @@ TEST_F(TopicsInterfaceTest, PubSubRoundTrip) {
 
   (*publisher)->Publish(message);
 
-  rclcpp::spin_some(node_);
+  rclcpp::executors::SingleThreadedExecutor executor;
+  executor.add_node(node_);
+  executor.spin_some();
 }
 
 TEST_F(TopicsInterfaceTest, PublisherGetTopicName) {

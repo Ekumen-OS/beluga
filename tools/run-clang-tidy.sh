@@ -24,11 +24,11 @@ CMAKE_EXTRA_ARGS=""
 COLCON_EXTRA_ARGS=""
 # default packages for humble
 ROS_PACKAGES="beluga beluga_ros beluga_amcl beluga_system_tests"
-# packages included if not humble (with the exception of jazzy below)
+# packages included if not humble (with the exception of jazzy/lyrical below)
 if [ "${ROS_DISTRO}" != "humble" ]; then
     ROS_PACKAGES="beluga beluga_ros beluga_amcl beluga_system_tests beluga_vdb"
 fi
-# packages included in case of jazzy (We will apply this later)
+# packages included in case of jazzy
 if [ "${ROS_DISTRO}" = "jazzy" ]; then
     ROS_PACKAGES="beluga beluga_ros beluga_amcl beluga_system_tests beluga_vdb beluga_estimation beluga_estimation_ros"
 fi

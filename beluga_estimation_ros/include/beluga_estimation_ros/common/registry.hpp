@@ -119,14 +119,14 @@ class ClassLoaderRegistrySource : public beluga_estimation::RegistrySource<Base,
   }
 
   [[nodiscard]] bool HasType(std::string_view type_name) const override {
-    const std::lock_guard<std::recursive_mutex> lock(mutex_);
+    const std::scoped_lock lock(mutex_);
     return plugin_factories_.count(std::string(type_name)) > 0;
   }
 
   /// @return An error with `Error::kFailure` if the type is not available or construction fails.
   beluga_estimation::Result_<std::unique_ptr<Base>> MakeInstance(std::string_view type_name, Args... args)
       const override {
-    const std::lock_guard<std::recursive_mutex> lock(mutex_);
+    const std::scoped_lock lock(mutex_);
 
     const auto it = plugin_factories_.find(std::string(type_name));
     if (it == plugin_factories_.end()) {
@@ -150,7 +150,7 @@ class ClassLoaderRegistrySource : public beluga_estimation::RegistrySource<Base,
     // NOTE: plugin libraries are eagerly loaded to trigger initialization of class_loader singletons
     // and establish a construction and destruction order: class_loader singletons *must* be constructed
     // before this registry source to ensure they are destructed after it.
-    const std::map<std::string, std::string> plugin_index = ament_index_cpp::get_resources("beluga_plugins");
+    const auto plugin_index = ament_index_cpp::get_resources_by_name("beluga_plugins");
     if (plugin_index.empty()) {
       return;
     }
@@ -195,7 +195,7 @@ class ClassLoaderRegistrySource : public beluga_estimation::RegistrySource<Base,
 template <typename Base>
 inline void RegisterClassLoaderSource() {
   using Source = typename beluga_estimation::RegistryTraits<Base>::template Instantiate<ClassLoaderRegistrySource>;
-  auto registry = beluga_estimation::Registry<Base>::Instance();
+  const auto& registry = beluga_estimation::Registry<Base>::Instance();
   registry->RegisterSource(Source::Instance());
 }
 
