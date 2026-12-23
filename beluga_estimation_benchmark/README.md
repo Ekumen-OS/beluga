@@ -48,6 +48,17 @@ Every estimate is interpolated at the same ground-truth timestamps after droppin
 | `rpe_trans` | `evo_rpe tum --delta 1 --delta_unit m` | Position error over 1 m, in meters |
 | `rpe_rot` | `evo_rpe tum --pose_relation angle_deg --delta 10 --delta_unit m --all_pairs` | Heading error over 10 m, in degrees |
 
+## Process noise
+
+The filters use the same process noise, in variance per second, except for the UKF heading. Heading is never measured directly, and a larger value makes the UKF cancel the forward motion.
+
+| State | `rl_ekf` | `rl_ukf` | `beluga_estimation_ekf` | Units |
+| --- | ---: | ---: | ---: | --- |
+| Position (x, y) | 0.05 | 0.05 | 0.05 | m²/s |
+| Heading | 0.06 | **0.0001** | 0.06 | rad²/s |
+| Linear velocity (x, y) | 0.025 | 0.025 | 0.025 | m²/s³ |
+| Angular velocity | 0.02 | 0.02 | 0.02 | rad²/s³ |
+
 ## Dataset attribution
 
 The `ekumenlabs/lambkin-beluga-datasets:jazzy` image packages bag streams and ground-truth trajectories derived from the [Magazino Cartographer Dataset](https://github.com/magazino/cartographer_magazino), copyright 2018 Magazino GmbH, licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). See the [dataset notice](docker/NOTICE).
