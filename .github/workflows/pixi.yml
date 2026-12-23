@@ -74,11 +74,13 @@ jobs:
 
       # Eigen 5 triggers the Sophus/GCC optional bug in estimation tests.
       # GCC 15 exposes a missing include in Humble's vendored GoogleTest.
-      - name: Pin Eigen and GCC
+      # ROS launch_testing uses a pytest hook removed in pytest 9.
+      - name: Pin Eigen, GCC, and pytest
         run: >-
           pixi add 'eigen=3.4.*'
           'gcc_${{ matrix.target.platform }}=11.*'
           'gxx_${{ matrix.target.platform }}=11.*'
+          'pytest<9'
           --no-install
 
       - name: pixi install
