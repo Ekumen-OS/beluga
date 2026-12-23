@@ -58,7 +58,3 @@ The filters use the same process noise, in variance per second, except for the U
 | Heading | 0.06 | **0.0001** | 0.06 | rad²/s |
 | Linear velocity (x, y) | 0.025 | 0.025 | 0.025 | m²/s³ |
 | Angular velocity | 0.02 | 0.02 | 0.02 | rad²/s³ |
-
-## Dataset attribution
-
-The `ekumenlabs/lambkin-beluga-datasets:jazzy` image packages bag streams and ground-truth trajectories derived from the [Magazino Cartographer Dataset](https://github.com/magazino/cartographer_magazino), copyright 2018 Magazino GmbH, licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). See the [dataset notice](docker/NOTICE).
