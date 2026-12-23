@@ -23,7 +23,8 @@ jobs:
         distro:
           - humble
           - jazzy
-          - lyrical
+          # Lyrical requires Eigen 5, which triggers the Sophus/GCC optional bug.
+          # https://github.com/conda-forge/sophus-feedstock/pull/9
         target:
           - platform: linux-64
             runner: ubuntu-24.04
@@ -53,10 +54,11 @@ jobs:
           pixi-version: v0.80.0
           cache: false
           run-install: false  # No pixi.toml in this repo
-          # Pin pixi-ros; generated ROS dependencies intentionally track current channels.
+          # Pin pixi-ros; generated ROS dependencies otherwise track current channels.
           global-environments: |
             ccache
             pixi-ros=0.7.0
+
       - name: pixi-ros init
         # Explicit bash enables pipefail so pixi-ros failures are not masked by tee.
         shell: bash
@@ -69,8 +71,14 @@ jobs:
             echo "::error::pixi-ros could not resolve packages: ${missing_packages:-unable to parse missing package list}"
             exit 1
           fi
+
+      # Eigen 5 triggers the Sophus/GCC optional bug in estimation tests.
+      - name: Pin Eigen
+        run: pixi add 'eigen=3.4.*' --no-install
+
       - name: pixi install
         run: pixi install
+
       # Avoid colcon selecting PowerShell on Linux, whose environment parser
       # corrupts variables with hyphenated names.
       # https://github.com/colcon/colcon-powershell/pull/45
