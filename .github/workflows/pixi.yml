@@ -92,6 +92,17 @@ jobs:
           beluga_system_tests
           beluga_tutorial
           beluga_vdb
+
+      - name: pixi build estimation
+        if: ${{ matrix.distro != 'humble' }}
+        shell: bash
+        run: |
+          # Pixi's compiler does not discover Ubuntu's multiarch CMake directory.
+          config=$(dpkg-query -L libconcurrentqueue-dev | grep '/cmake/concurrentqueue/concurrentqueueConfig\.cmake$')
+          export concurrentqueue_DIR="$(dirname "$config")"
+          env -u PSModulePath pixi run build --executor sequential --packages-up-to \
+            beluga_estimation beluga_estimation_ros beluga_python
+
       - name: pixi test
         run: >-
           env -u PSModulePath pixi run test --packages-up-to
@@ -102,4 +113,13 @@ jobs:
           beluga_system_tests
           beluga_tutorial
           beluga_vdb
+          --return-code-on-test-failure
+
+      - name: pixi test estimation
+        if: ${{ matrix.distro != 'humble' }}
+        run: >-
+          env -u PSModulePath pixi run test --packages-up-to
+          beluga_estimation
+          beluga_estimation_ros
+          beluga_python
           --return-code-on-test-failure
