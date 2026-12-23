@@ -73,8 +73,13 @@ jobs:
           fi
 
       # Eigen 5 triggers the Sophus/GCC optional bug in estimation tests.
-      - name: Pin Eigen
-        run: pixi add 'eigen=3.4.*' --no-install
+      # GCC 15 exposes a missing include in Humble's vendored GoogleTest.
+      - name: Pin Eigen and GCC
+        run: >-
+          pixi add 'eigen=3.4.*'
+          'gcc_${{ matrix.target.platform }}=11.*'
+          'gxx_${{ matrix.target.platform }}=11.*'
+          --no-install
 
       - name: pixi install
         run: pixi install
