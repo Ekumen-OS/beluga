@@ -27,6 +27,7 @@ import shutil
 
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.spatial.transform import Rotation, Slerp
 
 import lambkin
 
@@ -107,27 +108,20 @@ def resample(estimate, stamps):
     """Return the estimate interpolated at the given stamps."""
     times = estimate[:, 0]
     xyz = [np.interp(stamps, times, estimate[:, k]) for k in (1, 2, 3)]
-    # Keep consecutive quaternions in the same hemisphere before interpolating.
-    quats = estimate[:, 4:8].copy()
-    flips = np.sign(np.sum(quats[1:] * quats[:-1], axis=1))
-    quats[1:] *= np.cumprod(flips)[:, None]
-    # Linear interpolation is enough between poses milliseconds apart.
-    q = np.column_stack([np.interp(stamps, times, quats[:, k]) for k in range(4)])
-    q /= np.linalg.norm(q, axis=1)[:, None]
+    q = Slerp(times, Rotation.from_quat(estimate[:, 4:8]))(stamps).as_quat()
     return np.column_stack([stamps, *xyz, q])
 
 
 def check_coverage(estimate, reference):
     """Fail if the estimate does not cover the whole reference time span without gaps."""
     stamps = estimate[:, 0]
-    span = (stamps >= reference[0, 0] - MAX_ESTIMATE_GAP) & (
-        stamps <= reference[-1, 0] + MAX_ESTIMATE_GAP
-    )
-    gaps = np.diff(stamps[span])
+    # Include the samples that enclose the reference time span.
+    first = np.searchsorted(stamps, reference[0, 0], side="right") - 1
+    end = np.searchsorted(stamps, reference[-1, 0], side="left") + 1
     if (
         stamps[0] > reference[0, 0]
         or stamps[-1] < reference[-1, 0]
-        or (gaps.size and gaps.max() > MAX_ESTIMATE_GAP)
+        or np.diff(stamps[first:end]).max() > MAX_ESTIMATE_GAP
     ):
         raise RuntimeError(
             f"estimate [{stamps[0]:.3f}, {stamps[-1]:.3f}] does not cover reference "
@@ -139,7 +133,7 @@ def check_coverage(estimate, reference):
     variants=lambkin.common.named_product(
         algorithm=["raw_odom", "rl_ekf", "rl_ukf", "beluga_estimation_ekf"]
     ),
-    num_iterations=2,
+    num_iterations=3,
 )
 @lambkin.option("--clock-rate", default=1.0)
 @lambkin.option("--dataset", default="/data/datasets/input")

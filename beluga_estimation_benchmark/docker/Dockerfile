@@ -21,6 +21,7 @@ USER root
 
 RUN apt-get update && apt-get install --no-install-recommends -y \
     python3-matplotlib \
+    python3-scipy \
     ros-${ROSDISTRO}-robot-localization \
  && rm -rf /var/lib/apt/lists/*
 
