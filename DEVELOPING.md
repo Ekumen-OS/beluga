@@ -73,6 +73,11 @@ Within a development environment:
 
 For more advanced tooling, check repository [tools](./tools).
 
+For Pixi builds, install `libconcurrentqueue-dev` with the system package manager
+before building `beluga_estimation`. The Pixi mapping omits it temporarily
+because it is not available on conda-forge; the Pixi CI workflow installs the
+Ubuntu package.
+
 ## CI/CD
 
 Every pull request and every push to the project repository `main` branch will be subject to a [continuous integration workflow](./.github/workflows/colcon.yml). This workflow will lint project sources, static analyze, build, and test project packages against the project platform support matrix, enforcing its code coverage policy, and build project documentation (which will be deployed to Github Pages when pushing to `main`).

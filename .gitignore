@@ -2,6 +2,7 @@
 build/
 install/
 lcov/
+log/
 logs/
 
 # Bazel build

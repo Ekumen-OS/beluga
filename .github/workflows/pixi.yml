@@ -1,0 +1,138 @@
+name: CI pipeline (Pixi)
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  pixi:
+    runs-on: ${{ matrix.target.runner }}
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+    strategy:
+      fail-fast: false
+      matrix:
+        distro:
+          - humble
+          - jazzy
+          # Lyrical requires Eigen 5, which triggers the Sophus/GCC optional bug.
+          # https://github.com/conda-forge/sophus-feedstock/pull/9
+        target:
+          - platform: linux-64
+            runner: ubuntu-24.04
+          - platform: linux-aarch64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Temporary system dependency until concurrentqueue is available on conda-forge.
+      - name: Install concurrentqueue
+        run: sudo apt-get update && sudo apt-get install -y libconcurrentqueue-dev
+
+      - name: Setup compiler cache
+        uses: Chocobo1/setup-ccache-action@v1
+        with:
+          api_token: ${{ secrets.GITHUB_TOKEN }}
+          update_packager_index: false
+          override_cache_key: ccache-pixi-${{ matrix.distro }}-${{ matrix.target.platform }}-${{ github.head_ref || github.ref_name }}
+          override_cache_key_fallback: |
+            ccache-pixi-${{ matrix.distro }}-${{ matrix.target.platform }}-${{ github.base_ref || github.ref_name }}
+            ccache-pixi-${{ matrix.distro }}-${{ matrix.target.platform }}-
+
+      - name: Setup Pixi
+        uses: prefix-dev/setup-pixi@v0.10.2
+        with:
+          pixi-version: v0.80.0
+          cache: false
+          run-install: false  # No pixi.toml in this repo
+          # Pin pixi-ros; generated ROS dependencies otherwise track current channels.
+          global-environments: |
+            ccache
+            pixi-ros=0.7.0
+
+      - name: pixi-ros init
+        # Explicit bash enables pipefail so pixi-ros failures are not masked by tee.
+        shell: bash
+        run: |
+          log_file=$(mktemp)
+          trap 'rm -f "$log_file"' EXIT
+          pixi-ros init --distro ${{ matrix.distro }} --platform ${{ matrix.target.platform }} 2>&1 | tee "$log_file"
+          if grep -Eq 'packages? NOT FOUND' "$log_file"; then
+            missing_packages=$(sed -nE "s/^Package '([^']+)' not found .*/\1/p" "$log_file" | sort -u)
+            echo "::error::pixi-ros could not resolve packages: ${missing_packages:-unable to parse missing package list}"
+            exit 1
+          fi
+
+      # Eigen 5 triggers the Sophus/GCC optional bug in estimation tests.
+      # GCC 15 exposes a missing include in Humble's vendored GoogleTest.
+      # ROS launch_testing uses a pytest hook removed in pytest 9.
+      - name: Pin Eigen, GCC, and pytest
+        run: >-
+          pixi add 'eigen=3.4.*'
+          'gcc_${{ matrix.target.platform }}=11.*'
+          'gxx_${{ matrix.target.platform }}=11.*'
+          'pytest<9'
+          --no-install
+
+      - name: pixi install
+        run: pixi install
+
+      # Avoid colcon selecting PowerShell on Linux, whose environment parser
+      # corrupts variables with hyphenated names.
+      # https://github.com/colcon/colcon-powershell/pull/45
+      - name: pixi build
+        run: >-
+          env -u PSModulePath pixi run build --executor sequential --packages-up-to
+          beluga
+          beluga_ros
+          beluga_amcl
+          beluga_example
+          beluga_system_tests
+          beluga_tutorial
+          beluga_vdb
+
+      - name: pixi build estimation
+        if: ${{ matrix.distro != 'humble' }}
+        shell: bash
+        run: |
+          # Pixi's compiler does not discover Ubuntu's multiarch CMake directory.
+          config=$(dpkg-query -L libconcurrentqueue-dev | grep '/cmake/concurrentqueue/concurrentqueueConfig\.cmake$')
+          export concurrentqueue_DIR="$(dirname "$config")"
+          env -u PSModulePath pixi run build --executor sequential --packages-up-to \
+            beluga_estimation beluga_estimation_ros beluga_python
+
+      - name: pixi test
+        id: pixi_test
+        run: >-
+          env -u PSModulePath pixi run test --packages-up-to
+          beluga
+          beluga_ros
+          beluga_amcl
+          beluga_example
+          beluga_system_tests
+          beluga_tutorial
+          beluga_vdb
+          --return-code-on-test-failure
+
+      - name: pixi test estimation
+        id: pixi_test_estimation
+        if: ${{ matrix.distro != 'humble' }}
+        run: >-
+          env -u PSModulePath pixi run test --packages-up-to
+          beluga_estimation
+          beluga_estimation_ros
+          beluga_python
+          --return-code-on-test-failure
+
+      - name: Show test failures
+        if: ${{ failure() && (steps.pixi_test.outcome == 'failure' || steps.pixi_test_estimation.outcome == 'failure') }}
+        run: env -u PSModulePath pixi run colcon test-result --verbose

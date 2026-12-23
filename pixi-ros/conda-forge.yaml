@@ -1,0 +1,10 @@
+# Until conda-forge provides concurrentqueue, install libconcurrentqueue-dev
+# using the system package manager before building beluga_estimation.
+libconcurrentqueue-dev:
+  pixi: []
+
+# rosdep keys with different package names on conda-forge.
+libexpected-dev:
+  pixi: [cpp-expected]
+libopenvdb-dev:
+  pixi: [openvdb]
