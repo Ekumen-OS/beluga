@@ -68,6 +68,11 @@ Node::~Node() {
 Node::LifecycleNodeInterface::CallbackReturn Node::on_configure(const rclcpp_lifecycle::State&) {
   RCLCPP_INFO(this->get_logger(), "Configuring %s", method_type_.c_str());
   const auto& registry = beluga_estimation::Registry<beluga_estimation::BayesianProgram>::Instance();
+  if (!registry->HasType(method_type_)) {
+    RCLCPP_ERROR(
+        this->get_logger(), "Failed to create method instance: type '%s' is not registered", method_type_.c_str());
+    return LifecycleNodeInterface::CallbackReturn::FAILURE;
+  }
   auto middleware = std::make_shared<beluga_estimation_ros::Middleware>(this);
   auto instance_result = registry->MakeInstance(method_type_, std::move(middleware), "method.");
   if (!instance_result) {

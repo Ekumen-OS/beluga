@@ -111,9 +111,8 @@ namespace beluga_estimation {
  * A default-constructed view represents a valid empty range with size 0.
  */
 template <typename T>
-class view : public ranges::any_view<
-                 T,
-                 ranges::category::random_access | ranges::category::sized> {  // NOLINT(readability-identifier-naming)
+// NOLINTNEXTLINE(readability-identifier-naming)
+class view : public ranges::any_view<T, ranges::category::random_access | ranges::category::sized> {
   using Base = ranges::any_view<T, ranges::category::random_access | ranges::category::sized>;
 
  public:
