@@ -412,10 +412,15 @@ BaseAMCLNode::BaseAMCLNode(
     auto autostart_delay = std::chrono::duration<double>(get_parameter("autostart_delay").as_double());
     autostart_timer_ = create_wall_timer(autostart_delay, std::bind(&BaseAMCLNode::autostart_callback, this));
   }
+
+  // Breaking a bond creates a timer, which throws once the context is shut down.
+  pre_shutdown_handle_ = std::make_unique<rclcpp::PreShutdownCallbackHandle>(
+      get_node_base_interface()->get_context()->add_pre_shutdown_callback([this]() { bond_.reset(); }));
 }
 
 BaseAMCLNode::~BaseAMCLNode() {
   RCLCPP_INFO(get_logger(), "Destroying");
+  get_node_base_interface()->get_context()->remove_pre_shutdown_callback(*pre_shutdown_handle_);
   // In case this lifecycle node wasn't properly shut down, do it here
   on_shutdown(get_current_state());
 }
