@@ -124,6 +124,8 @@ class BaseAMCLNode : public rclcpp_lifecycle::LifecycleNode {
   rclcpp_lifecycle::LifecyclePublisher<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr pose_pub_;
   /// Node bond with the lifecycle manager.
   std::shared_ptr<bond::Bond> bond_;
+  /// Handle of the callback that breaks the bond before the context shuts down.
+  std::unique_ptr<rclcpp::PreShutdownCallbackHandle> pre_shutdown_handle_;
   /// Timer for periodic particle cloud updates.
   rclcpp::TimerBase::SharedPtr timer_;
   /// Transforms buffer.

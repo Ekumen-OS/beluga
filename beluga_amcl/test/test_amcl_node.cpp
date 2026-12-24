@@ -20,6 +20,7 @@
 #include <string>
 #include <tuple>
 
+#include <bondcpp/bond.hpp>
 #include <lifecycle_msgs/msg/state.hpp>
 #include <rclcpp/utilities.hpp>
 
@@ -45,6 +46,9 @@ class AmclNodeUnderTest : public beluga_amcl::AmclNode {
 
   /// Return the last known estimate. Throws if there is no estimate.
   const auto& estimate() { return last_known_estimate_.value(); }
+
+  /// Return true if the bond with the lifecycle manager has been formed.
+  bool is_bond_formed() { return bond_->waitUntilFormed(rclcpp::Duration(20ms)); }
 };
 
 /// Base node fixture class with common utilities.
@@ -187,6 +191,20 @@ TEST_F(TestLifecycle, DestroyWhenActive) {
   ASSERT_EQ(node->configure().id(), State::PRIMARY_STATE_INACTIVE);
   spin_for(10ms, node);
   ASSERT_EQ(node->activate().id(), State::PRIMARY_STATE_ACTIVE);
+}
+
+TEST_F(TestLifecycle, DestroyWhenActiveAfterContextShutdown) {
+  using lifecycle_msgs::msg::State;
+  auto node = std::make_shared<AmclNodeUnderTest>();
+  ASSERT_EQ(node->configure().id(), State::PRIMARY_STATE_INACTIVE);
+  ASSERT_EQ(node->activate().id(), State::PRIMARY_STATE_ACTIVE);
+  auto manager_node = std::make_shared<rclcpp::Node>("manager");
+  auto manager_bond = std::make_shared<bond::Bond>("bond", node->get_name(), manager_node);
+  manager_bond->start();
+  ASSERT_TRUE(spin_until([&] { return node->is_bond_formed(); }, 5s, node, manager_node));
+  manager_bond.reset();
+  ASSERT_TRUE(rclcpp::shutdown());
+  node.reset();
 }
 
 TEST_F(TestLifecycle, DestroyWhenInactive) {
