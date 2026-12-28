@@ -195,8 +195,7 @@ class ClassLoaderRegistrySource : public beluga_estimation::RegistrySource<Base,
 template <typename Base>
 inline void RegisterClassLoaderSource() {
   using Source = typename beluga_estimation::RegistryTraits<Base>::template Instantiate<ClassLoaderRegistrySource>;
-  const auto& registry = beluga_estimation::Registry<Base>::Instance();
-  registry->RegisterSource(Source::Instance());
+  beluga_estimation::Registry<Base>::Instance()->RegisterSource(Source::Instance());
 }
 
 }  // namespace beluga_estimation_ros
