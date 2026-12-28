@@ -62,9 +62,12 @@ TEST_F(TransformTest, BroadcastAndLookupTransform) {
   std::optional<beluga_estimation::SE3d> result;
   auto start = std::chrono::steady_clock::now();
 
+  rclcpp::executors::SingleThreadedExecutor executor;
+  executor.add_node(node);
+
   // Spin the node to process the broadcasted transform via the ROS 2 tf topic.
   while (std::chrono::steady_clock::now() - start < std::chrono::seconds(2)) {
-    rclcpp::spin_some(node);
+    executor.spin_some();
     result = interface.LookupTransform("map", "odom", time);
     if (result.has_value()) {
       break;

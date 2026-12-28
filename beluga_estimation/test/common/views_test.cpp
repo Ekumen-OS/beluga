@@ -714,4 +714,57 @@ TEST(EdgeCases, MixedConstAndMutable) {
   EXPECT_DOUBLE_EQ(const_span[0], 3.0);
 }
 
+// ============================================================================
+// 6. DEFAULT-CONSTRUCTED VIEWS (EMPTY RANGE INVARIANTS)
+// ============================================================================
+
+TEST(DefaultConstructedView, DefaultConstructedViewIsEmpty) {
+  beluga_estimation::view<int> v;
+  EXPECT_TRUE(v.empty());
+  EXPECT_EQ(v.size(), 0U);
+  EXPECT_EQ(ranges::size(v), 0U);
+  EXPECT_TRUE(v.begin() == v.end());
+  for (auto x : v) {
+    (void)x;
+    FAIL() << "Expected empty view, but iteration yielded an element";
+  }
+}
+
+TEST(DefaultConstructedView, DefaultConstructedViewOfSpans) {
+  beluga_estimation::view<beluga_estimation::std_future::span<const double>> v;
+  EXPECT_TRUE(v.empty());
+  EXPECT_EQ(v.size(), 0U);
+  EXPECT_EQ(ranges::size(v), 0U);
+  EXPECT_TRUE(v.begin() == v.end());
+}
+
+TEST(DefaultConstructedView, DefaultConstructedSinglePassView) {
+  beluga_estimation::single_pass_view<int> spv;
+  EXPECT_TRUE(spv.begin() == spv.end());
+  for (auto x : spv) {
+    (void)x;
+    FAIL() << "Expected empty single_pass_view, but iteration yielded an element";
+  }
+}
+
+TEST(DefaultConstructedView, CopyAndMoveSemantics) {
+  beluga_estimation::view<int> v1;
+  beluga_estimation::view<int> v2 = v1;
+  EXPECT_TRUE(v2.empty());
+  EXPECT_EQ(v2.size(), 0U);
+
+  beluga_estimation::view<int> v3 = std::move(v1);
+  EXPECT_TRUE(v3.empty());
+  EXPECT_EQ(v3.size(), 0U);
+
+  const std::vector<int> data = {1, 2, 3};
+  v2 = data;
+  EXPECT_FALSE(v2.empty());
+  EXPECT_EQ(v2.size(), 3U);
+
+  v2 = beluga_estimation::view<int>{};
+  EXPECT_TRUE(v2.empty());
+  EXPECT_EQ(v2.size(), 0U);
+}
+
 }  // namespace

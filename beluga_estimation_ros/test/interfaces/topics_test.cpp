@@ -12,6 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <atomic>
+#include <chrono>
+#include <thread>
+
 #include <gmock/gmock.h>
 
 #include <rclcpp/rclcpp.hpp>
@@ -46,8 +50,10 @@ TEST_F(TopicsInterfaceTest, PubSubRoundTrip) {
   beluga_estimation_ros::msg::MutableHeader message;
   message.SetFrameId("test_frame");
 
+  std::atomic<bool> message_received{false};
   MockFunction<void(std::shared_ptr<const beluga_estimation::msg::Header>)> callback;
-  EXPECT_CALL(callback, Call(Pointee(Property(&beluga_estimation::msg::Header::GetFrameId, Eq("test_frame")))));
+  EXPECT_CALL(callback, Call(Pointee(Property(&beluga_estimation::msg::Header::GetFrameId, Eq("test_frame")))))
+      .WillOnce([&message_received](auto) { message_received = true; });
 
   auto publisher = topics_->CreatePublisher<beluga_estimation::msg::Header>("test_topic");
   auto subscriber = topics_->CreateSubscriber<beluga_estimation::msg::Header>("test_topic", callback.AsStdFunction());
@@ -56,7 +62,13 @@ TEST_F(TopicsInterfaceTest, PubSubRoundTrip) {
 
   (*publisher)->Publish(message);
 
-  rclcpp::spin_some(node_);
+  rclcpp::executors::SingleThreadedExecutor executor;
+  executor.add_node(node_);
+  const auto start = std::chrono::steady_clock::now();
+  while (!message_received && std::chrono::steady_clock::now() - start < std::chrono::seconds(2)) {
+    executor.spin_some();
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+  }
 }
 
 TEST_F(TopicsInterfaceTest, PublisherGetTopicName) {
